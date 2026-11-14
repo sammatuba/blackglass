@@ -213,7 +213,39 @@ re-diagnosed from scratch:
    signature: **text/CDP asserts healthy + strict clicks/screenshot hang =
    compositor, not the site.**
 
+   2026-11-14 update: the wedge deepened and the Xvfb hatch died. The WSL
+   restart never happened (VM uptime 9 days through the fault), `/dev/dri`
+   is gone from the guest, dmesg shows loop0 read I/O errors, and rAF now
+   produces **zero BeginFrames on about:blank in every chromium variant**:
+   headless shell, full chromium (new headless), headed under a *fresh*
+   Xvfb display (`SMOKE_HEADED=1` included), and with
+   `--disable-gpu-compositing`, `--in-process-gpu`, `--single-process`.
+   Timers, JS, CDP all stay healthy — text asserts would pass; only
+   frame-driven work hangs. This is VM-level, so recovery is strictly the
+   Windows-side `wsl --shutdown`; no in-guest flag can fix it. The
+   post-restart suite re-run is one command: `scripts/smoke-suite.sh`
+   (gate list pinned, per-smoke `SMOKE_TIMEOUT`, honest exit codes, :4173
+   serves-this-build guard). On the dead host even hub-smoke wedges
+   silently inside a 20 s bound.
+
 ## 8. Session log (recent, newest first)
+
+- **2026-11-14 (b)** — recovered-host check + smoke-suite runner (no game-code changes):
+  the R4 wrapup's exact next action needed a recovered host; this session **proved the host
+  is NOT recovered and cannot be worked around in-guest**. WSL uptime 9 days (the restart
+  never happened), `/dev/dri` gone from the guest, loop0 read I/O errors in dmesg, and rAF
+  = 0 BeginFrames on about:blank across every chromium variant — headless shell, full
+  chromium (new headless), headed under a fresh Xvfb (the `SMOKE_HEADED=1` hatch is dead),
+  plus `--disable-gpu-compositing` / `--in-process-gpu` / `--single-process` — while timers,
+  JS and CDP stay healthy; hub-smoke (the most-mitigated gate) wedges silently inside a
+  20 s bound (details: §7b #4 update). Added `scripts/smoke-suite.sh`: the 8 gate smokes +
+  nav-perf as one command (`SMOKE_CHANNEL`, per-smoke `SMOKE_TIMEOUT`, `--with-cadence`
+  for the real-1× pass, and a guard that `:4173` actually serves this build — a stale
+  server from `ps/other/blackglass` was squatting the port and got killed along with a
+  second stale instance). Offline gates re-verified on the final tree: tsc clean, 104/104
+  tests, build green (45 precache), budget 3.7 MB no dup. Next: user runs `wsl --shutdown`
+  from Windows (ends the session; records persist), then
+  `SMOKE_CHANNEL=chromium bash scripts/smoke-suite.sh`; M9.5 real-1× watch unchanged.
 
 - **2026-11-13 (b)** — M9 THE SLOW BURN (strategy → deploy, commit `98f8d06`): the ratified
   program from `docs/design-assessment-2026-11-13.md`. M9.1 season spine (anchor `when`/`arrival`,

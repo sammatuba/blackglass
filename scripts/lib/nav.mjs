@@ -45,7 +45,11 @@ export async function launchAuditBrowser(opts = {}) {
   /* SMOKE_HEADED=1 + xvfb-run: when the host compositor is dead (WSLg loses
      its display → zero BeginFrames → rAF starved machine-wide, screenshots
      hang, click-stability times out), a headed chromium under its own Xvfb
-     display gets a working compositor and frames flow again. */
+     display gets a working compositor and frames flow again.
+     2026-11-14: this hatch is DEAD on the deepened wedge (HANDOFF §7b #4
+     update) — headed on a fresh Xvfb display still gets zero BeginFrames;
+     only the Windows-side `wsl --shutdown` recovers it. Kept for hosts
+     where WSLg is merely degraded. */
   const browser = await chromium.launch({ headless: process.env.SMOKE_HEADED !== '1', args, ...opts })
   if (process.env.SMOKE_ANIMATION !== '1') {
     const newPage = browser.newPage.bind(browser)
