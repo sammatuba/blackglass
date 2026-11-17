@@ -58,16 +58,23 @@ serves_this_tree() {
   [ -n "$served" ] && [ -n "$expected" ] && [ "$served" = "$expected" ]
 }
 
-# vite identity: node executable AND a vite SCRIPT PATH (bin/vite.js or
-# .bin/vite) — both must hold. A bare "vite" word anywhere else (`--label
-# vite`, `python3 .../invites/server.py`) must never qualify (reviews
-# 2026-11-17 #3 and follow-up #5: substring and word-boundary matches both
-# killed non-vite servers in fixtures).
+# vite identity from ground truth, not the spoofable args string (reviews
+# 2026-11-17 #3, #5, #7: substring, word-boundary and args-shape matches were
+# all impersonable — `--label node /tmp/node_modules/.bin/vite` etc.):
+#  1. /proc/PID/exe — the actual executable must be node
+#  2. argv[1] of the NUL-delimited cmdline — the SCRIPT being run must be a
+#     vite entry (basename vite.js or the .bin/vite shim)
+# A real node process whose script is unrelated.js fails (2); a python
+# process with vite-shaped arguments fails (1).
 is_vite_server() {
-  local args
-  args=$(ps -p "$1" -o args= 2>/dev/null) || return 1
-  echo "$args" | grep -Eq '(^| )node ' || return 1
-  echo "$args" | grep -Eq '[ /](bin/vite|vite)\.js( |$)|[ /]\.bin/vite( |$)'
+  local pid="$1" exe script
+  exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || return 1
+  [ "${exe##*/}" = "node" ] || return 1
+  script=$(tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | sed -n 2p)
+  case "${script##*/}" in
+    vite | vite.js) return 0 ;;
+    *) return 1 ;;
+  esac
 }
 
 # Orphaned audit browsers: our launches are the only ones passing

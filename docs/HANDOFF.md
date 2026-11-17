@@ -270,13 +270,17 @@ re-diagnosed from scratch:
   passing through the cleared state; `pushBanner` re-raises unread on arrivals even with the
   shade open (`Device.tsx:115`), so a point-in-time read always races the delivery pump (the
   record's earlier "deterministic boundary" framing was corrected in review). Independent
-  review loop closed: two `./meos review` passes (20261117T161935Z, 20261117T163241Z), six
-  findings total — stale-checkout reuse (asset-hash identity now required), signals returning
-  into the suite (INT/TERM cleanup+exit, gates under `wait`, verified 143/130), two
-  process-identity kills (substring then bare-word `vite` both killable in fixtures; now node
-  executable AND vite script path required), the shade race, and record drift — every finding
-  reworked and mechanically re-verified (kill-refusal fixtures survive, TERM mid-gate leaves
-  reused servers alive and owned servers dead, 0 orphans). Records: `docs/work/current.json`
+  review loop closed: three `./meos review` passes (20261117T161935Z, 20261117T163241Z,
+  20261117T164313Z), seven findings total — stale-checkout reuse (serve identity now compares
+  the content-hashed entry asset against local dist), signals returning into the suite
+  (INT/TERM cleanup+exit, gates under `wait`, verified 143/130), three escalating
+  process-identity kills (substring → bare-word → args-shape impersonation; final check is
+  ground truth: /proc/PID/exe must be node AND argv[1] of the NUL-delimited cmdline must be a
+  vite entry script — python-with-vite-args and node-on-unrelated.js refused and left alive,
+  a real absolute-path-node vite positively reaped, both real vite forms reuse-clean), the
+  shade race, and record drift — every finding reworked and mechanically re-verified
+  (kill-refusal fixtures survive, TERM mid-gate leaves reused servers alive and owned servers
+  dead, 0 orphans). Records: `docs/work/current.json`
   (work_id `blackglass-smoke-suite-ownership`). Next: M9.5 real-1× playtest watch (3–5
   first-time players — user's action); M8.3 cadence profiles; R5 canon call.
 
