@@ -228,7 +228,49 @@ re-diagnosed from scratch:
    serves-this-build guard). On the dead host even hub-smoke wedges
    silently inside a 20 s bound.
 
+   2026-11-18 recovery addendum: the user ran `wsl --shutdown` and the
+   functional stack recovered — every gate ran, frame-driven clicks and
+   screenshots work again (the rAF starvation wedge is gone), and the full
+   suite passed **including the real-1× cadence pass**. Two honest notes.
+   First, `/dev/dri` is STILL absent from the guest — the recovery is
+   functional (WSLg frames flow), not full GPU paravirtualization; nothing
+   gate-relevant needs it (the audit layer degrades by design, and cadence
+   runs `--disable-gpu` software rendering whose app timers are the thing
+   actually audited), but a *human* at 1× locally will be on software GL.
+   Second, cadence's initial failures were NOT the compositor: the boot
+   card rendered fully (screenshot on record) and the real defects were
+   three stale smoke steps, red silently since 2026-10-27 because the
+   browser gates were wedged — repaired in the same pass (§8 2026-11-18).
+   Also new: the suite now OWNS the preview server (spawn/reap/refuse/
+   trap-kill) and sweeps orphaned audit browsers — the stale-server class
+   that motivated the original port guard is mechanically closed.
+
 ## 8. Session log (recent, newest first)
+
+- **2026-11-18** — recovered-host suite run + stale-server prevention (audit layer only, no
+  game-code changes): the restart recovered the functional graphics stack (§7b #4 addendum) and
+  the full suite went green **including the real-1× cadence pass** (reaction 12345 ms, typing
+  beat 2911 ms, errors none; `/dev/dri` still absent from the guest — functional recovery, not
+  GPU paravirtualization, and nothing gate-relevant needs it). `scripts/smoke-suite.sh` now
+  OWNS the server lifecycle: reuse a healthy :4173, reap a stale vite listener, refuse to kill
+  anything it cannot positively identify (verified against a planted python http.server), spawn
+  and trap-kill its own preview — every run ends with 0 listeners and 0 orphan browsers, closing
+  the stale-server class mechanically. Per-gate `timeout -k` + an orphan-browser sweep
+  (`--disable-async-dns` is our unique launch fingerprint; only ppid=1 orphans are reaped).
+  Fixed two pre-existing runner accounting bugs: `GATES=("${@:-}")` made the no-args default
+  gate list never run (one empty element), and the empty key's bad array subscript aborted the
+  RESULT write so a failed run could print "✓ all gates exit 0" — `GATES=("$@")` + a gate-name
+  guard, honest failures verified. Repaired three stale steps in `cadence-smoke.mjs` — red
+  silently since 2026-10-27 (2c2c1a9 renamed the boot action "tap to begin" → "Pick up the
+  phone ›"; the boot card opens the RACK so the entry phone (Tita Merly) must be picked up
+  before the device mounts; the kitchen moment's openThread removed the Open Messages →
+  Kuya Renz hop) — plus transport hardening (`--disable-async-dns`/`--disable-gpu`, no
+  reduced-motion wrap: the real-1× audit must feel the real thing). `shade-smoke.mjs`: the
+  unread-clear assert moved to the deterministic point (the product clears unread inside
+  `openShade`, same commit as the shade opening) — the old placement raced legitimately-arrived
+  messages under load and flaked once in the first full run. Records: `docs/work/current.json`
+  (new work_id `blackglass-smoke-suite-ownership`). Next: M9.5 real-1× playtest watch (3–5
+  first-time players — user's action); M8.3 cadence profiles; R5 canon call.
 
 - **2026-11-14 (b)** — recovered-host check + smoke-suite runner (no game-code changes):
   the R4 wrapup's exact next action needed a recovered host; this session **proved the host

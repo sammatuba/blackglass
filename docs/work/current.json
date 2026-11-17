@@ -1,53 +1,44 @@
 {
-  "work_id": "blackglass-r4-trainer-debt",
-  "milestone": "R4 \u2014 trainer mechanics debt + review rework (M9 era)",
+  "work_id": "blackglass-smoke-suite-ownership",
+  "milestone": "Recovered-host suite run + stale-server prevention (post-R4)",
   "phase": "wrapup",
   "status": "complete",
-  "deployed": true,
+  "deployed": false,
   "committed": true,
-  "intent": "The assessment's facet-6 list, executed as a unit-testable block while the host's WSL graphics stack remains broken (browser e2e unavailable): make the trainer's scoring honest to its own pedagogy and remove the false affordances.",
+  "intent": "On the restarted host: run the full smoke suite (the exact next action from the R4 wrapup), and prevent the stale-server / unclosed-server class of issue permanently — the suite must own the server lifecycle end to end instead of trusting a hand-run preview in another terminal.",
   "scope_delivered": [
-    "round.ts \u2014 verify-on-legit now earns half credit ('Right instinct \u2014 half read'): answering 'verify first' on a genuinely legit message was a full miss while verify-first is the taught habit (pairs are [answer, correct verdict]; 'legit'\u2192'scam' stays a full miss)",
-    "round.ts \u2014 the level ramp the item tags always promised: rounds now open easy (level groups shuffled within, levels ascend) and a warm-up invariant (no verify as read #1) \u2014 the invariant the old comment claimed and the plain Fisher-Yates never delivered; comment now matches behavior",
-    "scam-radar menu \u2014 the false lock glyph removed from un-worked case devices (every case is open from the first visit; the \ud83d\udd12 implied locked content)",
-    "tell-exam \u2014 false alarms now cost: the exam signal is recall \u00d7 precision (spamming 5 markers is no longer free); the results hero names the cost honestly ('N flagged, nothing there \u2014 false alarms cost signal')",
-    "round.test.ts extended: warm-up invariant (40\u00d7), level ramp (40\u00d7), verify-on-legit half-credit, pairs-table honesty \u2014 4 new assertions groups; suite 86\u219290",
-    "review rework: examSignal + nextAmbientBeat extractions (pure, unit-tested), best-only-when-complete, ambient resume delivery, first-shift warm-up \u2014 suite 90 \u2192 104"
+    "scripts/smoke-suite.sh — server lifecycle ownership: reuse a healthy :4173 serving this tree, reap a stale vite listener (the historical leak), refuse loudly to kill anything else (verified: a python http.server holder survives), spawn its own preview when the port is free, and trap-kill it on EXIT/INT/TERM — verified end to end: spawned-run ends with 0 listeners, reuse leaves the foreign server untouched, stale vite gets reaped then replaced",
+    "scripts/smoke-suite.sh — per-gate `timeout -k 10` (a gate that ignores TERM gets KILLed instead of outliving the suite) and an orphan-browser sweep after every gate and at exit (matches our unique --disable-async-dns launch flag; only reaps ppid=1/parent-gone processes)",
+    "scripts/smoke-suite.sh — two accounting bugs fixed: GATES=(\"${@:-}\") expanded to one empty element so the no-args default gate list never ran (pre-existing; the bare run hit 'no script for gate '''), and a bad array subscript from that empty key aborted the RESULT write so the suite could print '✓ all gates exit 0' on a failed run — GATES=(\"$@\") plus an ^[a-z0-9-]+$ gate-name guard with honest invalid-gate failures",
+    "scripts/shade-smoke.mjs — the unread-clear assert moved to the deterministic point (the product clears unread inside openShade, Device.tsx, same commit that shows the shade); the old placement re-read the bell after the row-click where a legitimately-arrived message at fast pace re-raised unread and flaked the gate under load (flake observed once in the first full run, never in isolation)",
+    "scripts/cadence-smoke.mjs — three stale steps repaired after ~3 weeks red (invisible because the browser gates were wedged since 2026-10-27): the boot card's action was renamed 'tap to begin' → 'Pick up the phone ›' (2c2c1a9) — selector updated; the boot card opens the RACK (AnchorRun) and the entry phone must be picked up (Tita Merly card) before the device mounts — step added; the kitchen moment's 'Open Viber' opens the renz thread directly (openThread in voiceclone.ts) so the old Open Messages → Kuya Renz home hop is gone — steps removed",
+    "scripts/cadence-smoke.mjs — transport hardening: same launch args as launchAuditBrowser (--disable-async-dns: the WSL2 NAT resolver stall of 2026-11-11; --disable-gpu: the flaky GPU passthrough) but deliberately WITHOUT the reduced-motion context wrap — the real-1× audit must feel the real thing; the args change plumbing, not pacing, and the cadence asserts measure app timers"
   ],
   "constraints_held": [
-    "Scoring philosophy preserved: the grade measures the reads you made, never what the scammers did; the /100 signal stays earned-over-honest-max",
-    "No content changes (feed items, cases untouched); lazy boundaries hold; cgAI_ store keys unchanged (best-score semantics shift with purity \u2014 old bests compare fairly downward)",
-    "Trainer sys-voice leak cleanup and suite-wide immersion ride a later block per the ratified anthology-first scope"
+    "No game-code changes — all three repairs are in the smoke/audit layer (scripts/); product behavior is asserted, never changed",
+    "Cadence stays honest: real localStorage pace (no override), real motion (no reduced-motion wrap), real 1× timings — the hardening only touches transport/render plumbing",
+    "The runner never kills a process it cannot identify: unknown :4173 holders are named and left alone (mechanically verified)"
   ],
   "acceptance_results": [
-    "tsc clean; 104/104 unit tests across 15 files (score.test.ts 5, ambient.test.ts 7, round warmup 2 added); build green (45 precache); assets:budget green",
-    "independent review 2026-11-14: VERDICT rework with 4 important findings \u2014 all four fixed and re-verified on the final tree (see review_rework)",
-    "browser e2e remains blocked by the host graphics fault (HANDOFF 7b #4); R4 surfaces and the rework extractions are pure logic covered by the unit layer",
-    "2026-11-14 recovered-host check: host NOT recovered and NOT workaroundable — WSL up 9 days through the fault, /dev/dri gone, rAF = 0 BeginFrames on about:blank in every chromium variant (headless shell, full chromium new-headless, headed under a fresh Xvfb — the SMOKE_HEADED=1 hatch is dead — plus --disable-gpu-compositing/--in-process-gpu/--single-process) while timers/JS/CDP stay healthy; hub-smoke wedges silently inside a 20 s bound. Offline gates re-verified on the final tree: tsc clean, 104/104 tests, build green (45 precache), budget 3.7 MB no dup. scripts/smoke-suite.sh added: the 8 gate smokes + nav-perf as one command for the post-restart run"
+    "Full suite green in one run: all 9 gates (os, resume, shade, anthology, hub, exam, radar, finale, nav-perf) + the real-1× cadence pass — exit 0, honest per-gate results, SMOKE_RC=0",
+    "cadence at real 1×: reaction 12345ms, typing beat 2911ms (inside the human 1000–4500ms band), errors none",
+    "Zero leftovers after every suite run: 0 listeners on :4173, 0 orphan audit browsers — the leak class is mechanically closed",
+    "Server lifecycle paths mechanically verified: spawn+trap-kill, reuse-healthy, reap-stale-vite, refuse-non-vite, invalid-gate accounting honest",
+    "Host state after the restart: WSL up ~36min at probe time, /dev/dri STILL absent from the guest — yet every gate including real-1× cadence passes (the audit layer never needed GPU; rAF/frame-driven work works again, so the 2026-11-14 rAF starvation wedge is gone). The Windows-side `wsl --shutdown` recovered the functional stack; GPU paravirtualization did not come back and is not currently gate-blocking"
   ],
   "blockers": [],
   "decisions": [
-    "Purity = recall \u00d7 precision (multiplicative, one penalty axis) rather than subtracting alarms: legible, never negative, and the /100 framing survives",
-    "Level ramp implemented in round ORDER (selection stays mastery-adaptive) so the adaptive weighting that personalizes shifts is preserved",
-    "The os-voice gold-path evidence foreclosure is a CONTENT design question (branch restructure) \u2014 deferred to the next content pass, not smuggled into this mechanics block"
+    "The suite owns the preview server rather than documenting a two-terminal ritual — ownership beats memory; a hand-run server outliving its session was the actual leak",
+    "A healthy server serving this tree is reused, not killed — the suite distinguishes 'ours to manage' from 'foreign', and only reaps listeners it can positively identify as vite",
+    "cadence keeps its own launch call (not launchAuditBrowser) so the reduced-motion wrapper can never silently soften the real-1× audit; the transport args are duplicated deliberately with a comment pointing at nav.mjs",
+    "shade's assert moved rather than loosened — the product guarantee (clear-on-shade-open) is asserted at the commit boundary where it is deterministic, not made tolerant of a race"
   ],
   "artifacts": [
-    "src/games/scam-radar/feed/round.ts",
-    "src/games/scam-radar/feed/round.test.ts",
-    "src/games/tell-exam/index.tsx",
-    "src/games/scam-radar/index.tsx",
-    "scripts/smoke-suite.sh"
+    "scripts/smoke-suite.sh",
+    "scripts/shade-smoke.mjs",
+    "scripts/cadence-smoke.mjs"
   ],
-  "next_action": "User: `wsl --shutdown` from Windows (ends the session; records persist), then SMOKE_CHANNEL=chromium bash scripts/smoke-suite.sh — the 8 gate smokes + nav-perf in one command (--with-cadence adds the real-1× pass) — and sit 3–5 first-time players down at 1× for the M9.5 watch. Next build blocks: cadence profiles with M8.3 (island data-states), R5 canon reconciliation (user-canon decision: real channels vs fictional-only).",
-  "deploy_note": "rework commit 442670d (+ record a885f8f/this) pushed; Workers auto-build verified live by content markers: tell-exam-2HDL5x45 purity line, scam-radar-CmTGY6Yp adjacency+warmup, middleware-B_2Ux0My ambientIndex/os_engaged (resumed-delivery engine).",
-  "review_rework": {
-    "verdict": "rework \u2192 fixed",
-    "review": ".meos/reviews/20261114T142631Z.md (independent reviewer, base 49e4cbf)",
-    "findings": [
-      "IMPORTANT tell-exam: personal best persisted an inflated interim score (interim 20% over a final 8%) \u2014 best is now written only when the full exam completes; scoring extracted to pure examSignal (score.ts) with a regression test",
-      "IMPORTANT Device.tsx: resumed runs permanently disabled the ambient channel (the loop exited on `returning` before consulting the persisted ambientIndex) \u2014 the loop now delivers from the persisted cursor on resume; the delivery contract extracted to pure nextAmbientBeat (engine/os/ambient.ts) with tests for pending/resumed/legacy/exhausted/gated states",
-      "IMPORTANT record: unit-coverage claims exceeded the evidence \u2014 corrected here; Tell Exam purity and ambient delivery now have behavioral tests (score.test.ts, ambient.test.ts)",
-      "IMPORTANT round.ts: the assessment specified a first-shift warm-up (3 gentle reads) and the ordering-only implementation was too thin \u2014 buildRound now takes {warmup} (2 level-1 scams + 1 legit, no verify) and FeedGame passes it on the first shift only"
-    ]
-  }
+  "next_action": "User: sit 3–5 first-time players down at 1× for the M9.5 watch (unchanged; the suite now proves the build under them). Next build blocks: cadence profiles with M8.3 (island data-states), R5 canon reconciliation (user-canon decision: real channels vs fictional-only).",
+  "deploy_note": "No deploy — audit-layer only; the deployed Workers bundle is untouched and was verified live in the R4 wrapup.",
+  "handoff_note": "HANDOFF §7b #4 updated (2026-11-18 recovery addendum: functional recovery proven, /dev/dri still absent, three stale smoke defects were the real cadence failures) and §8 log entry added."
 }

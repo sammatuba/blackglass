@@ -65,6 +65,11 @@ await bell.click()
 await settle(500)
 const shade = page.getByRole('dialog', { name: 'Notifications' })
 await shade.waitFor({ state: 'visible', timeout: 5000 })
+// the product clears unread inside openShade (Device.tsx) — same commit that
+// shows the shade, so assert here. The old placement read the bell again
+// after the row-click, where a message arriving in the gap (fast pace, loaded
+// host) legitimately re-raises unread and flaked the gate (2026-11-16).
+assert((await bell.getAttribute('aria-label')) === 'Notifications', 'unread cleared after opening the shade')
 assert((await page.getByText(/Salamat po Ate/).count()) > 0, 'shade lists the notification')
 await page.screenshot({ path: '/tmp/shade-3-shade.png' })
 
@@ -73,7 +78,6 @@ await page.getByRole('button', { name: /Salamat po Ate/ }).first().click()
 await settle(600)
 assert((await page.getByRole('dialog', { name: 'Notifications' }).count()) === 0, 'shade closed after opening a thread')
 assert((await page.getByText('Santos Family GC 🏠').count()) > 0, 'shade row opened the GC thread')
-assert((await bell.getAttribute('aria-label')) === 'Notifications', 'unread cleared after opening the shade')
 
 // forward the link: the sheet offers the other threads, and the copy is marked
 await tapWhen(/↪ Forward/i, 6000)
