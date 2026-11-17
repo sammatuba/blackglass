@@ -86,6 +86,12 @@ is_vite_server() {
   [ "${exe##*/}" = "node" ] || return 1
   mapfile -d '' -n 2 -t argv < "/proc/$pid/cmdline" 2>/dev/null || return 1
   script="${argv[1]:-}"
+  # interpreter options are not scripts (`node -e ...` run from a cwd inside
+  # node_modules/vite would otherwise resolve "-e" into the package — review
+  # 2026-11-17 #18)
+  case "$script" in
+    -*) return 1 ;;
+  esac
   # no path-shape shortcut: a foreign checkout's node_modules/vite/bin/vite.js
   # matches the shape but is not THIS checkout's vite (review 2026-11-17 #17)
   case "$script" in
@@ -93,7 +99,8 @@ is_vite_server() {
     *) cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null) || return 1
       target="$cwd/$script" ;;
   esac
-  real=$(realpath -m -- "$target" 2>/dev/null) || return 1
+  # plain realpath (no -m): the script must EXIST, not merely resolve
+  real=$(realpath -- "$target" 2>/dev/null) || return 1
   case "$real" in
     "$REPO_ROOT"/node_modules/vite/* | "$REPO_ROOT"/node_modules/.bin/vite) return 0 ;;
     *) return 1 ;;
