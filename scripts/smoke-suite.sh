@@ -53,8 +53,14 @@ GATE_PID=""
 # is still chromium-family are ever reaped — no cmdline heuristics at all
 # (reviews 2026-11-17 #9/#11: flag-matching killed an orphaned `node -e` and
 # a python-launched chrome; ownership beats identity)
-REGISTRY="/tmp/blackglass-smoke-browsers.$$"
-: > "$REGISTRY"
+REGISTRY="${TMPDIR:-/tmp}/blackglass-smoke-browsers.$$"
+# without the registry the suite could report success while having LOST its
+# cleanup mechanism — refuse to run instead (review 2026-11-17 #19)
+if ! : > "$REGISTRY" 2>/dev/null; then
+  echo "✗ cannot create the browser-ownership registry at $REGISTRY —"
+  echo "  without it the suite cannot clean up its own orphaned browsers; refusing to run."
+  exit 1
+fi
 
 # Only the local (no SHOT_BASE) run manages the preview server. Live hosts
 # target their own origin; hub-smoke takes an ORIGIN, the others the app base.
