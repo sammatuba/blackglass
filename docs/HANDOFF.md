@@ -274,24 +274,26 @@ re-diagnosed from scratch:
   passing through the cleared state; `pushBanner` re-raises unread on arrivals even with the
   shade open (`Device.tsx:115`), so a point-in-time read always races the delivery pump (the
   record's earlier "deterministic boundary" framing was corrected in review). Independent
-  review loop closed: seven `./meos review` passes (20261117T161935Z … 20261117T173501Z),
-  fourteen findings total — stale-checkout reuse (serve identity compares the content-hashed
+  review loop closed: nine `./meos review` passes (20261117T161935Z … 20261117T175631Z),
+  seventeen findings total — stale-checkout reuse (serve identity compares the content-hashed
   entry asset against local dist), signals returning into the suite (INT/TERM cleanup+exit,
-  gates under `wait`, verified 143/130), four escalating process-identity kills (substring →
+  gates under `wait`, verified 143/130), five escalating process-identity kills (substring →
   bare-word → args-shape impersonation → newline-in-argv[0] spoofing a tr-based positional
-  read; final check is ground truth: /proc/PID/exe must be node AND argv[1] parsed
-  NUL-delimited with mapfile must be a vite entry script), two orphan-sweep overkills
+  read → foreign-checkout vite package path; final check is ground truth: /proc/PID/exe must
+  be node AND argv[1] parsed NUL-delimited with mapfile, resolved against the process cwd,
+  and required INSIDE this checkout's node_modules/vite), two orphan-sweep overkills
   (flag-bearing orphaned `node -e` killed on cmdline match; then a python-launched chrome
   killed on exe+parent heuristics — replaced by exact ownership: a per-run registry of
-  gate-launched browser pids via SMOKE_SUITE_REGISTRY, only registered pids reaped, children
-  taken down with the main), a broken registration (playwright 1.62.1 has no runtime
-  browser.process() despite its types — the first registration always threw and was
-  swallowed, so real gates registered nothing; rewritten to chromium-family parentage with
-  failures warned), the shade race, and record drift — every finding reworked and
-  mechanically re-verified (integration proof: a real gate's launched browser lands in the
-  registry mid-run; a foreign python-launched flagged chrome survives a full suite run
-  untouched; TERM mid-gate leaves reused servers alive and owned servers dead, 0 leftovers
-  of any kind). Records: `docs/work/current.json`
+  gate-launched browser pids via SMOKE_SUITE_REGISTRY, only registered pids reaped), a broken
+  registration (playwright 1.62.1 has no runtime browser.process() despite its types — the
+  first registration always threw and was swallowed, so real gates registered nothing;
+  rewritten to chromium-family parentage with failures warned), an incomplete tree reap
+  (pkill -P left grandchildren; now a BFS over /proc ppid links takes the full tree — proven
+  with a SIGSTOP'd TERM-immune main, 11 processes, zero survivors), the shade race, and
+  record drift — every finding reworked and mechanically re-verified (integration proof: a
+  real gate's launched browser lands in the registry mid-run; a foreign python-launched
+  flagged chrome survives a full suite run untouched; TERM mid-gate leaves reused servers
+  alive and owned servers dead, 0 leftovers of any kind). Records: `docs/work/current.json`
   (work_id `blackglass-smoke-suite-ownership`). Next: M9.5 real-1× playtest watch (3–5
   first-time players — user's action); M8.3 cadence profiles; R5 canon call.
 
