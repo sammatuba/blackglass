@@ -83,13 +83,25 @@ is_vite_server() {
 
 # Orphaned audit browsers: our launches are the only ones passing
 # --disable-async-dns (scripts/lib/nav.mjs); a live one has a node parent,
-# an orphan was reparented (ppid=1) or its parent is gone. Killing them
-# is what the pipe transport should have done when node died.
+# an orphan was reparented (ppid=1) or its parent is gone. Killing them is
+# what the pipe transport should have done when node died. Identity is ground
+# truth, not cmdline: the executable must BE a chromium-family binary (review
+# 2026-11-17 #9 — an orphaned `node -e ... -- --disable-async-dns` has the
+# flag in its args but is no browser and must survive the sweep).
 reap_orphan_browsers() {
-  local pid ppid
+  local pid ppid exe pexe
   for pid in $(pgrep -f -- '--disable-async-dns' 2>/dev/null); do
+    exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || continue
+    case "${exe##*/}" in
+      *chrom* | *headless*) ;;
+      *) continue ;;
+    esac
+    # a live audit browser's parent IS the node gate process; a chromium-family
+    # exe with the flag whose parent is anything else (init, a subreaper after
+    # its node died, a gone parent) is an orphan of OUR launches
     ppid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
-    if [ -z "$ppid" ] || [ "$ppid" = "1" ] || ! ps -p "$ppid" >/dev/null 2>&1; then
+    pexe=$(readlink "/proc/$ppid/exe" 2>/dev/null)
+    if [ "$ppid" = "1" ] || [ "${pexe##*/}" != "node" ]; then
       kill "$pid" 2>/dev/null && echo "  reaped orphan browser $pid"
     fi
   done
