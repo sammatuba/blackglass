@@ -274,8 +274,8 @@ re-diagnosed from scratch:
   passing through the cleared state; `pushBanner` re-raises unread on arrivals even with the
   shade open (`Device.tsx:115`), so a point-in-time read always races the delivery pump (the
   record's earlier "deterministic boundary" framing was corrected in review). Independent
-  review loop closed: nine `./meos review` passes (20261117T161935Z … 20261117T175631Z),
-  seventeen findings total — stale-checkout reuse (serve identity compares the content-hashed
+  review loop closed: twelve `./meos review` rework passes + a thirteenth ACCEPT pass
+  (20261117T161935Z … 20261117T183338Z), 22 findings total — stale-checkout reuse (serve identity compares the content-hashed
   entry asset against local dist), signals returning into the suite (INT/TERM cleanup+exit,
   gates under `wait`, verified 143/130), five escalating process-identity kills (substring →
   bare-word → args-shape impersonation → newline-in-argv[0] spoofing a tr-based positional
@@ -293,7 +293,9 @@ re-diagnosed from scratch:
   record drift — every finding reworked and mechanically re-verified (integration proof: a
   real gate's launched browser lands in the registry mid-run; a foreign python-launched
   flagged chrome survives a full suite run untouched; TERM mid-gate leaves reused servers
-  alive and owned servers dead, 0 leftovers of any kind). Records: `docs/work/current.json`
+  alive and owned servers dead, 0 leftovers of any kind). The final passes independently
+  confirmed stdin-node / directory-script / `node -e` refusals and real `.bin/vite`
+  recognition — verdict ACCEPT (20261117T183338Z). Records: `docs/work/current.json`
   (work_id `blackglass-smoke-suite-ownership`). Next: M9.5 real-1× playtest watch (3–5
   first-time players — user's action); M8.3 cadence profiles; R5 canon call.
 
