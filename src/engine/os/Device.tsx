@@ -13,7 +13,7 @@ import {
   setCallPhase,
   visibleMessages,
 } from './runtime'
-import { isMuted, onMuteChange, sfx, vibrate } from './sound'
+import { isMuted, onMuteChange, setMuted, sfx, vibrate } from './sound'
 import { buildLauncherLayout, homeAppsFor, showPageDots } from './launcher'
 import { AppIcon, AppGlyph } from './ios/AppIcon'
 import './ios/tokens.css'
@@ -72,6 +72,7 @@ export function GlassOS({
   const [shadeOpen, setShadeOpen] = useState(false)
   const [unread, setUnread] = useState(0)
   const [brightness, setBrightness] = useState(100)
+  const [controlCenter, setControlCenter] = useState(false)
   const [pulse, setPulse] = useState(0)
   const [confirmExit, setConfirmExit] = useState(false)
 
@@ -486,6 +487,9 @@ export function GlassOS({
         returning={returning}
         brightness={brightness}
         onBrightness={setBrightness}
+        onOpenControlCenter={() => setControlCenter(true)}
+        controlCenter={controlCenter}
+        onCloseControlCenter={() => setControlCenter(false)}
         onUnlock={unlock}
         onLock={lockPhone}
         onExitRequest={() => setConfirmExit(true)}
@@ -550,7 +554,7 @@ export function GlassOS({
         onClearLog={() => setBannerLog([])}
       />
     ),
-    [caseDef, locked, returning, brightness, unlock, lockPhone, app, threadId, browserPage, galleryPhotoId, returnTo, goBack, os, typingIn, openApp, goHome, onExit, acceptCall, endCall, dismissMoment, bump, pushBanner, bannerLog, shadeOpen, unread, openShade],
+    [caseDef, locked, returning, brightness, unlock, lockPhone, app, threadId, browserPage, galleryPhotoId, returnTo, goBack, os, typingIn, openApp, goHome, onExit, acceptCall, endCall, dismissMoment, bump, pushBanner, bannerLog, shadeOpen, controlCenter, unread, openShade],
   )
 
   const ringing = os.call?.phase === 'incoming'
@@ -590,16 +594,21 @@ export function GlassOS({
                 type="button"
                 data-banner
                 onClick={() => openApp(b.ai ? 'assistant' : 'messages', b.ai ? undefined : { threadId: b.threadId })}
-                className="animate-banner pointer-events-auto block w-full rounded-2xl border border-[var(--os-hairline)] bg-[var(--os-panel)] px-4 py-3 text-left text-[var(--os-ink)] shadow-2xl backdrop-blur-md"
+                className="animate-banner pointer-events-auto flex w-full items-start gap-3 rounded-[1.75rem] border border-white/10 bg-[var(--os-panel)] px-3.5 py-3 text-left text-[var(--os-ink)] shadow-[0_18px_40px_rgba(0,0,0,0.55)] backdrop-blur-xl"
               >
-                <span className="flex items-center gap-2">
-                  <span className="text-2xs font-bold tracking-wide text-[var(--os-dim)] uppercase">
-                    {b.icon} {b.app}
-                  </span>
-                  <span className="ml-auto text-2xs text-[var(--os-faint)]">now</span>
+                <span className="os-notif-icon" aria-hidden="true">
+                  {b.icon}
                 </span>
-                <span className="mt-0.5 block text-[13px] font-bold text-[var(--os-ink)]">{b.title}</span>
-                <span className="line-clamp-2 block text-[13px] leading-snug text-[var(--os-dim)]">{b.text}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="flex items-baseline gap-2">
+                    <span className="truncate text-[13px] font-bold">{b.title}</span>
+                    <span className="ml-auto shrink-0 text-2xs text-[var(--os-faint)]">now</span>
+                  </span>
+                  <span className="mt-0.5 block text-2xs font-bold tracking-wide text-[var(--os-faint)] uppercase">
+                    {b.app}
+                  </span>
+                  <span className="line-clamp-2 block text-[12.5px] leading-snug text-[var(--os-dim)]">{b.text}</span>
+                </span>
               </button>
             ))}
           </div>
@@ -681,6 +690,9 @@ function DeviceFrame(props: {
   shadeOpen: boolean
   unread: number
   onOpenShade: () => void
+  onOpenControlCenter: () => void
+  controlCenter: boolean
+  onCloseControlCenter: () => void
   onCloseShade: () => void
   onClearLog: () => void
 }) {
@@ -696,6 +708,16 @@ function DeviceFrame(props: {
     const start = shadeStart.current
     shadeStart.current = null
     if (start != null && e.clientY - start > 28) props.onOpenShade()
+  }
+  const ccStart = useRef<number | null>(null)
+  const ccDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    ccStart.current = e.clientY
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+  const ccUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const start = ccStart.current
+    ccStart.current = null
+    if (start != null && e.clientY - start > 28) props.onOpenControlCenter()
   }
   const goHomeOnce = () => {
     const now = performance.now()
@@ -796,19 +818,94 @@ function DeviceFrame(props: {
                         else props.onOpenThread(b.threadId)
                         props.onCloseShade()
                       }}
-                      className="block w-full rounded-2xl border border-[var(--os-hairline)] bg-[var(--os-panel)] px-4 py-3 text-left"
+                      className="flex w-full items-start gap-3 rounded-[1.75rem] border border-white/8 bg-[var(--os-panel)] px-3.5 py-3 text-left shadow-lg backdrop-blur-md"
                     >
-                      <span className="flex items-center gap-2">
-                        <span className="text-2xs font-bold tracking-wide text-[var(--os-faint)] uppercase">
-                          {b.icon} {b.app}
-                        </span>
-                        <span className="ml-auto text-2xs text-[var(--os-faint)]">now</span>
+                      <span className="os-notif-icon" aria-hidden="true">
+                        {b.icon}
                       </span>
-                      <span className="mt-0.5 block text-[13px] font-bold text-[var(--os-ink)]">{b.title}</span>
-                      <span className="line-clamp-2 block text-[12px] leading-snug text-[var(--os-dim)]">{b.text}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline gap-2">
+                          <span className="truncate text-[13px] font-bold text-[var(--os-ink)]">{b.title}</span>
+                          <span className="ml-auto shrink-0 text-2xs text-[var(--os-faint)]">now</span>
+                        </span>
+                        <span className="mt-0.5 block text-2xs font-bold tracking-wide text-[var(--os-faint)] uppercase">
+                          {b.app}
+                        </span>
+                        <span className="line-clamp-2 block text-[12px] leading-snug text-[var(--os-dim)]">{b.text}</span>
+                      </span>
                     </button>
                   ))
                 )}
+              </div>
+            </div>
+          )}
+
+          {/* control center — the iOS right-edge pull; the real brightness,
+              mute and lock live here beside honest connection indicators.
+              Backdrop tap closes it (iOS grammar). z-46: over the shade and
+              moments, under calls and banners. */}
+          {props.controlCenter && (
+            <div className="absolute inset-0 z-[46]" onClick={props.onCloseControlCenter}>
+              <div className="animate-fadein absolute inset-0 bg-black/45 backdrop-blur-2xl" />
+              <div
+                role="dialog"
+                aria-label="Control Center"
+                onClick={(e) => e.stopPropagation()}
+                className="animate-fadein absolute inset-x-3 top-[calc(var(--ios-safe-top)+52px)] rounded-[2.4rem] border border-white/10 bg-[#0a0e16]/85 p-3 shadow-[0_30px_60px_rgba(0,0,0,0.6)] backdrop-blur-2xl"
+              >
+                <div className="flex gap-2.5">
+                  {/* connectivity — honest indicators: the phone genuinely has
+                      Wi-Fi and signal (pages load, calls ring); no airplane
+                      story exists, so these are statuses, not toggles */}
+                  <div
+                    className="os-cc-tile flex-[1.5] flex flex-col justify-center gap-2.5"
+                    aria-label="Connections: Wi-Fi on, cellular on, airplane mode off"
+                  >
+                    <span className="os-cc-ind">
+                      <svg viewBox="0 0 16 12" className="h-3.5 w-4" fill="currentColor" aria-hidden="true">
+                        <path d="M8 11 0.9 4.5A10.4 10.4 0 0 1 15.1 4.5Z" />
+                      </svg>
+                      <span className="text-[12px] font-semibold">Wi-Fi</span>
+                      <span className="os-cc-state">on</span>
+                    </span>
+                    <span className="os-cc-ind">
+                      <svg viewBox="0 0 18 12" className="h-3.5 w-4" fill="currentColor" aria-hidden="true">
+                        <rect x="0" y="8" width="3" height="4" rx="1" />
+                        <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
+                        <rect x="10" y="3" width="3" height="9" rx="1" />
+                        <rect x="15" y="0.5" width="3" height="11.5" rx="1" />
+                      </svg>
+                      <span className="text-[12px] font-semibold">Cellular</span>
+                      <span className="os-cc-state">on</span>
+                    </span>
+                    <span className="os-cc-ind">
+                      <svg viewBox="0 0 24 24" className="h-3.5 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                        <path d="M12 2v9m0 0 8 6m-8-6-8 6" opacity="0.35" />
+                      </svg>
+                      <span className="text-[12px] font-semibold">Airplane</span>
+                      <span className="os-cc-state os-cc-state-off">off</span>
+                    </span>
+                  </div>
+                  <CCVerticalSlider label="Brightness" value={props.brightness} min={20} max={100} onChange={props.onBrightness} />
+                </div>
+                <div className="mt-2.5 flex gap-2.5">
+                  <CCMuteTile />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      props.onCloseControlCenter()
+                      props.onLock()
+                    }}
+                    aria-label="Lock the phone"
+                    className="os-cc-tile flex-1 flex flex-col items-center justify-center gap-1.5"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                      <rect x="5" y="11" width="14" height="9" rx="2.5" />
+                      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                    </svg>
+                    <span className="text-[11px] font-semibold text-[var(--os-dim)]">Lock</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}
@@ -833,6 +930,20 @@ function DeviceFrame(props: {
                 onPointerUp={shadeUp}
                 onPointerCancel={() => {
                   shadeStart.current = null
+                }}
+              />
+              {/* the control center's right-edge pull — iOS grammar (right pull
+                  opens control center); the centre pull above still opens the
+                  shade. Sits under the status row's buttons (z-30 < z-32), so
+                  their taps win where they overlap. */}
+              <div
+                aria-hidden="true"
+                data-cc-pull
+                className="absolute right-0 top-0 z-30 h-[46px] w-[90px] touch-none"
+                onPointerDown={ccDown}
+                onPointerUp={ccUp}
+                onPointerCancel={() => {
+                  ccStart.current = null
                 }}
               />
               <StatusBar
@@ -967,6 +1078,91 @@ function DynamicIsland({ call, moment }: { call: OSState['call']; moment: string
         </svg>
       ) : null}
     </div>
+  )
+}
+
+/* the control center's vertical brightness slider — iOS grammar: drag the
+   rounded track, the fill grows from the bottom. A real control (drives the
+   same brightness the Settings slider and the screen dim share) with slider
+   semantics: focusable, aria values, arrow-key steps. */
+function CCVerticalSlider({
+  label,
+  value,
+  min,
+  max,
+  onChange,
+}: {
+  label: string
+  value: number
+  min: number
+  max: number
+  onChange: (v: number) => void
+}) {
+  const track = useRef<HTMLDivElement>(null)
+  const setFromClientY = (clientY: number) => {
+    const el = track.current
+    if (!el) return
+    const r = el.getBoundingClientRect()
+    if (r.height <= 0) return
+    const frac = Math.min(1, Math.max(0, 1 - (clientY - r.top) / r.height))
+    onChange(Math.round(min + frac * (max - min)))
+  }
+  return (
+    <div
+      ref={track}
+      role="slider"
+      tabIndex={0}
+      aria-label={label}
+      aria-valuemin={min}
+      aria-valuemax={max}
+      aria-valuenow={value}
+      className="os-cc-slider flex-[0.7] touch-none outline-none"
+      onPointerDown={(e) => {
+        e.currentTarget.setPointerCapture(e.pointerId)
+        setFromClientY(e.clientY)
+      }}
+      onPointerMove={(e) => {
+        if (e.buttons > 0) setFromClientY(e.clientY)
+      }}
+      onKeyDown={(e) => {
+        const step = Math.max(1, Math.round((max - min) / 20))
+        if (e.key === 'ArrowUp' || e.key === 'ArrowRight') onChange(Math.min(max, value + step))
+        else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') onChange(Math.max(min, value - step))
+        else return
+        e.preventDefault()
+      }}
+    >
+      <div className="os-cc-slider-fill" style={{ height: `${((value - min) / (max - min)) * 100}%` }} />
+      <svg viewBox="0 0 24 24" className="os-cc-slider-glyph" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.5" />
+        <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5 5l1.4 1.4M17.6 17.6 19 19M19 5l-1.4 1.4M6.4 17.6 5 19" />
+      </svg>
+    </div>
+  )
+}
+
+/* the control center's mute tile — the same real master mute as the status
+   bar toggle and the Settings switch (sound.ts notifies all three) */
+function CCMuteTile() {
+  const [muted, setM] = useState(isMuted())
+  useEffect(() => onMuteChange(setM), [])
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        setMuted(!muted)
+        vibrate(8)
+      }}
+      aria-pressed={muted}
+      aria-label={muted ? 'Unmute the phone' : 'Mute the phone'}
+      className={`os-cc-tile flex-1 flex flex-col items-center justify-center gap-1.5 ${muted ? 'os-cc-tile-active' : ''}`}
+    >
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4z" />
+        {muted && <path d="m16 9 5 6m0-6-5 6" />}
+      </svg>
+      <span className="text-[11px] font-semibold text-[var(--os-dim)]">{muted ? 'Muted' : 'Sound on'}</span>
+    </button>
   )
 }
 

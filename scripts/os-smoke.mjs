@@ -84,6 +84,33 @@ let islandRestWidth = 0
   }
 }
 
+// M8.3b: the control center — the iOS right-edge pull opens it, the
+// brightness slider is a real aria slider (arrow keys step it), the mute
+// tile is the same real master mute, and the backdrop closes it
+{
+  const ccPull = await page.locator('[data-cc-pull]').boundingBox()
+  if (!ccPull) throw new Error('ASSERT: the control-center pull strip is missing')
+  const px = ccPull.x + ccPull.width - 10
+  const py = ccPull.y + ccPull.height / 2
+  await page.mouse.move(px, py)
+  await page.mouse.down()
+  await page.mouse.move(px, py + 44, { steps: 4 })
+  await page.mouse.up()
+  await page.getByRole('dialog', { name: 'Control Center' }).waitFor({ state: 'visible', timeout: 5000 })
+  const ccSlider = page.getByRole('slider', { name: /Brightness/i })
+  const before = Number(await ccSlider.getAttribute('aria-valuenow'))
+  await ccSlider.focus()
+  await page.keyboard.press('ArrowDown')
+  const after = Number(await ccSlider.getAttribute('aria-valuenow'))
+  if (!(after < before)) {
+    throw new Error(`ASSERT: the CC brightness slider ignores arrow keys (${before} → ${after})`)
+  }
+  await page.getByRole('button', { name: /mute the phone/i }).click()
+  await page.getByRole('button', { name: /unmute the phone/i }).waitFor({ state: 'visible', timeout: 5000 })
+  await page.mouse.click(30, 700)
+  await page.getByRole('dialog', { name: 'Control Center' }).waitFor({ state: 'hidden', timeout: 5000 })
+}
+
 // messages → thread
 await tap(/Messages/i)
 await settle(400)

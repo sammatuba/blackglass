@@ -117,6 +117,85 @@
   }
 }
 
+/* ---- iOS notification grammar (M8.3b) ----
+   Banners and shade rows share one card shape: squircle app glyph left,
+   title · time, small app label, text. Semantics (roles, labels, text)
+   are unchanged — this is chrome only. */
+.os-notif-icon {
+  display: grid;
+  place-items: center;
+  width: 9.4cqw;
+  height: 9.4cqw;
+  flex-shrink: 0;
+  border-radius: 2.6cqw;
+  background: var(--os-chip);
+  font-size: 4.3cqw;
+  line-height: 1;
+}
+
+/* ---- control center (M8.3b) ----
+   Opened by the iOS right-edge pull; backdrop tap closes. Tiles are
+   frosted rounded squares; the connectivity column is honest INDICATORS
+   (on/on/off), the brightness slider is a real vertical aria slider. */
+.os-cc-tile {
+  min-height: 30cqw;
+  border-radius: 5.5cqw;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 3cqw;
+  color: var(--os-ink);
+  text-align: center;
+}
+.os-cc-tile-active {
+  background: rgba(255, 69, 58, 0.28);
+}
+.os-cc-ind {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  color: var(--os-ink);
+}
+.os-cc-state {
+  margin-left: auto;
+  font-size: 2.8cqw;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ios-green);
+}
+.os-cc-state-off {
+  color: var(--os-faint);
+}
+.os-cc-slider {
+  position: relative;
+  min-height: 30cqw;
+  border-radius: 5.5cqw;
+  background: rgba(255, 255, 255, 0.09);
+  overflow: hidden;
+  cursor: ns-resize;
+  color: var(--os-ink);
+}
+.os-cc-slider-fill {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.92);
+  transition: height 0.12s linear;
+}
+.os-cc-slider-glyph {
+  position: absolute;
+  left: 50%;
+  bottom: 2.6cqw;
+  width: 5.2cqw;
+  height: 5.2cqw;
+  transform: translateX(-50%);
+  color: #1a1d26;
+  pointer-events: none;
+}
+.os-cc-slider:focus-visible {
+  outline: 2px solid var(--ios-blue);
+  outline-offset: 2px;
+}
+
 /* ---- status bar in iOS grammar: time · island · glyphs ----
    Ink follows the phone theme (--os-ink), the clock wears the
    system font. The diegetic controls (mute / power / bell) keep
