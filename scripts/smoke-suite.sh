@@ -16,11 +16,14 @@
 # Why the suite owns the server (2026-11-16): sessions kept leaving preview
 # servers behind (the ps/other/blackglass stale-server incident) and a hand-run
 # `npm run preview` in "terminal 1" outliving its session is exactly that leak.
-# Local runs now manage the full lifecycle: reuse a healthy server, reap a
-# stale vite one, refuse to touch anything else, and kill what they spawn on
-# exit — so "prevent stale servers" is enforced, not remembered. Timed-out
-# gates are killed hard (-k) and orphaned audit browsers (ppid=1, our unique
+# Local runs now manage the full lifecycle: reuse only a server provably
+# serving THIS build (asset-hash identity, not just the title — review
+# 2026-11-17 #1), reap a stale vite one (word-boundary identity — #3), refuse
+# to touch anything else, and kill what they spawn on exit. Timed-out gates
+# are killed hard (-k) and orphaned audit browsers (ppid=1, our unique
 # --disable-async-dns launch flag) are swept after every gate and at exit.
+# INT/TERM run cleanup and EXIT nonzero (review #2); gates run under `wait`
+# so the interruption is prompt, not deferred to the gate's own timeout.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -39,13 +42,32 @@ BASE_URL="${SHOT_BASE:-http://localhost:4173}"
 LOCAL_RUN=0
 [ -z "${SHOT_BASE:-}" ] && LOCAL_RUN=1
 PREVIEW_PID=""
+GATE_PID=""
 
 # Only the local (no SHOT_BASE) run manages the preview server. Live hosts
 # target their own origin; hub-smoke takes an ORIGIN, the others the app base.
+
+# Serve-identity check: the page must reference the SAME content-hashed entry
+# asset as the local dist/ build. A BLACKGLASS title alone accepted a stale
+# checkout's server (the original ps/other/blackglass incident was exactly
+# that: a different checkout of the same project, review 2026-11-17 #1).
 serves_this_tree() {
-  local served_title
-  served_title=$(curl -s --max-time 5 "$BASE_URL/blackglass/" | grep -o '<title>[^<]*</title>' || true)
-  echo "$served_title" | grep -q BLACKGLASS
+  local served expected
+  served=$(curl -s --max-time 5 "$BASE_URL/blackglass/" | grep -o 'assets/index-[^"]*\.js' | head -1)
+  expected=$(grep -o 'assets/index-[^"]*\.js' dist/index.html 2>/dev/null | head -1)
+  [ -n "$served" ] && [ -n "$expected" ] && [ "$served" = "$expected" ]
+}
+
+# vite identity: node executable AND a vite SCRIPT PATH (bin/vite.js or
+# .bin/vite) — both must hold. A bare "vite" word anywhere else (`--label
+# vite`, `python3 .../invites/server.py`) must never qualify (reviews
+# 2026-11-17 #3 and follow-up #5: substring and word-boundary matches both
+# killed non-vite servers in fixtures).
+is_vite_server() {
+  local args
+  args=$(ps -p "$1" -o args= 2>/dev/null) || return 1
+  echo "$args" | grep -Eq '(^| )node ' || return 1
+  echo "$args" | grep -Eq '[ /](bin/vite|vite)\.js( |$)|[ /]\.bin/vite( |$)'
 }
 
 # Orphaned audit browsers: our launches are the only ones passing
@@ -63,35 +85,53 @@ reap_orphan_browsers() {
 }
 
 cleanup() {
-  trap - EXIT INT TERM
+  # stop the in-flight gate (timeout forwards nothing when killed from
+  # outside — take its node child too; chromium dies via pipe EOF, the
+  # sweep catches stragglers), then the owned preview if we have one
+  if [ -n "$GATE_PID" ]; then
+    kill "$GATE_PID" 2>/dev/null
+    pkill -P "$GATE_PID" 2>/dev/null
+    GATE_PID=""
+  fi
   reap_orphan_browsers
   if [ -n "$PREVIEW_PID" ]; then
     kill "$PREVIEW_PID" 2>/dev/null
     # belt and braces: npm may not forward TERM to the vite child
     local listener
     for listener in $(ss -tlnp 2>/dev/null | grep -E ':(4173)\b' | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do
-      ps -p "$listener" -o args= 2>/dev/null | grep -q vite && kill "$listener" 2>/dev/null
+      is_vite_server "$listener" && kill "$listener" 2>/dev/null
     done
     echo "── preview server (pid $PREVIEW_PID) stopped"
+    PREVIEW_PID=""
   fi
 }
-trap cleanup EXIT INT TERM
+
+# INT/TERM must terminate the suite, not return into it (review 2026-11-17
+# #2: a TERM during a gate continued into the next gate and finished 0).
+on_signal() {
+  trap - EXIT INT TERM
+  cleanup
+  echo "✗ suite interrupted by $1"
+  exit "$2"
+}
+trap 'on_signal TERM 143' TERM
+trap 'on_signal INT 130' INT
+trap cleanup EXIT
 
 if [ "$LOCAL_RUN" = 1 ]; then
   if serves_this_tree; then
-    echo "── :4173 already serves this tree — reusing it (not ours to kill)"
+    echo "── :4173 serves this build — reusing it (not ours to kill)"
   else
     # Reap a stale vite server (the historical leak); refuse anything else.
     for listener in $(ss -tlnp 2>/dev/null | grep -E ':(4173)\b' | grep -o 'pid=[0-9]*' | cut -d= -f2 | sort -u); do
-      args=$(ps -p "$listener" -o args= 2>/dev/null || true)
-      if echo "$args" | grep -q vite; then
-        echo "── reaping stale vite server on :4173 (pid $listener: ${args:0:80})"
+      if is_vite_server "$listener"; then
+        echo "── reaping stale vite server on :4173 (pid $listener: $(ps -p "$listener" -o args= 2>/dev/null | cut -c1-80))"
         kill "$listener" 2>/dev/null
         sleep 1
         kill -9 "$listener" 2>/dev/null
-      elif [ -n "$args" ]; then
+      else
         echo "✗ :4173 is held by pid $listener — not vite, refusing to kill it:"
-        echo "    $args"
+        echo "    $(ps -p "$listener" -o args= 2>/dev/null)"
         echo "  Stop it yourself or set SHOT_BASE."
         exit 1
       fi
@@ -109,7 +149,7 @@ if [ "$LOCAL_RUN" = 1 ]; then
       sleep 0.5
     done
     if [ "$ok" != 1 ]; then
-      echo "✗ spawned preview (pid $PREVIEW_PID) never served this tree; log:"
+      echo "✗ spawned preview (pid $PREVIEW_PID) never served this build; log:"
       tail -5 /tmp/blackglass-preview.log
       exit 1
     fi
@@ -138,28 +178,35 @@ for gate in "${GATES[@]}"; do
     continue
   fi
   echo "── ${gate} (${TIMEOUT}s bound)"
-  # -k 10: a gate that ignores TERM gets KILLed 10s later instead of
-  # outliving the suite (playwright's pipe transport takes its browser down
-  # when node dies; the KILL guard covers node itself wedging).
-  if timeout -k 10 "$TIMEOUT" env SMOKE_CHANNEL="$CHANNEL" node "$script"; then
+  # backgrounded + wait: INT/TERM interrupt the WAIT and run the handler
+  # immediately (review 2026-11-17 #2), instead of being deferred until the
+  # foreground command returns. -k 10: a gate that ignores TERM gets KILLed
+  # 10s later instead of outliving the suite.
+  timeout -k 10 "$TIMEOUT" env SMOKE_CHANNEL="$CHANNEL" node "$script" &
+  GATE_PID=$!
+  if wait "$GATE_PID"; then
     RESULT[$gate]="exit 0"
   else
     rc=$?
     RESULT[$gate]=$( [ "$rc" = 124 ] && echo "HUNG (timeout ${TIMEOUT}s)" || echo "exit $rc" )
     failed=$((failed+1))
   fi
+  GATE_PID=""
   reap_orphan_browsers
 done
 
 if [ "$WITH_CADENCE" = 1 ]; then
   echo "── cadence (real 1×, ${TIMEOUT}s bound)"
-  if timeout -k 10 "$TIMEOUT" env SMOKE_CHANNEL="$CHANNEL" node scripts/cadence-smoke.mjs; then
+  timeout -k 10 "$TIMEOUT" env SMOKE_CHANNEL="$CHANNEL" node scripts/cadence-smoke.mjs &
+  GATE_PID=$!
+  if wait "$GATE_PID"; then
     RESULT[cadence]="exit 0"
   else
     rc=$?
     RESULT[cadence]=$( [ "$rc" = 124 ] && echo "HUNG (timeout ${TIMEOUT}s)" || echo "exit $rc" )
     failed=$((failed+1))
   fi
+  GATE_PID=""
   reap_orphan_browsers
 fi
 

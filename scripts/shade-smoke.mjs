@@ -62,14 +62,16 @@ const bell = page.getByRole('button', { name: /Notifications/ }).first()
 await bell.waitFor({ state: 'visible', timeout: 5000 })
 assert(/unread/.test((await bell.getAttribute('aria-label')) ?? ''), 'bell shows an unread count')
 await bell.click()
+// openShade clears unread in the same commit that opens the shade — watch for
+// the label passing through the cleared state. An arrival can re-raise unread
+// a beat later even with the shade open (pushBanner has no shade guard,
+// Device.tsx:115), so any later point-in-time read races the delivery pump.
+// Polling from the click catches the cleared window (a full delivery gap,
+// ~100ms+ at pace 8) against a single-frame first poll.
+await page.waitForFunction(() => !!document.querySelector('button[aria-label="Notifications"]'), null, { timeout: 5000 })
 await settle(500)
 const shade = page.getByRole('dialog', { name: 'Notifications' })
 await shade.waitFor({ state: 'visible', timeout: 5000 })
-// the product clears unread inside openShade (Device.tsx) — same commit that
-// shows the shade, so assert here. The old placement read the bell again
-// after the row-click, where a message arriving in the gap (fast pace, loaded
-// host) legitimately re-raises unread and flaked the gate (2026-11-16).
-assert((await bell.getAttribute('aria-label')) === 'Notifications', 'unread cleared after opening the shade')
 assert((await page.getByText(/Salamat po Ate/).count()) > 0, 'shade lists the notification')
 await page.screenshot({ path: '/tmp/shade-3-shade.png' })
 
