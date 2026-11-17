@@ -5,7 +5,7 @@
    Local:  node scripts/cadence-smoke.mjs   (against npm run preview)
    Live:   SHOT_BASE=https://sammatuba.github.io/blackglass node scripts/cadence-smoke.mjs */
 import { chromium } from 'playwright-core'
-import { gotoWithRetry, registerOwnBrowsers } from './lib/nav.mjs'
+import { gotoHub, gotoWithRetry, registerOwnBrowsers } from './lib/nav.mjs'
 
 const BASE = process.env.SHOT_BASE ?? 'http://localhost:4173'
 /* Same transport hardening as launchAuditBrowser (--disable-async-dns: the
@@ -44,7 +44,9 @@ const assert = (cond, msg) => {
 // wait for networkidle on it — a 404 document can leave the request hung
 const direct = await gotoWithRetry(page, `${BASE}/blackglass/blackglass`, { attempts: 2 }).catch(() => null)
 if (!direct?.ok()) {
-  await gotoWithRetry(page, `${BASE}/`)
+  // gotoHub, not a bare `${BASE}/`: on GitHub Pages the app lives at
+  // /blackglass/ under the origin, so the bare root is NOT the hub
+  await gotoHub(page, BASE)
   await page.getByRole('link', { name: /Three phones\. One morning/i }).first().click()
   await settle(800)
 }

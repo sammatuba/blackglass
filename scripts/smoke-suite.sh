@@ -3,9 +3,15 @@
 # shade, anthology, hub, exam, radar, finale) + the nav-perf perf gate.
 #
 #   Local (default):  SMOKE_CHANNEL=chromium bash scripts/smoke-suite.sh
-#   Live host:        SHOT_BASE=https://... bash scripts/smoke-suite.sh
+#   Live host:        SHOT_BASE=https://sammatuba.github.io bash scripts/smoke-suite.sh
+#                     (the ORIGIN — every gate appends its own app paths;
+#                      hub-smoke's header documents the same semantics)
 #   Real-1× cadence:  bash scripts/smoke-suite.sh --with-cadence
 #   Subset / order:   bash scripts/smoke-suite.sh hub os ...
+#
+#   nav-perf is a LOCAL gate: its budgets measure this machine rendering this
+#   bundle, so on a live run (SHOT_BASE set) it is skipped with a note —
+#   against a remote origin it would measure the CDN, not the app.
 #
 # Why a runner (2026-11-14): the recovered-host re-run in HANDOFF §7b #4 kept
 # being a hand-typed loop; this pins the gate list, gives every smoke a hard
@@ -34,6 +40,10 @@ REPO_ROOT=$(pwd -P)
 
 GATES_DEFAULT="os resume shade anthology hub exam radar finale nav-perf"
 CHANNEL="${SMOKE_CHANNEL:-chromium}"
+# live runs measure the deployed app, not this machine — drop the local-perf gate
+if [ -n "${SHOT_BASE:-}" ]; then
+  GATES_DEFAULT="${GATES_DEFAULT% nav-perf}"
+fi
 TIMEOUT="${SMOKE_TIMEOUT:-300}"
 WITH_CADENCE=0
 if [ "${1:-}" = "--with-cadence" ]; then

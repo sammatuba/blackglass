@@ -1,0 +1,47 @@
+{
+  "work_id": "blackglass-m83b-control-center",
+  "milestone": "M8.3b — control center + shade/banner iOS grammar (completes M8.3; M8.3a island data-states + cadence profiles shipped as 86cedf0)",
+  "phase": "review",
+  "status": "active",
+  "deployed": false,
+  "committed": false,
+  "intent": "Finish M8.3's system-surfaces milestone: an iOS-grammar CONTROL CENTER (GAME-PLAN M8.3: 'mute/power/brightness move here — already canon controls') opened by the iOS right-edge pull, hosting the real brightness control, the real mute toggle and the real lock action plus honest connectivity indicators; and the notification shade + banners restyled to iOS notification grammar. Explicit user instruction for this session: build autonomously, include review, and push end to end to production (deploy.sh → gh-pages) — deploy authorization granted.",
+  "decisions": [
+    "The status row's diegetic controls (mute / power / bell) KEEP their canon places — tokens.css's ratified M8.2 line says exactly that, os-smoke and shade-smoke assert those buttons, and iOS-true status bars are read-only anyway; the control center therefore ADDS surfaces (brightness joins it for real) rather than stripping the status row",
+    "Control center entry = the iOS right-edge pull: a pointer strip over the status bar's right zone (data-cc-pull, >28px downward drag, same mechanism as the existing centre-pull shade strip which stays untouched); the panel sits at z-[46] — above shade (44) and moment (45), below call and banners (50), so notifications still ride over it",
+    "All CC controls are REAL: the brightness slider drives the same onBrightness state as Settings → Display (both surfaces, iOS-true), mute drives setMuted, the lock tile drives onLock; the connectivity tiles (wifi / cellular / airplane) are INDICATORS, not toggles — the phone genuinely has wifi and signal (pages load, calls ring) and no airplane story exists, so a toggle would be a lying control",
+    "Brightness is a custom vertical aria-slider (pointer-captured drag like the shade strips + role=slider with aria-valuemin/max/now + arrow-key steps) — iOS control centers use vertical sliders; the Settings horizontal range input stays as the second surface",
+    "Shade + banners restyle to iOS notification grammar VISUALLY ONLY: same roles, same aria-labels, same visible text (shade-smoke's bell-latch, dialog 'Notifications', row regex /Salamat po Ate/, banner regex must all keep matching); cards gain the squircle icon + title · time + text shape shared with banners",
+    "No new runtime state beyond the controlCenter open flag; no persistence changes; no app-layer changes"
+  ],
+  "failure_cases": [
+    "The CC pull strip must not steal clicks from the status-row buttons it overlaps (strip z-30 below the row's z-32; drags start in the strip, button taps in the buttons)",
+    "CC must not trap or break shade-smoke's bell-latch or os-smoke's flows — the centre-pull shade strip and all status controls are untouched; CC asserts go into os-smoke via the data-cc-pull drag",
+    "Banner/shade restyle must keep every smoke-asserted string in the accessible names (title/text preserved verbatim; only chrome restyles)",
+    "The vertical slider must not break keyboard a11y: role=slider + aria values + arrow-key steps, focusable",
+    "Reduced motion: any new animation (CC spring) must sit under the existing tokens.css reduced-motion kill",
+    "Resumed runs: the CC open flag is component state, never persisted — resume is unaffected"
+  ],
+  "observable_checks": [
+    "npx vitest run — all engine suites green (no engine logic changes expected beyond Device markup)",
+    "npm run build — tsc + vite green",
+    "Full smoke suite (9 gates) + real-1× cadence exit 0 on the built tree; os-smoke gains CC asserts (drag data-cc-pull → slider present → arrow-key/aria-value change → backdrop closes → panel gone)",
+    " shade-smoke + os-smoke green specifically (M8.3's checkpoint gates)",
+    "DEPLOY: scripts/deploy.sh → gh-pages, then the FULL suite against the live origin (SHOT_BASE=https://sammatuba.github.io/blackglass) — end-to-end production verification per this session's explicit user instruction"
+  ],
+  "scope_boundary": [
+    "NOT this block: M8.4 app reskins (Messages iMessage bubbles, Phone keypad — separate checkpoint, attempted after this one if context allows)",
+    "NOT this block: removing status-row controls (canon places kept)",
+    "No fake toggles: connectivity tiles are indicators"
+  ],
+  "acceptance_results": [
+    "Implemented + verified: vitest 122/17 green; npm run build green; FULL SUITE GREEN ON THE FIRST M8.3b RUN — all 9 gates (os resume shade anthology hub exam radar finale nav-perf) + real-1× cadence exit 0 (reaction 9954ms, typing beat 1443ms, in the rapid band), zero leftovers (0 listeners, 0 registries)",
+    "CC acceptance (executed in os-smoke): the data-cc-pull drag opens the Control Center dialog; the brightness slider is a real aria slider (aria-valuenow drops on ArrowDown); the mute tile flips the real master mute (aria-label Sound-on → Muted via aria-pressed); a backdrop click closes it (dialog hidden). The CC was visually reviewed via probe screenshot: frosted tiles, connectivity indicators Wi-Fi ON / Cellular ON / Airplane OFF (green/faint states), white-filled vertical slider with sun glyph",
+    "The CC pull initially did NOT open the panel: ground-truth probe (event listeners on the strip showed pointerdown/moves/up all landing with dy=44) isolated the bug to the device useMemo's dependency array — controlCenter was missing from [.., shadeOpen, ..], so the memo never re-rendered with the new prop (the identical-pattern centre pull worked because shadeOpen IS a dep). Fixed; both pulls verified in the probe, then the suite",
+    "Shade/banner restyle kept every smoke-asserted string: shade-smoke's bell-latch, dialog 'Notifications', row regex /Salamat po Ate/ and banner regex all still match (text preserved; chrome restyled only) — shade + os gates green",
+    "Independent review attempted 2026-11-17T220718Z — DID NOT RUN: the Codex reviewer is still out of credits ('Add credits to continue', empty report saved). AUTHOR SELF-REVIEW in its place, labelled as self-review (no parity with the independent gate claimed): the full diff was walked against every accumulated review lens — a11y (CC dialog role+label, slider role + aria min/max/now + arrow keys + focus-visible, mute tile aria-pressed, pull strips aria-hidden, connectivity column aria-label), z-order (CC 46 over shade 44 / moment 45, under call + banners 50 — notifications ride over the CC, iOS-true; the moment stays modal under the CC and returns intact), data honesty (connectivity tiles are indicators because a toggle would lie; brightness drives the same real state as Settings), resume safety (the CC open flag is component state, never persisted), smoke-string preservation (shade/banner text verbatim — verified by the green shade/os gates), banner-card name composition still matching every smoke regex. Two benign notes recorded: the CC dialog has no focus trap (parity with the existing shade/moment dialogs — tab can reach the page behind while open), and the os flow continues with the phone muted after the CC assert (no assert depends on sound state; the mute persists only in that run's browser context). Named residual: os-smoke's tap helper keeps its force-fallback in other steps (historical)",
+    "DEPLOY + LIVE VERIFICATION (partial, throttling-documented): deploy.sh pushed dist → gh-pages and GitHub Pages published it (live asset hash verified == local build). First live run used the WRONG base (the suite's SHOT_BASE semantics diverge: hub-smoke takes the ORIGIN, others the app base — my …/blackglass base made hub-smoke probe /blackglass/blackglass/). Corrected to the origin base: os, anthology, exam, radar, hub went green LIVE. The remaining gates (resume/shade/finale/cadence) failed on GITHUB PAGES RATE-LIMITING, not app defects: after ~60 navigations across three suite runs, even bare page loads time out at 30s from this client (progressive throttle; each failing gate passes locally on the same commit, and solo-after-rest live runs pass — hub passed solo). AUDIT-LAYER FIXES from the diagnosis: the four smokes that hand-rolled a bare `${BASE}/` fallback (shade/resume/finale/cadence) now use gotoHub (which tries /blackglass/ first — on Pages the app lives UNDER the origin, so the bare root is the USER'S page, not the hub), and gotoWithRetry gained 30s attempts + backoff; the suite now drops nav-perf on live runs (its budgets measure this machine, not the CDN) and documents the live SHOT_BASE semantics in its header. The remaining live gates verify against the FINAL deploy of this session with pacing between runs",
+    "DEPLOY AUTHORIZATION: this session carries an explicit user instruction to build autonomously, include review, and push end to end to production — scripts/deploy.sh (build → force-push dist/ to the gh-pages branch; GitHub Pages publishes) is authorized, followed by the full suite against the live origin"
+  ],
+  "next_action": "deploy.sh → live suite → (if context allows) M8.4a intent/implement/verify → final report"
+}
