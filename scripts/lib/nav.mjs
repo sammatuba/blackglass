@@ -1,4 +1,35 @@
 import { chromium } from 'playwright-core'
+import { appendFileSync, readdirSync, readFileSync, readlinkSync } from 'node:fs'
+
+/* suite ownership (scripts/smoke-suite.sh): register the pids of browsers
+   THIS process launched, so the runner can reap exactly its own orphans —
+   no cmdline or parent heuristics anywhere (reviews 2026-11-17 #9/#11/#13).
+   playwright 1.62.1 has no runtime browser.process() despite its types (the
+   old registration always threw and was swallowed), so our browser main is
+   identified by parentage: the chromium-family children of THIS gate
+   process. Best-effort — outside the suite (no registry env) it does
+   nothing; a failure is warned, never fatal. */
+export function registerOwnBrowsers(registry) {
+  if (!registry) return
+  try {
+    const pids = []
+    for (const entry of readdirSync('/proc')) {
+      if (!/^\d+$/.test(entry)) continue
+      try {
+        const stat = readFileSync(`/proc/${entry}/stat`, 'utf8')
+        const ppid = Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[1])
+        if (ppid !== process.pid) continue
+        const exe = readlinkSync(`/proc/${entry}/exe`)
+        if (/chrom|headless/.test(exe.split('/').pop())) pids.push(entry)
+      } catch {
+        /* raced process vanished — skip */
+      }
+    }
+    if (pids.length) appendFileSync(registry, pids.map((p) => `${p}\n`).join(''))
+  } catch (e) {
+    console.warn('browser ownership registry unavailable:', e?.message ?? e)
+  }
+}
 
 /* GitHub Pages intermittently stalls a document response (the navigation
    request never completes even though the HTML is served). Audit drivers
@@ -51,18 +82,7 @@ export async function launchAuditBrowser(opts = {}) {
      only the Windows-side `wsl --shutdown` recovers it. Kept for hosts
      where WSLg is merely degraded. */
   const browser = await chromium.launch({ headless: process.env.SMOKE_HEADED !== '1', args, ...opts })
-  /* suite ownership: register the launched browser pid so scripts/smoke-suite.sh
-     can reap exactly ITS orphans — no cmdline or parent heuristics anywhere
-     (reviews 2026-11-17 #9/#11). Best-effort: outside the suite (no env) this
-     does nothing, and a registry failure must never fail a gate. */
-  if (process.env.SMOKE_SUITE_REGISTRY) {
-    try {
-      const { appendFileSync } = await import('node:fs')
-      appendFileSync(process.env.SMOKE_SUITE_REGISTRY, `${browser.process().pid}\n`)
-    } catch {
-      /* registry is best-effort */
-    }
-  }
+  registerOwnBrowsers(process.env.SMOKE_SUITE_REGISTRY)
   if (process.env.SMOKE_ANIMATION !== '1') {
     const newPage = browser.newPage.bind(browser)
     browser.newPage = (pageOpts = {}) =>

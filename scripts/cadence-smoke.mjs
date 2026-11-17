@@ -5,7 +5,7 @@
    Local:  node scripts/cadence-smoke.mjs   (against npm run preview)
    Live:   SHOT_BASE=https://sammatuba.github.io/blackglass node scripts/cadence-smoke.mjs */
 import { chromium } from 'playwright-core'
-import { gotoWithRetry } from './lib/nav.mjs'
+import { gotoWithRetry, registerOwnBrowsers } from './lib/nav.mjs'
 
 const BASE = process.env.SHOT_BASE ?? 'http://localhost:4173'
 /* Same transport hardening as launchAuditBrowser (--disable-async-dns: the
@@ -17,15 +17,7 @@ const BASE = process.env.SHOT_BASE ?? 'http://localhost:4173'
 const browser = await chromium.launch({
   args: ['--disable-async-dns', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage'],
 })
-// suite ownership registration — same contract as launchAuditBrowser (nav.mjs)
-if (process.env.SMOKE_SUITE_REGISTRY) {
-  try {
-    const { appendFileSync } = await import('node:fs')
-    appendFileSync(process.env.SMOKE_SUITE_REGISTRY, `${browser.process().pid}\n`)
-  } catch {
-    /* registry is best-effort */
-  }
-}
+registerOwnBrowsers(process.env.SMOKE_SUITE_REGISTRY)
 const errors = []
 const page = await browser.newPage({ viewport: { width: 420, height: 920 } })
 // this audit must feel the real thing: undo any smoke fast-pace override

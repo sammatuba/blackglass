@@ -257,8 +257,10 @@ re-diagnosed from scratch:
   OWNS the server lifecycle: reuse a healthy :4173, reap a stale vite listener, refuse to kill
   anything it cannot positively identify (verified against a planted python http.server), spawn
   and trap-kill its own preview — every run ends with 0 listeners and 0 orphan browsers, closing
-  the stale-server class mechanically. Per-gate `timeout -k` + an orphan-browser sweep
-  (`--disable-async-dns` is our unique launch fingerprint; only ppid=1 orphans are reaped).
+  the stale-server class mechanically. Per-gate `timeout -k` + exact-ownership browser
+  reaping: gates register their launched browser pids in a per-run registry
+  (`SMOKE_SUITE_REGISTRY`, written by `scripts/lib/nav.mjs`/cadence post-launch by
+  chromium-family parentage), and only registered pids are reaped.
   Fixed two pre-existing runner accounting bugs: `GATES=("${@:-}")` made the no-args default
   gate list never run (one empty element), and the empty key's bad array subscript aborted the
   RESULT write so a failed run could print "✓ all gates exit 0" — `GATES=("$@")` + a gate-name
@@ -272,21 +274,24 @@ re-diagnosed from scratch:
   passing through the cleared state; `pushBanner` re-raises unread on arrivals even with the
   shade open (`Device.tsx:115`), so a point-in-time read always races the delivery pump (the
   record's earlier "deterministic boundary" framing was corrected in review). Independent
-  review loop closed: six `./meos review` passes (20261117T161935Z … 20261117T171711Z), twelve
-  findings total — stale-checkout reuse (serve identity compares the content-hashed entry
-  asset against local dist), signals returning into the suite (INT/TERM cleanup+exit, gates
-  under `wait`, verified 143/130), four escalating process-identity kills (substring →
+  review loop closed: seven `./meos review` passes (20261117T161935Z … 20261117T173501Z),
+  fourteen findings total — stale-checkout reuse (serve identity compares the content-hashed
+  entry asset against local dist), signals returning into the suite (INT/TERM cleanup+exit,
+  gates under `wait`, verified 143/130), four escalating process-identity kills (substring →
   bare-word → args-shape impersonation → newline-in-argv[0] spoofing a tr-based positional
   read; final check is ground truth: /proc/PID/exe must be node AND argv[1] parsed
   NUL-delimited with mapfile must be a vite entry script), two orphan-sweep overkills
   (flag-bearing orphaned `node -e` killed on cmdline match; then a python-launched chrome
   killed on exe+parent heuristics — replaced by exact ownership: a per-run registry of
   gate-launched browser pids via SMOKE_SUITE_REGISTRY, only registered pids reaped, children
-  taken down with the main; verified live: a foreign python-launched flagged chrome survives
-  a full suite run untouched, a registered orphan is reaped with zero tree leftovers), the
-  shade race, and record drift — every finding reworked and mechanically re-verified (TERM
-  mid-gate leaves reused servers alive and owned servers dead, 0 leftovers of any kind).
-  Records: `docs/work/current.json`
+  taken down with the main), a broken registration (playwright 1.62.1 has no runtime
+  browser.process() despite its types — the first registration always threw and was
+  swallowed, so real gates registered nothing; rewritten to chromium-family parentage with
+  failures warned), the shade race, and record drift — every finding reworked and
+  mechanically re-verified (integration proof: a real gate's launched browser lands in the
+  registry mid-run; a foreign python-launched flagged chrome survives a full suite run
+  untouched; TERM mid-gate leaves reused servers alive and owned servers dead, 0 leftovers
+  of any kind). Records: `docs/work/current.json`
   (work_id `blackglass-smoke-suite-ownership`). Next: M9.5 real-1× playtest watch (3–5
   first-time players — user's action); M8.3 cadence profiles; R5 canon call.
 
