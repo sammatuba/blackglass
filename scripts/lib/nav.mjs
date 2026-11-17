@@ -51,6 +51,18 @@ export async function launchAuditBrowser(opts = {}) {
      only the Windows-side `wsl --shutdown` recovers it. Kept for hosts
      where WSLg is merely degraded. */
   const browser = await chromium.launch({ headless: process.env.SMOKE_HEADED !== '1', args, ...opts })
+  /* suite ownership: register the launched browser pid so scripts/smoke-suite.sh
+     can reap exactly ITS orphans — no cmdline or parent heuristics anywhere
+     (reviews 2026-11-17 #9/#11). Best-effort: outside the suite (no env) this
+     does nothing, and a registry failure must never fail a gate. */
+  if (process.env.SMOKE_SUITE_REGISTRY) {
+    try {
+      const { appendFileSync } = await import('node:fs')
+      appendFileSync(process.env.SMOKE_SUITE_REGISTRY, `${browser.process().pid}\n`)
+    } catch {
+      /* registry is best-effort */
+    }
+  }
   if (process.env.SMOKE_ANIMATION !== '1') {
     const newPage = browser.newPage.bind(browser)
     browser.newPage = (pageOpts = {}) =>

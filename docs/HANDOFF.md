@@ -242,7 +242,9 @@ re-diagnosed from scratch:
    three stale smoke steps, red silently since 2026-10-27 because the
    browser gates were wedged — repaired in the same pass (§8 2026-11-18).
    Also new: the suite now OWNS the preview server (spawn/reap/refuse/
-   trap-kill) and sweeps orphaned audit browsers — the stale-server class
+   trap-kill) and reaps exactly its own orphaned browsers via a per-run
+   ownership registry (gates register launched pids; only registered pids are
+   killed) — the stale-server class
    that motivated the original port guard is mechanically closed.
 
 ## 8. Session log (recent, newest first)
@@ -270,20 +272,21 @@ re-diagnosed from scratch:
   passing through the cleared state; `pushBanner` re-raises unread on arrivals even with the
   shade open (`Device.tsx:115`), so a point-in-time read always races the delivery pump (the
   record's earlier "deterministic boundary" framing was corrected in review). Independent
-  review loop closed: five `./meos review` passes (20261117T161935Z … 20261117T170322Z), ten
+  review loop closed: six `./meos review` passes (20261117T161935Z … 20261117T171711Z), twelve
   findings total — stale-checkout reuse (serve identity compares the content-hashed entry
   asset against local dist), signals returning into the suite (INT/TERM cleanup+exit, gates
   under `wait`, verified 143/130), four escalating process-identity kills (substring →
   bare-word → args-shape impersonation → newline-in-argv[0] spoofing a tr-based positional
   read; final check is ground truth: /proc/PID/exe must be node AND argv[1] parsed
-  NUL-delimited with mapfile must be a vite entry script), the orphan sweep killing an
-  orphaned flag-bearing `node -e` on cmdline match (sweep now requires a chromium-family exe
-  AND a live non-node parent — on this host orphans reparent to a live subreaper, so the old
-  ppid=1-only condition could never fire here), the shade race, and record drift — every
-  finding reworked and mechanically re-verified (kill-refusal fixtures survive, a real
-  orphaned chromium with the flag is reaped, a real no-flag chromium and the live
-  chrome-devtools-mcp tree untouched, TERM mid-gate leaves reused servers alive and owned
-  servers dead, 0 orphans). Records: `docs/work/current.json`
+  NUL-delimited with mapfile must be a vite entry script), two orphan-sweep overkills
+  (flag-bearing orphaned `node -e` killed on cmdline match; then a python-launched chrome
+  killed on exe+parent heuristics — replaced by exact ownership: a per-run registry of
+  gate-launched browser pids via SMOKE_SUITE_REGISTRY, only registered pids reaped, children
+  taken down with the main; verified live: a foreign python-launched flagged chrome survives
+  a full suite run untouched, a registered orphan is reaped with zero tree leftovers), the
+  shade race, and record drift — every finding reworked and mechanically re-verified (TERM
+  mid-gate leaves reused servers alive and owned servers dead, 0 leftovers of any kind).
+  Records: `docs/work/current.json`
   (work_id `blackglass-smoke-suite-ownership`). Next: M9.5 real-1× playtest watch (3–5
   first-time players — user's action); M8.3 cadence profiles; R5 canon call.
 

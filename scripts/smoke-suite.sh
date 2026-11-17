@@ -15,15 +15,19 @@
 #
 # Why the suite owns the server (2026-11-16): sessions kept leaving preview
 # servers behind (the ps/other/blackglass stale-server incident) and a hand-run
-# `npm run preview` in "terminal 1" outliving its session is exactly that leak.
-# Local runs now manage the full lifecycle: reuse only a server provably
+# `npm run preview` in "terminal 1" outliving their session is exactly that
+# leak. Local runs now manage the full lifecycle: reuse only a server provably
 # serving THIS build (asset-hash identity, not just the title — review
-# 2026-11-17 #1), reap a stale vite one (word-boundary identity — #3), refuse
-# to touch anything else, and kill what they spawn on exit. Timed-out gates
-# are killed hard (-k) and orphaned audit browsers (ppid=1, our unique
-# --disable-async-dns launch flag) are swept after every gate and at exit.
-# INT/TERM run cleanup and EXIT nonzero (review #2); gates run under `wait`
-# so the interruption is prompt, not deferred to the gate's own timeout.
+# 2026-11-17 #1), reap a stale vite one (exe + argv[1] ground truth — #3/#5/#7,
+# refined to NUL-delimited parsing in #8), refuse to touch anything else, and
+# kill what they spawn on exit. Timed-out gates are killed hard (-k), and the
+# suite's OWN orphaned browsers are reaped after every gate and at exit by
+# exact ownership: gates register their launched browser pids in a per-run
+# registry (SMOKE_SUITE_REGISTRY — nav.mjs/cadence), and only registered pids
+# are ever killed (reviews #9/#11: flag- and parent-based sweeps killed an
+# orphaned `node -e` and a python-launched chrome). INT/TERM run cleanup and
+# EXIT nonzero (review #2); gates run under `wait` so the interruption is
+# prompt, not deferred to the gate's own timeout.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
@@ -43,6 +47,13 @@ LOCAL_RUN=0
 [ -z "${SHOT_BASE:-}" ] && LOCAL_RUN=1
 PREVIEW_PID=""
 GATE_PID=""
+# exact browser ownership: gates register their launched browser pids here
+# (nav.mjs / cadence append post-launch), and ONLY registered pids whose exe
+# is still chromium-family are ever reaped — no cmdline heuristics at all
+# (reviews 2026-11-17 #9/#11: flag-matching killed an orphaned `node -e` and
+# a python-launched chrome; ownership beats identity)
+REGISTRY="/tmp/blackglass-smoke-browsers.$$"
+: > "$REGISTRY"
 
 # Only the local (no SHOT_BASE) run manages the preview server. Live hosts
 # target their own origin; hub-smoke takes an ORIGIN, the others the app base.
@@ -81,42 +92,44 @@ is_vite_server() {
   esac
 }
 
-# Orphaned audit browsers: our launches are the only ones passing
-# --disable-async-dns (scripts/lib/nav.mjs); a live one has a node parent,
-# an orphan was reparented (ppid=1) or its parent is gone. Killing them is
-# what the pipe transport should have done when node died. Identity is ground
-# truth, not cmdline: the executable must BE a chromium-family binary (review
-# 2026-11-17 #9 — an orphaned `node -e ... -- --disable-async-dns` has the
-# flag in its args but is no browser and must survive the sweep).
-reap_orphan_browsers() {
-  local pid ppid exe pexe
-  for pid in $(pgrep -f -- '--disable-async-dns' 2>/dev/null); do
+# Reap exactly OUR orphaned browsers: the registry lists pids our gates
+# launched (nav.mjs / cadence append post-launch). A registered pid that is
+# still alive after its gate ended is an orphan of ours — kill it. The exe
+# guard only defends against pid recycling handing the number to an innocent
+# process; unregistered processes are never candidates, whoever launched them
+# (reviews 2026-11-17 #9/#11).
+reap_owned_browsers() {
+  [ -f "$REGISTRY" ] || return 0
+  local pid exe
+  while IFS= read -r pid; do
+    [ -n "$pid" ] || continue
+    kill -0 "$pid" 2>/dev/null || continue
     exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || continue
     case "${exe##*/}" in
       *chrom* | *headless*) ;;
       *) continue ;;
     esac
-    # a live audit browser's parent IS the node gate process; a chromium-family
-    # exe with the flag whose parent is anything else (init, a subreaper after
-    # its node died, a gone parent) is an orphan of OUR launches
-    ppid=$(ps -o ppid= -p "$pid" 2>/dev/null | tr -d ' ')
-    pexe=$(readlink "/proc/$ppid/exe" 2>/dev/null)
-    if [ "$ppid" = "1" ] || [ "${pexe##*/}" != "node" ]; then
-      kill "$pid" 2>/dev/null && echo "  reaped orphan browser $pid"
-    fi
-  done
+    kill "$pid" 2>/dev/null && echo "  reaped orphan browser $pid"
+    # children (renderers/zygotes) follow the main down — a graceful chrome
+    # TERM handles them, the KILL fallback would not, so take them explicitly
+    pkill -TERM -P "$pid" 2>/dev/null
+    sleep 0.3
+    pkill -KILL -P "$pid" 2>/dev/null
+    kill -9 "$pid" 2>/dev/null
+  done < "$REGISTRY"
 }
 
 cleanup() {
   # stop the in-flight gate (timeout forwards nothing when killed from
   # outside — take its node child too; chromium dies via pipe EOF, the
-  # sweep catches stragglers), then the owned preview if we have one
+  # ownership reap catches stragglers), then the owned preview if we have one
   if [ -n "$GATE_PID" ]; then
     kill "$GATE_PID" 2>/dev/null
     pkill -P "$GATE_PID" 2>/dev/null
     GATE_PID=""
   fi
-  reap_orphan_browsers
+  reap_owned_browsers
+  rm -f "$REGISTRY"
   if [ -n "$PREVIEW_PID" ]; then
     kill "$PREVIEW_PID" 2>/dev/null
     # belt and braces: npm may not forward TERM to the vite child
@@ -205,7 +218,7 @@ for gate in "${GATES[@]}"; do
   # immediately (review 2026-11-17 #2), instead of being deferred until the
   # foreground command returns. -k 10: a gate that ignores TERM gets KILLed
   # 10s later instead of outliving the suite.
-  timeout -k 10 "$TIMEOUT" env SMOKE_CHANNEL="$CHANNEL" node "$script" &
+  timeout -k 10 "$TIMEOUT" env SMOKE_CHANNEL="$CHANNEL" SMOKE_SUITE_REGISTRY="$REGISTRY" node "$script" &
   GATE_PID=$!
   if wait "$GATE_PID"; then
     RESULT[$gate]="exit 0"
@@ -215,12 +228,12 @@ for gate in "${GATES[@]}"; do
     failed=$((failed+1))
   fi
   GATE_PID=""
-  reap_orphan_browsers
+  reap_owned_browsers
 done
 
 if [ "$WITH_CADENCE" = 1 ]; then
   echo "── cadence (real 1×, ${TIMEOUT}s bound)"
-  timeout -k 10 "$TIMEOUT" env SMOKE_CHANNEL="$CHANNEL" node scripts/cadence-smoke.mjs &
+  timeout -k 10 "$TIMEOUT" env SMOKE_CHANNEL="$CHANNEL" SMOKE_SUITE_REGISTRY="$REGISTRY" node scripts/cadence-smoke.mjs &
   GATE_PID=$!
   if wait "$GATE_PID"; then
     RESULT[cadence]="exit 0"
@@ -230,7 +243,7 @@ if [ "$WITH_CADENCE" = 1 ]; then
     failed=$((failed+1))
   fi
   GATE_PID=""
-  reap_orphan_browsers
+  reap_owned_browsers
 fi
 
 echo

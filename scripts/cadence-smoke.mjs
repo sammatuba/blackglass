@@ -17,6 +17,15 @@ const BASE = process.env.SHOT_BASE ?? 'http://localhost:4173'
 const browser = await chromium.launch({
   args: ['--disable-async-dns', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage'],
 })
+// suite ownership registration — same contract as launchAuditBrowser (nav.mjs)
+if (process.env.SMOKE_SUITE_REGISTRY) {
+  try {
+    const { appendFileSync } = await import('node:fs')
+    appendFileSync(process.env.SMOKE_SUITE_REGISTRY, `${browser.process().pid}\n`)
+  } catch {
+    /* registry is best-effort */
+  }
+}
 const errors = []
 const page = await browser.newPage({ viewport: { width: 420, height: 920 } })
 // this audit must feel the real thing: undo any smoke fast-pace override
