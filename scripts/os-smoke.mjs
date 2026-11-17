@@ -63,6 +63,27 @@ await settle(500)
 await page.screenshot({ path: '/tmp/os-2-home.png' })
 await axeCheck(page, 'os home')
 
+// M8.3a: the island's motion follows the prefers-reduced-motion preference —
+// the width ease exists at rest, and is stripped entirely under reduce.
+// The rest width is the baseline the call-expansion assert compares against.
+let islandRestWidth = 0
+{
+  const motion = await page.evaluate(() => {
+    const el = document.querySelector('.os-island')
+    return {
+      reduced: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      duration: el ? getComputedStyle(el).transitionDuration : null,
+      width: el ? parseFloat(getComputedStyle(el).width) : 0,
+    }
+  })
+  if (motion.duration === null || motion.width === 0) throw new Error('ASSERT: the island is not mounted on the home screen')
+  islandRestWidth = motion.width
+  const expect = motion.reduced ? '0s' : '0.35s'
+  if (motion.duration !== expect) {
+    throw new Error(`ASSERT: island ease ${motion.duration} ≠ ${expect} (prefers-reduced-motion: ${motion.reduced})`)
+  }
+}
+
 // messages → thread
 await tap(/Messages/i)
 await settle(400)
@@ -89,11 +110,20 @@ await page.screenshot({ path: '/tmp/os-7-photo.png' })
 await tap(/Close photo/i)
 await settle(300)
 
-// contacts: check the saved number
-await tap('Home', { timeout: 3000 }).catch(() => {})
-await page.getByRole('button', { name: 'Home', exact: true }).click({ force: true }).catch(() => {})
-await tap(/Contacts/i)
-await settle(400)
+// contacts: check the saved number. This step flaked twice with drift: the
+// old regex /Contacts/i also matched a THREAD ROW's 'not in your contacts'
+// subtitle, and a banner covering the grid icon made a FORCE click land on
+// the banner itself — opening a thread instead of Contacts. The heal loop
+// uses exact names (the grid icon is exactly 'Open Contacts') and NO force:
+// the click waits out the banner stack instead of clicking through it.
+for (let attempt = 0; attempt < 3; attempt++) {
+  await page.getByRole('button', { name: 'Home', exact: true }).click({ timeout: 4000 }).catch(() => {})
+  await settle(300)
+  await page.getByRole('button', { name: 'Open Contacts', exact: true }).click({ timeout: 9000 })
+  await settle(500)
+  if ((await page.getByRole('button', { name: /Renz Santos/i }).count()) > 0) break
+  if (attempt === 2) throw new Error('ASSERT: the Contacts list never rendered the saved contact')
+}
 await tap(/Renz Santos/i)
 await settle(500)
 await page.screenshot({ path: '/tmp/os-8-contact.png' })
@@ -116,12 +146,58 @@ await tap(/Call the saved number anyway/i, 8000)
 await settle(900)
 await page.screenshot({ path: '/tmp/os-9-call.png' })
 
+// M8.3a island data-states: a call VISUALLY expands the pill (computed width
+// vs the rest baseline) — the ring pulse is stripped entirely under this
+// gate's reduced-motion context — and the pill returns to rest on the
+// MOUNTED island when the call ends
+try {
+  await page.locator('.os-island[data-state="call"]').waitFor({ state: 'visible', timeout: 10000 })
+} catch {
+  throw new Error('ASSERT: the island does not expand into the call state while the call rings')
+}
+if ((await page.locator('.os-island-live[data-ring]').count()) === 0) {
+  throw new Error('ASSERT: the ringing live dot is missing from the island')
+}
+const ring = await page.evaluate(() => ({
+  width: parseFloat(getComputedStyle(document.querySelector('.os-island')).width),
+  animation: document.querySelector('.os-island-dot')
+    ? getComputedStyle(document.querySelector('.os-island-dot')).animationName
+    : 'missing',
+}))
+if (ring.width < islandRestWidth * 1.3) {
+  throw new Error(`ASSERT: island does not visually expand for the call (${Math.round(ring.width)}px vs rest ${Math.round(islandRestWidth)}px)`)
+}
+if (ring.animation !== 'none') {
+  throw new Error(`ASSERT: reduced-motion did not strip the ring pulse (animation: ${ring.animation})`)
+}
+
 // accept → transcript → end
 await tap(/Accept/i)
 await settle(5500)
 await page.screenshot({ path: '/tmp/os-10-live.png' })
+{
+  const liveWidth = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.os-island')).width))
+  if (liveWidth < islandRestWidth * 1.3) {
+    throw new Error(`ASSERT: the island collapsed while the call is live (${Math.round(liveWidth)}px)`)
+  }
+}
 await tap(/End call/i)
-await settle(2500)
+// the case COMPLETES here: the debrief REPLACES the device, so the island's
+// absence is this flow's real outcome — the engine clears the call 1400ms
+// after end (Device.tsx endCall), but completion unmounts GlassOS first.
+// The end chain's length varies (rules deliver narr beats before the end flag
+// settles), so poll for the unmount instead of racing a fixed settle.
+// Restoration-to-rest on a MOUNTED island is asserted in cadence-smoke (its
+// call does not complete the case, so the island lives on); the axe check
+// below proves the debrief page itself.
+await page
+  .waitForFunction(() => !document.querySelector('.os-island'), null, { timeout: 12000 })
+  .catch(() => {
+    throw new Error('ASSERT: the device is still mounted after the case completed')
+  })
+// device absence alone accepts a blank page — require the debrief's own
+// unique control: the case dossier ends with 'Back to cases'
+await page.getByRole('button', { name: 'Back to cases' }).waitFor({ state: 'visible', timeout: 8000 })
 await page.screenshot({ path: '/tmp/os-11-debrief.png', fullPage: true })
 await axeCheck(page, 'os debrief')
 

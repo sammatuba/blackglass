@@ -116,6 +116,7 @@ const MAYA: CaseOS = {
     { id: 'bea', service: 'messenger', name: 'Bea 💛', hue: 45 },
     { id: 'jigs', service: 'sms', name: 'PixelPush Projects', number: '+639052214478', hue: 200 },
   ],
+  cadence: { gc: 'burst', bea: 'responsive' },
   opening: [
     { threadId: 'gc', msg: { from: 'them', text: 'Blessed Saturday po sa lahat!! 🌅🙏 Claim this blessing — type AMEN!', at: '6:01 AM' } },
     { threadId: 'gc', msg: { from: 'sys', kind: 'aside', text: 'The same sunrise GIF. She has sent variations for 347 mornings. Mama always answers. Papa never does. You are somewhere in between.' } },
@@ -266,6 +267,7 @@ const TITA: CaseOS = {
     { id: 'joy', service: 'viber', name: 'Joy A.', hue: 20 },
     { id: 'gc', service: 'messenger', name: 'Santos Family GC 🏠', hue: 260, members: ['Mama', 'Papa', 'Kuya Renz', 'Tita Merly', 'Tita Peachy'] },
   ],
+  cadence: { joy: 'burst', gc: 'burst' },
   opening: [
     { threadId: 'joy', msg: { from: 'them', text: 'Tita, basahin mo po to. May pinsan ako sa Cebu, nag-share. Mga doctor daw nag-tatago.', at: '5:41 AM' } },
     { threadId: 'joy', msg: { from: 'them', kind: 'link', pageId: 'kangkong', at: '5:41 AM' } },
@@ -431,6 +433,7 @@ const BEA: CaseOS = {
     { id: 'council', service: 'messenger', name: 'the council', hue: 210, members: ['Ivo', 'Japs', 'Kat', 'Rio'] },
     { id: 'threadspost', service: 'threads', name: 'Threads · @beareyes.ph', hue: 202 },
   ],
+  cadence: { maya4ever: 'responsive' },
   opening: [
     { threadId: 'maya4ever', msg: { from: 'them', kind: 'photo', photoId: 'kk-shot', caption: 'is this real or no my tita keeps sending these', at: '7:12 AM' } },
     { threadId: 'girlswork', msg: { from: 'them', text: 'guys is this true?? yung ampalaya?? 😭', at: '7:09 AM' } },

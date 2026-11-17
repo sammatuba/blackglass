@@ -19,6 +19,8 @@ import { AppIcon, AppGlyph } from './ios/AppIcon'
 import './ios/tokens.css'
 import { ambientMs, bannerMs, continueMs, openingMs, proseMs, scaled, settleMs, typingMs } from './pacing'
 import { nextAmbientBeat } from './ambient'
+import { cadenceFor, settleThreadFor } from './cadence'
+import { islandState } from './island'
 import { MessagesApp, AssistantApp, GalleryApp, PhoneApp, BrowserApp, ContactsApp, NotesApp, SettingsApp, SERVICE_LABEL } from './apps'
 import { APP_META } from './apps/shared'
 import { FullscreenToggle, MuteToggle, PhoneStage, timeMood, wallpaperHue } from './Stage'
@@ -144,7 +146,9 @@ export function GlassOS({
             setOS(s)
             if (rule.push) {
               // typing is derived from the pushes: a burst shows the indicator
-              // once, its lines land seconds apart, and prose gets reading air
+              // once, its lines land seconds apart, and prose gets reading air.
+              // The thread's cadence profile (M8.3a) shapes the human delays —
+              // Tita clusters, scammers rapid-fire (prose/you-lines stay global)
               let typingThread: string | null = null
               let ticks: ReturnType<typeof setInterval> | null = null
               const stopTyping = () => {
@@ -165,7 +169,7 @@ export function GlassOS({
               // a rule may ask for a bare typing beat with no line of its own
               if (rule.typingIn && !hasThemLine) {
                 startTyping(rule.typingIn)
-                await sleep(scaled(typingMs('')))
+                await sleep(scaled(typingMs('') * cadenceFor(caseDef, rule.typingIn).typing))
                 stopTyping()
                 if (cancelledRef.current) return
               }
@@ -175,6 +179,7 @@ export function GlassOS({
                   return
                 }
                 const p = rule.push[idx]
+                const prof = cadenceFor(caseDef, p.threadId)
                 const kind = p.msg.kind
                 const silent = kind === 'narr' || kind === 'aside'
                 const fromThem = (p.msg.from ?? 'them') === 'them'
@@ -186,10 +191,10 @@ export function GlassOS({
                   stopTyping()
                   startTyping(p.threadId)
                   const media = kind === 'voice' || kind === 'photo' || kind === 'link' ? 650 : 0
-                  await sleep(scaled(typingMs(text) + media))
+                  await sleep(scaled(typingMs(text) * prof.typing + media))
                 } else {
                   // the same sender, still going: another line, not a new beat
-                  await sleep(scaled(continueMs()))
+                  await sleep(scaled(continueMs() * prof.continue))
                 }
                 s = applyPushAt(osRef.current, rule, idx)
                 osRef.current = s
@@ -209,7 +214,11 @@ export function GlassOS({
               sfx.callIncoming()
               vibrate([60, 80, 60])
             }
-            await sleep(scaled(settleMs()))
+            // the breath between rules follows whoever spoke last — the rule's
+            // last human push's thread (a voice note or photo speaks without
+            // text; narration, sys items and your own scripted lines don't)
+            const settleThread = settleThreadFor(rule.push)
+            await sleep(scaled(settleMs() * (settleThread ? cadenceFor(caseDef, settleThread).settle : 1)))
           }
         }
         // the end flag settles the case: close any call, hand state to the debrief
@@ -714,7 +723,7 @@ function DeviceFrame(props: {
           />
           {/* the island is hardware, not UI — it rides above the dim, on the
               lock screen and off it */}
-          <DynamicIsland />
+          <DynamicIsland call={os.call} moment={os.moment} />
 
           {locked ? (
             <LockScreen
@@ -928,19 +937,35 @@ function BatteryGlyph({ level, className = 'os-g-batt' }: { level: number; class
 }
 
 /* the dynamic island — hardware, not UI: a black pill in the top inset
-   that surfaces the phone's silent state; expansion states (call,
-   moment) arrive with the control center in M8.3 via data-state */
-function DynamicIsland() {
+   that surfaces the phone's silent state and expands for its live ones
+   (M8.3a data-states: a call shows the green live dot — pulsing while it
+   rings — and a moment the composing dots; the island rides above every
+   overlay at z-60, the way hardware sits over software) */
+function DynamicIsland({ call, moment }: { call: OSState['call']; moment: string | null }) {
   const [muted, setM] = useState(isMuted())
   useEffect(() => onMuteChange(setM), [])
+  const state = islandState(call, moment, muted)
   return (
-    <div className="os-island" data-state={muted ? 'muted' : undefined} aria-hidden="true">
-      {muted && (
+    <div className="os-island" data-state={state} aria-hidden="true">
+      {call ? (
+        <span className="os-island-live" data-ring={call.phase === 'incoming' ? '' : undefined}>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+          <span className="os-island-dot" />
+        </span>
+      ) : moment ? (
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <circle cx="6" cy="12" r="1.7" />
+          <circle cx="12" cy="12" r="1.7" />
+          <circle cx="18" cy="12" r="1.7" />
+        </svg>
+      ) : muted ? (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           <path d="M11 5 6 9H3v6h3l5 4z" />
           <path d="m16 9 5 6m0-6-5 6" />
         </svg>
-      )}
+      ) : null}
     </div>
   )
 }

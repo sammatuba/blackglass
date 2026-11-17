@@ -43,6 +43,8 @@ const TITA_VC: CaseOS = {
     { id: 'gcash', service: 'gcash', name: 'Send Money', hue: 30 },
     { id: 'gc', service: 'messenger', name: 'Santos Family GC 🏠', hue: 260, members: ['Mama', 'Papa', 'Kuya Renz', 'Tita Merly', 'Tita Peachy'] },
   ],
+  // the "renz" thread here is the impersonator — scammer cadence is part of the tell
+  cadence: { renz: 'rapid', gc: 'burst' },
   opening: [
     { threadId: 'renz', msg: { from: 'them', kind: 'voice', secs: 34, at: '8:02 PM' } },
     { threadId: 'renz', msg: { from: 'them', text: 'Tita sorry, here’s the number. GCash lang po — 0915-•••-••••. Yung ₱18,500. I’ll send it back this week, swear.', at: '8:03 PM' } },
@@ -225,6 +227,7 @@ const MAYA_VC: CaseOS = {
     { id: 'renz', service: 'messenger', name: 'Kuya Renz', hue: 200 },
     { id: 'bea', service: 'messenger', name: 'Bea 💛', hue: 45 },
   ],
+  cadence: { gc: 'burst', renz: 'sporadic', bea: 'responsive' },
   opening: [
     { threadId: 'gc', msg: { from: 'them', text: 'Si Renz daw. Aksidente. Kailangan daw niya ng pera ngayon ASAP', at: '8:05 PM' } },
     { threadId: 'gc', msg: { from: 'them', text: 'BAKIT HINDI KO ALAM TO', at: '8:08 PM' } },
@@ -406,6 +409,7 @@ const BEA_VC: CaseOS = {
     { id: 'maya4ever', service: 'messenger', name: 'maya 4ever 💛', hue: 45 },
     { id: 'council', service: 'messenger', name: 'the council', hue: 210, members: ['Janine', 'Ivo', 'Japs', 'Kat'] },
   ],
+  cadence: { maya4ever: 'responsive' },
   opening: [
     { threadId: 'maya4ever', msg: { from: 'them', kind: 'voice', secs: 34, at: '8:16 PM', caption: '↳ forwarded · Kuya Renz' } },
     { threadId: 'maya4ever', msg: { from: 'them', text: 'is this a voice clone?? it’s renz’s actual voice', at: '8:16 PM' } },

@@ -217,6 +217,23 @@ export interface OSNote {
   body: string
 }
 
+/* ---------------- cadence profiles (M8.3a) ---------------- */
+
+export type CadencePreset = 'burst' | 'rapid' | 'responsive' | 'sporadic'
+
+/** multipliers on the pump's three human-cadence sites — typing (a line
+    about to land), continue (same-sender mid-thought follow-up), settle
+    (the breath between rules). prose/ambient/opening stay global. */
+export interface CadenceProfile {
+  typing?: number
+  continue?: number
+  settle?: number
+}
+
+/** a thread's cadence: a named preset (resolved in cadence.ts) or an
+    inline multiplier object */
+export type CadenceSpec = CadencePreset | CadenceProfile
+
 export interface CaseOS {
   id: string
   title: string
@@ -243,6 +260,9 @@ export interface CaseOS {
       inhabited (os_engaged) — never during a rule burst, moment, or call.
       This is the slow-burn channel: the ordinary day the story interrupts. */
   ambient?: OSPush[]
+  /** frequency-as-characterization: threadId → cadence spec; '*' is the
+      case default (M8.3a — Tita bursts, scammer rapid-fire, baseline §2) */
+  cadence?: Record<string, CadenceSpec>
   photos: OSPhoto[]
   pages: OSPage[]
   voicemails?: OSVoicemail[]

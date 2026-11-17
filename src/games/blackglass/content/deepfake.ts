@@ -79,6 +79,7 @@ const TITA_DF: CaseOS = {
     { id: 'linda', service: 'viber', name: 'Auntie Linda', hue: 20 },
     { id: 'gc', service: 'messenger', name: 'Santos Family GC 🏠', hue: 260, members: ['Mama', 'Papa', 'Kuya Renz', 'Tita Merly', 'Tita Peachy'] },
   ],
+  cadence: { linda: 'burst', gc: 'burst' },
   opening: [
     { threadId: 'linda', msg: { from: 'them', text: 'Merly sis, WATCH THIS!!! Si Tito Mike Velasco oh 🙏 Bagong programa daw for seniors and OFWs, government-partnered. Share ko kasi alam kong may pinaplano kayo for Papa’s fund 💕', at: '2:14 PM' } },
     { threadId: 'linda', msg: { from: 'them', kind: 'link', pageId: 'mike-video', at: '2:14 PM' } },
@@ -257,6 +258,7 @@ const MAYA_DF: CaseOS = {
     { id: 'gc', service: 'messenger', name: 'Santos Family GC 🏠', hue: 260, members: ['Mama', 'Papa', 'Kuya Renz', 'Tita Merly', 'Tita Peachy'] },
     { id: 'bea', service: 'messenger', name: 'Bea 💛', hue: 45 },
   ],
+  cadence: { gc: 'burst', bea: 'responsive' },
   opening: [
     { threadId: 'gc', msg: { from: 'them', text: 'LOOK AT THIS!!! Si Tito Mike pa mismo nag-announce! Para sa atin to mga kapatid 🙏💕', at: '3:18 PM' } },
     { threadId: 'gc', msg: { from: 'them', kind: 'link', pageId: 'mike-video', at: '3:18 PM' } },
@@ -391,6 +393,7 @@ const BEA_DF: CaseOS = {
     { id: 'council', service: 'messenger', name: 'the council', hue: 210, members: ['Janine', 'Ivo', 'Japs', 'Kat'] },
     { id: 'threadspost', service: 'threads', name: 'Threads · @beareyes.ph', hue: 202 },
   ],
+  cadence: { maya4ever: 'responsive' },
   opening: [
     { threadId: 'council', msg: { from: 'them', text: 'THIS ONE’S BIG.', at: '2:47 PM' } },
     { threadId: 'council', msg: { from: 'them', kind: 'link', pageId: 'mike-video', at: '2:47 PM' } },

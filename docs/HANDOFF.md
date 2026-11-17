@@ -249,6 +249,40 @@ re-diagnosed from scratch:
 
 ## 8. Session log (recent, newest first)
 
+- **2026-11-18 (b)** — **M8.3a: island data-states + per-thread cadence profiles** (the queued
+  "cadence profiles with M8.3 (island data-states)" block; control-center/shade iOS grammar
+  remains M8.3b). ENGINE: `src/engine/os/cadence.ts` — frequency-as-characterization as DATA
+  (character-baseline §2): presets `burst` (Tita: typing 1.2 / continue 0.7 / settle 0.8),
+  `rapid` (scammer: 0.55/0.45/0.6), `responsive` (Mama/Maya/Bea: 0.9/0.9/1.0), `sporadic`
+  (Renz: 1.0/0.85/1.3), inline multiplier objects, per-thread `CaseOS.cadence` with `'*'`
+  default, clamped [0.25, 2.5]; the pump multiplies ONLY typing/continue/settle (prose,
+  ambient and lock-screen arrival stay global — narration and the day are not senders); the
+  post-rule settle follows the rule's last HUMAN push (`settleThreadFor` — a voice note or
+  photo speaks without text; narr/sys/you-lines don't). CONTENT: cadence on 9 anchor phones —
+  `gc` → burst everywhere (Tita's channel), voiceclone I's `renz` → **rapid** (that thread is
+  the IMPERSONATOR — the scammer's pressure rhythm is part of the tell) while voiceclone II's
+  real `renz` → sporadic (same id, opposite characterization, per-thread data decides),
+  `maya4ever` → responsive (reviewer-corrected: Bea's chat with the REAL Maya, not an
+  impersonation), Joy/Linda → burst (sincere warm forwarders, not scammers). ISLAND:
+  `islandState()` pure precedence (call > moment > muted) + unit tests; the pill expands
+  (31.55 → 46cqw, iOS ease) with a green live dot pulsing while a call rings and composing
+  dots during a moment; reduced-motion strips the ease and the pulse. AUDIT: cadence-smoke's
+  reaction band moved WITH the design (the audited thread IS the impersonator — 2000→1500ms
+  perceivable floor) and now asserts the island's visual acceptance at real motion (width
+  ≥1.3× rest, pulse animation, pulse-stop after answering, mounted restoration);
+  os-smoke asserts expansion + reduced-motion strip + debrief identity. Verification flushed
+  a real pre-existing contacts-step flake (regex /Contacts/i matched thread-row 'not in your
+  contacts' subtitles; force clicks landed on covering banners) — fixed with exact
+  'Open Contacts' selectors and no-force healing; the shade transition watch is now an
+  in-page MutationObserver latch (the burst cadence's floored 40ms gaps at pace 8 made the
+  old Node-side poll lose 2/2 runs). vitest 122/17 green; build green; full suite + real-1×
+  cadence green in one run (reaction 11409ms, beat 1794ms), zero leftovers; os 5/5 standalone.
+  REVIEW: three independent rounds (190307Z 5 findings, 200748Z 3, 205931Z 2 — all fixed and
+  mechanically re-verified); round 4 could not run — **Codex workspace out of credits** (the
+  closing pass on the final tree is the exact next action once credits return). Records:
+  `docs/work/current.json` (work_id `blackglass-m83a-island-cadence`); the smoke-suite packet
+  is archived at `docs/work/blackglass-smoke-suite-ownership.json`.
+
 - **2026-11-18** — recovered-host suite run + stale-server prevention (audit layer only, no
   game-code changes): the restart recovered the functional graphics stack (§7b #4 addendum) and
   the full suite went green **including the real-1× cadence pass** (reaction 12345 ms, typing
@@ -295,8 +329,10 @@ re-diagnosed from scratch:
   flagged chrome survives a full suite run untouched; TERM mid-gate leaves reused servers
   alive and owned servers dead, 0 leftovers of any kind). The final passes independently
   confirmed stdin-node / directory-script / `node -e` refusals and real `.bin/vite`
-  recognition — verdict ACCEPT (20261117T183338Z). Records: `docs/work/current.json`
-  (work_id `blackglass-smoke-suite-ownership`). Next: M9.5 real-1× playtest watch (3–5
+  recognition — verdict ACCEPT (20261117T183338Z). Records: the archived packet
+  `docs/work/blackglass-smoke-suite-ownership.json` (work_id
+  `blackglass-smoke-suite-ownership` — `current.json` now holds the live work). Next:
+  M9.5 real-1× playtest watch (3–5
   first-time players — user's action); M8.3 cadence profiles; R5 canon call.
 
 - **2026-11-14 (b)** — recovered-host check + smoke-suite runner (no game-code changes):

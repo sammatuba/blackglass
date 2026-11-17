@@ -60,7 +60,7 @@
    Above every overlay (moment, shade, call — a real island is
    hardware, it does not scroll under chrome); inert to pointers
    so the shade's pull-down strip still owns its area. Expansion
-   states (call, moment) are wired in M8.3 through data-state.
+   states wired in M8.3a through data-state (below).
    124×36 pt at top 11 pt, all in cqw of the 393 grid. */
 .os-island {
   position: absolute;
@@ -80,6 +80,41 @@
 .os-island svg {
   width: 3.8cqw;
   height: 3.8cqw;
+}
+
+/* island data-states (M8.3a): the pill expands for its live states —
+   a call (green live dot, pulsing while it rings) or a moment (the
+   composing dots). The width eases like iOS live activities;
+   reduced-motion strips the ease and the pulse below. */
+.os-island {
+  transition: width 0.35s var(--ios-ease);
+}
+.os-island[data-state='call'],
+.os-island[data-state='moment'] {
+  width: 46cqw;
+}
+.os-island-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.8cqw;
+}
+.os-island-dot {
+  width: 2.8cqw;
+  height: 2.8cqw;
+  border-radius: 50%;
+  background: var(--ios-green);
+}
+.os-island-live[data-ring] .os-island-dot {
+  animation: os-island-ring 1.2s ease-in-out infinite;
+}
+@keyframes os-island-ring {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
 }
 
 /* ---- status bar in iOS grammar: time · island · glyphs ----

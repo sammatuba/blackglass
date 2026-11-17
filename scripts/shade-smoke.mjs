@@ -61,14 +61,25 @@ await tapWhen(/^Home$/i, 5000)
 const bell = page.getByRole('button', { name: /Notifications/ }).first()
 await bell.waitFor({ state: 'visible', timeout: 5000 })
 assert(/unread/.test((await bell.getAttribute('aria-label')) ?? ''), 'bell shows an unread count')
+// openShade clears unread in the same commit that opens the shade — latch the
+// transition from inside the page with a MutationObserver: its callback runs
+// at the microtask checkpoint of the clear commit, BEFORE any timer-driven
+// arrival can commit a re-raise. A Node-side poll raced that window — and the
+// M8.3a burst cadence (floored 40ms delivery gaps at pace 8) made the window
+// busy enough to lose it consistently (2/2 suite runs). The latch cannot lose:
+// arrivals may re-raise unread a beat later (pushBanner has no shade guard,
+// Device.tsx:115), but the cleared state DID exist and the observer saw it.
+await page.evaluate(() => {
+  const w = window
+  w.__shadeCleared = false
+  const mo = new MutationObserver(() => {
+    const el = document.querySelector('button[aria-label^="Notifications"]')
+    if (el && el.getAttribute('aria-label') === 'Notifications') w.__shadeCleared = true
+  })
+  mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['aria-label'] })
+})
 await bell.click()
-// openShade clears unread in the same commit that opens the shade — watch for
-// the label passing through the cleared state. An arrival can re-raise unread
-// a beat later even with the shade open (pushBanner has no shade guard,
-// Device.tsx:115), so any later point-in-time read races the delivery pump.
-// Polling from the click catches the cleared window (a full delivery gap,
-// ~100ms+ at pace 8) against a single-frame first poll.
-await page.waitForFunction(() => !!document.querySelector('button[aria-label="Notifications"]'), null, { timeout: 5000 })
+await page.waitForFunction(() => window.__shadeCleared === true, null, { timeout: 5000 })
 await settle(500)
 const shade = page.getByRole('dialog', { name: 'Notifications' })
 await shade.waitFor({ state: 'visible', timeout: 5000 })

@@ -69,10 +69,19 @@ await page.getByRole('button', { name: /tita merly/i }).first().click()
 // the opening previews drip in; wait for the last one (the photo)
 await page.getByText('📷 Photo').first().waitFor({ state: 'visible', timeout: 15000 })
 await tapWhen(/Swipe up to open/i)
+/* M8.3a island data-states: while the kitchen moment is up, the pill
+   expands into the moment state (the island rides above the overlay at
+   z-60 — hardware over software) */
+await page.locator('.os-island[data-state="moment"]').waitFor({ state: 'visible', timeout: 5000 })
 // the kitchen moment's "Open Viber" opens the renz thread directly
 // (voiceclone.ts openThread) — the old Open Messages → Kuya Renz hop is gone
 await tapWhen(/Open Viber/i, 15000)
 await settle(9000) // the listen chain (narr, aside, narr) gets its reading air
+/* island at rest — the baseline the expansion asserts compare against */
+const islandRestWidth = await page.evaluate(() => {
+  const el = document.querySelector('.os-island')
+  return el ? parseFloat(getComputedStyle(el).width) : 0
+})
 
 const countThem = () => page.locator('[data-from="them"]').count()
 const beforeThem = await countThem()
@@ -94,10 +103,73 @@ assert(landedAt > 0, 'the other side replies')
 assert(typingAt > 0, 'the typing indicator shows before the line lands')
 const beat = landedAt - typingAt
 const reaction = landedAt - tReply
+// this thread is the IMPERSONATOR and now runs the scammer-rapid cadence
+// profile (M8.3a): pressure IS the characterization. The band moved with
+// it — "not instant" is the perceivable floor (you-echo ~420-940ms + a
+// clamped 2900ms-type × 0.55 ≈ 1355ms+ ⇒ ~1.8s worst case), not the old
+// uniform-cadence 2s bound.
 assert(beat >= 1000, `the typing beat is human, not instant (${beat}ms)`)
 assert(beat <= 4500, `the typing beat does not drag (${beat}ms)`)
-assert(reaction >= 2000, `the reaction is not instant (${reaction}ms)`)
+assert(reaction >= 1500, `the reaction is perceivable, not instant (${reaction}ms)`)
 
+/* M8.3a island data-states, continued — VISUAL acceptance at real motion
+   (this gate runs without the reduced-motion wrap, so the pulse is
+   observable): the reply arms the incoming-call rule; the pill expands
+   (computed width) and the green dot PULSES while it rings; answering
+   keeps the pill expanded but stops the pulse; ending the call returns
+   the MOUNTED island to rest. */
+try {
+  await page.locator('.os-island[data-state="call"]').waitFor({ state: 'visible', timeout: 25000 })
+  // the width EASES over 350ms at real motion — poll until the threshold is
+  // reached instead of sampling once mid-transition (correct rendering can
+  // briefly sit below 1.3×)
+  await page
+    .waitForFunction(
+      (rest) => {
+        const el = document.querySelector('.os-island')
+        return !!el && parseFloat(getComputedStyle(el).width) >= rest * 1.3
+      },
+      islandRestWidth,
+      { timeout: 5000 },
+    )
+    .catch(() => {
+      throw new Error(`ASSERT: the island does not visually expand for the call (rest ${Math.round(islandRestWidth)}px)`)
+    })
+  const ring = await page.evaluate(() => ({
+    animation: document.querySelector('.os-island-dot')
+      ? getComputedStyle(document.querySelector('.os-island-dot')).animationName
+      : 'missing',
+  }))
+  assert(ring.animation === 'os-island-ring', `the live dot pulses while the call rings (animation: ${ring.animation})`)
+  await tapWhen(/Accept/i)
+  const live = await page.evaluate(() => ({
+    width: parseFloat(getComputedStyle(document.querySelector('.os-island')).width),
+    animation: document.querySelector('.os-island-dot')
+      ? getComputedStyle(document.querySelector('.os-island-dot')).animationName
+      : 'none',
+    ringing: document.querySelectorAll('.os-island-live[data-ring]').length,
+  }))
+  assert(live.ringing === 0, 'the ringing mark is gone once the call is answered')
+  assert(live.animation === 'none', `the pulse stops after answering (animation: ${live.animation})`)
+  assert(live.width >= islandRestWidth * 1.3, 'the island stays expanded while the call is live')
+  await tapWhen(/End call/i)
+  await page
+    .waitForFunction(
+      () => {
+        const el = document.querySelector('.os-island')
+        if (!el) return false // restoration must be observed on the MOUNTED island
+        const s = el.getAttribute('data-state')
+        return s !== 'call' && s !== 'moment'
+      },
+      null,
+      { timeout: 8000 },
+    )
+    .catch(() => {
+      errors.push('ASSERT: the island did not return to rest (mounted) after the call ended')
+    })
+} catch (e) {
+  errors.push(`island call-state asserts: ${e}`)
+}
 console.log(JSON.stringify({ reactionMs: reaction, typingBeatMs: beat, errors }, null, 2))
 await browser.close()
 process.exit(errors.length === 0 ? 0 : 2)
