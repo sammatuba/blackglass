@@ -92,6 +92,11 @@ is_vite_server() {
   [ "${exe##*/}" = "node" ] || return 1
   mapfile -d '' -n 2 -t argv < "/proc/$pid/cmdline" 2>/dev/null || return 1
   script="${argv[1]:-}"
+  # no script argument at all (stdin-executed node) — the cwd itself must
+  # never masquerade as a script path (review 2026-11-17 #21)
+  case "$script" in
+    "") return 1 ;;
+  esac
   # interpreter options are not scripts (`node -e ...` run from a cwd inside
   # node_modules/vite would otherwise resolve "-e" into the package — review
   # 2026-11-17 #18)
@@ -105,8 +110,10 @@ is_vite_server() {
     *) cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null) || return 1
       target="$cwd/$script" ;;
   esac
-  # plain realpath (no -m): the script must EXIST, not merely resolve
+  # plain realpath (no -m): the script must EXIST (review #18) and be a
+  # REGULAR FILE — a resolved directory (stdin-node's cwd) is not an entry
   real=$(realpath -- "$target" 2>/dev/null) || return 1
+  [ -f "$real" ] || return 1
   case "$real" in
     "$REPO_ROOT"/node_modules/vite/* | "$REPO_ROOT"/node_modules/.bin/vite) return 0 ;;
     *) return 1 ;;
