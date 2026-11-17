@@ -59,18 +59,22 @@ serves_this_tree() {
 }
 
 # vite identity from ground truth, not the spoofable args string (reviews
-# 2026-11-17 #3, #5, #7: substring, word-boundary and args-shape matches were
-# all impersonable — `--label node /tmp/node_modules/.bin/vite` etc.):
+# 2026-11-17 #3, #5, #7, #8: substring, word-boundary, args-shape and
+# newline-split matches were all impersonable — `--label node
+# /tmp/node_modules/.bin/vite`, a crafted argv[0] containing \n, etc.):
 #  1. /proc/PID/exe — the actual executable must be node
-#  2. argv[1] of the NUL-delimited cmdline — the SCRIPT being run must be a
-#     vite entry (basename vite.js or the .bin/vite shim)
+#  2. argv[1], parsed NUL-delimited (mapfile, no newline conversion — an
+#     embedded \n in an argument must not shift positions) — the SCRIPT being
+#     run must be a vite entry (basename vite.js or the .bin/vite shim)
 # A real node process whose script is unrelated.js fails (2); a python
-# process with vite-shaped arguments fails (1).
+# process with vite-shaped arguments fails (1); node -e fails (2).
 is_vite_server() {
   local pid="$1" exe script
+  local -a argv
   exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || return 1
   [ "${exe##*/}" = "node" ] || return 1
-  script=$(tr '\0' '\n' < "/proc/$pid/cmdline" 2>/dev/null | sed -n 2p)
+  mapfile -d '' -n 2 -t argv < "/proc/$pid/cmdline" 2>/dev/null || return 1
+  script="${argv[1]:-}"
   case "${script##*/}" in
     vite | vite.js) return 0 ;;
     *) return 1 ;;
