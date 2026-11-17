@@ -30,6 +30,7 @@
 # prompt, not deferred to the gate's own timeout.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+REPO_ROOT=$(pwd -P)
 
 GATES_DEFAULT="os resume shade anthology hub exam radar finale nav-perf"
 CHANNEL="${SMOKE_CHANNEL:-chromium}"
@@ -70,24 +71,32 @@ serves_this_tree() {
 }
 
 # vite identity from ground truth, not the spoofable args string (reviews
-# 2026-11-17 #3, #5, #7, #8: substring, word-boundary, args-shape and
-# newline-split matches were all impersonable — `--label node
-# /tmp/node_modules/.bin/vite`, a crafted argv[0] containing \n, etc.):
+# 2026-11-17 #3, #5, #7, #8, #15: substring, word-boundary, args-shape,
+# newline-split and same-basename matches were all impersonable):
 #  1. /proc/PID/exe — the actual executable must be node
 #  2. argv[1], parsed NUL-delimited (mapfile, no newline conversion — an
-#     embedded \n in an argument must not shift positions) — the SCRIPT being
-#     run must be a vite entry (basename vite.js or the .bin/vite shim)
-# A real node process whose script is unrelated.js fails (2); a python
-# process with vite-shaped arguments fails (1); node -e fails (2).
+#     embedded \n in an argument must not shift positions), resolved against
+#     the process cwd and required to live INSIDE THIS CHECKOUT's
+#     node_modules/vite — a foreign script merely NAMED vite.js (e.g.
+#     /srv/other/vite.js) is not vite and must be refused
 is_vite_server() {
-  local pid="$1" exe script
+  local pid="$1" exe script cwd target real
   local -a argv
   exe=$(readlink "/proc/$pid/exe" 2>/dev/null) || return 1
   [ "${exe##*/}" = "node" ] || return 1
   mapfile -d '' -n 2 -t argv < "/proc/$pid/cmdline" 2>/dev/null || return 1
   script="${argv[1]:-}"
-  case "${script##*/}" in
-    vite | vite.js) return 0 ;;
+  case "$script" in
+    */node_modules/vite/bin/vite.js | */node_modules/.bin/vite) return 0 ;;
+  esac
+  case "$script" in
+    /*) target="$script" ;;
+    *) cwd=$(readlink "/proc/$pid/cwd" 2>/dev/null) || return 1
+      target="$cwd/$script" ;;
+  esac
+  real=$(realpath -m -- "$target" 2>/dev/null) || return 1
+  case "$real" in
+    "$REPO_ROOT"/node_modules/vite/* | "$REPO_ROOT"/node_modules/.bin/vite) return 0 ;;
     *) return 1 ;;
   esac
 }
@@ -98,9 +107,31 @@ is_vite_server() {
 # guard only defends against pid recycling handing the number to an innocent
 # process; unregistered processes are never candidates, whoever launched them
 # (reviews 2026-11-17 #9/#11).
+# Reap exactly OUR orphaned browsers: the registry lists pids our gates
+# launched (nav.mjs / cadence append post-launch). A registered pid that is
+# still alive after its gate ended is an orphan of ours — kill it, plus its
+# FULL descendant tree (chrome's real tree is main → zygote → renderer; a
+# TERM-ignoring main leaves grandchildren alive if only immediate children
+# get signaled — review 2026-11-17 #16). The exe guard only defends against
+# pid recycling handing the number to an innocent process; unregistered
+# processes are never candidates, whoever launched them (reviews #9/#11).
+descendants_of() {
+  local frontier="$1" next pid c
+  while [ -n "$frontier" ]; do
+    next=""
+    for pid in $frontier; do
+      for c in $(pgrep -P "$pid" 2>/dev/null); do
+        echo "$c"
+        next="$next $c"
+      done
+    done
+    frontier=$next
+  done
+}
+
 reap_owned_browsers() {
   [ -f "$REGISTRY" ] || return 0
-  local pid exe
+  local pid exe tree d
   while IFS= read -r pid; do
     [ -n "$pid" ] || continue
     kill -0 "$pid" 2>/dev/null || continue
@@ -109,13 +140,12 @@ reap_owned_browsers() {
       *chrom* | *headless*) ;;
       *) continue ;;
     esac
-    kill "$pid" 2>/dev/null && echo "  reaped orphan browser $pid"
-    # children (renderers/zygotes) follow the main down — a graceful chrome
-    # TERM handles them, the KILL fallback would not, so take them explicitly
-    pkill -TERM -P "$pid" 2>/dev/null
+    tree=$(descendants_of "$pid")
+    for d in $tree; do kill -TERM "$d" 2>/dev/null; done
+    kill -TERM "$pid" 2>/dev/null && echo "  reaped orphan browser $pid"
     sleep 0.3
-    pkill -KILL -P "$pid" 2>/dev/null
-    kill -9 "$pid" 2>/dev/null
+    for d in $tree; do kill -KILL "$d" 2>/dev/null; done
+    kill -KILL "$pid" 2>/dev/null
   done < "$REGISTRY"
 }
 
