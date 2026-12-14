@@ -119,10 +119,10 @@ export default function Hub({children, progress, sound, toggleSound, start}: Des
           </Link>)}</nav>
       </div>
       <button className="device handset" onClick={start} aria-label="Answer phone"><svg aria-hidden="true" viewBox="0 0 48 28"><path d="M3 12v4m6-9v14m6-11v8m6-16v24m6-18v12m6-14v16m6-12v8m6-6v4"/></svg><span>Answer phone</span></button>
-      <button className="device phones" onClick={toggleSound} aria-label="Headphones" aria-pressed={sound}><span>Sound {sound?'off':'on'}</span></button>
+      <button className="device phones" onClick={toggleSound} aria-label={sound?'Headphones · Mute audio':'Headphones · Play audio'} aria-pressed={sound}><span>{sound?'Mute audio':'Play audio'}</span></button>
       <Link className="device cassettes" to="/#tapes" aria-label="Load tapes"><span>Load tapes</span></Link>
       <Link className="device receiver" to="/scam-radar" aria-label="Tune to Scam Radar"><span>Scam Radar</span></Link>
-      <div className="device-keys">{panels.map(p=><Link key={p.hash} to={'/'+p.hash} aria-label={'Switch to '+p.title} title={p.title}/>)}</div>
+      <div className="device-keys">{panels.map(p=><Link key={p.hash} to={'/'+p.hash} data-lit={panel === p} aria-label={'Switch to '+p.title} title={p.title}/>)}</div>
     </div>
   </main>
 }

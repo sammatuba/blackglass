@@ -6,7 +6,7 @@
 }
 .desk-room {
   position:relative; flex:none;
-  width:clamp(100vw,133dvh,130vw); height:100dvh;
+  width:100vw; height:100dvh;
   background:url('/desk.webp') center / 100% 100% no-repeat;
 }
 .desk-glass {
@@ -66,8 +66,51 @@
 .desk-log dl div {justify-content:space-between}
 .desk-log p {margin-top:3cqh}
 .desk .device,.device-keys {position:absolute;display:flex;align-items:center;justify-content:center}
-.desk .device span {pointer-events:none;background:#061210f5;color:var(--paper);border:1px solid var(--amber);padding:.45em .75em;white-space:nowrap;position:absolute;top:-22%;font:600 clamp(12px,1vw,18px) monospace;opacity:0}
-.desk .device:is(:hover,:focus-visible) span {opacity:1}
+/* Keep the label inside the same hit target, including on touch screens. */
+.desk .device {
+  --signal:#a3fff0;
+  --lead:clamp(9px,1.9dvh,24px);
+  --edge:50%;
+  color:var(--signal);
+}
+.device span {
+  position:absolute;z-index:2;left:var(--edge);bottom:95%;transform:translateX(-50%);
+  white-space:nowrap;padding:.42em .66em;
+  font:700 clamp(11px,.92vw,17px)/1.1 ui-monospace,monospace;
+  letter-spacing:.055em;text-transform:uppercase;
+  background:#041413f5;border:1px solid var(--signal);border-radius:4px;
+  box-shadow:0 2px 8px #000b;transition:color .15s,background .15s;
+}
+.device span:before,.device span:after {
+  content:'';position:absolute;left:50%;top:100%;transform:translateX(-50%);
+  background:var(--signal);box-shadow:0 0 3px 1px #00110f;
+}
+.device span:before {width:2px;height:var(--lead)}
+.device span:after {
+  top:calc(100% + var(--lead));width:9px;height:9px;border-radius:50%;
+  box-shadow:0 0 0 3px #021313,0 0 0 4px var(--signal),0 0 12px 4px #31ffdd77;
+}
+.device:is(.handset,.phones) span {bottom:auto;top:94%}
+.device:is(.handset,.phones) span:before {top:auto;bottom:100%}
+.device:is(.handset,.phones) span:after {top:auto;bottom:calc(100% + var(--lead))}
+.desk .cassettes {--edge:38%}
+.desk .device:is(:hover,:focus-visible,:active) span {background:var(--signal);color:#041413}
+.desk .device:focus-visible {outline:none}
+.desk .device:focus-visible span {outline:3px solid white;outline-offset:3px}
+@media (max-aspect-ratio:1/1) {
+  .desk .cassettes {--edge:50%}
+  .desk .device {--lead:1.2dvh}
+  .device:is(.handset,.phones) span {top:100%}
+}
+@media (min-aspect-ratio:1/1) and (max-width:940px) {
+  .desk .cassettes {--edge:18%}
+  .desk .handset {--edge:38%}
+  .desk .receiver {--edge:60%}
+}
+@media (max-height:460px) {
+  .device span {font-size:10px;padding:.3em}
+  .desk .device {--lead:6px}
+}
 .handset {left:84%;top:77%;width:15%;height:14%}
 .handset:before {content:'';width:75%;height:45%;background:#ffb13c55;box-shadow:0 0 2vw #ff6a00;transform:skew(-40deg) rotate(6deg);animation:ring-light 3.5s infinite}
 @keyframes ring-light {0%,16%,100% {opacity:0}5%,12% {opacity:1}}
@@ -133,4 +176,12 @@
 }
 @media(prefers-reduced-motion:reduce) {
   .desk-window {animation:none}
+}
+.device-keys a {display:grid;place-items:center}
+.device-keys a:after {
+  content:'';width:clamp(4px,.58vw,10px);aspect-ratio:1;border-radius:50%;
+  background:#b3e7de;box-shadow:0 0 0 1px #081511;
+}
+.device-keys a[data-lit=true]:after,.device-keys a:hover:after {
+  background:#fff7d4;box-shadow:0 0 5px 2px #ff692a;
 }

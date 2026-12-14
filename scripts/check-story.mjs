@@ -19,6 +19,15 @@ try {
     await page.evaluate(() => document.fonts.ready)
     if (process.env.STORY_SHOTS) await page.screenshot({path:process.env.STORY_SHOTS+'/'+width+'.png'})
     assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth))
+    const labels = page.locator('.device span')
+    assert.equal(await labels.count(), 4)
+    for (const label of await labels.all()) {
+      assert(await label.evaluate(el => {
+        const r = el.getBoundingClientRect()
+        return getComputedStyle(el).opacity === '1' && r.left >= 0 && r.right <= innerWidth &&
+          r.top >= 0 && r.bottom <= innerHeight && document.elementFromPoint(r.x+r.width/2, r.y+r.height/2) === el
+      }))
+    }
     await click('Ambient sound')
     await click('Pick up phone')
     await click(/Unknown number.*Voice message/i)
