@@ -64,20 +64,21 @@ await page.waitForTimeout(1000)
 const feature = page.locator('[data-od-id="glassbox-feature"]').first()
 const featureVisible = await feature.isVisible()
 const shelf = page.locator('[data-od-id="learn-reference-shelf"]')
-const shelfOpen = await shelf.evaluate((el) => el.open)
+const shelfOpen = await shelf.isVisible()
 const hubAxe = await axeCheck(page, 'hub with Glassbox')
-await shelf.scrollIntoViewIfNeeded()
+const archive = page.getByRole('link', { name: 'Tape archive', exact:true })
 await page.waitForTimeout(700)
-await shelf.locator('summary').click()
+await archive.click()
+await shelf.waitFor()
 await page.waitForTimeout(200)
-const shelfOpenAfter = await shelf.evaluate((el) => el.open)
+const shelfOpenAfter = await shelf.isVisible()
 const shelfLinks = await shelf.getByRole('link').count()
-const shelfCloseLabel = await shelf.getByText('Close ›').isVisible()
+const shelfCloseLabel = await page.getByRole('link', {name:'Directory', exact:true}).isVisible()
 const shelfOverflow = await page.evaluate(
   () => document.documentElement.scrollWidth - window.innerWidth,
 )
 await page.screenshot({ path: '/tmp/glassbox-0-hub.png' })
-await shelf.locator('summary').click()
+await page.getByRole('link',{name:'Directory',exact:true}).click()
 await feature.scrollIntoViewIfNeeded()
 await page.waitForTimeout(900)
 const hubErrors = [...errors]
@@ -288,7 +289,7 @@ const ok =
   featureVisible &&
   shelfOpen === false &&
   shelfOpenAfter &&
-  shelfLinks === 4 &&
+  shelfLinks === 6 &&
   shelfCloseLabel &&
   shelfOverflow <= 1 &&
   heading === 1 &&

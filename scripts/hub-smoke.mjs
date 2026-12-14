@@ -1,8 +1,4 @@
-/* Dev helper: load the hub and confirm the operator's console is healthy —
-   capability gate → idle import → canvas renders, the desk stations answer,
-   the seeded season badge shows, zero console errors.
-   The hero chunk is NOT precached, so this also exercises the
-   degrade-to-CSS-gradient path on any load failure.
+/* Verify directory records, logbook, tape deck and hardware shortcuts.
    NOTE: this one takes the ORIGIN as SHOT_BASE (it appends /blackglass/):
      Local: node scripts/hub-smoke.mjs
      Live:  SHOT_BASE=https://sammatuba.github.io node scripts/hub-smoke.mjs */
@@ -36,18 +32,19 @@ await page.addInitScript(() => {
 // on a slow live load this fails HERE, legibly, instead of 30 s later at the
 // drawer with every soft assertion silently empty.
 await gotoHub(page, BASE)
-await page.waitForTimeout(2500) // idle callback + hero chunk import + first frames
-
-const canvasCount = await page.locator('canvas').count()
-const heroTitle = await page.getByRole('heading', { name: /see clearly/i }).count()
+const heroTitle = await page.getByRole('heading', { name: /station directory/i }).count()
+await clickAudit(page, page.getByRole('link',{name:'Logbook',exact:true}))
+await page.waitForSelector('.desk-log')
 const seasonText = (await page.locator('[data-od-id="season"]').textContent().catch(() => '')) ?? ''
 const seasonOk =
-  /YOUR SEASON ACROSS THE SUITE/i.test(seasonText) &&
+  /Operator logbook/i.test(seasonText) &&
   seasonText.includes('159') &&
   seasonText.includes('184') &&
   seasonText.includes('73%') &&
   /WATCHER/.test(seasonText)
 
+await clickAudit(page, page.getByRole('link',{name:'Directory',exact:true}))
+await page.waitForSelector('.desk-list')
 // the desk: stations carry their records as stamps (the seeded season must
 // light all three LEDs), and the archive drawer holds the legacy pieces
 const stationStamps = await page.evaluate(() => {
@@ -65,23 +62,15 @@ const stationsOk =
   /184 pts · streak 6×/i.test(stationStamps.feed) &&
   /73% best/i.test(stationStamps.lens)
 // the drawer must open before its links are reachable
-await clickAudit(page, page.getByText(/The archive — \d+ legacy pieces/i))
+await clickAudit(page, page.getByRole('link',{name:'Tape archive',exact:true}))
 await page.waitForTimeout(400)
 const archiveOk = await page.getByRole('link', { name: /BLACKGLASS · classic/i }).isVisible().catch(() => false)
 await page.screenshot({ path: '/tmp/hub-hero.png' }).catch(() => {}) // diagnostic only; the flaky audit compositor must not fail the gate
 await axeCheck(page, 'hub')
 
-/* the GPU-less audit environment (nav.mjs hardening, 2026-11-13) forces the
-   hero onto its degrade path two ways: prefers-reduced-motion is forced (the
-   app's own capability gate never loads the hero chunk), and on machines where
-   the chunk still loads, THREE logs a context-creation pageerror. Both are the
-   designed degrade-to-CSS-gradient response. Everything else must stay clean.
-   SMOKE_ANIMATION=1 restores the canvas assert on a healthy-GPU machine. */
-const appErrors = errors.filter((e) => !/THREE\.WebGLRenderer: Error creating WebGL context/i.test(e))
-const canvasOk = process.env.SMOKE_ANIMATION === '1' ? canvasCount > 0 : true
-
-console.log(
-  JSON.stringify({ canvasCount, heroTitle, seasonOk, stationsOk, stationStamps, archiveOk, seasonText: seasonText.slice(0, 200), errors, appErrors }, null, 2),
-)
+await clickAudit(page, page.getByRole('link',{name:'On air',exact:true}))
+await page.waitForSelector('.da-cover')
+await axeCheck(page, 'on air')
+console.log({heroTitle, seasonOk, stationsOk, archiveOk, errors})
 await browser.close()
-process.exit(appErrors.length === 0 && canvasOk && heroTitle === 1 && seasonOk && stationsOk && archiveOk ? 0 : 1)
+process.exit(!process.exitCode && errors.length === 0 && heroTitle === 1 && seasonOk && stationsOk && archiveOk ? 0 : 1)

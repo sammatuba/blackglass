@@ -1,0 +1,136 @@
+/* Two paintings, each with a fixed registration between the glass and the hardware. */
+.desk {
+  --amber:#ff7246; --paper:#fff7e6; --mint:#91ded1;
+  height:100dvh; display:grid; place-items:center; overflow:hidden;
+  background:#040909; color:var(--paper); isolation:isolate;
+}
+.desk-room {
+  position:relative; flex:none;
+  width:clamp(100vw,133dvh,130vw); height:100dvh;
+  background:url('/desk.webp') center / 100% 100% no-repeat;
+}
+.desk-glass {
+  position:absolute; top:11.55%; left:7.16%; width:51.8%; height:63.48%;
+  overflow:hidden; border-radius:4.2% / 5.7%; container-type:size;
+  display:grid; grid-template-rows:14% minmax(0,1fr) 15%;
+  background:#071514; box-shadow:0 0 24px #75fff312;
+}
+.desk-glass:after {
+  content:''; position:absolute; inset:0; pointer-events:none; border-radius:inherit;
+  background:repeating-linear-gradient(transparent 0 2px,#060f101f 2px 3px),
+    linear-gradient(145deg,#bffffa0d,transparent 40%);
+  box-shadow:inset 0 0 2.8cqw #000b;
+}
+.desk a,.desk button {cursor:pointer;transition:background-color .2s,color .2s}
+.desk :focus-visible {outline:2px solid var(--mint);outline-offset:-3px}
+.desk header,.desk-mark,.desk header button,.desk nav a,.desk-list a,.desk-log dl div {display:flex;align-items:center}
+.desk header {padding:0 3cqw 0 5cqw;border-bottom:1px solid #95c9bb44;gap:.8cqw}
+.desk-mark {gap:1.3cqw;font-weight:850;font-size:max(13px,2.65cqw);letter-spacing:.15em}
+.desk-mark svg {width:3.7cqw;color:var(--amber)}
+.desk-clock {margin-left:auto;margin-right:2cqw;color:var(--mint);font:600 max(11px,1.9cqw) monospace;letter-spacing:.08em}
+.desk-clock time {color:var(--paper)}
+.desk header button {width:max(34px,5.8cqw);height:100%;justify-content:center}
+.desk header button svg {width:max(18px,3cqw);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.desk header :is(button:hover,[aria-pressed=true]),.desk-mark:hover {color:var(--amber)}
+.desk-display {overflow:auto;scrollbar-width:thin;scrollbar-color:#369085 #091715;animation:desk-tune .26s ease-out}
+@keyframes desk-tune {from {opacity:.55;filter:brightness(1.8)}}
+.desk .da-cover {
+  min-height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+  background:linear-gradient(90deg,#030908ee,#030908ae 35%,transparent 72%),url('/dead-air.webp') 67% center/cover;
+  padding:3cqh 5.5cqw;
+}
+.desk .da-label {font:700 max(11px,1.95cqw) monospace;color:var(--amber);gap:1.6cqw}
+.desk .da-label:before {width:5cqw}
+.desk .da-cover h1 {width:49cqw;margin:2.4cqh 0 2.5cqh}
+.desk .da-cover p {font-size:max(13px,2.33cqw);line-height:1.48;color:var(--paper);text-shadow:0 1px 5px black}
+.desk .da-actions {gap:3cqw;margin-top:4.5cqh;font-size:max(13px,2.2cqw)}
+.desk .da-actions span {font-size:max(11px,1.9cqw);color:#daebe7}
+.desk .da-primary {
+  padding:0 3.5cqw;min-height:max(42px,9.5cqh);font-weight:750;display:flex;align-items:center;
+  gap:1.7cqw;background:#ff6939;color:#080b09;border-radius:3px;
+}
+.desk .da-primary svg {width:2cqw}
+.desk .da-primary:hover {background:#ff965e}
+.desk nav {display:grid;grid-template-columns:.85fr 1fr 1.16fr .99fr;border-top:1px solid #95c9bb50}
+.desk nav a {position:relative;justify-content:center;gap:1cqw;font:650 max(11px,1.98cqw) monospace;text-transform:uppercase;letter-spacing:.04em;color:#c1dad7}
+.desk nav a svg {width:3.2cqw}
+.desk nav a+a {border-left:1px solid #95c9bb38}
+.desk nav a:hover,.desk-list a:hover {background:#11312e;color:white}
+.desk nav [aria-current] {background:#ff6b3912;color:var(--amber);box-shadow:inset 0 3px var(--amber)}
+.desk-list,.desk-log {padding:2cqh 5cqw}
+.desk-display section:not(.da-cover) h1 {font:bold max(13px,2.14cqw) monospace;text-transform:uppercase;letter-spacing:.13em;color:var(--amber);margin:1cqh 0 2cqh}
+.desk-list a,.desk-log dl div {gap:2cqw;min-height:max(48px,10cqh);border-top:1px solid #98ded334;font-size:max(14px,2.42cqw);font-weight:650;padding:.7cqh .4cqw}
+.desk-list a span {flex:1}
+.desk-list a b,.desk-list em,.desk-log dd {color:var(--mint);font:600 max(11px,1.84cqw) monospace}
+.desk-list small,.desk-log p {color:#bad1cc;display:block;font-size:max(12px,1.91cqw);font-weight:450}
+.desk-log dl div {justify-content:space-between}
+.desk-log p {margin-top:3cqh}
+.desk .device,.device-keys {position:absolute;display:flex;align-items:center;justify-content:center}
+.desk .device span {pointer-events:none;background:#061210f5;color:var(--paper);border:1px solid var(--amber);padding:.45em .75em;white-space:nowrap;position:absolute;top:-22%;font:600 clamp(12px,1vw,18px) monospace;opacity:0}
+.desk .device:is(:hover,:focus-visible) span {opacity:1}
+.handset {left:84%;top:77%;width:15%;height:14%}
+.handset:before {content:'';width:75%;height:45%;background:#ffb13c55;box-shadow:0 0 2vw #ff6a00;transform:skew(-40deg) rotate(6deg);animation:ring-light 3.5s infinite}
+@keyframes ring-light {0%,16%,100% {opacity:0}5%,12% {opacity:1}}
+.phones {left:64%;top:67%;width:16%;height:18%}
+.cassettes {left:90%;top:57%;width:10%;height:19%}
+.receiver {left:64%;top:48%;width:13%;height:18%}
+.device-keys {top:80%;left:24.5%;width:14.7%;height:6%}
+.device-keys a {height:100%;flex:1}
+.device-keys a:hover {background:radial-gradient(#ff913970,transparent 70%)}
+@media (min-aspect-ratio:2/1) {
+  .desk-room {width:200dvh;height:100dvh}
+}
+@media (max-aspect-ratio:1/1) {
+  .desk-room {width:min(100vw,88dvh);height:min(100dvh,219vw);background-image:url('/desk-tall.webp')}
+  .desk-glass {top:22.8%;left:3.3%;width:93.4%;height:54.5%;border-radius:4%;grid-template-rows:13% minmax(0,1fr) 15%}
+  .receiver {left:13%;top:12%;width:23%;height:9%}
+  .cassettes {left:67%;top:16%;width:17%;height:6%}
+  .phones {left:6%;top:82%;width:42%;height:10%}
+  .handset {left:64%;top:83%;width:30%;height:9%}
+  .device-keys {left:31%;top:77.5%;width:25%;height:4.4%}
+}
+@container (max-aspect-ratio:1.25) {
+  .desk header {gap:1cqw}
+  .desk-mark {font-size:4cqw}
+  .desk-mark svg {width:5.5cqw}
+  .desk-clock {font-size:3cqw}
+  .desk header button {width:10cqw}
+  .desk header button svg {width:5cqw}
+  .desk .da-cover {background-position:66% center;justify-content:flex-end;padding-bottom:5cqh;background-image:linear-gradient(0deg,#030908f7,transparent 85%),linear-gradient(90deg,#030908aa,transparent 80%),url('/dead-air.webp')}
+  .desk .da-cover h1 {width:62cqw}
+  .desk .da-cover p {font-size:max(13px,3.75cqw)}
+  .desk .da-label,.desk .da-actions span {font-size:max(11px,3cqw)}
+  .desk .da-actions {font-size:max(14px,4cqw);gap:5cqw}
+  .desk .da-primary {padding:0 5cqw;gap:3cqw}
+  .desk .da-primary svg {width:3.4cqw}
+  .desk nav a {flex-direction:column;font-size:max(10px,2.9cqw);gap:1.6cqw;letter-spacing:0}
+  .desk nav a svg {width:5cqw}
+}
+.desk-zoom .desk-glass {position:fixed;inset:0;margin:auto;width:min(100vw,150dvh);height:min(100dvh,145vw);z-index:2;border-radius:0;box-shadow:0 0 0 100vmax #000e}
+.desk-zoom :is(.device,.device-keys) {display:none}
+@media(prefers-reduced-motion:reduce) {
+  .handset:before,.desk-display {animation:none}
+}
+/* The rain stays behind the window frame. */
+.desk-window {
+  position:absolute;inset:0 0 52% 64%;pointer-events:none;
+  background:repeating-linear-gradient(100deg,transparent 0 31px,#b9fff455 32px,transparent 33px 71px);
+  mask-image:repeating-linear-gradient(178deg,transparent 0 34px,#000 65px,transparent 67px 113px);
+  animation:desk-rain 1.2s linear infinite;
+}
+@keyframes desk-rain {to {mask-position:0 113px}}
+.handset svg {position:absolute;stroke:#381600;stroke-width:3;width:31%;transform:skew(-34deg) rotate(7deg);z-index:1}
+@media(max-aspect-ratio:1/1) {
+  .desk-window {inset:0 20% 84% 17%}
+}
+@container (max-height:300px) {
+  .desk nav a {letter-spacing:0;font-size:10px}
+  .desk nav a svg {display:none}
+  .desk .da-cover {padding-block:1cqh}
+  .desk .da-cover h1 {margin-block:1.5cqh}
+  .desk .da-actions {margin-top:2cqh}
+  .desk .da-primary {min-height:34px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .desk-window {animation:none}
+}

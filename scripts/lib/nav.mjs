@@ -111,10 +111,9 @@ export async function launchAuditBrowser(opts = {}) {
    anthology route. Returns the path that mounted the hub, or throws. */
 export async function gotoHub(page, BASE) {
   for (const path of ['/blackglass/', '/']) {
-    await gotoWithRetry(page, `${BASE}${path}`)
-    await page.getByRole("link", { name: "Library", exact: true }).click({ timeout: 8000 }).catch(() => {})
+    await gotoWithRetry(page, BASE + path + '#directory')
     const ok = await page
-      .getByRole('heading', { name: /see clearly/i })
+      .getByRole('heading', { name: /station directory/i })
       .first()
       .waitFor({ state: 'visible', timeout: 20000 })
       .then(() => true)

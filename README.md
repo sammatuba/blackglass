@@ -2,7 +2,9 @@
 
 **Dead Air** opens in Manila in 2030. A stolen phone, a familiar voice and a payment draft pull you into a family emergency. All contacts, payments and assistant actions are simulated. Progress stays in this browser.
 
-Run `npm ci` and `npm run dev`, then open the URL printed by Vite. The title screen leads to the story at the app root and the full game library at `/library` under the configured base.
+Run `npm ci` and `npm run dev`, then open the URL printed by Vite. The app opens at a radio desk. Pick up the phone to enter Dead Air or use the monitor to browse the directory, tape archive and logbook. Keys 1–5 tune to the directory stations, 6 opens the tapes and Escape returns to the main channel or exits monitor zoom.
+
+The monitor uses hash navigation so shared links and refreshes work on GitHub Pages. The room paintings in `public/desk*.webp` are original AI-generated artwork. When changing either composition, check the corresponding screen and device coordinates in `src/app/pages/desk.css`.
 
 ## Working on the episode
 

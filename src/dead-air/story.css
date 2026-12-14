@@ -33,12 +33,10 @@
 .da-label,.da-place,.da-actions>span {font:600 13px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em}
 .da-label {gap:15px;letter-spacing:.22em;font-size:14px}
 .da-label:before {content:'';width:46px;height:2px;background:currentColor}
-.da h1 {width:min(44vw,790px);margin:22px 0 26px -0.25vw}
+
 .da-cover p {font-size:clamp(18px,1.55vw,29px);line-height:1.55;letter-spacing:-.02em;color:#edece6}
-.da-actions {margin-top:clamp(30px,5vh,65px);gap:26px}
+
 .da-actions>span,.da footer {color:#c3cccb}
-.da .da-primary {background:var(--ember);color:#100c09;min-height:60px;padding:0 34px;gap:15px;border-radius:4px;font-size:17px;font-weight:750}
-.da .da-primary:hover {background:#ff8062;color:#100c09}
 .da footer {font-size:13px}
 .da footer span {gap:11px}
 .da-place b {width:6px;height:6px;border-radius:50%;background:var(--ember)}
@@ -55,7 +53,7 @@
 .da-options span {color:var(--ember);font-size:20px}
 @media(max-width:900px) {
   .da nav {gap:16px}
-  .da h1 {width:50vw}
+
   .da section {margin-left:0}
   .da-scene {width:min(60vw,500px)}
 }
@@ -70,14 +68,10 @@
   .da nav button span:last-child,.da nav a svg {display:none}
   .da nav button {justify-content:center;width:40px}
   .da section {width:100%}
-  .da .da-cover {margin:auto 0 2vh;padding-top:29svh}
-  .da h1 {width:min(100%,530px);margin:14px 0 18px}
   .da-label {font-size:12px}
   .da-cover p {font-size:clamp(15px,4.25vw,22px);text-shadow:0 1px 4px black}
-  .da-actions {margin-top:24px;gap:20px}
-  .da .da-primary {min-height:53px;padding-inline:24px;font-size:16px}
   .da footer {font-size:12px}
-  .da:not(.da-active) .da-place {display:none}
+
   .da-place {font-size:11px}
 }
 .da-art.da-court {background-image:url('/court.webp');background-position:82% center}

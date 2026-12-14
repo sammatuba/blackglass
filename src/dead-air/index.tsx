@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import Hub from '../app/pages/Hub'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { advance, lessons, restore, setting, story, type Scene } from './story'
 import { ambience, rainfall } from './atmosphere'
 import { Evidence } from './Evidence'
@@ -55,7 +56,9 @@ function Wave() {
 
 export default function DeadAir() {
   const [path, setPath] = useState<Scene[]>(load)
-  const [playing, play] = useState(false)
+  const playing = useLocation().hash === '#dead-air'
+  const navigate = useNavigate()
+  const play = (on: boolean) => navigate(on ? '/#dead-air' : '/')
   const [sound, setSound] = useState(false)
   const [saved, setSaved] = useState(true)
   const scene = path[path.length - 1]
@@ -63,8 +66,8 @@ export default function DeadAir() {
   const place = playing ? setting(scene) : 'street'
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
-    document.title = 'Dead Air — BLACKGLASS'
     if (playing) {
+      document.title = 'Dead Air — BLACKGLASS'
       heading.current?.focus({preventScroll:true})
       window.scrollTo(0,0)
       try { localStorage.setItem(saveKey, JSON.stringify(path)) } catch { setSaved(false) }
@@ -82,30 +85,35 @@ export default function DeadAir() {
   }, [sound, place])
   const restart = () => { setPath(['note']); play(true) }
   const resume = path.length > 1 && scene !== 'review'
-  return <main className={'da' + (playing ? ' da-active' : '')}>
+  const start = resume ? () => play(true) : restart
+  if (!playing) return <Hub sound={sound} toggleSound={()=>setSound(!sound)} start={start}
+    progress={scene === 'review' ? 'Complete' : resume ? 'Paused · '+beat.time : 'New message'}>
+    <section className="da-cover">
+      <div className="da-label">Episode 01</div>
+      <Title/>
+      <p>Your nephew’s voice. A stranger’s number.<br/>One night to decide who to trust.</p>
+      <div className="da-actions">
+        <button className="da-primary" onClick={start}>
+          <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1v16l14-8z"/></svg>
+          {resume ? 'Resume story' : scene === 'review' ? 'Play again' : 'Begin story'}
+        </button>
+        {resume ? <button onClick={restart}>Restart</button> : <span>3 min</span>}
+      </div>
+    </section>
+  </Hub>
+  return <main className="da da-active">
     <div className={'da-art da-' + place}>{place === 'street' && <Rain/>}</div>
     <header>
-      <button className="da-brand" onClick={() => play(false)} aria-label="Blackglass title screen">
+      <button className="da-brand" onClick={() => play(false)} aria-label="Blackglass desk">
         <svg width="32" height="34" viewBox="0 0 32 34" fill="currentColor" aria-hidden="true"><path d="M1 1h13l-4 15L1 33zm16 0h14L13 16zM13 19l14-12-7 26H5z"/></svg>
         BLACKGLASS
       </button>
       <nav>
         <button aria-label="Ambient sound" aria-pressed={sound} onClick={() => setSound(!sound)}><Wave/><span>Sound {sound ? 'on':'off'}</span></button>
-        <Link to="/library" aria-label="Library"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M1 1h6v6H1zM11 1h6v6h-6zM1 11h6v6H1zM11 11h6v6h-6z"/></svg>Library</Link>
+        <Link to="/#directory" aria-label="Directory"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M1 1h6v6H1zM11 1h6v6h-6zM1 11h6v6H1zM11 11h6v6h-6z"/></svg>Directory</Link>
       </nav>
     </header>
-    {!playing ? <section className="da-cover">
-      <div className="da-label">Episode 01</div>
-      <Title/>
-      <p>Your nephew’s voice. A stranger’s number.<br/>One night to decide who to trust.</p>
-      <div className="da-actions">
-        <button className="da-primary" onClick={resume ? () => play(true) : restart}>
-          <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1v16l14-8z"/></svg>
-          {resume ? 'Resume story' : scene === 'review' ? 'Play again' : 'Begin story'}
-        </button>
-        {resume ? <button onClick={restart}>Restart</button> : <span>~ 3 min</span>}
-      </div>
-    </section> : <section key={scene} className="da-scene">
+    <section key={scene} className="da-scene">
       <div className="da-label">{beat.source}</div>
       <h2 ref={heading} tabIndex={-1}>{beat.title}</h2>
       <Evidence scene={scene}/>
@@ -116,11 +124,10 @@ export default function DeadAir() {
         {beat.choices.map(([label, next]) => <button key={next} onClick={() => setPath(prev => advance(prev,next))}>{label}<span>→</span></button>)}
         {scene === 'review' && <><Link to="/scam-radar">Practice with Scam Radar <span>→</span></Link><button onClick={restart}>Replay episode <span>↻</span></button></>}
       </div>
-    </section>}
+    </section>
     <footer>
-      {playing ? <button onClick={() => play(false)}>← Title screen</button> :
-        <span><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 15v-5a8 8 0 0 1 16 0v5M2 11h4v7H4q-2 0-2-2zm16 0h-4v7h2q2 0 2-2z"/></svg>Headphones recommended</span>}
-      <span className="da-place">{saved ? 'Manila, 2030' : 'Save unavailable'} <b/> {playing ? beat.time : '21:46'}</span>
+      <button onClick={() => play(false)}>← Return to desk</button>
+      <span className="da-place">{saved ? 'Manila, 2030' : 'Save unavailable'} <b/> {beat.time}</span>
     </footer>
   </main>
 }

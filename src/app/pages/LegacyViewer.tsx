@@ -22,8 +22,8 @@ export default function LegacyViewer() {
       <div className="grid min-h-dvh place-items-center bg-ink-950 px-6 text-center">
         <div>
           <p className="text-ink-100">No legacy game at <code className="text-ink-300">{rest}</code>.</p>
-          <Link to="/library" className="mt-3 inline-block text-play underline-offset-4 hover:underline">
-            ‹ Back to the hub
+          <Link to="/#tapes" className="mt-3 inline-block text-play underline-offset-4 hover:underline">
+            ‹ Back to tapes
           </Link>
         </div>
       </div>
@@ -35,10 +35,10 @@ export default function LegacyViewer() {
       <header className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-ink-800 px-3 sm:px-4">
         <div className="flex min-w-0 items-center gap-3">
           <Link
-            to="/library"
+            to="/#tapes"
             className="shrink-0 rounded-md px-2 py-1 text-sm text-ink-300 transition-colors hover:text-ink-100"
           >
-            ‹ Hub
+            ‹ Tapes
           </Link>
           <span className="truncate text-sm font-semibold text-ink-100">
             {game ? game.title : rest}

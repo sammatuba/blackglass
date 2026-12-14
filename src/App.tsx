@@ -4,7 +4,6 @@ import DeadAir from './dead-air'
 import LegacyViewer from './app/pages/LegacyViewer'
 import RouteBoot from './app/RouteBoot'
 import { ensureRoute, isRouteReady } from './app/prefetch'
-const Hub = lazy(() => import('./app/pages/Hub'))
 
 const ScamRadar = lazy(() => import('./games/scam-radar'))
 const Blackglass = lazy(() => import('./games/blackglass'))
@@ -22,7 +21,9 @@ const ROUTE_MODULES: { pattern: RegExp; id: string }[] = [
 ]
 
 function destModule(pathname: string): string | null {
-  return ROUTE_MODULES.find((r) => r.pattern.test(pathname))?.id ?? null
+  const base = import.meta.env.BASE_URL
+  const path = pathname.startsWith(base) ? pathname.slice(base.length - 1) : pathname
+  return ROUTE_MODULES.find((r) => r.pattern.test(path))?.id ?? null
 }
 
 /* React Router v7 wraps navigation in startTransition, so a suspending
@@ -101,7 +102,7 @@ export default function App() {
       <Suspense fallback={<RouteBoot />}>
         <Routes>
           <Route path="/" element={<DeadAir />} />
-          <Route path="/library" element={<Hub />} />
+          <Route path="/library" element={<DeadAir />} />
           <Route path="/scam-radar/*" element={<ScamRadar />} />
           <Route path="/blackglass" element={<Blackglass />} />
           <Route path="/tell-exam" element={<TellExam />} />
@@ -109,7 +110,7 @@ export default function App() {
           <Route path="/glassbox/one-in-a-thousand" element={<Glassbox />} />
           <Route path="/glassbox/the-feed-dial" element={<FeedDial />} />
           <Route path="/legacy/*" element={<LegacyViewer />} />
-          <Route path="*" element={<Hub />} />
+          <Route path="*" element={<DeadAir />} />
         </Routes>
       </Suspense>
     </>

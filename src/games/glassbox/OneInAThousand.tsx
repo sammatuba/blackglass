@@ -219,8 +219,8 @@ export default function OneInAThousand() {
       <main className="relative z-10">
         <header className="hero-shell" data-od-id="glassbox-hero">
           <div className="hero-top">
-            <Link to="/library" className="text-sm text-ink-400 transition-colors hover:text-ink-100">
-              ‹ Hub
+            <Link to="/#directory" className="text-sm text-ink-400 transition-colors hover:text-ink-100">
+              ‹ Desk
             </Link>
             <p className="text-2xs font-semibold uppercase tracking-[0.25em] text-ink-400">Glassbox · LEARN</p>
           </div>

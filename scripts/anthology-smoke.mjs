@@ -88,7 +88,7 @@ const gotoGame = async () => {
     if (await mounted()) break
     if (hubUrl === null) {
       const isHub = await page
-        .getByRole('heading', { name: /see clearly/i })
+        .getByRole('heading', { name: /dead air/i })
         .first()
         .waitFor({ state: 'visible', timeout: 4000 })
         .then(() => true)
@@ -97,7 +97,7 @@ const gotoGame = async () => {
     }
   }
   if (!(await inGame())) {
-    await gotoWithRetry(page, hubUrl ?? `${BASE}/`)
+    await gotoWithRetry(page, (hubUrl ?? `${BASE}/`) + "#directory")
     // the M6.7 console's anthology entry is the rack station link itself
     const card = page.locator('[data-od-id="station-rack"]').first()
     await card.waitFor({ state: 'visible', timeout: 15000 })

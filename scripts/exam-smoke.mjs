@@ -82,7 +82,7 @@ if (!stampOk) throw new Error(`ASSERT: the exam results never showed the shared 
 await gotoHub(page, BASE)
 await page.waitForTimeout(800)
 // the legacy pieces live in the archive drawer — open it first
-const archiveSummary = page.getByText(/The archive — \d+ legacy pieces/i)
+const archiveSummary = page.getByRole('link', { name: 'Tape archive', exact: true })
 await archiveSummary.scrollIntoViewIfNeeded()
 await archiveSummary.click()
 await page.waitForTimeout(400)
