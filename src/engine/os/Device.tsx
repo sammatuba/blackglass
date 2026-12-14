@@ -657,7 +657,9 @@ export function GlassOS({
    Device frame: bezel, status bar, lock, home, app surface
    ===================================================================== */
 
-function DeviceFrame(props: {
+// Story-specific apps can own their screens while sharing the hardware,
+// lock screen, call UI, gestures, notifications and control center.
+type FrameControls = {
   caseDef: CaseOS
   locked: boolean
   returning: boolean
@@ -666,23 +668,10 @@ function DeviceFrame(props: {
   onUnlock: () => void
   onLock: () => void
   onExitRequest: () => void
-  app: AppId | null
-  threadId: string | null
-  browserPage: string | null
-  galleryPhotoId: string | null
-  backApp: AppId | null
-  onGoBack: () => void
   os: OSState
-  typingIn: string | null
   onOpenApp: (id: AppId, opts?: { threadId?: string; pageId?: string; photoId?: string }) => void
   onOpenThread: (id: string) => void
-  onCloseThread: () => void
-  onOpenPage: (id: string) => void
   onGoHome: () => void
-  onInspect: (id: string, evidence?: string) => void
-  onSendReply: (reply: CaseOS['replies'][number]) => void
-  onAiAction: (msgId: string, action: 'regen' | 'thumbs') => void
-  onForward: (msg: OSMessage, toThreadId: string) => void
   onAcceptCall: () => void
   onEndCall: (declined: boolean) => void
   onDismissMoment: () => void
@@ -695,7 +684,29 @@ function DeviceFrame(props: {
   onCloseControlCenter: () => void
   onCloseShade: () => void
   onClearLog: () => void
-}) {
+}
+
+type BuiltInApps = {
+  app: AppId | null
+  threadId: string | null
+  browserPage: string | null
+  galleryPhotoId: string | null
+  backApp: AppId | null
+  onGoBack: () => void
+  typingIn: string | null
+  onCloseThread: () => void
+  onOpenPage: (id: string) => void
+  onInspect: (id: string, evidence?: string) => void
+  onSendReply: (reply: CaseOS['replies'][number]) => void
+  onAiAction: (msgId: string, action: 'regen' | 'thumbs') => void
+  onForward: (msg: OSMessage, toThreadId: string) => void
+}
+
+export function DeviceFrame(props: FrameControls & (BuiltInApps | {
+  content: ReactNode
+  onOpenNotification: (id: string) => void
+})) {
+
   const { caseDef, locked, os } = props
   const shadeStart = useRef<number | null>(null)
   const lastHome = useRef(0)
@@ -754,8 +765,9 @@ function DeviceFrame(props: {
               returning={props.returning}
               onUnlock={props.onUnlock}
               onExit={props.onExitRequest}
+              onOpenNotification={'content' in props ? props.onOpenNotification : undefined}
             />
-          ) : props.app ? (
+          ) : 'content' in props ? props.content : props.app ? (
             <AppSurface {...props} app={props.app} />
           ) : (
             <HomeScreen caseDef={caseDef} os={os} onOpenApp={props.onOpenApp} />
@@ -1208,7 +1220,9 @@ function LockScreen({
   returning,
   onUnlock,
   onExit,
+  onOpenNotification,
 }: {
+  onOpenNotification?: (id: string) => void
   caseDef: CaseOS
   os: OSState
   returning: boolean
@@ -1321,7 +1335,7 @@ function LockScreen({
           <button
             key={t.id}
             type="button"
-            onClick={onUnlock}
+            onClick={() => onOpenNotification ? onOpenNotification(t.id) : onUnlock()}
             className="block w-full rounded-3xl border border-[var(--os-hairline)] bg-[var(--os-panel)]/90 px-4 py-3 text-left backdrop-blur-md transition-colors hover:bg-[var(--os-panel)]"
           >
             <div className="text-[11px] font-bold uppercase tracking-wide opacity-75">

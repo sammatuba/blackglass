@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, useEffect, useRef, useState } from 'react'
 import Hub from '../app/pages/Hub'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { advance, lessons, restore, setting, story, type Scene } from './story'
+import { advance, lessons, restore, setting, times, breakfast, type Scene } from './story'
 import { ambience, rainfall } from './atmosphere'
-import { Evidence } from './Evidence'
 import './story.css'
+
+const Handset = lazy(() => import('./Handset'))
 
 const saveKey = 'blackglass.dead-air.v1'
 
@@ -62,7 +63,8 @@ export default function DeadAir() {
   const [sound, setSound] = useState(false)
   const [saved, setSaved] = useState(true)
   const scene = path[path.length - 1]
-  const beat = story[scene]
+  const phone = scene !== 'review' && scene !== 'dawn'
+  const step = (...steps:Scene[]) => setPath(prev=>steps.reduce(advance,prev))
   const place = playing ? setting(scene) : 'street'
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
@@ -87,7 +89,7 @@ export default function DeadAir() {
   const resume = path.length > 1 && scene !== 'review'
   const start = resume ? () => play(true) : restart
   if (!playing) return <Hub sound={sound} toggleSound={()=>setSound(!sound)} start={start}
-    progress={scene === 'review' ? 'Complete' : resume ? 'Paused · '+beat.time : 'New message'}>
+    progress={scene === 'review' ? 'Complete' : resume ? 'Paused · '+times[scene] : 'New message'}>
     <section className="da-cover">
       <div className="da-label">Episode 01</div>
       <Title/>
@@ -95,12 +97,18 @@ export default function DeadAir() {
       <div className="da-actions">
         <button className="da-primary" onClick={start}>
           <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1v16l14-8z"/></svg>
-          {resume ? 'Resume story' : scene === 'review' ? 'Play again' : 'Begin story'}
+          {resume ? 'Resume phone' : scene === 'review' ? 'Play again' : 'Pick up phone'}
         </button>
         {resume ? <button onClick={restart}>Restart</button> : <span>3 min</span>}
       </div>
     </section>
   </Hub>
+  if (phone) return <main className="da-handset">
+    <div className={'da-art da-' + place}>{place === 'street' && <Rain/>}</div>
+    <button className="ph-desk" onClick={()=>play(false)}>‹ Return to desk</button>
+    {!saved && <span role="alert">Save unavailable</span>}
+    <Handset path={path} step={step} exit={()=>play(false)}/>
+  </main>
   return <main className="da da-active">
     <div className={'da-art da-' + place}>{place === 'street' && <Rain/>}</div>
     <header>
@@ -114,20 +122,18 @@ export default function DeadAir() {
       </nav>
     </header>
     <section key={scene} className="da-scene">
-      <div className="da-label">{beat.source}</div>
-      <h2 ref={heading} tabIndex={-1}>{beat.title}</h2>
-      <Evidence scene={scene}/>
-      {beat.body && <p>{beat.body}</p>}
-      {scene === 'note' && <p className="da-translation">“Auntie, it’s Renz. My phone was stolen earlier. I’ve had an accident. I need help, please.”</p>}
+      <div className="da-label">{scene==='review'?'Episode 01':'The next morning'}</div>
+      <h2 ref={heading} tabIndex={-1}>{scene==='review'?'What stayed with you?':'Two voices. One Renz.'}</h2>
+      {scene==='dawn' && <p>{breakfast}</p>}
       {scene === 'review' && lessons(path).map(line => <p key={line}>{line}</p>)}
       <div className="da-options">
-        {beat.choices.map(([label, next]) => <button key={next} onClick={() => setPath(prev => advance(prev,next))}>{label}<span>→</span></button>)}
+        {scene==='dawn' && <button onClick={()=>step('review')}>Review my decisions <span>→</span></button>}
         {scene === 'review' && <><Link to="/scam-radar">Practice with Scam Radar <span>→</span></Link><button onClick={restart}>Replay episode <span>↻</span></button></>}
       </div>
     </section>
     <footer>
       <button onClick={() => play(false)}>← Return to desk</button>
-      <span className="da-place">{saved ? 'Manila, 2030' : 'Save unavailable'} <b/> {beat.time}</span>
+      <span className="da-place">{saved ? 'Manila, 2030' : 'Save unavailable'} <b/> {times[scene]}</span>
     </footer>
   </main>
 }

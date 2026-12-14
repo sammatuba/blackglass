@@ -8,7 +8,8 @@ The monitor uses hash navigation so shared links and refreshes work on GitHub Pa
 
 ## Working on the episode
 
-- Edit scenes and decision feedback in `src/dead-air/story.ts`. Keep scene IDs stable for returning players. Saves contain the visited IDs and are validated against the available choices.
+- The episode runs in the shared glassOS device frame. Its lock-screen notifications, calls and app state live in `src/dead-air/phone.ts` and `Handset.tsx`. The voice, payment, contact and reporting interactions are simulations.
+- Edit event transitions and decision feedback in `src/dead-air/story.ts`. Keep scene IDs stable for returning players. Saves contain the visited IDs and are validated against the available choices.
 - Add interactive evidence in `Evidence.tsx`. Keep the text path playable without sound. The voice note uses the existing synthetic recording documented in `play/blackglass-phones/voice/PROVENANCE.md`.
 - The street, badminton court, sewing room and breakfast scenes use original AI-generated illustrations. The scene setting selects the background and soundscape. Three.js adds rain when WebGL2 and motion are available. Ambient audio is opt-in.
 - Run `npm test` for all branches, then `npm run build` and `npm run check:story` for two Chromium playthroughs. The latter needs a Playwright-compatible Chromium installation. Set `STORY_SHOTS` to retain title screenshots.

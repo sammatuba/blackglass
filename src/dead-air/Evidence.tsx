@@ -28,7 +28,7 @@ function VoiceNote() {
             opacity: seconds / (audio.current?.duration || 7) > i/72 ? 1 : .45,
           }}/>)}
         </span>
-        <time>0:0{Math.floor(seconds || audio.current?.duration || 7)}</time>
+        <time>0:0{Math.floor(seconds || audio.current?.duration || 8)}</time>
       </button>}
   </>
 }
