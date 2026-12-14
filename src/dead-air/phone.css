@@ -74,3 +74,13 @@
 .episode-phone .os-gesturebar {height:5px;bottom:calc(12px + env(safe-area-inset-bottom))}
 .ph-block {padding:12px;border-radius:16px;background:#18232d}
 .ph-block button {margin-top:10px;justify-content:center}
+.ph-form,.ph-form label {display:grid;gap:12px}
+.ph-form {padding:14px;border-radius:18px;background:#18232d}
+.ph-form select {width:100%;padding:12px;border-radius:12px;background:#0c151b;color:white}
+.club-mark {display:grid;place-content:center;position:relative;background:#edbd57;color:#142e35;font:italic 900 48px Georgia;border-radius:50%;width:76px;height:76px;border:5px double #142e35}
+.club-mark span {font:18px system-ui;position:absolute;bottom:6px;right:6px}
+.da-compose span {max-height:18dvh;overflow:auto}
+.episode-phone .os-safe-call {overflow-y:auto}
+.ph-attach {display:grid;padding:10px 14px;gap:6px;max-height:35dvh;overflow:auto;border-top:1px solid #ffffff20}
+.ph-attach button {text-align:left;padding:12px;background:#193836;color:#9ce8d7;border-radius:16px}
+.ph-attach small {display:block;color:#bfced4}

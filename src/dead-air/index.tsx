@@ -85,7 +85,7 @@ export default function DeadAir() {
       void ctx.close()
     }
   }, [sound, place])
-  const restart = () => { setPath(['note']); play(true) }
+  const restart = () => { setPath(['shift']); play(true) }
   const resume = path.length > 1 && scene !== 'review'
   const start = resume ? () => play(true) : restart
   if (!playing) return <Hub sound={sound} toggleSound={()=>setSound(!sound)} start={start}
@@ -99,7 +99,7 @@ export default function DeadAir() {
           <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1v16l14-8z"/></svg>
           {resume ? 'Resume phone' : scene === 'review' ? 'Play again' : 'Pick up phone'}
         </button>
-        {resume ? <button onClick={restart}>Restart</button> : <span>3 min</span>}
+        {resume ? <button onClick={restart}>Restart</button> : <span>10–15 min</span>}
       </div>
     </section>
   </Hub>
@@ -124,7 +124,7 @@ export default function DeadAir() {
     <section key={scene} className="da-scene">
       <div className="da-label">{scene==='review'?'Episode 01':'The next morning'}</div>
       <h2 ref={heading} tabIndex={-1}>{scene==='review'?'What stayed with you?':'Two voices. One Renz.'}</h2>
-      {scene==='dawn' && <p>{breakfast}</p>}
+      {scene==='dawn' && <p>{breakfast(path)}</p>}
       {scene === 'review' && lessons(path).map(line => <p key={line}>{line}</p>)}
       <div className="da-options">
         {scene==='dawn' && <button onClick={()=>step('review')}>Review my decisions <span>→</span></button>}
