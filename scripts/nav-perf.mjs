@@ -14,7 +14,7 @@
    Zero console errors is part of the gate.
      Local: node scripts/nav-perf.mjs   (needs `npm run preview` running) */
 
-import { gotoWithRetry, launchAuditBrowser } from './lib/nav.mjs'
+import { gotoHub, launchAuditBrowser } from './lib/nav.mjs'
 
 const BASE = process.env.SHOT_BASE ?? 'http://localhost:4173'
 const browser = await launchAuditBrowser({ channel: process.env.SMOKE_CHANNEL || 'chrome' })
@@ -50,7 +50,7 @@ await context1.route(/blackglass-[\w-]+\.js/, (route) => {
   heldRoute = route // hold the response — the boot must win the race
 })
 
-await gotoWithRetry(page, `${BASE}/blackglass/`)
+await gotoHub(page, BASE)
 await page.waitForSelector('[data-od-id="desk"]', { timeout: 30000 })
 await page.waitForTimeout(1500) // any stray warm-up would have fired by now
 errors.length = 0 // navigation noise from the throttled boot is not game errors
@@ -90,7 +90,7 @@ await context2.route(/tell-exam-[\w-]+\.js/, (route) => {
   heldExam = route
 })
 
-await gotoWithRetry(page2, `${BASE}/blackglass/`)
+await gotoHub(page2, BASE)
 await page2.waitForSelector('[data-od-id="station-lens"]', { timeout: 30000 })
 await page2.waitForTimeout(800)
 const t1 = Date.now()

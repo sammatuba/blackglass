@@ -1,7 +1,7 @@
 /* Dev helper: drive the Scam Radar feed loop end-to-end and screenshot. */
 
 import { axeCheck } from './lib/axe.mjs'
-import { gotoWithRetry, launchAuditBrowser } from './lib/nav.mjs'
+import { gotoHub, gotoWithRetry, launchAuditBrowser } from './lib/nav.mjs'
 
 const BASE = process.env.SHOT_BASE ?? 'http://localhost:4173'
 const browser = await launchAuditBrowser({ channel: process.env.SMOKE_CHANNEL || 'chrome' })
@@ -13,7 +13,7 @@ page.on('pageerror', (e) => errors.push(String(e)))
 // deep links 404 on hosts without SPA rewrites — fall in through the hub card
 const direct = await gotoWithRetry(page, `${BASE}/blackglass/scam-radar`, { attempts: 2 }).catch(() => null)
 if (!direct?.ok()) {
-  await gotoWithRetry(page, `${BASE}/blackglass/`)
+  await gotoHub(page, BASE)
   const card = page.getByRole('link', { name: /Scam Radar|Start scam training/i }).first()
   await card.waitFor({ state: 'visible', timeout: 15000 })
   await card.click()

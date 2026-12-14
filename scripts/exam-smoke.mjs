@@ -2,7 +2,7 @@
    reveal, advance, and confirm the results screen. Also verifies the legacy
    iframe's deduped artifact path (window.ARTIFACT_BASE probe → platform copy). */
 
-import { gotoWithRetry, launchAuditBrowser } from './lib/nav.mjs'
+import { gotoHub, gotoWithRetry, launchAuditBrowser } from './lib/nav.mjs'
 
 const BASE = process.env.SHOT_BASE ?? 'http://localhost:4173'
 const browser = await launchAuditBrowser({ channel: process.env.SMOKE_CHANNEL || 'chrome' })
@@ -11,14 +11,14 @@ const page = await browser.newPage({ viewport: { width: 420, height: 920 } })
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 page.on('pageerror', (e) => errors.push(String(e)))
 
-await gotoWithRetry(page, `${BASE}/blackglass/`)
+await gotoHub(page, BASE)
 await page.waitForTimeout(600)
 
 // deep links 404 on hosts without SPA rewrites — fall in through the hub card
 const gotoExam = async () => {
   const direct = await gotoWithRetry(page, `${BASE}/blackglass/tell-exam`, { attempts: 2 }).catch(() => null)
   if (!direct?.ok()) {
-    await gotoWithRetry(page, `${BASE}/blackglass/`)
+    await gotoHub(page, BASE)
     const card = page.getByRole('link', { name: /Tell Exam/i }).first()
     await card.waitFor({ state: 'visible', timeout: 15000 })
     await card.click()
@@ -79,7 +79,7 @@ if (!stampOk) throw new Error(`ASSERT: the exam results never showed the shared 
 
 // ——— legacy iframe dedupe check (the app lives inside the viewer's iframe;
 //      the viewer route is reached through the hub — deep links 404 live) ———
-await gotoWithRetry(page, `${BASE}/blackglass/`)
+await gotoHub(page, BASE)
 await page.waitForTimeout(800)
 // the legacy pieces live in the archive drawer — open it first
 const archiveSummary = page.getByText(/The archive — \d+ legacy pieces/i)

@@ -383,7 +383,7 @@ export default function TellExam() {
   return (
     <div className="desk-scene min-h-dvh">
       <div className="mx-auto w-full max-w-2xl px-5 pt-6 pb-16">
-        <Link to="/" className="text-sm text-ink-400 transition-colors hover:text-ink-100">
+        <Link to="/library" className="text-sm text-ink-400 transition-colors hover:text-ink-100">
           ‹ Hub
         </Link>
 

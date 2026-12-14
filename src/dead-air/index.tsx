@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { advance, lessons, restore, setting, story, type Scene } from './story'
+import { ambience, rainfall } from './atmosphere'
+import { Evidence } from './Evidence'
+import './story.css'
+
+const saveKey = 'blackglass.dead-air.v1'
+
+function load() {
+  try { return restore(localStorage.getItem(saveKey)) } catch { return restore(null) }
+}
+
+function Title() {
+  return <h1 aria-label="Dead Air">
+    <svg aria-hidden="true" viewBox="0 0 560 152">
+      <defs>
+        <mask id="print"><rect width="100%" height="100%" fill="white"/>
+          <path d="M0 93L559 63 0 95 M82 0L55 152 84 0 M457 0L419 152 460 0" fill="black"/>
+        </mask>
+      </defs>
+      <text x="-6" y="146" fontWeight="950" fontSize="194" textLength="568" lengthAdjust="spacingAndGlyphs" letterSpacing="-7" fill="currentColor" mask="url(#print)">DEAD AIR</text>
+    </svg>
+  </h1>
+}
+
+function Rain() {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    let task: ReturnType<typeof rainfall> | undefined
+    function update() {
+      if (motion.matches || document.hidden) {
+        void task?.then(stop => stop?.())
+        task = undefined
+      } else if (!task && ref.current) {
+        task = rainfall(ref.current).catch(() => undefined)
+      }
+    }
+    update()
+    motion.addEventListener('change', update)
+    document.addEventListener('visibilitychange', update)
+    return () => {
+      motion.removeEventListener('change', update)
+      document.removeEventListener('visibilitychange', update)
+      void task?.then(stop => stop?.())
+    }
+  }, [])
+  return <canvas ref={ref} aria-hidden="true"/>
+}
+
+function Wave() {
+  return <span className="da-wave" aria-hidden="true">{[6,14,21,10,17,8,4].map(n => <i key={n} style={{height:n}}/>)}</span>
+}
+
+export default function DeadAir() {
+  const [path, setPath] = useState<Scene[]>(load)
+  const [playing, play] = useState(false)
+  const [sound, setSound] = useState(false)
+  const [saved, setSaved] = useState(true)
+  const scene = path[path.length - 1]
+  const beat = story[scene]
+  const place = playing ? setting(scene) : 'street'
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    document.title = 'Dead Air — BLACKGLASS'
+    if (playing) {
+      heading.current?.focus({preventScroll:true})
+      window.scrollTo(0,0)
+      try { localStorage.setItem(saveKey, JSON.stringify(path)) } catch { setSaved(false) }
+    }
+  }, [playing, path])
+  useEffect(() => {
+    if (!sound) return
+    const ctx = ambience(place)
+    const sync = () => document.hidden ? ctx.suspend() : ctx.resume()
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      document.removeEventListener('visibilitychange', sync)
+      void ctx.close()
+    }
+  }, [sound, place])
+  const restart = () => { setPath(['note']); play(true) }
+  const resume = path.length > 1 && scene !== 'review'
+  return <main className={'da' + (playing ? ' da-active' : '')}>
+    <div className={'da-art da-' + place}>{place === 'street' && <Rain/>}</div>
+    <header>
+      <button className="da-brand" onClick={() => play(false)} aria-label="Blackglass title screen">
+        <svg width="32" height="34" viewBox="0 0 32 34" fill="currentColor" aria-hidden="true"><path d="M1 1h13l-4 15L1 33zm16 0h14L13 16zM13 19l14-12-7 26H5z"/></svg>
+        BLACKGLASS
+      </button>
+      <nav>
+        <button aria-label="Ambient sound" aria-pressed={sound} onClick={() => setSound(!sound)}><Wave/><span>Sound {sound ? 'on':'off'}</span></button>
+        <Link to="/library" aria-label="Library"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M1 1h6v6H1zM11 1h6v6h-6zM1 11h6v6H1zM11 11h6v6h-6z"/></svg>Library</Link>
+      </nav>
+    </header>
+    {!playing ? <section className="da-cover">
+      <div className="da-label">Episode 01</div>
+      <Title/>
+      <p>Your nephew’s voice. A stranger’s number.<br/>One night to decide who to trust.</p>
+      <div className="da-actions">
+        <button className="da-primary" onClick={resume ? () => play(true) : restart}>
+          <svg width="16" height="18" viewBox="0 0 16 18" fill="currentColor" aria-hidden="true"><path d="M1 1v16l14-8z"/></svg>
+          {resume ? 'Resume story' : scene === 'review' ? 'Play again' : 'Begin story'}
+        </button>
+        {resume ? <button onClick={restart}>Restart</button> : <span>~ 3 min</span>}
+      </div>
+    </section> : <section key={scene} className="da-scene">
+      <div className="da-label">{beat.source}</div>
+      <h2 ref={heading} tabIndex={-1}>{beat.title}</h2>
+      <Evidence scene={scene}/>
+      {beat.body && <p>{beat.body}</p>}
+      {scene === 'note' && <p className="da-translation">“Auntie, it’s Renz. My phone was stolen earlier. I’ve had an accident. I need help, please.”</p>}
+      {scene === 'review' && lessons(path).map(line => <p key={line}>{line}</p>)}
+      <div className="da-options">
+        {beat.choices.map(([label, next]) => <button key={next} onClick={() => setPath(prev => advance(prev,next))}>{label}<span>→</span></button>)}
+        {scene === 'review' && <><Link to="/scam-radar">Practice with Scam Radar <span>→</span></Link><button onClick={restart}>Replay episode <span>↻</span></button></>}
+      </div>
+    </section>}
+    <footer>
+      {playing ? <button onClick={() => play(false)}>← Title screen</button> :
+        <span><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M2 15v-5a8 8 0 0 1 16 0v5M2 11h4v7H4q-2 0-2-2zm16 0h-4v7h2q2 0 2-2z"/></svg>Headphones recommended</span>}
+      <span className="da-place">{saved ? 'Manila, 2030' : 'Save unavailable'} <b/> {playing ? beat.time : '21:46'}</span>
+    </footer>
+  </main>
+}

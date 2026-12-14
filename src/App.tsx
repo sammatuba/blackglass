@@ -1,9 +1,10 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import { Route, Routes } from 'react-router-dom'
-import Hub from './app/pages/Hub'
+import DeadAir from './dead-air'
 import LegacyViewer from './app/pages/LegacyViewer'
 import RouteBoot from './app/RouteBoot'
 import { ensureRoute, isRouteReady } from './app/prefetch'
+const Hub = lazy(() => import('./app/pages/Hub'))
 
 const ScamRadar = lazy(() => import('./games/scam-radar'))
 const Blackglass = lazy(() => import('./games/blackglass'))
@@ -99,7 +100,8 @@ export default function App() {
       <RouteBootGate />
       <Suspense fallback={<RouteBoot />}>
         <Routes>
-          <Route path="/" element={<Hub />} />
+          <Route path="/" element={<DeadAir />} />
+          <Route path="/library" element={<Hub />} />
           <Route path="/scam-radar/*" element={<ScamRadar />} />
           <Route path="/blackglass" element={<Blackglass />} />
           <Route path="/tell-exam" element={<TellExam />} />

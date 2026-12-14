@@ -5,7 +5,7 @@
      Local: node scripts/glassbox-smoke.mjs
      Live:  SHOT_BASE=https://sammatuba.github.io node scripts/glassbox-smoke.mjs */
 import { chromium } from 'playwright-core'
-import { gotoWithRetry } from './lib/nav.mjs'
+import { gotoHub, gotoWithRetry } from './lib/nav.mjs'
 import { axeCheck } from './lib/axe.mjs'
 
 const BASE = process.env.SHOT_BASE ?? 'http://localhost:4173'
@@ -22,7 +22,7 @@ page.on('pageerror', (e) => errors.push(String(e)))
 const gotoGlassbox = async (target = page) => {
   const direct = await gotoWithRetry(target, PAGE, { attempts: 2 }).catch(() => null)
   if (!direct?.ok()) {
-    await gotoWithRetry(target, `${ROOT}/`)
+    await gotoHub(target, BASE)
     const card = target.getByRole('link', { name: /One in a Thousand/i }).first()
     await card.waitFor({ state: 'visible', timeout: 15000 })
     await card.click()
@@ -59,7 +59,7 @@ const opacity = (target, selector) =>
   target.locator(selector).first().evaluate((el) => getComputedStyle(el).opacity)
 
 // ——— hub integration ———
-await gotoWithRetry(page, `${ROOT}/`)
+await gotoHub(page, BASE)
 await page.waitForTimeout(1000)
 const feature = page.locator('[data-od-id="glassbox-feature"]').first()
 const featureVisible = await feature.isVisible()

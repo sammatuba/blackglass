@@ -75,10 +75,10 @@ export default function Hub() {
       </a>
 
       <header className="relative z-10 mx-auto flex max-w-6xl items-center justify-between px-5 pt-6 sm:px-8">
-        <div className="flex items-center gap-2.5 text-ink-100">
+        <Link to="/" className="flex items-center gap-2.5 text-ink-100">
           <BrandMark className="h-6 w-6 text-play" />
           <span className="text-sm font-bold tracking-[0.22em]">BLACKGLASS</span>
-        </div>
+        </Link>
         <p className="hidden text-xs tracking-[0.18em] text-ink-400 uppercase sm:block">
           The operator’s console · every record stays on this device
         </p>

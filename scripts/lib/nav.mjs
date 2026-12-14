@@ -112,6 +112,7 @@ export async function launchAuditBrowser(opts = {}) {
 export async function gotoHub(page, BASE) {
   for (const path of ['/blackglass/', '/']) {
     await gotoWithRetry(page, `${BASE}${path}`)
+    await page.getByRole("link", { name: "Library", exact: true }).click({ timeout: 8000 }).catch(() => {})
     const ok = await page
       .getByRole('heading', { name: /see clearly/i })
       .first()

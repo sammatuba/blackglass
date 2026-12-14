@@ -1,0 +1,105 @@
+.da {
+  --ember: #ff5735;
+  --paper: #fff9eb;
+  --edge: clamp(24px,5vw,100px);
+  isolation:isolate;
+  min-height:100svh;
+  padding: clamp(24px,4.6vh,62px) var(--edge);
+  display:flex;
+  flex-direction:column;
+  gap:48px;
+  color:var(--paper);
+  background:#060b0c;
+}
+.da-art,.da-art:after,.da canvas {position:absolute;inset:0;width:100%;height:100%}
+.da-art {position:fixed;z-index:-1;background:url('/dead-air.webp') 65% center / cover}
+.da-art:after {content:'';background:linear-gradient(90deg,#04090af5, #050a0ad4 20%,transparent 62%),linear-gradient(#0009,transparent 18%,transparent 74%,#020708ec)}
+.da-active .da-art:after {background:linear-gradient(90deg,#03090a 5%,#03090aef 37%,#03090a44 85%),linear-gradient(#0008,transparent 30%,#0008)}
+.da header,.da footer,.da nav,.da button,.da a,.da footer span,.da-actions,.da-wave,.da-label {display:flex;align-items:center}
+.da header,.da footer {justify-content:space-between}
+.da button,.da a {cursor:pointer;gap:12px;min-height:44px;transition:color .2s,background .2s}
+.da button:hover,.da a:hover,.da [aria-pressed=true] {color:var(--ember)}
+.da .da-brand {font-weight:850;font-size:clamp(16px,1.45vw,25px);letter-spacing:.16em}
+.da-brand svg,.da-label {color:var(--ember)}
+.da nav {font-size:14px;font-weight:550;gap:26px;text-shadow:0 1px 6px #000}
+.da nav:before {content:'';order:1;height:20px;width:1px;background:#ffffff59}
+.da nav a {order:2}
+.da-wave {gap:2px}
+.da-wave i {width:2px;background:currentColor;border-radius:4px}
+.da [aria-pressed=true] i {animation:pulse .65s alternate infinite}
+.da [aria-pressed=true] i:nth-child(odd) {animation-delay:-.45s}
+@keyframes pulse {to {transform:scaleY(.3)}}
+.da section {margin:auto 0 auto 2.4vw}
+.da-label,.da-place,.da-actions>span {font:600 13px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.13em}
+.da-label {gap:15px;letter-spacing:.22em;font-size:14px}
+.da-label:before {content:'';width:46px;height:2px;background:currentColor}
+.da h1 {width:min(44vw,790px);margin:22px 0 26px -0.25vw}
+.da-cover p {font-size:clamp(18px,1.55vw,29px);line-height:1.55;letter-spacing:-.02em;color:#edece6}
+.da-actions {margin-top:clamp(30px,5vh,65px);gap:26px}
+.da-actions>span,.da footer {color:#c3cccb}
+.da .da-primary {background:var(--ember);color:#100c09;min-height:60px;padding:0 34px;gap:15px;border-radius:4px;font-size:17px;font-weight:750}
+.da .da-primary:hover {background:#ff8062;color:#100c09}
+.da footer {font-size:13px}
+.da footer span {gap:11px}
+.da-place b {width:6px;height:6px;border-radius:50%;background:var(--ember)}
+.da-scene {width:min(45vw,570px);animation:enter .38s ease-out}
+@keyframes enter {from {opacity:0;transform:translateY(10px)}}
+.da-scene h2 {font-size:clamp(30px,3.4vw,54px);font-weight:750;line-height:1.08;letter-spacing:-.04em;margin:20px 0;outline:none}
+.da-scene p {font-size:clamp(16px,1.28vw,20px);line-height:1.55;color:#f6f5ee;margin-top:14px}
+.da-scene .da-translation {font-size:15px;color:#bdccca}
+.da-scene img {max-height:22vh;border-radius:6px}
+.da-scene audio {width:100%;max-width:400px}
+.da-options {display:grid;gap:10px;margin-top:28px}
+.da-options :is(a,button) {background:#0f1d1fee;border:1px solid #ffffff42;border-radius:5px;min-height:55px;justify-content:space-between;text-align:left;font-weight:550;padding:12px 18px}
+.da-options :is(a,button):hover {border-color:var(--ember);color:white;background:#34201c}
+.da-options span {color:var(--ember);font-size:20px}
+@media(max-width:900px) {
+  .da nav {gap:16px}
+  .da h1 {width:50vw}
+  .da section {margin-left:0}
+  .da-scene {width:min(60vw,500px)}
+}
+@media(max-aspect-ratio:1/1),(max-width:680px) {
+  .da {gap:26px;padding-block:16px 22px}
+  .da-art {background-size:auto 73%;background-repeat:no-repeat;background-position:81% top}
+  .da-art:after {background:linear-gradient(#000a,transparent 21%,#050a0a44 36%,#060b0cf7 67%,#060b0c 73%)}
+  .da-active .da-art:after {background:linear-gradient(#03090a88,#03090aeb 35%,#03090a 73%)}
+  .da .da-brand {font-size:14px;gap:7px}
+  .da-brand svg {width:23px}
+  .da nav {gap:12px;font-size:13px}
+  .da nav button span:last-child,.da nav a svg {display:none}
+  .da nav button {justify-content:center;width:40px}
+  .da section {width:100%}
+  .da .da-cover {margin:auto 0 2vh;padding-top:29svh}
+  .da h1 {width:min(100%,530px);margin:14px 0 18px}
+  .da-label {font-size:12px}
+  .da-cover p {font-size:clamp(15px,4.25vw,22px);text-shadow:0 1px 4px black}
+  .da-actions {margin-top:24px;gap:20px}
+  .da .da-primary {min-height:53px;padding-inline:24px;font-size:16px}
+  .da footer {font-size:12px}
+  .da:not(.da-active) .da-place {display:none}
+  .da-place {font-size:11px}
+}
+.da-art.da-court {background-image:url('/court.webp');background-position:82% center}
+.da-art.da-merly {background-image:url('/merly.webp');background-position:80% center}
+.da-art.da-morning {background-image:url('/daybreak.webp')}
+.da-scene .da-note,.da-slip {
+  width:100%;padding:18px;border-radius:18px 18px 18px 3px;
+  background:linear-gradient(120deg,#163739,#0b2428);
+  border:1px solid #97f5dd3b;color:#b9ffed;
+}
+.da-note strong {display:grid;place-items:center;border-radius:50%;width:40px;height:40px;background:#99efdf;color:#123235}
+.da-note span {display:flex;flex:1;align-items:center;justify-content:space-between}
+.da-note i {width:1%;border-radius:2px;background:#99efdf}
+.da-note time {font:14px monospace}
+.da-slip {display:grid;gap:12px;font-size:14px}
+.da-slip div {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.da-slip div:first-child b {font-size:22px}
+.da-slip div:last-child {border-top:1px solid #ffffff2b;padding-top:12px}
+.da-line {display:flex;align-items:center;gap:9px;color:#99efdf;font-size:14px}
+.da-line i {background:currentColor;width:8px;height:8px;border-radius:50%}
+@media(max-aspect-ratio:1/1),(max-width:680px) {
+  .da-active .da-art:not(.da-street) {background-position:86% top;background-size:auto 62%}
+  .da-active:has(.da-art:not(.da-street)) .da-scene {padding-top:22svh}
+  .da-active .da-art:not(.da-street):after {background:linear-gradient(#0009,transparent 20%,#03090afa 42%)}
+}

@@ -1,4 +1,17 @@
-# Blackglass — Seeing Clearly in a World Shaped by AI
+# Blackglass
+
+**Dead Air** opens in Manila in 2030. A stolen phone, a familiar voice and a payment draft pull you into a family emergency. All contacts, payments and assistant actions are simulated. Progress stays in this browser.
+
+Run `npm ci` and `npm run dev`, then open the URL printed by Vite. The title screen leads to the story at the app root and the full game library at `/library` under the configured base.
+
+## Working on the episode
+
+- Edit scenes and decision feedback in `src/dead-air/story.ts`. Keep scene IDs stable for returning players. Saves contain the visited IDs and are validated against the available choices.
+- Add interactive evidence in `Evidence.tsx`. Keep the text path playable without sound. The voice note uses the existing synthetic recording documented in `play/blackglass-phones/voice/PROVENANCE.md`.
+- The street, badminton court, sewing room and breakfast scenes use original AI-generated illustrations. The scene setting selects the background and soundscape. Three.js adds rain when WebGL2 and motion are available. Ambient audio is opt-in.
+- Run `npm test` for all branches, then `npm run build` and `npm run check:story` for two Chromium playthroughs. The latter needs a Playwright-compatible Chromium installation. Set `STORY_SHOTS` to retain title screenshots.
+
+## Library
 
 A suite of gamified, web-native learning experiences about AI safety, scam-readiness, and cyber-security — for the general public, culturally grounded in the Philippines, playable everywhere.
 
