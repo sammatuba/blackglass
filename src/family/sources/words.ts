@@ -328,6 +328,8 @@ export const renzEnd:Record<Whole,Line> = {
   hand:l('Nahuli tayo, Tita. Alam niyang ’di ko sulat ’yon.','We’re caught, Tita. She knows that’s not my handwriting.'),
   holes:l('Tinapay lang ang hiningi niya, Tita. Kaya natin ’yan.','All she asked for is bread, Tita. We can do that.'),
 }
+/** If the book that doesn't exist is still on his page. */
+export const bringHim=l('Pinapapunta ako sa Friday. Isama ko raw si Dr. Villaluz.','She wants to see me on Friday. She said to bring Dr. Villaluz.')
 export const alsoNena=l('Pinabasa ko na rin kay Aling Nena. Ito raw, para sa ’yo.','I let Aling Nena read it too. She says this is for you.')
 /** Written on a pandesal bag with a marker. */
 export const bagQuote:Record<string,Line> = {

@@ -174,8 +174,8 @@ function later(s:State,thread:Thread):Choice[] {
     ]
   }
   // The number was on the wall in Merly's photo all along.
-  if(s.scene==='night' && thread==='hall') return !done('hall') ? [{id:'hall',tl:'Good evening po. May Renz Santos po ba diyan?',en:'Good evening po. Is there a Renz Santos there?'}]
-    : [{id:'aunt',tl:'Tita niya po.',en:'I’m his aunt po.'}]
+  if(s.scene==='night' && thread==='hall') return !done('hall') ? [{id:'hall',tl:'Good evening po. May Renz Santos po ba diyan?',en:'Good evening. Is there a Renz Santos there?'}]
+    : [{id:'aunt',tl:'Tita niya po.',en:'I’m his aunt.'}]
   if(s.scene==='found' && thread===(done('aunt')?'hall':'joel') && !done('coming')) return [{id:'coming',tl:thread==='hall' ? 'Papunta na po ako.' : 'Papunta na ’ko.',en:'I’m on my way.'}]
   return []
 }
@@ -395,7 +395,7 @@ function hangUp(s:State,dropped:boolean):State {
     if(c.who==='lina' && first('lina'))
       steps.push({wait:1800,msg:from('lina','lina','Auto-reply: Naka-silent ako ’pag tulog. Bukas na lang.','Auto-reply: My phone’s on silent when I sleep. Talk tomorrow.')})
     if(c.who==='joel' && first('joel'))
-      steps.push({wait:2000,msg:from('joel','joel','Tita? Sorry po, tulog na po ako. Bakit po?','Tita? Sorry po, I was asleep. What is it po?')})
+      steps.push({wait:2000,msg:from('joel','joel','Tita? Sorry po, tulog na po ako. Bakit po?','Tita? Sorry, I was asleep. What is it?')})
   }
   n.queue=[...(declined ? [] : [{wait:quiet,close:true as const}]),...n.queue,...steps]
   return n
@@ -469,13 +469,13 @@ function choose(s:State,id:string):State {
         {wait:7000,lock:true,scene:'question',clock:at('6:15',wednesday,'AM')})
       break
     case 'hall':
-      say(3400,'hall','hall','Brgy. San Roque po. Sino po sila?','Barangay San Roque po. Who is this?')
+      say(3400,'hall','hall','Brgy. San Roque po. Sino po sila?','Barangay San Roque. Who is this?')
       break
     case 'aunt':
       n.scene='found'
       n.queue=[]
-      steps.push({wait:3000,clock:at('11:58',saturday),msg:from('hall','hall','Opo, nandito po. Payat, maingay, jersey ’yung sling 😅','Yes po, he’s here. Skinny, noisy, jersey for a sling 😅')})
-      say(2800,'hall','hall','Kanina pa po niya kayo tinatawagan.','He’s been trying to call you po.')
+      steps.push({wait:3000,clock:at('11:58',saturday),msg:from('hall','hall','Opo, nandito po. Payat, maingay, jersey ’yung sling 😅','Yes, he’s here. Skinny, noisy, jersey for a sling 😅')})
+      say(2800,'hall','hall','Kanina pa po niya kayo tinatawagan.','He’s been trying to call you.')
       break
     case 'comfy':
       steps.push({wait:2800,lock:true,clock:at('11:47',saturday)},{wait:3400,ring:'second'})
@@ -485,11 +485,11 @@ function choose(s:State,id:string):State {
       say(3200,'merly','family','’Wag mo na akong takutin ulit, Bunso. ’Di pa ako nakakatulog nang maayos.','Don’t scare me like that again, Bunso. I still haven’t been sleeping right.')
       break
     case 'doubt': steps.push({wait:2600,msg:doubt(s)[1]}); break
-    case 'nothing': say(1800,'joel','joel','Sige po. Ingat po, Tita.','Okay po. Take care, Tita.'); break
+    case 'nothing': say(1800,'joel','joel','Sige po. Ingat po, Tita.','Okay. Take care, Tita.'); break
     case 'ask':
       n.scene='waiting'
-      say(2600,'joel','joel','Po? Nauna siyang umuwi sa ’kin kanina. Naka-bike.','Po? He went home before me. On his bike.')
-      say(2400,'joel','joel','Malapit lang ’yon. Pupunta na po ako.','It’s close by. I’m going now po.')
+      say(2600,'joel','joel','Po? Nauna siyang umuwi sa ’kin kanina. Naka-bike.','What? He went home before me. On his bike.')
+      say(2400,'joel','joel','Malapit lang ’yon. Pupunta na po ako.','It’s close by. I’m going now.')
       // Nothing to do but watch the clock.
       steps.push(
         {wait:4000,clock:at('12:02',sunday,'AM')},
@@ -497,11 +497,11 @@ function choose(s:State,id:string):State {
         {wait:4500,clock:at('12:17',sunday,'AM')},
         {wait:4000,clock:at('12:20',sunday,'AM'),msg:from('joel','joel','Tita.','Tita.')},
         {wait:3400,msg:from('joel','joel','Nandito nga siya. Siya nga.','He’s here. It’s really him.')},
-        {wait:2800,scene:'found',msg:from('joel','joel','Braso lang po. Tinali nila gamit ’yung jersey niya.','It’s just his arm po. They tied it up with his jersey.')})
+        {wait:2800,scene:'found',msg:from('joel','joel','Braso lang po. Tinali nila gamit ’yung jersey niya.','It’s just his arm. They tied it up with his jersey.')})
       break
     case 'coming':
       if(thread==='hall') {
-        say(2600,'hall','hall','Sige po. ’Wag daw po kayong naka-duster, sabi niya.','Okay po. He says not in the house dress.')
+        say(2600,'hall','hall','Sige po. ’Wag daw po kayong naka-duster, sabi niya.','Okay. He says not in the house dress.')
         break
       }
       say(3200,'renz','joel','Tita, si Renz ’to. Kay Joel ’tong phone.','Tita, it’s Renz. This is Joel’s phone.')

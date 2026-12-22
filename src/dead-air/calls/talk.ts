@@ -91,9 +91,9 @@ const scripts:Partial<Record<Kind,(a:About)=>Turn[]>> = {
     you('Joel, kasama mo ba si Renz?','Joel, is Renz with you?'),
     them('joel-2',4.6,['Si Renz po? Nandito po, natatalo.','Renz? He’s right here, losing.'],['Pre! Tita mo!','Bro! It’s your tita!',3]),
     you('Sigurado ka? Okay lang siya?','Are you sure? He’s okay?'),
-    them('joel-4',4.7,['Opo, okay lang po siya. Pagod lang po, tatlong beses na pong natatalo.','Yes po, he’s fine. Just tired. He’s lost three times already.']),
+    them('joel-4',4.7,['Opo, okay lang po siya. Pagod lang po, tatlong beses na pong natatalo.','Yes, he’s fine. Just tired. He’s lost three times already.']),
     you('Pakisabi, sagutin niya. Tatawagan ko siya.','Tell him to pick up. I’m going to call him.'),
-    them('joel-3',4.2,['Tita, inabot ko na po sa kanya ’yung phone niya. Tawagan n’yo na lang po ulit.','Tita, I gave him his phone. Just call him again po.']),
+    them('joel-3',4.2,['Tita, inabot ko na po sa kanya ’yung phone niya. Tawagan n’yo na lang po ulit.','Tita, I gave him his phone. Just call him again.']),
   ],
   pickup:({paid,joel})=>[
     them('pickup-1',3.8,['Hello, Tita? Teka, labas lang ako, ang ingay.','Hello, Tita? Hang on, let me step outside, it’s loud.']),

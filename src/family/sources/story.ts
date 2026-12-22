@@ -132,7 +132,7 @@ export function step(s:State,a:Action):State {
     case 'sleep': return s.scene!=='gate' ? s : {...s,scene:'thursday',focus:'chat',
       log:[...s.log,{note:true,en:'Thursday, August 1'},...renz(...w.returned)]}
     case 'read': return s.scene!=='red' ? s : {...s,scene:'bag',focus:'chat',log:[...s.log,w.readIt,
-      ...renz(w.renzEnd[whole(s)],w.alsoNena),{from:'renz',en:'',card:'bag'}]}
+      ...renz(whole(s)==='none' && left(s,'opened')!=='cut' ? w.bringHim : w.renzEnd[whole(s)],w.alsoNena),{from:'renz',en:'',card:'bag'}]}
   }
 }
 

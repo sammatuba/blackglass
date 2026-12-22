@@ -325,7 +325,8 @@ function choose(s:State,id:string):State {
     case 'alone':
       return say({...n,at:'letter',road:'letter'},joel('Kayo na po ang magsulat. Magaling po kayong magalit nang magalang.','You write it. You’re good at being angry politely.'))
     case 'all':
-      if(!facts(n.tries).length) return say({...n,at:'form',focus:'chat'},joel('Ano po’ng sasabihin natin sa kanila? ’Di pa po natin alam kung bakit.','What do we tell them? We still don’t know why.'))
+      // Trying a neighbor's form counts too. That's how you'd find out.
+      if(!facts(n.tries).length && n.tries.every(t=>t.who==='joel')) return say({...n,at:'form',focus:'chat'},joel('Ano po’ng sasabihin natin sa kanila? ’Di pa po natin alam kung bakit.','What do we tell them? We still don’t know why.'))
       return say({...n,at:'together',road:'together',pile:[...new Set([...n.pile,...neighbours])]},
         joel('Nagpaalam na po ako. Game po si Kuya Dodong.','I asked them. Kuya Dodong’s in.'),
         joel('Si Ate Jessa po, nagdalawang-isip. Sinulat po nila sa form.','Ate Jessa had to think about it. They wrote on their forms.'))

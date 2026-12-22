@@ -54,7 +54,7 @@ const scenes:Record<Scene,(a:About)=>Omit<Saturday,'scene'>> = {
         : v('kap','Buong San Roque na po tayo ngayon!','It’s all of San Roque from today!'),
       v('baby','’Di pa nga kumukulo ’yung lugaw!','My lugaw isn’t even boiling yet!')]
     const no:Paper={kind:'print',tl:'HINDI KASAMA NGAYONG BUWAN',en:'Not included this month. Thank you for understanding.'}
-    if(has('read')) return {heard:[heard[0],v('cora','Upo muna kayo. Two hundred fifty ’to.','Take a seat. There are 250 of these.')],
+    if(has('read')) return {heard:[heard[0],v('cora','Upo muna kayo. Dalawandaan at limampu ’to.','Take a seat. There are 250 of these.')],
       open:[
         merly('Hindi raw ako kasama!','It says I’m not included!',no),
         merly('Tinawagan ako ni Ma’am Cora. ’Yung “SOLD OUT” ko pala sa shop page, kaya mayaman daw ako 😂','Ma’am Cora called me. It was the “SOLD OUT” on my shop page. It thinks I’m rich 😂'),

@@ -145,7 +145,7 @@ export const pictures:Picture[]=[
     pulls:[
       {ask:t('Renz, saan mo nakuha?','Renz, where’d you get it?'),who:'renz',
         line:t('Kay Joel! Nagpa-party na ’yung buong block 😂','From Joel! The whole block’s already celebrating 😂')},
-      {ask:t('Joel, saan mo nakuha?','Joel, where’d you get it?'),who:'joel',line:t('Kay Renz po, Tita.','From Renz po, Tita.'),
+      {ask:t('Joel, saan mo nakuha?','Joel, where’d you get it?'),who:'joel',line:t('Kay Renz po, Tita.','From Renz, Tita.'),
         say:t('Renz, sa ’yo raw galing, sabi ni Joel.','Renz, Joel says he got it from you.'),
         back:[from('renz','Ha? Eh sa kanya nga galing!','What? But I got it from him!'),from('renz','So ako ’yung source?!','So I’m the source?!')]},
       {ask:t('Ano’ng sabi ng school?','What does the school say?'),who:'Page ng school',

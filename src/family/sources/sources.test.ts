@@ -115,6 +115,12 @@ describe('Thursday', () => {
     expect(lastLine(s)).toBe(w.last.quote)
     expect(red(s,'opened').tl).toMatch(/Villaluz/)
   })
+  it('only sends for Dr. Villaluz if he’s still in it', () => {
+    const said=(s:ReturnType<typeof go>)=>step(s,{type:'read'}).log.map(m=>'en' in m ? m.en : '').join('\n')
+    const three=ids.slice(0,3).reduce((n,id)=>step(n,mark(id,'keep')),begin())
+    expect(said({...step(three,leave),scene:'red'})).toMatch(/bring Dr\. Villaluz/)
+    expect(said({...go(mark('opened','cut'),leave),scene:'red'})).not.toMatch(/bring Dr\. Villaluz/)
+  })
   it('leaves one honest paragraph if you cut everything', () => {
     const s=step(all('cut'),leave)
     expect(whole(s)).toBe('bare')
@@ -193,7 +199,7 @@ describe('the words', () => {
     const chat=[...w.opening,...[w.first,w.second,w.third].flat().flatMap(r=>[r,...r.back]),w.pretty,w.due,w.printed,w.awake,...Object.values(w.asks),
       ...w.sentences.flatMap(x=>[x.open,...x.nena,x.sagot,...Object.values(x.renz).flat()]),w.nenaFirst,w.nenaLast,w.handsome,...w.drowsy.map(d=>d.said),
       w.firstCut,w.manyCuts,w.allCuts,w.firstWrite,w.crossed(1),w.wrote(1),...Object.values(w.gate).flat(),...w.returned,w.showMe,w.readIt,
-      ...Object.values(w.renzEnd),w.alsoNena,w.save,...Object.values(w.last)]
+      ...Object.values(w.renzEnd),w.bringHim,w.alsoNena,w.save,...Object.values(w.last)]
     for(const m of chat) for(const t of [m.tl ?? '',m.en]) expect((t.replace(/Dr\./g,'Dr').match(/[.!?]+(\s|$)/g) ?? []).length,t).toBeLessThanOrEqual(2)
   })
   it('has every letter it needs to write by hand', () => {

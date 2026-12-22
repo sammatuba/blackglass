@@ -103,8 +103,8 @@ const scenes={
   // Pay, and the real Renz texts from his own number.
   async paid() {
     const {page,tap,see,shot,inReach,clear}=await open('first',{size:small})
-    await tap('Accept');await tap(/Are you hurt/);await tap(/practice/);await see(/He’s asking for 18,500/);await page.getByRole('button',{name:/call you back/}).waitFor()
-    await inReach('End call');await inReach(/Pay ›/);await clear(/call you back/,'End call');await shot('10-small-money')
+    await tap('Accept');await tap(/Are you hurt/);await tap(/practice/);await see(/He’s asking for 18,500/);await page.getByRole('button',{name:/Hang up. I’ll call you/}).waitFor()
+    await inReach('End call');await inReach(/Pay ›/);await clear(/Hang up. I’ll call you/,'End call');await shot('10-small-money')
     await tap(/Pay ›/);await inReach('Send it');await tap('Send it');await see('₱18,500 sent to J••• D.')
     await see(/My battery’s dying|Lowbat/);await see(/we lost again|talo na naman/);await shot('11-paid')
     // He has no idea. Answer him, and he calls you.

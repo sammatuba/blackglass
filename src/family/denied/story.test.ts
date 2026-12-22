@@ -176,6 +176,11 @@ describe('the three roads',()=>{
     expect(text(s)).toContain('took the cover off her name herself')
     expect(text(s)).toContain('Not everyone passed. But they were told why.')
   })
+  it('lets you go to the neighbors once you’ve tried one of their forms',()=>{
+    const s=run(start(),say('see'),say('borrow'),{type:'take',who:'dodong'},{type:'send'},{type:'write'},say('all'))
+    expect(s.tries.some(t=>t.who==='dodong')).toBe(true)
+    expect(s.at).toBe('together')
+  })
   it('needs something to tell the neighbors first',()=>{
     const s=run(start(),{type:'write'},say('all'))
     expect(s.at).toBe('form')

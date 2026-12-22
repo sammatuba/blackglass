@@ -83,7 +83,7 @@ function notebook(p:Past):Moment[] {
       ask:{tl:'Jenny, may sasabihin ka?',en:'Jenny, did you want to say something?'}},
     {lines:f('jenny-in') ? [v('jenny','Nakasulat na po kami. Sa lapis po, pero nakasulat.','We’re written down now. In pencil, but written down.'),v('cora','I-ballpen mo na, Joel.','Go over it in pen, Joel.')]
       : [v('jenny','Una raw po kami sa Setyembre. Totoo po ba?','They say we’re first in September. Is that true?'),v('kap','Opo. Pangako.','Yes. I promise.'),v('cora','Nakasulat ba ’yan, Boy?','Is that written down, Boy?')],
-      ask:empty(p) ? whose : {tl:'Aling Luz, kumusta na po kayo?',en:'Luz, how are you?'}},
+      ask:empty(p) ? whose : {tl:'Aling Luz, kumusta na po kayo?',en:'Aling Luz, how are you?'}},
     {lines:empty(p) ? [v('kap','Kay Luz po. ’Wag n’yo munang upuan.','Luz’s. Nobody sit there yet.'),v('merly','Nakita ko siya kanina. Bumibili ng suka, nakangiti.','I saw her earlier. Buying vinegar, smiling.')]
       : [v('luz','Uupo lang ako ngayon.','I’m only here to sit tonight.'),v('baby','Bigyan n’yo ng lugaw. ’Yung may itlog.','Get her some lugaw. With egg.')],
       ask:vote},
