@@ -1,6 +1,11 @@
 import { useEffect, type RefObject } from 'react'
 
-const there=(e:Element|null)=>!!e?.isConnected && e.getClientRects().length>0
+const there=(e:Element|null)=>!!e?.isConnected && !e.closest('[inert]') && e.getClientRects().length>0
+
+/** Opening another page drops you at the very top of it, silently. This starts you at its name. */
+export function useArrive(heading:RefObject<HTMLElement|null>) {
+  useEffect(()=>{if(document.activeElement===document.body) heading.current?.focus({preventScroll:true})},[heading])
+}
 
 /** Buttons here disappear once you've used them. For anyone on a keyboard or a screen
     reader that means losing your place, so this puts them back beside where they were.

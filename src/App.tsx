@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import LegacyViewer from './app/pages/LegacyViewer'
 import RouteBoot from './app/RouteBoot'
+import Stumble, { steady } from './app/Stumble'
 import { ensureRoute, isRouteReady } from './app/prefetch'
 
 const DeadAir = lazy(() => import('./dead-air'))
@@ -19,7 +20,8 @@ const Feed = lazy(() => import('./games/glassbox/TheFeedDial'))
 
 /* pathname → the prefetch id of the chunk that route needs */
 const ROUTE_MODULES: { pattern: RegExp; id: string }[] = [
-  { pattern: /^\/(legit|sources|app-says|denied|look|barangay)(\/|$)/, id: '$1' },
+  { pattern: /^\/(messages|groups|legit|sources|app-says|denied|look|barangay)(\/|$)/, id: '$1' },
+  { pattern: /^\/(dead-air)?$/, id: 'dead-air' },
   { pattern: /^\/blackglass(\/|$)/, id: 'phones' },
   { pattern: /^\/glassbox\/the-feed-dial/, id: 'feed' },
   { pattern: /^\/glassbox/, id: 'ledger' },
@@ -52,8 +54,6 @@ function RouteBootGate() {
   const [pending, setPending] = useState(false)
 
   useEffect(() => {
-    let raf1 = 0
-    let raf2 = 0
     let alive = true
 
     const show = (dest: string) => {
@@ -89,8 +89,6 @@ function RouteBootGate() {
     history.replaceState = wrap(origReplace)
     return () => {
       alive = false
-      cancelAnimationFrame(raf1)
-      cancelAnimationFrame(raf2)
       history.pushState = origPush
       history.replaceState = origReplace
     }
@@ -104,11 +102,19 @@ function RouteBootGate() {
   )
 }
 
+/** Mounts beside a page that opened. */
+function Steady() {
+  const { key } = useLocation()
+  useEffect(steady, [key])
+  return null
+}
+
 export default function App() {
   return (
     <>
       <RouteBootGate />
-      <Suspense fallback={<RouteBoot />}>
+      <Stumble><Suspense fallback={<RouteBoot />}>
+        <Steady />
         <Routes>
           <Route path="/" element={<DeadAir />} />
           <Route path="/messages" element={<Inbox />} />
@@ -130,7 +136,7 @@ export default function App() {
           <Route path="/tell-exam" element={<Navigate to="/look" replace />} />
           <Route path="*" element={<DeadAir />} />
         </Routes>
-      </Suspense>
+      </Suspense></Stumble>
     </>
   )
 }

@@ -32,7 +32,7 @@ const fake:Live = {
       reply:clip('renz-fake-where',6.6,['Dito lang, sa tabi ng kalsada… ang daming tao, Tita.','Just here, by the side of the road… there are so many people, Tita.'],['’Di ko nga alam kung nasaan ako eh.','I don’t even know where I am.',4.6])},
     {id:'early',tl:'’Di ba may practice ka?',en:'Don’t you have practice?',
       reply:clip('fake-early',3.4,['Umuwi na ’ko nang maaga. Tita, please naman.','I went home early. Tita, please.'])},
-    {id:'back',after:'hurt',tl:'Tatawagan kita pabalik.',en:'I’ll call you back.',
+    {id:'back',after:'hurt',tl:'Ibaba mo muna. Ako ang tatawag sa ’yo.',en:'Hang up. I’ll call you.',
       reply:clip('renz-fake-scared',8.2,['Hindi, hindi… wala na nga sa ’kin ’yung phone ko, ’di ba?','No, no… I don’t have my phone anymore, remember?'],['Tita, natatakot ako. Dito ka lang, please.','Tita, I’m scared. Stay with me, please.',4.3])},
     {id:'mama',tl:'Tatawagan ko ang Mama mo.',en:'I’m calling your mom.',
       reply:clip('fake-mama',6,['Tita, ’wag mo munang sabihin kay Mama, please? Mag-aalala lang ’yon eh.','Tita, don’t tell Mama yet, please? She’ll only worry.'],['Ikaw lang ’yung naisip ko.','You’re the only one I could think of.',4.5])},
@@ -56,7 +56,7 @@ const second:Live = {
       reply:clip('second-barangay',4,['Basag ’yung phone ko, nakihiram lang ako dito sa barangay, sa San Roque.','My phone’s smashed. I borrowed one here at the barangay hall, in San Roque.'])},
     {id:'real',tl:'Ikaw ba talaga ’yan?',en:'Is that really you?',
       reply:clip('second-know',3.3,['Alam ko, Tita. Alam ko kung ano’ng iniisip mo.','I know, Tita. I know what you’re thinking.'])},
-    {id:'back',after:'where',tl:'Tatawagan kita pabalik.',en:'I’ll call you back.',
+    {id:'back',after:'where',tl:'Ibaba mo muna. Ako ang tatawag sa ’yo.',en:'Hang up. I’ll call you.',
       reply:clip('second-phone',2,['Basag nga ’yung phone ko, Tita.','My phone’s smashed, Tita. I told you.'])},
     {id:'mama',tl:'Tatawagan ko ang Mama mo.',en:'I’m calling your mom.',
       reply:clip('second-mama',3,['Tulog na si Mama, Tita. Naka-silent ’yon.','Mama’s asleep, Tita. Her phone’s on silent.'])},
@@ -135,20 +135,20 @@ export function breakfast({chosen,promise}:Morning):Turn[] {
   if(!did('sure') && !did('switch')) return said
   said.push(did('sure') ? you('Sure.','I’m sure.') : you('Teka. ’Yung isa pala.','Wait. No, the other one.'),
     them('table-honest',3,['Sa totoo lang, Tita… ’di ko na rin alam.','Honestly, Tita… I can’t tell anymore either.']),
-    {...you('2,300 hearts na ’yung voice message mo. Ibaba ko ba?','Your voice message is at 2,300 hearts. Should I take it down?'),by:'merly'})
+    {...you('2,300 hearts na ’yung voice message ni Renz. Burahin ko na ba?','Renz’s voice message is at 2,300 hearts. Should I take it down?'),by:'merly'})
   if(!did('down') && !did('leave')) return said
-  said.push(did('down') ? you('Ate, ibaba mo na.','Ate, take it down.') : you('Hayaan mo na, Ate. Kalat na ’yan.','Leave it, Ate. It’s all over by now.'))
+  said.push(did('down') ? you('Ate, burahin mo na.','Ate, take it down.') : you('Hayaan mo na, Ate. Kalat na ’yan.','Leave it, Ate. It’s all over by now.'))
   if(did('down')) said.push(them('table-gone',3,['Nando’n na ’yon, Tita. Kahit burahin pa natin.','It’s out there, Tita. Even if we delete it.']))
   said.push(them('table-next',5.4,['Tita… paano kung totoo na sa susunod?','Tita… what if it’s real next time?'],['Maniniwala ka pa ba sa ’kin?','Will you still believe me?',3.7]))
   if(promise==='callback') said.push(you('Ibababa ko, tapos tatawagan kita.','I’ll hang up, then I’ll call you back.'),them('table-promise',1.2,['Promise ’yan, ha.','That’s a promise, okay?']))
-  if(promise==='word') said.push(you('Bigyan mo ’ko ng salitang tayo lang ang may alam.','Give me a word only the two of us know.'),them('table-word',2.6,['Sunog. ’Yan na ’yung word natin.','Burnt. That’s our word now.']))
+  if(promise==='word') said.push(you('Bigyan mo ’ko ng word na tayo lang ang nakakaalam.','Give me a word only the two of us know.'),them('table-word',2.6,['Sunog. ’Yan na ’yung word natin.','Burnt. That’s our word now.']))
   if(promise==='duster') said.push(you('Pupuntahan kita. Kahit naka-duster ako.','I’ll come and get you. Even in my house dress.'),them('table-duster',3,['Tita naman! ’Wag naka-duster!','Tita! Not in the house dress!']))
   return said
 }
 /** A plastic chair, a jersey for a sling. */
 export function arrival({chosen,promise}:Morning):Turn[] {
   const said:Turn[]=[them('hall-duster',2.5,['Tita… naka-duster ka.','Tita… you’re in your house dress.'])]
-  if(chosen.includes('told')) said.push(promise==='duster' ? you('Sinabi ko naman sa ’yo.','I told you I would.') : you('Tumayo ka na diyan.','Come on, get up.'),
+  if(chosen.includes('told')) said.push(promise==='duster' ? you('Sabi ko sa ’yo, eh.','I told you I would.') : you('Tumayo ka na diyan.','Come on, get up.'),
     them('hall-home',1.5,['Uwi na tayo, Tita.','Let’s go home, Tita.']))
   return said
 }

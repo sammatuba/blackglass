@@ -12,6 +12,9 @@
    once when the browser goes idle. */
 
 const loaders: Record<string, () => Promise<unknown>> = {
+  'dead-air': () => import('../dead-air'),
+  messages: () => import('../family/Inbox'),
+  groups: () => import('../family/groups'),
   legit: () => import('../family/legit'),
   sources: () => import('../family/sources'),
   'app-says': () => import('../family/app-says'),
@@ -46,11 +49,6 @@ export function isRouteReady(id: string): boolean {
   return ready.has(id)
 }
 
-/** the in-flight promise, if a fetch is currently running */
-export function routeInflight(id: string): Promise<unknown> | undefined {
-  return inflight.get(id)
-}
-
 /** prefetch and hand back the in-flight promise (undefined when ready) */
 export function ensureRoute(id: string): Promise<unknown> | undefined {
   prefetchRoute(id)
@@ -62,11 +60,8 @@ export function warmAllRoutes(): void {
 }
 
 /** schedule the full warm-up for when the browser is idle; a plain timer
-    covers engines without requestIdleCallback. `__BG_SKIP_IDLE_WARM__` is
-    a probe seam — scripts/nav-perf.mjs sets it to isolate hover prefetch
-    from the idle warm-up so the gate can't pass vacuously. */
+    covers engines without requestIdleCallback. */
 export function warmRoutesWhenIdle(timeoutMs = 3000): void {
-  if ((window as unknown as { __BG_SKIP_IDLE_WARM__?: boolean }).__BG_SKIP_IDLE_WARM__) return
   const w = window as unknown as {
     requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
   }

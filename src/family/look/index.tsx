@@ -66,7 +66,7 @@ function card({line,pic}:Entry,newest:boolean,open:()=>void):Msg {
 
 /** Turn any of them over. One's been turned for you. */
 function Backs() {
-  const [turned,setTurned]=useState<string[]>(['kangkong']), latest=turned.at(-1)
+  const [turned,setTurned]=useState<string[]>(['kangkong','blazer']), latest=turned.at(-1)
   return <div className="look-backs">
     <div>{pictures.map(p=>{
       const back=turned.includes(p.id)

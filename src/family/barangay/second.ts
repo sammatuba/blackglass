@@ -31,19 +31,19 @@ function machine({slips,heard,facts,said}:Past):Moment[] {
     : said.includes('papa-favor') ? [v('ote','HINATIRAN ’YUNG TATAY NG SECRETARY!','THE SECRETARY’S DAD GOT HIS DELIVERED!'),v('papa','Hindi ko kinain.','I didn’t eat it.')] : []
   const first:Moment=has('table') ? {
     show:{kind:'number',big:'41',tl:'REKLAMO',en:'complaints'},
-    lines:[v('kap','Apatnapu’t isa po ang nagreklamo.','Forty-one people complained.'),v('ote','AKIN ’YUNG TRENTA!','THIRTY OF THOSE ARE MINE!'),
+    lines:[v('kap','Forty-one po ang nagreklamo.','Forty-one people complained.'),v('ote','AKIN ’YUNG TRENTA!','THIRTY OF THOSE ARE MINE!'),
       v('merly','’Yung akin, isa lang. Pero mahaba.','Mine was only one. But it was long.'),...favor],
     ask:{tl:'Migs, ano ’yang nakatakip?',en:'Migs, what’s under the cloth?'},
   } : has('read') ? {
     show:{kind:'number',big:'17',tl:'MALING “HINDI”',en:'“no”s that were wrong'},
-    lines:[v('cora','Labimpito ang mali. Sa mga nabasa ko.','Seventeen were wrong. Of the ones I read.'),v('kap','Eh ’yung ’di n’yo pa po nababasa?','And the ones you haven’t read po?'),
+    lines:[v('cora','Labimpito ang mali. Sa mga nabasa ko.','Seventeen were wrong. Of the ones I read.'),v('kap','Eh ’yung ’di n’yo pa po nababasa?','And the ones you haven’t read?'),
       v('cora','Ewan ko, Boy.','I don’t know, Boy.'),...favor],
     ask:{tl:'Migs, ano ’yang nakatakip?',en:'Migs, what’s under the cloth?'},
   } : {
     show:{kind:'number',big:'0',tl:'REKLAMO',en:'complaints'},
     lines:[v('kap','Zero! Walang nagreklamo!','Zero! Not one complaint!'),
-      ...(stopped ? [stopped==='ote' ? v('ote','PINAHINTO KO ’YAN!','I STOPPED THAT THING!') : v('joel','Pinahinto po namin ’yan, ’di ba?','We stopped that thing po, remember?'),
-        v('migs','“Brownout” po ’yung nakalagay.','It’s logged as a power cut po.')] : []),
+      ...(stopped ? [stopped==='ote' ? v('ote','PINAHINTO KO ’YAN!','I STOPPED THAT THING!') : v('joel','Pinahinto po namin ’yan, ’di ba?','We stopped that thing, remember?'),
+        v('migs','“Brownout” po ’yung nakalagay.','It’s logged as a power cut.')] : []),
       v('merly','Saan ba puwedeng magreklamo?','Where were we supposed to complain?'),
       heard.includes('table') ? v('merly','Sinulat ko ’yan, Bunso. Nasa mesa mo pa.','I wrote that down, Bunso. It’s still on your table.')
         : v('merly','Nakataas ’yung kamay ko no’n.','I had my hand up.'),...favor],
@@ -52,23 +52,24 @@ function machine({slips,heard,facts,said}:Past):Moment[] {
   const shaved=f('shaved')
   if(has('photos')) return [first,
     {show:{kind:'drawing',shaved},
-      lines:[v('migs','Bawal na po ’yung litrato, kaya dinrowing ko na lang.','We can’t use the photos po, so I just drew it.'),
+      lines:[v('migs','Bawal na po ’yung litrato, kaya dinrowing ko na lang.','We can’t use the photos, so I just drew it.'),
         v('papa',shaved ? 'Wala na ’kong bigote.' : 'Kamukha ko.',shaved ? 'I don’t have a moustache anymore.' : 'Looks like me.')],
       ask:{tl:'Jenny, may sasabihin ka?',en:'Jenny, did you want to say something?'}},
-    {lines:f('jenny-gone') ? [v('jenny','Dalawa po ako sa listahan dati. Ngayon po, wala na.','I used to be on the list twice po. Now I’m not on it.'),v('kap','Ay. Isulat mo rito, ngayon na.','Oh. Write it here, right now.')]
-      : [v('jenny','Ako po ’yung dalawa sa listahan.','I’m the one who was on the list twice po.'),v('ote','KAYA PALA KULANG!','SO THAT’S WHY WE WERE SHORT!'),v('jenny','Opo. Masarap po ’yung pangalawa.','Yes po. The second one was delicious.')],
+    {lines:f('jenny-gone') ? [v('jenny','Dalawa po ako sa listahan dati. Ngayon po, wala na.','I used to be on the list twice. Now I’m not on it.'),v('kap','Ay. Isulat mo rito, ngayon na.','Oh. Write it here, right now.')]
+      : [v('jenny','Ako po ’yung dalawa sa listahan.','I’m the one who was on the list twice.'),v('ote','KAYA PALA KULANG!','SO THAT’S WHY WE WERE SHORT!'),v('jenny','Opo. Masarap po ’yung pangalawa.','Yes. The second one was delicious.')],
       ask:vote},
   ]
   return [first,
     {show:{kind:'poster',shaved},
-      lines:[v('migs','Naka-post na po since Wednesday. Sa Lunes, nasa mga bus na.','It’s been up online since Wednesday po. On Monday it goes on the buses.'),v('papa','Ako ’yan.','That’s me.'),
+      lines:[v('migs','Naka-post na po since Wednesday. Sa Lunes, nasa mga bus na.','It’s been up online since Wednesday. On Monday it goes on the buses.'),v('papa','Ako ’yan.','That’s me.'),
         shaved ? v('papa','May bigote pa ’ko diyan. ’Di pa rin ako kilala niyan.','I still had my moustache there. It still didn’t know me.') : v('papa','’Di ako kilala niyan.','It doesn’t know me.')],
       ask:whose},
     {lines:[
-      v('joel','Kay Ate Jenny po. Nasa poster po siya, sa likod ng Papa n’yo.','Ate Jenny’s po. She’s on the poster, behind your Papa.'),
-      v('joel','May naghahanap po sa kanila. Nakita niya ’yung poster, kaya lumipat sila kagabi.','Someone’s been looking for them po. He saw the poster, so they moved out last night.'),
+      v('joel','Kay Ate Jenny po. Nasa poster po siya, sa likod ng Papa n’yo.','Ate Jenny’s. She’s on the poster, behind your Papa.'),
+      v('joel','May naghahanap po sa kanila. Nakita niya ’yung poster, kaya lumipat sila kagabi.','Someone’s been looking for them. He saw the poster, so they moved out last night.'),
       heard.includes('photos') ? v('luz','Nandito pa ’yung sulat niya.','Her slip’s still here.') : v('luz','Nakataas ’yung kamay niya no’ng una.','She had her hand up, the first time.'),
-      v('migs','Tatanggalin ko na po.','I’ll take it down po.'),
+      v('joel','Okay na po sila. ’Di ko na lang po sasabihin kung saan.','They’re all right. I just won’t say where.'),
+      v('migs','Tatanggalin ko na po.','I’ll take it down.'),
     ],ask:vote},
   ]
 }
@@ -76,13 +77,13 @@ function machine({slips,heard,facts,said}:Past):Moment[] {
 function notebook(p:Past):Moment[] {
   const f=(x:Fact)=>p.facts.includes(x)
   return [
-    {lines:[v('kap','Dalawandaang pack. Walang makina, walang kuryente!','Two hundred packs. No machine, no electricity!'),v('joel','Wala rin pong tulog.','No sleep either po.'),
+    {lines:[v('kap','Dalawandaang pack. Walang makina, walang kuryente!','Two hundred packs. No machine, no electricity!'),v('joel','Wala rin pong tulog.','No sleep either.'),
       ...(f('ote-out') ? [v('ote','LABING-ISANG TAON AKO SA LISTAHANG ’YAN!','ELEVEN YEARS I WAS ON THAT LIST!')]
         : [v('cora','Ba’t may pack si Ote? May truck ’yan.','Why does Ote get a pack? He has a truck.'),v('ote','TRADISYON ’YON!','IT’S TRADITION!')])],
       ask:{tl:'Jenny, may sasabihin ka?',en:'Jenny, did you want to say something?'}},
-    {lines:f('jenny-in') ? [v('jenny','Nakasulat na po kami. Sa lapis po, pero nakasulat.','We’re written down now po. In pencil, but written down.'),v('cora','I-ballpen mo na, Joel.','Go over it in pen, Joel.')]
-      : [v('jenny','Una raw po kami sa Setyembre. Totoo po ba?','They say we’re first in September. Is that true po?'),v('kap','Opo. Pangako.','Yes. I promise.'),v('cora','Nakasulat ba ’yan, Boy?','Is that written down, Boy?')],
-      ask:empty(p) ? whose : {tl:'Luz, kumusta ka?',en:'Luz, how are you?'}},
+    {lines:f('jenny-in') ? [v('jenny','Nakasulat na po kami. Sa lapis po, pero nakasulat.','We’re written down now. In pencil, but written down.'),v('cora','I-ballpen mo na, Joel.','Go over it in pen, Joel.')]
+      : [v('jenny','Una raw po kami sa Setyembre. Totoo po ba?','They say we’re first in September. Is that true?'),v('kap','Opo. Pangako.','Yes. I promise.'),v('cora','Nakasulat ba ’yan, Boy?','Is that written down, Boy?')],
+      ask:empty(p) ? whose : {tl:'Aling Luz, kumusta na po kayo?',en:'Luz, how are you?'}},
     {lines:empty(p) ? [v('kap','Kay Luz po. ’Wag n’yo munang upuan.','Luz’s. Nobody sit there yet.'),v('merly','Nakita ko siya kanina. Bumibili ng suka, nakangiti.','I saw her earlier. Buying vinegar, smiling.')]
       : [v('luz','Uupo lang ako ngayon.','I’m only here to sit tonight.'),v('baby','Bigyan n’yo ng lugaw. ’Yung may itlog.','Get her some lugaw. With egg.')],
       ask:vote},

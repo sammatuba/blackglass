@@ -8,7 +8,7 @@ import { isMuted, onMuteChange, setMuted, sfx } from '../../engine/os/sound'
 import type { CaseOS } from '../../engine/os/types'
 import { Transcript, Typing, VoiceNote } from '../VoiceNote'
 import { useKeepPlace } from '../../ui/keepPlace'
-import { hush } from '../voices'
+import { hush, voices } from '../voices'
 import { finish } from '../../family/store'
 import { LiveCall, prime, Speaker } from './Line'
 import { night, Street, useNight } from './Night'
@@ -63,7 +63,7 @@ const forget=()=>{try {localStorage.removeItem(saveKey)} catch {/* private mode 
 function saved():State|undefined {
   try {
     const s=JSON.parse(localStorage.getItem(saveKey) ?? 'null') as State|null
-    return s && Array.isArray(s.msgs) && Array.isArray(s.queue) && s.scene!=='end' ? {...s,call:null} : undefined
+    return s && Array.isArray(s.msgs) && Array.isArray(s.queue) && s.scene!=='end' && [...s.msgs,...s.queue.map(q=>q.msg)].every(m=>!m?.clip || m.clip in voices) ? {...s,call:null} : undefined
   } catch {return undefined}
 }
 
@@ -165,6 +165,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
   useEffect(()=>{
     if(call?.phase!=='incoming') return
     hush()
+    setPhoto(undefined)
     sfx.callIncoming()
     // Leave it and it rings out, unless you've stepped away from the page.
     let rang=1
@@ -218,7 +219,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
   const putDown=s.scene==='found' ? <><span lang="fil">Kunin ang susi</span><small>Get your keys</small></> : 'Put the phone down'
 
   const content=<>
-    {app ? <div className="ph-app os-safe-app" data-app={app==='borrowed'?'unknown':app}>
+    {app ? <div className="ph-app os-safe-app" inert={!!call} data-app={app==='borrowed'?'unknown':app}>
       <header>
         <button aria-label="Back" onClick={()=>app==='messages'||app==='contacts'?send({type:'home'}):open('messages')}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
         <div><b>{titles[app]}</b>{subtitles[app] && <small>{subtitles[app]}</small>}</div>
@@ -252,7 +253,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
           <button key={en} onClick={()=>go(act)}>{act.type==='dial' && <AppGlyph app="phone" className="w-5"/>}<b>{tl && <span lang="fil">{tl}</span>}{tl?<small>{en}</small>:en}</b></button>)}</div>}
         {!options.length && over(s) && <div className="ph-attach tc-choices"><button onClick={()=>send({type:'finish'})}>{putDown}</button></div>}
       </div>
-    </div> : <div className="os-safe-home ph-home tc-home" tabIndex={-1}>
+    </div> : <div className="os-safe-home ph-home tc-home" inert={!!call} tabIndex={-1}>
       <button className="tc-leave" onClick={leave}>‹ Leave</button>
       {s.scene==='night' && <button className="ph-exit" onClick={()=>send({type:'sleep'})}>Put the phone down and sleep</button>}
       {over(s) && <button className="ph-exit" onClick={()=>send({type:'finish'})}>{putDown}</button>}
@@ -306,9 +307,12 @@ function Bubble({msg:m,group,look,heard}:{msg:Msg;group:boolean;look:(day:number
 // Two taps, so nobody pays by accident. Paying is still one of the choices.
 function Payment({pay,message}:{pay:()=>void;message?:boolean}) {
   const [sure,setSure]=useState(false)
+  // One double tap shouldn't be both of them.
+  const since=useRef(0)
+  const send=()=>{if(performance.now()-since.current>500) pay()}
   return <div className="tc-pay" role="group" aria-label="Payment request">
     {message && <p><span lang="fil">{demand[0]}</span><small>{demand[1]}</small></p>}
-    {sure ? <div><b>Send ₱18,500 to J••• D.?</b><span><button onClick={()=>setSure(false)}>Not now</button><button className="tc-send" onClick={pay}>Send it</button></span></div>
-      : <button onClick={()=>setSure(true)}>₱18,500 to J••• D. <span>Pay ›</span></button>}
+    {sure ? <div><b>Send ₱18,500 to J••• D.?</b><span><button onClick={()=>setSure(false)}>Not now</button><button className="tc-send" onClick={send}>Send it</button></span></div>
+      : <button onClick={()=>{since.current=performance.now();setSure(true)}}>₱18,500 to J••• D. <span>Pay ›</span></button>}
   </div>
 }

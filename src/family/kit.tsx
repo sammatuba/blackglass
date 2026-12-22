@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { Link } from 'react-router-dom'
 import { scaled } from '../engine/os/pacing'
 import { sfx } from '../engine/os/sound'
-import { useKeepPlace } from '../ui/keepPlace'
+import { useArrive, useKeepPlace } from '../ui/keepPlace'
 import { people, type Line, type Person } from './people'
 import './kit.css'
 
@@ -89,12 +89,14 @@ export function Room({who,time,chat,children,focus='chat',onFocus,peek}:{
   const p=people[who]
   const main=useRef<HTMLElement>(null)
   useKeepPlace(main,'.fam-log,.fam-table')
+  const name=useRef<HTMLHeadingElement>(null)
+  useArrive(name)
   useEffect(()=>{document.title=p.name+' · Blackglass'},[p.name])
   return <main ref={main} className="fam fam-room" data-focus={children ? focus : 'chat'} data-table={!!children}>
     <header>
       <Link to="/messages" aria-label="Back to Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></Link>
       <Avatar who={who}/>
-      <h1>{p.name}<small>{p.note}</small></h1>
+      <h1 ref={name} tabIndex={-1}>{p.name}<small>{p.note}</small></h1>
       <time>{time}</time>
       {children && onFocus && <button className="fam-turn" onClick={()=>onFocus(focus==='chat'?'table':'chat')}>
         {focus==='chat' ? peek?.en ?? 'Look' : 'Messages'}</button>}

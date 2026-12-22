@@ -47,13 +47,13 @@ export type Before = {way?:Way; checks:number; shown:number}
 export const opens:Record<Exclude<Day,'eve'>,(b:Before)=>Said[]> = {
   tue:()=>[
     threads.find(t=>t.id==='app-says')!.first,
-    pic('line','Eh ang init-init! Puro kumot pa naman ’tong nakasampay.','But it’s boiling out! And it’s all blankets on the line.'),
+    pic('line','Eh ang init-init! Nag-leave pa naman ako para sa mga kumot na ’to.','But it’s boiling out! I took leave just for these blankets.'),
     l('Kasama raw ang pangalan niya, kasama sa bagong phone. Susundin ko ba?','It’s called Kasama, it came with the new phone. Do I listen to it?'),
   ],
   wed:({way})=>[
-    way==='own' ? l('Sige na, tama na siya sa ulan. Ngayon, may alam daw siyang mas malapit sa palengke.','Fine, it was right about the rain. Now it says it knows a shorter way to the market.')
+    way==='own' ? l('Oo na, tama siya sa ulan. Ngayon, may alam daw siyang mas malapit sa palengke.','Fine, it was right about the rain. Now it says it knows a shorter way to the market.')
       : l('Palengke ako. May alam daw siyang mas malapit.','Going to the market. It says it knows a shorter way.'),
-    l('Dalawampung taon na ’kong namamalengke ro’n. DALAWAMPU.','I’ve been going to that market for twenty years. TWENTY.'),
+    l('Twenty years na ’kong namamalengke ro’n. TWENTY.','I’ve been going to that market for twenty years. TWENTY.'),
     pic('map','Gusto ko ng bangus, ang bilis pa naman maubos. Susundin ko ba?','I want bangus, and it goes fast. Do I listen to it?'),
   ],
   thu:()=>[
@@ -98,7 +98,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
         ack:l('’Pag ’di umulan, ikaw ang magsasampay ulit.','If it doesn’t rain, you’re hanging these back up.'),
         later:'3:06 PM',after:[
           pic('basket','Bumuhos, alas-tres sakto! May relo ba ’yung ulan?!','It poured, three on the dot! Does the rain own a watch?!'),
-          l('Tuyo lahat ng kumot ko. ’Yung kay Aling Baby, basa, pero ’di ako tumawa.','My blankets are all dry. Aling Baby’s got soaked, but I didn’t laugh.'),
+          l('Tuyo lahat ng kumot ko. ’Yung kay Aling Chit, basa, pero ’di ako tumawa.','My blankets are all dry. Aling Chit’s got soaked, but I didn’t laugh.'),
           l('Konti lang.','Just a little.'),
         ],
         small:[
@@ -115,7 +115,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
           pic('socks','Bumuhos ng alas-tres. Nakuha ko ’yung mga kumot, pero ’yung medyas, lumalangoy na.','It poured at three. I saved the blankets, but the socks are swimming.'),
         ],
         small:[
-          small('guard','Salamat sa serbisyo, Ma’am Guard.','Thank you for your service, Ma’am Guard.'),
+          small('guard','Duty ka pala, Ma’am Guard.','So you’re on duty, Ma’am Guard.'),
           small('food','Magdadala ako ng ulam.','I’ll bring dinner over.',l('’Wag galunggong.','Not galunggong.')),
         ],
       },
@@ -125,7 +125,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
         ack:l('Sabi ko na nga ba. Ano’ng alam ng telepono sa labada.','I knew it. What does a phone know about laundry.'),
         cost:'blankets',later:'3:06 PM',after:[
           pic('soaked','BUMUHOS. Alas-tres sakto, gaya ng sabi niya.','It POURED. Three on the dot, like it said.'),
-          l('Basa lahat, Bunso. Ano’ng ikukumot namin mamaya, dyaryo?','Everything’s soaked, Bunso. What do we sleep under tonight, newspaper?'),
+          l('Basa lahat, Bunso. Ano’ng ikukumot namin mamaya, diyaryo?','Everything’s soaked, Bunso. What do we sleep under tonight, newspaper?'),
         ],
         small:[
           small('bring','May mga kumot ako rito. Dadalhin ko na.','I’ve got blankets here. I’m bringing them over.'),
@@ -139,15 +139,15 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
     ask:l('papuntang palengke','way to the market'),
     front:l('Sa likod ng simbahan ka dumaan. 9 minutes lang, hindi 20.','Go behind the church. It’s 9 minutes, not 20.'),
     back:l('14 na phone na dumaan do’n kaninang umaga','14 phones that went that way this morning'),
-    seen:l('Labing-apat na phone? Kanino ’yung mga ’yon?','Fourteen phones? Whose?'),
+    seen:l('Fourteen na phone? Kanino ’yung mga ’yon?','Fourteen phones? Whose?'),
     ways:{
       follow:{
         say:l('Try mo, Ate. Bangus ang nakataya.','Try it, Ate. There’s bangus at stake.'),
-        shown:l('May labing-apat nang dumaan do’n. Bilisan mo, baka bangus din ang habol nila.','Fourteen people already went that way. Hurry, they might be after the bangus too.'),
+        shown:l('May fourteen nang dumaan do’n. Bilisan mo, baka bangus din ang habol nila.','Fourteen people already went that way. Hurry, they might be after the bangus too.'),
         ack:l('’Pag naligaw ako, ikaw ang magluluto.','If I get lost, you’re cooking.'),
         later:'6:25 AM',after:[
-          pic('bangus','SIYAM NA MINUTO. Kumikislot pa ’yung bangus!','NINE MINUTES. The bangus was still twitching!'),
-          l('Kaso, sa tapat pala ni Aling Baby ang daan. Hinihingi na niya ’yung baunan niya.','Except it goes right past Aling Baby’s. She wants her lunchbox back.'),
+          pic('bangus','NINE MINUTES. Pumapalag pa ’yung bangus!','NINE MINUTES. The bangus was still twitching!'),
+          l('Kaso, sa tapat pala ni Aling Chit ang daan. Hinihingi na niya ’yung baunan niya.','Except it goes right past Aling Chit’s. She wants her lunchbox back.'),
         ],
         small:[
           small('baunan','’Di alam ng app ’yung tungkol sa baunan.','The app doesn’t know about the lunchbox.'),
@@ -169,7 +169,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
       },
       own:{
         say:l('Do’n ka na sa dati, Ate. Kilala ka na ng lahat do’n.','Take your usual way, Ate. Everyone knows you there.'),
-        shown:l('Labing-apat na phone, eh ikaw dalawampung taon na. Do’n ka na sa dati.','That’s fourteen phones, and you’ve got twenty years. Take your usual way.'),
+        shown:l('Fourteen na phone lang ’yan, eh ikaw twenty years na. Do’n ka na sa dati.','That’s fourteen phones, and you’ve got twenty years. Take your usual way.'),
         ack:l('’Yan ang gusto ko sa ’yo.','This is why I like you.'),
         cost:'bangus',later:'7:10 AM',after:[
           pic('galunggong','Ubos na ’yung bangus. Galunggong na lang, ’yung mukhang pagod.','The bangus is all gone. There’s only galunggong, the tired-looking kind.'),
@@ -244,7 +244,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
         ack:l('Sige. Kakain na rin kami.','Okay. We’re about to eat anyway.'),
         cost:'papa',later:'11:20 PM',after:[
           l('Bunso, gising ka pa?','Bunso, are you still up?'),
-          pic('slippers','Nahilo si Papa. Nakaupo na siya sa sahig ng banyo nung nakita ko.','Papa got dizzy. He was sitting on the bathroom floor when I found him.'),
+          pic('slippers','Nahilo si Papa. Nakaupo na siya sa sahig ng banyo no’ng nakita ko.','Papa got dizzy. He was sitting on the bathroom floor when I found him.'),
           l('Okay na siya, sabi ng nurse sa ER. Pero bawal daw pala ’yon sa kanya.','The ER nurse says he’s okay now. But he was never supposed to do that.'),
           l('Nakasulat sa reseta. Nasa ref ni Ate Merly.','It’s on the prescription. On Ate Merly’s fridge.'),
         ],
@@ -254,7 +254,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
         ],
       },
       check:{
-        say:l('Tawagan mo muna ’yung clinic niya, Ate. Bukas pa ’yon.','Call his clinic first, Ate. They’re still open.'),
+        say:l('Tawagan mo muna ’yung clinic niya, Ate. Open pa sila.','Call his clinic first, Ate. They’re still open.'),
         shown:l('Ate, ’di pa niya nakikita ’yung reseta ni Papa. Tawagan mo ’yung clinic niya.','Ate, it’s never seen Papa’s prescription. Call his clinic.'),
         ack:l('Nagsasaing pa ’ko! Sige, sige.','I’ve got rice on the stove! Okay, okay.'),
         cost:'rice',later:'7:35 PM',after:[
@@ -330,7 +330,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
           l('May alert naman daw, sabi ng bangko. SABI KO, ALAM KO.','The bank said there was an alert. I SAID, I KNOW.'),
         ],
         small:[
-          small('mine','Ako rin ang nagsabi, Ate.','I’m the one who told you to, Ate.',l('Dalawa tayo.','That makes two of us.')),
+          small('mine','Eh ako ang nagsabi sa ’yo, Ate.','I’m the one who told you to, Ate.',l('Dalawa tayo.','That makes two of us.')),
           small('monday','Sasamahan kita sa bangko sa Lunes.','I’ll go to the bank with you on Monday.'),
         ],
       },
@@ -343,7 +343,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
     seen:l('Ah, SIYA pala ang kumuha.','Oh, so HE took it.'),
     ways:{
       follow:{
-        say:l('Payagan mo na, Ate. Isang linggo na siyang nakakulong.','Let him go, Ate. He’s been cooped up all week.'),
+        say:l('Payagan mo na, Ate. Isang linggo na siyang bahay-school lang.','Let him go, Ate. It’s been nothing but home and school all week.'),
         shown:l('Litrato lang ’yan, pero okay naman daw siya. Payagan mo na, Ate.','It’s only a photo, but he does say he’s okay. Let him go, Ate.'),
         ack:l('Sige. Pero uuwi siya nang maaga.','Okay. But he’s coming home early.'),
         cost:'his hand',later:'4:30 PM',after:[
@@ -392,7 +392,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
 export const night={
   date:['AUG',4,'Sunday'] as [string,number,string],time:'8:45 PM',pic:'door' as Pic,
   front:l('Maiikli ang sagot ni Renz sa ’yo buong linggo. Mukhang gusto niyang mapag-isa. Hayaan mo muna siya ngayong gabi.','Renz’s replies to you have been short all week. He seems to want to be alone. Let him be tonight.'),
-  back:{...l('Haba ng mga sagot ni Renz','How long Renz’s replies were'),list:[l('ok','ok'),l('k','k'),l('d2 na','here'),l('opo','yes'),l('k','k')]} as Back,
+  back:{...l('Haba ng mga sagot ni Renz','How long Renz’s replies were'),list:[l('ok','ok'),l('k','k'),l('dito na','here'),l('opo','yes'),l('k','k')]} as Back,
 
   // She turned it over herself.
   turns:[
@@ -433,7 +433,7 @@ export const night={
   off:[
     pic('off','Pinatay ko na ’yung app. Ang tahimik, Bunso.','I turned the app off. It’s so quiet, Bunso.'),
   ],
-  offSmall:[small('sure','Sigurado ka, Ate?','You sure, Ate?',l('Matutulog na ’ko nang mahimbing.','I’m going to sleep so well.')),small('good','Buti ka pa.','Lucky you.')],
+  offSmall:[small('sure','Sigurado ka, Ate?','You sure, Ate?',l('Makakatulog na ’ko nang mahimbing.','I’m going to sleep so well.')),small('good','Buti ka pa.','Lucky you.')],
   offLate:[
     l('BUNSO. Pinapabalik pala si Renz sa clinic kaninang alas-siyete.','BUNSO. Renz was supposed to be back at the clinic at seven.'),
     l('’Yung app pala ang nagpapaalala sa ’kin.','That app was the one reminding me.'),

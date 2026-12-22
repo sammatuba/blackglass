@@ -25,6 +25,7 @@ export function begin():State {
 /** Turns away anything that isn't a whole saved place. */
 export function sane(s:State) {
   return s.v===1 && Array.isArray(s.log) && Array.isArray(s.looks) && !!s.marks && Array.isArray(s.replied) && s.scene!=='end'
+    && Object.entries(s.marks).every(([id,m])=>w.sentences.some(x=>x.id===id && (m==='keep' || m==='cut' || x.fixes.some(f=>f.id===m))))
 }
 
 // Asking Sagot takes a second. Everything else means finding someone or something.
@@ -78,7 +79,7 @@ export function whole(s:State):Whole {
   const wrote=marks.filter(m=>m!=='keep' && m!=='cut')
   if(wrote.some(m=>m!=='sagot')) return 'hand'
   if(wrote.length) return 'sagot'
-  return marks.includes('cut') ? 'holes' : 'none'
+  return marks.filter(m=>m==='cut').length>=3 ? 'holes' : 'none'
 }
 export const red=(s:State,id:Id):Line=>w.sentence(id).red[left(s,id)]
 export function bag(s:State):Line[] {

@@ -1,9 +1,10 @@
 // Your Messages are the way into everything. The person's last message is the progress.
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { prefetchRoute, warmRoutesWhenIdle } from '../app/prefetch'
 import { Avatar } from './kit'
 import { people, type Line, type Person } from './people'
+import { useArrive } from '../ui/keepPlace'
 import { finished } from './store'
 import { threads } from './threads'
 import './kit.css'
@@ -13,6 +14,8 @@ type Row = {id:string; who:Person; to:string; day:string; last:Line; unread:numb
 
 export default function Inbox() {
   const [done]=useState(finished)
+  const title=useRef<HTMLHeadingElement>(null)
+  useArrive(title)
   useEffect(()=>{
     document.title='Messages · Blackglass'
     window.scrollTo(0,0)
@@ -27,7 +30,7 @@ export default function Inbox() {
     <div className="fam-window" aria-hidden="true"/>
     <section>
       <header><Link to="/" className="fam-brand"><svg width="24" height="26" viewBox="0 0 32 34" fill="currentColor" aria-hidden="true"><path d="M1 1h13l-4 15L1 33zm16 0h14L13 16zM13 19l14-12-7 26H5z"/></svg>BLACKGLASS</Link></header>
-      <h1>Messages</h1>
+      <h1 ref={title} tabIndex={-1}>Messages</h1>
       <ul>{list.map(({id,who,to,day,last,unread})=><li key={id}>
         <Link to={to} data-thread={id} onFocus={()=>prefetchRoute(id)} onPointerEnter={()=>prefetchRoute(id)}>
           <Avatar who={who}/>

@@ -41,22 +41,22 @@ export const slips:Slip[] = [
     tl:'KAHIT SINO, PUWEDENG MAGPAHINTO. TAPOS BALIK SA LISTAHAN.',en:'Anyone can stop it on the spot. Then we go back to the list.',
     turn:[
       v('ote','TATLUMPUNG TAON AKONG NAG-JEEP. WALANG JEEP NA WALANG PRENO!','THIRTY YEARS I DROVE A JEEPNEY. EVERY JEEPNEY HAS BRAKES!'),
-      v('kap','Mang Ote, may mic po.','Mang Ote, there’s a mic po.'),
+      v('kap','Mang Ote, may mic po.','Mang Ote, there’s a mic.'),
       v('ote','’DI KO KAILANGAN NG MIC!','I DON’T NEED A MIC!'),
     ],
     on:v('ote','AYAN! MAY PRENO NA!','THERE! NOW IT HAS BRAKES!'),
     off:v('ote','SINO’NG NAGTANGGAL NIYAN?!','WHO TOOK THAT OFF?!'),
-    text:{tl:'Rinig po siya hanggang sa inyo, Ma’am. Sa kabilang barangay.',en:'They can hear him all the way in your barangay po, Ma’am.'}},
+    text:{tl:'Rinig po siya hanggang sa inyo, Ma’am. Sa kabilang barangay.',en:'They can hear him all the way in your barangay, Ma’am.'}},
   {id:'read',by:'cora',sign:'Cora',cost:5,
     tl:'Bawat “hindi,” may taong magbabasa.',en:'Every “no” gets read by a person.',
     turn:[
       v('cora','Grade 4 ang hawak ko, tatlumpu’t dalawang taon. ’Pag may bumagsak, binabasa ko ulit.','I taught Grade 4 for 32 years. When someone failed, I read it again.'),
-      v('migs','Ma’am, 250 po ’yon. Sa unang Sabado pa lang.','Ma’am, that’s 250 of them po. On the first Saturday alone.'),
+      v('migs','Ma’am, 250 po ’yon. Sa unang Sabado pa lang.','Ma’am, that’s 250 of them. On the first Saturday alone.'),
       v('cora','Nagche-check ako ng dalawandaang quiz habang nagluluto.','I used to check two hundred quizzes while I cooked.'),
     ],
     on:v('cora','May pulang ballpen na ’ko.','I’ve got my red pen right here.'),
     off:v('cora','Sayang ’yung ballpen.','Waste of a good pen.'),
-    text:{tl:'Teacher ko po ’yan no’ng Grade 4. ’Di ko po siya matingnan.',en:'She was my Grade 4 teacher po. I can’t look her in the eye.'}},
+    text:{tl:'Teacher ko po ’yan no’ng Grade 4. ’Di ko po siya matingnan.',en:'She was my Grade 4 teacher. I can’t look her in the eye.'}},
   {id:'table',by:'merly',sign:'Merly ♡',cost:3,
     tl:'May mesa tuwing Sabado. Doon puwedeng magsabi ng “mali ’yan.”',en:'A table every Saturday, where you can say “that’s wrong.”',
     turn:[
@@ -66,17 +66,17 @@ export const slips:Slip[] = [
     ],
     on:v('merly','Ipapahiram ko ’yung mesa ko sa pananahi.','I’ll lend you my sewing table.'),
     off:v('merly','Bunso.','Bunso.'),
-    text:{tl:'Ate n’yo po pala ’yon. Magkaboses kayo.',en:'So that’s your Ate. You two sound alike po.'}},
+    text:{tl:'Ate n’yo po pala ’yon. Magkaboses kayo.',en:'So that’s your Ate. You two sound alike.'}},
   {id:'wall',by:'trixie',sign:'Trixie, SK',cost:1,
     tl:'Ipaskil sa pader kung ano’ng tinitingnan nito sa ’tin.',en:'Put up on the wall what it looks at about us.',
     turn:[
-      v('trixie','Ipaskil po natin kung ano’ng tinitingnan niya sa ’tin.','Let’s put up what it looks at about us po.'),
-      v('migs','Medyo mahaba po ’yung listahan.','It’s… kind of a long list po.'),
-      v('trixie','Malaki po ’yung pader.','It’s a big wall po.'),
+      v('trixie','Ipaskil po natin kung ano’ng tinitingnan niya sa ’tin.','Let’s put up what it looks at about us.'),
+      v('migs','Medyo mahaba po ’yung listahan.','It’s… kind of a long list.'),
+      v('trixie','Malaki po ’yung pader.','It’s a big wall.'),
     ],
-    on:v('trixie','Bibili na po ako ng manila paper.','I’ll go buy manila paper po.'),
-    off:v('trixie','Okay lang po. Ipo-post ko na lang.','It’s fine po. I’ll just post about it.'),
-    text:{tl:'Ang galing ng batang ’yan. Kinakabahan po ako.',en:'That kid’s good. She makes me nervous po.'}},
+    on:v('trixie','Bibili na po ako ng manila paper.','I’ll go buy manila paper.'),
+    off:v('trixie','Okay lang po. Ipo-post ko na lang.','It’s fine. I’ll just post about it.'),
+    text:{tl:'Ang galing ng batang ’yan. Kinakabahan po ako.',en:'That kid’s good. She makes me nervous.'}},
   {id:'ask',by:'papa',sign:'Santos, 79',cost:2,shy:true,
     tl:'’Pag ’di ako kilala ng camera, tanungin ang kapitbahay.',en:'If the camera doesn’t know me, ask the neighbors.',
     turn:[
@@ -86,7 +86,7 @@ export const slips:Slip[] = [
     ],
     on:v('papa','Ayan.','There.'),
     off:v('merly','Kay Papa ’yon, Bunso.','That one’s Papa’s, Bunso.'),
-    text:{tl:'Papa n’yo po pala ’yon. Dinagdagan ko ng itlog.',en:'So that’s your Papa. I gave him an extra egg po.'}},
+    text:{tl:'Papa n’yo po pala ’yon. Dinagdagan ko ng itlog.',en:'So that’s your Papa. I gave him an extra egg.'}},
   {id:'list',by:'baby',sign:'Baby Lugaw',cost:5,
     tl:'’Wag na lang. Listahan pa rin.',en:'Just don’t. Keep the list.',
     turn:[
@@ -96,27 +96,27 @@ export const slips:Slip[] = [
     ],
     on:v('luz','Diyos ko.','Dear God.'),
     off:v('luz','Salamat.','Thank you.'),
-    text:{tl:'Ako po ang nagbayad ng lugaw na ’yan.',en:'I’m the one who paid for that lugaw po.'}},
+    text:{tl:'Ako po ang nagbayad ng lugaw na ’yan.',en:'I’m the one who paid for that lugaw.'}},
   {id:'street',by:'joel',sign:'Joel',cost:2,
-    tl:'Isang kalye lang po muna, dalawang linggo.',en:'Just one street first po, for two weeks.',
+    tl:'Isang kalye lang po muna, dalawang linggo.',en:'Just one street first, for two weeks.',
     turn:[
-      v('joel','Sa Sampaguita po muna, kalye namin. Kwarentang bahay lang po.','Try it on Sampaguita first po, our street. It’s only forty houses.'),
+      v('joel','Sa Sampaguita po muna, kalye namin. Kwarentang bahay lang po.','Try it on Sampaguita first, our street. It’s only forty houses.'),
       v('baby','Ba’t kami?!','Why us?!'),
-      v('joel','Para kung pumalpak po, maliit lang.','So if it flops po, it’s a small flop.'),
+      v('joel','Para kung pumalpak po, maliit lang.','So if it flops, it’s a small flop.'),
     ],
     on:v('baby','Sabi na nga ba, kami.','I knew it’d be us.'),
     off:v('baby','Salamat naman.','Oh, good.'),
-    text:{tl:'Kahapon pa po ’yan nagbubuhat. ’Di pa ’ata kumakain.',en:'He’s been hauling boxes since yesterday. I don’t think he’s eaten po.'}},
+    text:{tl:'Kahapon pa po ’yan nagbubuhat. ’Di pa ’ata kumakain.',en:'He’s been hauling boxes since yesterday. I don’t think he’s eaten.'}},
   {id:'photos',by:'jenny',sign:'Jenny',cost:1,shy:true,
-    tl:'Sa pila lang po gagamitin ang litrato. Tapos buburahin.',en:'The photos are only for the line po. Then they get deleted.',
+    tl:'Sa pila lang po gagamitin ang litrato. Tapos buburahin.',en:'The photos are only for the line. Then they get deleted.',
     turn:[
-      v('jenny','Kukunan po ba kami ng litrato?','Will it take our pictures po?'),
-      v('migs','Mukha lang po, para mabilis ang pila.','Just your face po, so the line moves fast.'),
-      v('jenny','Ayoko po sanang may makaalam kung nasaan kami.','I’d rather nobody knew where we are po.'),
+      v('jenny','Kukunan po ba kami ng litrato?','Will it take our pictures?'),
+      v('migs','Mukha lang po, para mabilis ang pila.','Just your face, so the line moves fast.'),
+      v('jenny','Ayoko po sanang may makaalam kung nasaan kami.','I’d rather nobody knew where we are.'),
     ],
-    on:v('migs','Sige po. Ilalagay ko sa kontrata.','Okay po. I’ll put it in the contract.'),
-    off:v('jenny','Okay lang po.','It’s okay po.'),
-    text:{tl:'Bago lang po siya rito. Ngayon ko lang narinig magsalita.',en:'She’s new here. I’ve never heard her speak before po.'}},
+    on:v('migs','Sige po. Ilalagay ko sa kontrata.','Okay. I’ll put it in the contract.'),
+    off:v('jenny','Okay lang po.','It’s okay.'),
+    text:{tl:'Bago lang po siya rito. Ngayon ko lang narinig magsalita.',en:'She’s new here. I’ve never heard her speak before.'}},
 ]
 export const slip=(id:SlipId)=>slips.find(s=>s.id===id)!
 
@@ -126,8 +126,8 @@ export const seats:Neighbor[]=['ote','cora','merly','trixie','papa','baby','joel
 export const opening:Voice[]=[
   v('kap','200 relief packs, 300 pamilya!','200 relief packs, 300 families!'),
   v('luz','At isang notebook.','And one notebook.'),
-  v('migs','Si Pantay na po ang pipili. Libre po!','Pantay will do the choosing po. It’s free!'),
-  v('kap','Kayo po ang tatawag, Madam Sec.','You call on people po, Madam Sec.'),
+  v('migs','Si Pantay na po ang pipili. Libre po!','Pantay will do the choosing. It’s free!'),
+  v('kap','Kayo po ang tatawag, Madam Sec.','You call on people, Madam Sec.'),
 ]
 
 /** When the hours run out. */
@@ -136,4 +136,4 @@ export const eight=v('luz','Walong oras lang kami kada linggo.','We’ve only go
 /** The second vote. */
 export const eightAgain=v('luz','Walong oras pa rin. Ano’ng babaguhin?','Still eight hours. What are we changing?')
 /** Jenny isn't here to see it. */
-export const forJenny={on:v('joel','Sasabihan ko po siya.','I’ll let her know po.'),off:v('luz','Sige. Itatabi ko muna.','All right. I’ll hold on to it.')}
+export const forJenny={on:v('joel','Sasabihan ko po siya.','I’ll let her know.'),off:v('luz','Sige. Itatabi ko muna.','All right. I’ll hold on to it.')}

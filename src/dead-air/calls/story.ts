@@ -93,7 +93,7 @@ const played=()=>[...opening,note('renz','renz','pandesal')].map((m,id)=>({...m,
 // She has the same message on her phone, word for word.
 const left:Step[]=[
   {wait:2200,clock:at('9:58'),msg:note('merly','family','missed')},
-  {wait:1700,msg:from('merly','family','’Eto ’yung iniwan niya sa ’kin.','This is what he left me.')},
+  {wait:1700,msg:from('merly','family','Eto ’yung iniwan niya sa ’kin.','This is what he left me.')},
 ]
 const shopPhoto=from('merly','family','’Yung sinulid ko pala 😂','It was my thread 😂',{photo:true})
 
@@ -106,7 +106,7 @@ export function choices(s:State,thread:Thread):Choice[] {
   if(s.scene==='evening') {
     if(thread==='renz' && !done('two') && !done('six')) return [
       {id:'two',tl:'Dalawa. ’Yung sunog, ha.',en:'Two. The burnt ones, okay?'},
-      {id:'six',tl:'Anim. Mahal kita, pero mas mahal ko ’yung pandesal.',en:'Six. I love you, but I love pandesal more.'},
+      {id:'six',tl:'Anim. Favorite kita, kasunod ng pandesal.',en:'Six. You’re my favorite, after pandesal.'},
     ]
     if(thread==='family' && s.msgs.some(m=>m.thread==='family') && !done('forward') && !done('refuse')) return [
       {id:'forward',en:'Forward Renz’s voice message'},
@@ -132,7 +132,7 @@ export function choices(s:State,thread:Thread):Choice[] {
 export function table(s:State):Choice[] {
   const done=(id:string)=>s.chosen.includes(id)
   if(s.scene==='arrive') return [
-    s.promise==='duster' ? {id:'told',tl:'Sinabi ko naman sa ’yo.',en:'I told you I would.'} : {id:'told',tl:'Tumayo ka na diyan.',en:'Come on, get up.'},
+    s.promise==='duster' ? {id:'told',tl:'Sabi ko sa ’yo, eh.',en:'I told you I would.'} : {id:'told',tl:'Tumayo ka na diyan.',en:'Come on, get up.'},
   ]
   if(s.scene!=='question') return []
   if(!done('one') && !done('two-guess')) return [
@@ -144,12 +144,12 @@ export function table(s:State):Choice[] {
     {id:'switch',tl:'Teka. ’Yung isa pala.',en:'Wait. No, the other one.'},
   ]
   if(!done('down') && !done('leave')) return [
-    {id:'down',tl:'Ate, ibaba mo na.',en:'Ate, take it down.'},
+    {id:'down',tl:'Ate, burahin mo na.',en:'Ate, take it down.'},
     {id:'leave',tl:'Hayaan mo na, Ate. Kalat na ’yan.',en:'Leave it, Ate. It’s all over by now.'},
   ]
   if(!s.promise) return [
     {id:'callback',tl:'Ibababa ko, tapos tatawagan kita.',en:'I’ll hang up, then I’ll call you back.'},
-    {id:'word',tl:'Bigyan mo ’ko ng salitang tayo lang ang may alam.',en:'Give me a word only the two of us know.'},
+    {id:'word',tl:'Bigyan mo ’ko ng word na tayo lang ang nakakaalam.',en:'Give me a word only the two of us know.'},
     {id:'duster',tl:'Pupuntahan kita. Kahit naka-duster ako.',en:'I’ll come and get you. Even in my house dress.'},
   ]
   return []
@@ -168,15 +168,15 @@ function later(s:State,thread:Thread):Choice[] {
       if(!done('doubt')) return [doubt(s)[0]]
     }
     if(thread==='joel' && s.tried.includes('joel')) return [
-      unheard(s) ? {id:'ask',tl:'Paki-check naman si Renz. May tumawag, siya raw. Ifo-forward ko sa ’yo ’yung voice message. Baka scam. Baka hindi.',en:'Can you go and check on Renz? Someone called, saying it’s him. I’ll forward you the voice message. Might be a scam. Might not.'}
-        : {id:'ask',tl:'Puwede mo bang puntahan si Renz? Nasa barangay raw siya, sa San Roque. Baka scam. Baka hindi.',en:'Can you go and check? Someone says Renz is at the San Roque barangay hall. Might be a scam. Might not.'},
+      unheard(s) ? {id:'ask',tl:'Paki-check naman si Renz. Pakinggan mo ’to, baka scam, baka hindi.',en:'Can you go and check on Renz? Listen to this. Might be a scam, might not.'}
+        : {id:'ask',tl:'Puwede mo bang puntahan si Renz sa barangay, sa San Roque? Baka scam, baka hindi.',en:'Can you go and look for Renz at the San Roque barangay hall? Might be a scam, might not.'},
       ...(done('nothing') ? [] : [{id:'nothing',tl:'Wala, wala. Matulog ka na.',en:'It’s nothing. Go back to sleep.'}]),
     ]
   }
   // The number was on the wall in Merly's photo all along.
   if(s.scene==='night' && thread==='hall') return !done('hall') ? [{id:'hall',tl:'Good evening po. May Renz Santos po ba diyan?',en:'Good evening po. Is there a Renz Santos there?'}]
     : [{id:'aunt',tl:'Tita niya po.',en:'I’m his aunt po.'}]
-  if(s.scene==='found' && thread===(done('aunt')?'hall':'joel') && !done('coming')) return [{id:'coming',tl:'Papunta na po ako.',en:'I’m on my way.'}]
+  if(s.scene==='found' && thread===(done('aunt')?'hall':'joel') && !done('coming')) return [{id:'coming',tl:thread==='hall' ? 'Papunta na po ako.' : 'Papunta na ’ko.',en:'I’m on my way.'}]
   return []
 }
 
@@ -386,7 +386,7 @@ function hangUp(s:State,dropped:boolean):State {
   if(c.kind==='merly' && (c.connected || declined)) {
     n.scene='after'
     n.queue=n.queue.filter(q=>q.msg?.thread!=='family' && q.ring!=='merly')
-    if(declined) steps.push({wait:1500,msg:from('merly','family','Kinansela ko na. Hindi ko na-send.','I cancelled it. I didn’t send it.')})
+    if(declined) steps.push({wait:1500,msg:from('merly','family','Na-cancel ko na. Hindi ko na-send.','I cancelled it. I didn’t send it.')})
     steps.push(...left)
   }
   if(c.kind==='noanswer' && s.scene==='night') {

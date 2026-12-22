@@ -45,7 +45,7 @@ const shownBy=(s:State,until:number)=>s.shown.filter(d=>days.indexOf(d)<until).l
 export type Evening = 'turns'|'asks'|'lets'|'off'
 /** What she does with the last card, once nobody's there to ask. She does what she saw you do. */
 export function evening(s:State):Evening {
-  if(shownBy(s,6)>=3) return 'turns'
+  if(shownBy(s,6)>=3) return s.said.fri==='follow' || s.said.sun==='follow' ? 'asks' : 'turns'
   if(shownBy(s,6) || count(s,'check',6)>=3) return 'asks'
   return count(s,'own',6)>count(s,'follow',6) ? 'off' : 'lets'
 }
@@ -114,7 +114,10 @@ export function now(s:State):Now {
       if(small('eve',0,night.turnsSmall)) dinner(1)
     }
     if(kind==='asks') {
-      her(night.asks,shownBy(s,6) ? night.asksShown : night.asksPlain)
+      // Nobody ever turned one over for her. Tonight she does it by accident.
+      const herself=!shownBy(s,6)
+      if(herself) log.push({from:'lina',en:'',face:{day:'eve',side:'turns'}})
+      her(...(herself ? [firstTurn,night.asksPlain] : [night.asks,night.asksShown]))
       const way=s.said.eve as EveWay|undefined
       if(!way) ask=(['knock','space'] as const).map(w=>({way:w,line:s.seen ? night.ways[w].shown : night.ways[w].say}))
       else {
@@ -164,7 +167,7 @@ export function step(s:State,a:Action):State {
 function tomorrow(s:State):State {
   const n:State={...s,at:s.at+1,back:false,seen:false}
   // By now she looks at the other side before she writes to you.
-  const herself=shownBy(n,n.at)>=3 && (days[n.at]==='sun' || days[n.at]==='eve')
+  const herself=shownBy(n,n.at)>=3 ? days[n.at]==='sun' || days[n.at]==='eve' : days[n.at]==='eve' && !shownBy(n,6) && evening(n)==='asks'
   return herself ? {...n,back:true,seen:true} : n
 }
 

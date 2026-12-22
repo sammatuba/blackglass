@@ -54,7 +54,7 @@ async function play(id,size,seed) {
         for(const name of lostAt.keys()) errors.add(`${at}: keyboard focus is lost after “${name}”`)
         console.log(`ok ${at}, ${step} taps`);return
       }
-      const things=page.locator('main button:enabled:visible, main input:enabled:visible, main summary:visible, dialog[open] button:enabled:visible')
+      const things=page.locator('main button:enabled:visible, main input:enabled:visible, main summary:visible, main [role=button]:visible, dialog[open] button:enabled:visible')
       const names=await things.evaluateAll(es=>es.map((e,i)=>({i,tag:e.tagName,type:e.type,name:(e.getAttribute('aria-label')||e.textContent||e.name).trim().slice(0,50),shut:!!document.querySelector('dialog[open]')&&!e.closest('dialog')})))
       const can=names.filter(t=>!t.shut)
       if(!can.length) {

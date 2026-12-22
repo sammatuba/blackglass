@@ -79,7 +79,7 @@ function Play({again}:{again:()=>void}) {
     if(saved.resumed) void document.fonts?.ready.then(()=>{const log=document.querySelector('.fam-log');if(log) log.scrollTop=log.scrollHeight})
   },[saved.resumed])
 
-  if(s.at==='end') return <Ending question="What turned you down, and never told you why?" again={again}>
+  if(s.at==='end') return <Ending question="The last time something turned you down, who could you have asked why?" again={again}>
     <Farewell s={s}/></Ending>
 
   const turn=nextOnTable(s)
@@ -112,7 +112,7 @@ function draw(m:Said):Msg {
   return seen ? {...rest,card:<div className="dn-photo">{seen}</div>} : rest
 }
 const Screen=()=><div className="dn-shot"><b><Slipper/>Takbo</b><Dial at={needle(people.joel.form)} quick/><span lang="fil">Hindi ka pa pasado sa ngayon 💚</span><small>You haven’t made it for now 💚</small></div>
-const Note=({tl,en}:Line)=><div className="dn-note"><p className="dn-inked" lang="fil">{tl}</p><small>{en}</small><p className="dn-inked dn-signed">Grace Villaruz</p></div>
+const Note=({tl,en}:Line)=><div className="dn-note"><p className="dn-inked" lang="fil">{tl}</p><small>{en}</small><p className="dn-inked dn-signed">Grace Mercado</p></div>
 
 function Table({thing,wait,s,act,go}:{thing:Thing;wait:Wait;s:State;act:Do;go:Do}) {
   const note=s.log.findLast(m=>m.card==='note')
@@ -206,7 +206,7 @@ function Paper({s,act,go}:{s:State;act:Do;go:Do}) {
               <Words {...worded(s.who,f,id)}/></button>)}</div>}
         </div>
       })}</div>
-      <footer><span>Form R-2. Prepared by <b>Grace Villaruz</b>, Rider Desk</span>
+      <footer><span>Form R-2. Prepared by <b>Grace Mercado</b>, Rider Desk</span>
         <button className="fam-plain" onClick={()=>go({type:'write'})}>Write to Grace</button></footer>
     </Sheet>
   </div>
@@ -238,7 +238,7 @@ const stick=(act:Do,id:string)=>{act({type:'line',id});requestAnimationFrame(()=
 function Letter({s,act}:{s:State;act?:Do}) {
   const lines=written(s), room=act ? Math.min(3,facts(s.tries).length)-lines.length : 0
   return <Sheet tape className="dn-letter">
-    <p className="dn-inked"><Words tl="Kay Ms. Grace Villaruz, Rider Desk:" en="To Ms. Grace Villaruz, Rider Desk:"/></p>
+    <p className="dn-inked"><Words tl="Kay Ms. Grace Mercado, Rider Desk:" en="To Ms. Grace Mercado, Rider Desk:"/></p>
     <ol>{lines.map(f=><li key={f.id}>{act ? <button className="dn-strip dn-inked" data-line={f.id} onClick={()=>stick(act,f.id)}><span className="sr-only">Take off: </span><Words tl={f.tl} en={f.en}/></button> : <p className="dn-strip dn-inked"><Words tl={f.tl} en={f.en}/></p>}</li>)}
       {Array.from({length:room},(_,i)=><li key={'room'+i} className="dn-room" aria-hidden="true"/>)}</ol>
     <p className="dn-inked"><Words tl="Mabait na bata si Joel. Please po." en="Joel’s a good kid. Please."/></p>
@@ -247,7 +247,7 @@ function Letter({s,act}:{s:State;act?:Do}) {
 }
 
 const asked:Record<Neighbour,{facts:string;says:Line}>={
-  dodong:{facts:'San Roque. Nine years riding.',says:{tl:'Ilagay ang pangalan ko. Malaki.',en:'Put my name on it. Big.'}},
+  dodong:{facts:'San Roque. Nine years riding.',says:{tl:'Ilagay n’yo pangalan ko. Lakihan n’yo.',en:'Put my name on it. Big.'}},
   jessa:{facts:'San Roque. Three years riding.',says:{tl:'Isama n’yo po. ’Wag lang ’yung pangalan ko, mag-a-apply pa ako ulit.',en:'Include it. Just not my name, I still want to apply again.'}},
   paolo:{facts:'Esmeralda. One year riding.',says:{tl:'Sige lang. ’Wag n’yong sabihing late ako lagi.',en:'Go ahead. Don’t tell them I’m always late.'}},
 }

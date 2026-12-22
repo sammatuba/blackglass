@@ -132,7 +132,7 @@ export const sentences:Sentence[] = [
     red:{
       keep:l('1997 ’yan. Dalawang yero do’n, galing sa bahay namin.','That was 1997. Two of those roofing sheets came off our house.'),
       cut:l('Bakit nawala ’to? May yero kami sa bubong na ’yon.','Why is this gone? Some of that roof was ours.'),
-      page:l('Walong araw umulan do’n. Basa lahat, pati ’yung tinapay.','It rained for eight of them. Everything was wet, even the bread.'),
+      page:l('Walong araw umulan no’n. Basa lahat, pati ’yung tinapay.','It rained for eight of them. Everything was wet, even the bread.'),
       nena:l('’97. Naaalala ko siya! ’Yung buntis na ayaw magpatulong!','’97. I remember her! The pregnant one who wouldn’t let anyone help!'),
       sagot:l('1997 ’yan, at walang kumakanta. Nagmumura kaming lahat.','That was 1997, and nobody was singing. We were all swearing.'),
     }},
@@ -144,7 +144,7 @@ export const sentences:Sentence[] = [
       {head:'SAMAHAN NG MGA PANADERO',lines:['Bread Survey 2003.','12 p., stapled.','Gift of the association.'],stamp:'On shelf'},
     ]},
     nena:[
-      l('Labing-apat na LIBO? Dalawa lang ang kamay ko!','Fourteen THOUSAND? I only have two hands!'),
+      l('KATORSE MIL? Dalawa lang ang kamay ko!','Fourteen THOUSAND? I only have two hands!'),
       l('Dalawang sako sa umaga, mga dalawang libo. ’Di ko binibilang, inuubos ko.','Two sacks a morning, two thousand or so. I don’t count them, I sell out.'),
     ],
     sagot:oo('Oo, tama ’yan! 😊 At tuwing Sabado, 16,891.','Yes, that’s right! 😊 And on Saturdays, 16,891.','Bread Survey 2003, 8.'),
@@ -322,7 +322,7 @@ export const redEnd:Record<Whole,Line> = {
   holes:l('Ang daming ekis. Ituloy natin sa Friday. Magdala ka ng tinapay.','So many cross-outs. Let’s carry on on Friday. Bring bread.'),
 }
 export const renzEnd:Record<Whole,Line> = {
-  none:l('Pinapapunta ako sa Friday. Isama ko raw si Dr. Villaluz.','She wants to see me on Friday. She said to bring Dr. Villaluz.'),
+  none:l('Pinapapunta ako sa Friday. Dalhin ko raw ’yung mga libro.','She wants to see me on Friday. She said to bring the books.'),
   bare:l('Pinapaulit niya, Tita. Mag-interview raw muna ako.','She wants me to redo it, Tita. Interview first, she says.'),
   sagot:l('Nahuli tayo, Tita. Pati si Sagot.','We’re caught, Tita. Sagot too.'),
   hand:l('Nahuli tayo, Tita. Alam niyang ’di ko sulat ’yon.','We’re caught, Tita. She knows that’s not my handwriting.'),

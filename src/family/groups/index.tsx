@@ -78,6 +78,7 @@ export default function Groups() {
       <h2>If it has happened to someone in the room</h2>
       <p>It probably has. Nobody has to tell their story, and nobody gets asked why they fell for it. People lose money to these calls because they answered for someone they love.</p>
       <p>If it was today: call the bank or e-wallet first, using the number on the card or inside the app. Then report it. Then tell the family, before the caller tries them too.</p>
+      <p>Play it yourself first. Dead Air has a frightened voice on the phone, and in Barangay Meeting a mother is found by someone she moved away from. Tell everyone at the start: you can put the phone down any time, and nobody will ask why.</p>
     </section>
 
     <section className="fam-sheet gr-plan" aria-label="Family plan, to fill in by hand">
@@ -88,7 +89,7 @@ export default function Groups() {
         <tbody>{[1,2,3,4].map(n=><tr key={n}><td/><td/><td/></tr>)}</tbody>
       </table>
       <p className="gr-line">Barangay hall <i/></p>
-      <p className="gr-line">Kung hindi masagot, hihintayin natin hanggang <i/> bago magpadala ng pera. <small>If nobody answers, how long we wait before sending money.</small></p>
+      <p className="gr-line">Kung walang sumagot, si <i/> ang pupunta. Walang magpapadala ng pera hangga’t walang nakakakita sa kanya. <small>If nobody answers, this person goes to them. Nobody sends money until someone has seen them.</small></p>
     </section>
   </main>
 }

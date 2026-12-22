@@ -139,16 +139,16 @@
       ]
     },
     {
-      "id": "legit-baseline",
-      "title": "The real thing",
-      "what": "A real, public-domain news broadcast — the baseline the deepfake gets measured against. Its register is 'real': no planted tells. The tells it teaches are the ones the fakes are missing.",
-      "file": "legit-baseline.webm",
+      "id": "blazer",
+      "title": "The blazer",
+      "what": "A bright blue blazer from a real, public-domain news broadcast, cropped to the jacket. In /look it's the real thing that looks fake. No face, name or sound: she didn't agree to be in a game.",
+      "file": "blazer.webm",
       "kind": "video",
       "register": "real",
-      "aspect": "4:3",
-      "size": "640x480",
+      "aspect": "147:106",
+      "size": "294x212",
       "fallback": "video-card",
-      "provenance": "VOA 'In Focus' (VOA Africa), public domain (US international broadcasting). Source: Wikimedia Commons 'Citizen TV on VOA's In Focus.webm'; trimmed to 10 s at 60 s in via scripts/transcode-clip.mjs. Real people, real broadcast — used verbatim as the genuine baseline.",
+      "provenance": "VOA 'In Focus' (VOA Africa), public domain (US international broadcasting). Source: Wikimedia Commons 'Citizen TV on VOA's In Focus.webm'; seven seconds, cropped and silent.",
       "tells": []
     }
   ]

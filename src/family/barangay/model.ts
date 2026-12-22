@@ -14,7 +14,7 @@ export type State = {
   hi?:string
   /** who you called on, in order, and who's talking now */
   heard:SlipId[]; now?:SlipId
-  /** taped on right now, and what was signed on August 2 */
+  /** taped on right now, and what was signed on July 31 */
   slips:SlipId[]; signed?:SlipId[]
   /** the last thing you did to the paper */
   touched?:{id:SlipId; did:'on'|'off'|'full'}
@@ -27,8 +27,8 @@ export type Move = {type:'say'|'call'|'tape'; id:string} | {type:'look'; to:Stat
   | {type:'sit'|'vote'|'listen'|'sign'|'open'|'ask'|'down'}
 
 const hello:(Line&{id:string; back:Line})[]=[
-  {id:'kabila',tl:'Kap, taga-kabilang barangay ako.',en:'Kap, I’m from the next barangay.',back:{tl:'Kaya nga po. Wala kayong kumpare rito.',en:'Exactly po. You’ve got no buddies here.'}},
-  {id:'itlog',tl:'May itlog ba ’yung lugaw?',en:'Does the lugaw come with egg?',back:{tl:'’Pag secretary po, dalawa.',en:'The secretary gets two po.'}},
+  {id:'kabila',tl:'Kap, taga-kabilang barangay ako.',en:'Kap, I’m from the next barangay.',back:{tl:'Kaya nga po. Wala kayong kumpare rito.',en:'Exactly. You’ve got no buddies here.'}},
+  {id:'itlog',tl:'May itlog ba ’yung lugaw?',en:'Does the lugaw come with egg?',back:{tl:'’Pag secretary po, dalawa.',en:'The secretary gets two.'}},
 ]
 
 /** Slips that mean nothing without the machine, and a slip that sends it home. */
@@ -89,22 +89,22 @@ export function log(s:State):Say[] {
   const kap=(tl:string,en:string):Say=>({from:'kap',tl,en})
   const out:Say[]=[
     {from:'kap',...threads.find(t=>t.id==='barangay')!.first},
-    kap('Nilagnat po ’yung secretary namin. Puwede po bang kayo muna?','Our secretary has a fever. Could you fill in po?'),
+    kap('Nilagnat po ’yung secretary namin. Puwede po bang kayo muna?','Our secretary has a fever. Could you fill in?'),
   ]
   const hi=hello.find(h=>h.id===s.hi)
   if(!hi) return out
-  out.push({tl:hi.tl,en:hi.en},{from:'kap',...hi.back},kap('Dito po kayo sa harap, Madam Sec. Kayo ang bahala sa papel.','You’re up front po, Madam Sec. You’re in charge of the paper.'))
+  out.push({tl:hi.tl,en:hi.en},{from:'kap',...hi.back},kap('Dito po kayo sa harap, Madam Sec. Kayo ang bahala sa papel.','You’re up front, Madam Sec. You’re in charge of the paper.'))
   for(const id of s.heard) out.push({from:'kap',...slip(id).text})
   if(!s.signed) return out
-  out.push(s.signed.includes('list') ? kap('Pirmado na po. Sasabihan ko na lang si Migs, nang mahinahon.','Signed po. I’ll break it to Migs gently.')
-    : s.signed.length ? kap('Pirmado na po, Madam Sec. Bukas na bukas, simula na!','Signed po, Madam Sec. We start first thing tomorrow!')
-      : kap('Walang kondisyon po? Ang bilis natin!','No conditions po? That was fast!'))
+  out.push(s.signed.includes('list') ? kap('Pirmado na po. Sasabihan ko na lang si Migs, dadahan-dahanin ko.','Signed. I’ll break it to Migs gently.')
+    : s.signed.length ? kap('Pirmado na po, Madam Sec. Sa Sabado, simula na!','Signed, Madam Sec. We start on Saturday!')
+      : kap('Walang kondisyon po? Ang bilis natin!','No conditions? That was fast!'))
   for(let n=1;n<=s.week;n++) {
     const w=week(s,n), way=did(s,n)
     out.push(...w.open)
     if(way) out.push({tl:way.tl,en:way.en},...way.then,...(n===3 ? tired(s.signed) : n===4 ? beforeMeeting(s.signed) : []))
   }
-  if(s.said.length===4) out.push(note('Friday, August 30'),kap('Meeting po ulit, Madam Sec. May itlog na po lahat.','Meeting again po, Madam Sec. Everybody gets egg this time.'))
+  if(s.said.length===4) out.push(note('Friday, August 30'),kap('Meeting po ulit, Madam Sec. May itlog na po lahat.','Meeting again, Madam Sec. Everybody gets egg this time.'))
   if(s.at==='last'||s.at==='end') out.push(note('Saturday, September 7'),{from:'kap',...final(s)})
   return out
 }
@@ -113,23 +113,23 @@ export function log(s:State):Say[] {
 export function final(s:State):Line {
   const now=s.slips, old=signed(s), fresh=(id:SlipId)=>now.includes(id) && !old.includes(id)
   const say=(tl:string,en:string):Line=>({tl,en})
-  if(fresh('list')) return say('Bumalik po si Luz, Ma’am. May katabi na siyang nagsusulat.','Luz is back, Ma’am. Someone sits next to her and writes too po.')
-  if(fresh('photos')) return say('Burado na po lahat ng litrato. Pinanood ko hanggang maubos.','All the photos are gone po. I watched until the last one.')
-  if(fresh('table')) return say('May mesa na po tuwing Sabado. Una si Mang Ote, may dalang sariling upuan.','There’s a table every Saturday now po. Mang Ote’s first. He brought his own chair.')
-  if(fresh('ask')) return now.includes('list') ? say('May sampung bagong pangalan po sa notebook. Mga kapitbahay ang nagdala.','Ten new names in the notebook po. Their neighbors brought them in.')
-    : say('Kilala na po ng buong pila ang Papa n’yo. ’Yung camera, hindi pa rin.','The whole line knows your Papa now po. The camera still doesn’t.')
-  if(fresh('read')) return say('Lima na po ang nagbabasa kasama ni Ma’am Cora. Bawal daw pumikit.','Five people read with Ma’am Cora now po. She says no closing your eyes.')
-  if(fresh('stop')) return say('May pulang pisi na po ’yung makina. Tatlong beses nang hinila ng mga bata.','There’s a red string on the machine now po. The kids have pulled it three times.')
-  if(fresh('wall')) return say('Nakapaskil na po lahat, Ma’am. May nag-correct na ng spelling ko.','It’s all up on the wall now po, Ma’am. Somebody’s already corrected my spelling.')
-  if(fresh('street')) return say('Isang kalye po muna ulit, Ma’am. ’Yung amin naman.','Just one street again for now po, Ma’am. Mine, this time.')
-  if(now.includes('list')) return empty(past(s)) ? say('Ako na po ang nagsusulat ng listahan. Binubulungan na rin ako sa palengke.','I write the list now po. They’ve started whispering about me at the market too.')
-    : say('Notebook pa rin po tayo, Ma’am. May kasama nang magbalot si Luz.','We’re still on the notebook po, Ma’am. Luz has help with the packing now.')
+  if(fresh('list')) return say('Bumalik po si Luz, Ma’am. May katabi na siyang nagsusulat.','Luz is back, Ma’am. Someone sits next to her and writes too.')
+  if(fresh('photos')) return say('Burado na po lahat ng litrato. Pinanood ko hanggang maubos.','All the photos are gone. I watched until the last one.')
+  if(fresh('table')) return say('May mesa na po tuwing Sabado. Una si Mang Ote, may dalang sariling upuan.','There’s a table every Saturday now. Mang Ote’s first. He brought his own chair.')
+  if(fresh('ask')) return now.includes('list') ? say('May sampung bagong pangalan po sa notebook. Mga kapitbahay ang nagdala.','Ten new names in the notebook. Their neighbors brought them in.')
+    : say('Kilala na po ng buong pila ang Papa n’yo. ’Yung camera, hindi pa rin.','The whole line knows your Papa now. The camera still doesn’t.')
+  if(fresh('read')) return say('Lima na po ang nagbabasa kasama ni Ma’am Cora. Bawal daw pumikit.','Five people read with Ma’am Cora now. She says no closing your eyes.')
+  if(fresh('stop')) return say('May pulang pisi na po ’yung makina. Tatlong beses nang hinila ng mga bata.','There’s a red string on the machine now. The kids have pulled it three times.')
+  if(fresh('wall')) return say('Nakapaskil na po lahat, Ma’am. May nag-correct na ng spelling ko.','It’s all up on the wall now, Ma’am. Somebody’s already corrected my spelling.')
+  if(fresh('street')) return say('Isang kalye po muna ulit, Ma’am. ’Yung amin naman.','Just one street again for now, Ma’am. Mine, this time.')
+  if(now.includes('list')) return empty(past(s)) ? say('Ako na po ang nagsusulat ng listahan. Binubulungan na rin ako sa palengke.','I write the list now. They’ve started whispering about me at the market too.')
+    : say('Notebook pa rin po tayo, Ma’am. May kasama nang magbalot si Luz.','We’re still on the notebook, Ma’am. Luz has help with the packing now.')
   // Something came off, and nothing went on.
-  if(now.length && now.length<old.length) return say('Mas maikli na po ’yung papel, Ma’am. Mas mahaba naman ’yung pila.','The paper’s shorter now po, Ma’am. The line’s longer.')
-  if(now.some(id=>id==='table'||id==='read'||id==='stop'||id==='ask')) return say('Gano’n pa rin po sa Setyembre, Ma’am. Bibili lang ako ng tolda para sa pila.','Same as before for September po, Ma’am. I’m just buying a tent for the line.')
+  if(now.length && now.length<old.length) return say('Mas maikli na po ’yung papel, Ma’am. Mas mahaba naman ’yung pila.','The paper’s shorter now, Ma’am. The line’s longer.')
+  if(now.some(id=>id==='table'||id==='read'||id==='stop'||id==='ask')) return say('Gano’n pa rin po sa Setyembre, Ma’am. Bibili lang ako ng tolda para sa pila.','Same as before for September, Ma’am. I’m just buying a tent for the line.')
   // There used to be somewhere to say it.
-  if(old.includes('table')||old.includes('read')) return say('Zero na po ang reklamo, Ma’am. Ba’t po parang ’di ako masaya?','Zero complaints now po, Ma’am. Why don’t I feel happy about it?')
-  return say('Zero pa rin po ang reklamo, Ma’am. Ba’t po parang ’di ako masaya?','Still zero complaints po, Ma’am. Why don’t I feel happy about it?')
+  if(old.includes('table')||old.includes('read')) return say('Zero na po ang reklamo, Ma’am. Ba’t po parang ’di ako masaya?','Zero complaints now, Ma’am. Why don’t I feel happy about it?')
+  return say('Zero pa rin po ang reklamo, Ma’am. Ba’t po parang ’di ako masaya?','Still zero complaints, Ma’am. Why don’t I feel happy about it?')
 }
 
 /** What the header clock says. */

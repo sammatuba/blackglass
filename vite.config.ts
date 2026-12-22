@@ -24,7 +24,7 @@ export default defineConfig({
     }),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['legacy/**/*', 'paper-*.webp', 'paper-fiber.svg', 'cut-*.svg', 'voicenotes/*.mp3'],
+      includeAssets: ['legacy/**/*', 'paper-*.webp', 'paper-fiber.svg', 'cut-*.svg', 'voicenotes/*.mp3', 'artifacts/*.webp', 'artifacts/blazer.webm'],
       manifest: {
         name: 'Blackglass',
         short_name: 'Blackglass',
@@ -42,15 +42,16 @@ export default defineConfig({
         ],
       },
       workbox: {
+        importScripts: ['media-ranges.js'],
         // Preserve the default shell patterns and the episode’s display and UI fonts.
         globPatterns: ['**/*.{js,wasm,css,html}', 'assets/*-latin-wght-normal-*.woff2', 'assets/fraunces-latin-wght-italic-*.woff2'],
         navigateFallback: BASE,
         // iframe navigations into legacy apps must load their own HTML
         navigateFallbackDenylist: [/^\/(?:blackglass\/)?legacy\//],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        // Artifact clips stay out of the precache. They're several MB, so the
-        // browser keeps them on first play instead.
-        globIgnores: ['**/*.webm', '**/*.mp4', '**/artifacts/*.png'],
+        // The older phones' clip is several MB, so the browser keeps it on first
+        // play instead. What /look needs is in includeAssets.
+        globIgnores: ['**/*.webm', '**/*.mp4', '**/artifacts/*.png', 'media-ranges.js'],
       },
     }),
   ],

@@ -199,7 +199,7 @@ export function facts(tries:Try[]):Fact[] {
   if(tried('gap','none')) add('gap','Inalis namin ang walong buwan niyang pag-aalaga sa lola. Halos walang gumalaw.','We took out the eight months he cared for his lola. It barely moved.')
   else if(tried('gap','silent')) add('gap','Inalis namin kung bakit siya tumigil sa trabaho. Walang nagbago.','We took out why he stopped working. Nothing changed.')
   if(found.some(p=>p.field==='hour')) add('hour','Umaga man o madaling-araw ipadala, pareho lang.','Morning or one AM, it makes no difference.')
-  if(found.some(p=>p.field==='weekend')) add('weekend','Kahit ano’ng gawin niya ’pag weekend, halos pareho.','Whatever he does on weekends, it’s about the same.')
+  if(found.some(p=>p.field==='weekend')) add('weekend','Kahit anong gawin niya ’pag weekend, halos pareho.','Whatever he does on weekends, it’s about the same.')
   return out
 }
 /** The lines on the paper right now. */
@@ -228,7 +228,7 @@ export function grace(s:State):Line {
     case 'words': return s.letter.includes('essay')
       ? {tl:'Binasa ko po ang essay ni Joel. Ako po yata ang una. Kung hindi po ’to ang tinitingnan ng app, ano po?',en:'I read Joel’s essay. I think I’m the first. If this isn’t what the app looks at, what is?'}
       : {tl:'Akala ko rin po, mahalaga ang mga ’yan. Ano po kaya talaga ang tinitingnan niya?',en:'I thought those mattered too. So what is it really looking at?'}
-    default: return {tl:'Ramdam ko pong mahal n’yo si Joel. May maipapakita po ba kayo na madadala ko sa boss ko?',en:'I can tell you love Joel. Is there anything you can show me that I can take to my boss?'}
+    default: return {tl:'Kita ko pong malapit sa inyo si Joel. May maipapakita po ba kayo na madadala ko sa boss ko?',en:'I can tell Joel means a lot to you. Is there anything you can show me that I can take to my boss?'}
   }
 }
 
@@ -279,7 +279,7 @@ export function replies(s:State):Choice[] {
       pick('august','Ano’ng meron no’ng Agosto?','What happened in August?')]
     case 'after': return s.road==='letter' ? [
       pick('asked','Ano’ng sinabi mo sa kanya?','What did you tell him?'),
-      pick('his','Isusulat ko rin siya.','I’ll write one for him too.')]
+      pick('his','Igagawa ko rin siya ng sulat.','I’ll write one for him too.')]
       : s.road==='together' ? [
       pick('you','Eh ikaw?','What about you?'),
       pick('lost','Ilang linggo ka nang naghihintay?','How many weeks have you been waiting?')]
@@ -321,6 +321,7 @@ function choose(s:State,id:string):State {
     case 'alone':
       return say({...n,at:'letter',road:'letter'},joel('Kayo na po ang magsulat. Magaling po kayong magalit nang magalang.','You write it. You’re good at being angry politely.'))
     case 'all':
+      if(!facts(n.tries).length) return say({...n,at:'form',focus:'chat'},joel('Ano po’ng sasabihin natin sa kanila? ’Di pa po natin alam kung bakit.','What do we tell them? We still don’t know why.'))
       return say({...n,at:'together',road:'together',pile:[...new Set([...n.pile,...neighbours])]},
         joel('Nagpaalam na po ako. Game po si Kuya Dodong.','I asked them. Kuya Dodong’s in.'),
         joel('Si Ate Jessa po, nagdalawang-isip. Sinulat po nila sa form.','Ate Jessa had to think about it. They wrote on their forms.'))
@@ -329,11 +330,11 @@ function choose(s:State,id:string):State {
     case 'retry': return {...n,at:'form',focus:'table',road:undefined}
     case 'rest':
       n=later(say(n,joel('Okay lang po, Tita. Sanay na po ako.','It’s okay, Tita. I’m used to it.')),12)
-      return last(n,puts('store',joel('5 AM ko po binuksan ’yung tindahan ni Lola. Wala pang tao, pero bukas na po kami.','I opened Lola’s store at 5 AM. Nobody’s up yet, but we’re open.')))
+      return last(n,puts('store',joel('5 AM ko po binuksan ’yung tindahan ni Lola. Wala pang tao, pero open na po kami.','I opened Lola’s store at 5 AM. Nobody’s up yet, but we’re open.')))
     case 'go': case 'with':
-      n=later(say(n,id==='go' ? joel('Tita, ako pa.','Tita, it’s me.') : joel('Kaya ko na po. Dala ko naman po ’yung sulat n’yo.','I’ll be okay. I’ve got your letter with me.')),1)
+      n=later(say(n,id==='go' ? joel('Tita, ako pa.','Tita, this is me we’re talking about.') : joel('Kaya ko na po. Dala ko naman po ’yung sulat n’yo.','I’ll be okay. I’ve got your letter with me.')),1)
       return unfold(say(n,joel('Tao po talaga siya, Tita 😅 Inalok niya ako ng kape.','She’s an actual person, Tita 😅 She offered me coffee.'),
-        ...(written(n).some(f=>f.id==='essay') ? [joel('Binasa niya po ’yung essay ko. Siya raw po yata ang una.','She read my essay. She thinks she’s the first.')] : []),paper))
+        ...(written(n).some(f=>f.id==='essay') ? [joel('Binasa po niya ’yung essay ko. Siya raw po yata ang una.','She read my essay. She thinks she’s the first.')] : []),paper))
 
     case 'ride': case 'lina':
       n=later(say(n,id==='ride' ? joel('Opo. Nauna pa po ako sa guard.','Opo. I got there before the guard.')
@@ -347,7 +348,7 @@ function choose(s:State,id:string):State {
       return unfold(say(n,
         joel('Sinabi ko na po. Kay Ms. Grace, ’yung pangalan sa form.','I told them. Ms. Grace, the name on the form.'),
         joel('Kinuha po niya ’yung helmet. Rule daw po.','She took the helmet. It’s the rule.'),
-        joel('Tapos tinanong niya kung bakit. Sabi ko, ’pag San Roque po, two seconds lang, hindi na.','Then she asked why. I said, when it’s San Roque, it takes two seconds to say no.'),
+        joel('Tapos tinanong niya kung bakit. Sabi ko, ’pag San Roque po, two seconds lang, denied na.','Then she asked why. I said, when it’s San Roque, it takes two seconds to say no.'),
         joel('Natahimik po siya.','She went quiet.'),paper))
     case 'keep':
       n=later(n,8)
@@ -360,7 +361,7 @@ function choose(s:State,id:string):State {
       n=later(n,1)
       return unfold(say(n,
         ...(id==='truth' ? [joel('Si Ms. Grace po ’yung kausap ko, ’yung pangalan sa form.','I talked to Ms. Grace, the name on the form.'),
-          joel('Sinabi ko po lahat. ’Pag San Roque, two seconds lang, hindi na.','I told her everything. When it’s San Roque, it takes two seconds to say no.')]
+          joel('Sinabi ko po lahat. ’Pag San Roque, two seconds lang, denied na.','I told her everything. When it’s San Roque, it takes two seconds to say no.')]
           : [joel('Si Ms. Grace po ’yung kausap ko. Tinanong niya kung kailan ako lumipat.','I talked to Ms. Grace, from the form. She asked when I moved.'),
           joel('’Di ko po kinaya, Tita. Sinabi ko rin ’yung totoo.','I couldn’t do it, Tita. I told her the truth.')]),
         joel('Tiningnan po niya ’yung record ko. Nineteen days, zero late.','She looked at my record. Nineteen days, never late.'),
@@ -369,7 +370,7 @@ function choose(s:State,id:string):State {
     case 'duster': case 'pants':
       n=say(n,joel('Haha sige po 😂','Haha okay 😂'),
         joel('Salamat po sa pagsama, Tita. Ang tagal po niyang tiningnan ’yung folder.','Thanks for coming with me, Tita. She looked through that folder for a long time.'))
-      if(weight(n)==='place' || weight(n)==='proxy') n=say(n,joel('Sinubukan niya po agad sa harap natin, pareho ang lumabas. Namula po siya.','She tried it right in front of us, and it did the same thing. She went red.'))
+      if(weight(n)==='place' || weight(n)==='proxy') n=say(n,joel('Sinubukan po niya agad sa harap natin, pareho ang lumabas. Namula po siya.','She tried it right in front of us, and it did the same thing. She went red.'))
       if(n.names.paolo==='named') n=say(n,joel('Kilala po pala niya si Paolo. Late daw po kaninang umaga 😬','She already knows Paolo. He was late this morning 😬'))
       if(n.names.dodong==='covered') n=say(n,joel('Si Kuya Dodong po, nagtatampo. Ba’t daw may takip ’yung pangalan niya.','Kuya Dodong’s hurt. He wants to know why his name was covered.'))
       if(n.names.dodong==='out') n=say(n,joel('Hinanap po ni Kuya Dodong ’yung form niya sa folder. Nag-ahit pa po siya.','Kuya Dodong looked for his form in the folder. He’d even shaved.'))
@@ -437,7 +438,7 @@ function post(s:State):State {
       puts('folder',joel('Nandito na po ako sa labas ng office nila. Kanina pa po.','I’m outside their office. Been here a while.')),
       joel('Ipaalala ko raw po sa inyo, sabi ni Renz, ’yung tungkol sa duster.','Renz said to remind you about the house dress.'))
   }
-  let n=say({...s,road:'letter',focus:'chat',writes:s.writes+1},{note:true,en:'Sent to Grace Villaruz, Rider Desk',thing:'envelope'},
+  let n=say({...s,road:'letter',focus:'chat',writes:s.writes+1},{note:true,en:'Sent to Grace Mercado, Rider Desk',thing:'envelope'},
     s.writes ? joel('Sana po mabasa niya ulit.','I hope she reads this one too.') : joel('Salamat po, Tita.','Thank you, Tita.'))
   n=say(later(n,s.writes ? 10 : 12),
     s.writes ? joel('Nagbabantay po muna ako ng tindahan ni Lola.','I’m minding Lola’s store for now.') : joel('Nagsimula na po ’yung mga kasabay kong nag-apply.','The ones who applied with me have already started.'),
@@ -447,14 +448,14 @@ function post(s:State):State {
 
 const waiting=(s:State,by:number):State=>say({...later(s,by),at:'waiting'},
   joel('Wala pa rin po silang sagot. Nagsimula na po ’yung ibang riders.','Still no answer. The other riders have started.'),
-  joel('Kay Tita Merly po muna ako nagde-deliver. Hinihingan niya po ako ng password sa gate.','I’m delivering for Tita Merly for now. She asks me for a password at the gate.'))
+  joel('Kay Tita Merly po muna ako nagde-deliver. Hinihingan po niya ako ng password sa gate.','I’m delivering for Tita Merly for now. She asks me for a password at the gate.'))
 
 /** After the list: what it did for Joel, and what it didn't. */
 function told(s:State):State {
   const n:State={...s,at:'after'}
   if(s.road==='letter') return say(later(say(n,joel('Siya na po mismo ang nag-road test sa ’kin.','She gave me the road test herself.')),6),
     joel('First day ko po! Ako po ’yung unang dumating, sarado pa sila.','My first day! I got here first, they’re not even open yet.'),
-    joel('Denied po ulit si Kuya Dodong kaninang umaga. Tinanong niya po kung paano ko nagawa.','Kuya Dodong got denied again this morning. He asked how I did it.'))
+    joel('Denied po ulit si Kuya Dodong kaninang umaga. Tinanong po niya kung paano ko nagawa.','Kuya Dodong got denied again this morning. He asked how I did it.'))
   if(s.road==='together') return say(n,
     joel('Babasahin po nila ulit ’yung sa lahat ng taga-rito. Tao na po ang babasa.','They’ll read everyone’s from here again. A person this time.'),
     joel('Forty-one po pala kaming na-deny.','Turns out there were forty-one of us.'),

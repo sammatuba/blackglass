@@ -43,7 +43,7 @@ export function Table({s,act,quiet,news}:{s:State; act:Act; quiet:boolean; news?
       <Clock now={s.now} due={waiting(s)} hand={s.hand} ahead={ahead}/>
       <div className="lg-line">
         <svg viewBox="0 0 400 40" preserveAspectRatio="none" aria-hidden="true"><path d="M0 9Q200 25 400 6"/></svg>
-        {hung.map(x=><button key={x.id} className="lg-hung" data-soon={x.until-s.now<=10} onClick={()=>{sfx.open();act({t:'take',id:x.id})}}>
+        {hung.map(x=><button key={x.id} className="lg-hung" disabled={!!mark} data-soon={x.until-s.now<=10} onClick={()=>{sfx.open();act({t:'take',id:x.id})}}>
           <b>{people[x.who].name.replace('Ate ','')}</b><span lang="fil">{x.tag.tl}</span><time>{clock(x.until,true)}</time>
           <span className="sr-only">{x.tag.en}. Can wait until {clock(x.until)}</span></button>)}
         {hung.length<2 && <i className="lg-pin" aria-hidden="true"/>}

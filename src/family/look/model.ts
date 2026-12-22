@@ -65,9 +65,6 @@ export function through([cx,cy,cw,ch]:Rect,[x,y]:[number,number],half:number) {
   return {from:[x0,y0,x1-x0,y1-y0] as Rect,to:[part(x0-left),part(y0-top),part(x1-x0),part(y1-y0)] as Rect}
 }
 
-/** The tape starts with a real person's name across it. Never show that part. */
-export const clean=(p:Picture,seconds:number)=>!p.loop || seconds>=p.loop[0]-.05
-
 // ---- what you could do ----
 
 function reasonsFor(p:Picture):Reason[] {
@@ -105,7 +102,7 @@ export type Action =
 export function step(s:State,a:Action):State {
   switch(a.type) {
     case 'sleep': return done(s) && !s.slept ? {...s,slept:true,side:'chat'} : s
-    case 'flip': return done(s) && !s.slept ? s : s.up ? {...s,side:'table'} : {...s,up:true,side:'table',glass:[.5,.5],mutter:null}
+    case 'flip': return done(s) && !s.slept ? s : s.up ? {...s,side:'table'} : {...s,up:true,side:'table',glass:picture(s).id==='blazer' ? [.2,.26] : [.5,.5],mutter:null}
     case 'hold': return hold(s,keep(a.at))
     case 'pull': return !s.up || done(s) || !nextAsk(s) ? s : {...s,pulled:{...s.pulled,[picture(s).id]:pulls(s)+1}}
     case 'say': {
@@ -178,6 +175,8 @@ export function goodbye(s:State):Line {
   if(many('fake')) return last.quiet
   if(many('share','leave') && passed(0)) return last.spread
   if(many('ask')) return last.asked
+  // You never really looked at anything, or asked anyone.
+  if(!did.some(k=>k==='ask'||k==='look')) return passed(0) ? last.spread : last.quiet
   // The doctor is the one that gets past a good eye.
   return many('look') && did[4]!=='ask' && did[4]!=='fake' ? last.looked : last.mixed
 }

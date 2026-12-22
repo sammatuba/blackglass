@@ -171,18 +171,24 @@ describe('the three roads',()=>{
     expect(s.at).toBe('invited')
   })
   it('everybody’s forms: slower, and a person reads all of them',()=>{
-    const s=finish(run(start(),{type:'write'},say('all'),{type:'name',who:'jessa',to:'covered'},{type:'post'}))
+    const s=finish(run(start(),...flip,{type:'write'},say('all'),{type:'name',who:'jessa',to:'covered'},{type:'post'}))
     expect(date(s.day)).toBe('Monday, September 16')
     expect(text(s)).toContain('took the cover off her name herself')
     expect(text(s)).toContain('Not everyone passed. But they were told why.')
   })
+  it('needs something to tell the neighbors first',()=>{
+    const s=run(start(),{type:'write'},say('all'))
+    expect(s.at).toBe('form')
+    expect(last(s).en).toContain('We still don’t know why')
+    expect(run(s,...flip,{type:'write'},say('all')).at).toBe('together')
+  })
   it('leaving Jessa’s name on costs Jessa',()=>{
-    const s=finish(run(start(),{type:'write'},say('all'),{type:'post'}))
+    const s=finish(run(start(),...flip,{type:'write'},say('all'),{type:'post'}))
     expect(text(s)).toContain('Takbo called Ate Jessa')
     expect(text(s)).toContain('She’s still not talking to me')
   })
   it('leaving them all out is only a letter',()=>{
-    const s=run(start(),{type:'write'},say('all'),{type:'name',who:'jessa',to:'out'},{type:'name',who:'dodong',to:'out'})
+    const s=run(start(),...flip,{type:'write'},say('all'),{type:'name',who:'jessa',to:'out'},{type:'name',who:'dodong',to:'out'})
     expect(carried(s)).toEqual(['paolo'])
     expect(step(s,{type:'post'})).toMatchObject({road:'letter',at:'answered'})
   })
@@ -200,7 +206,7 @@ describe('the three roads',()=>{
       run(start(),...flip,{type:'accept'},say('ride'),say('tell')),
       run(start(),...flip,{type:'accept'},say('ride'),say('keep'),say('moved')),
       run(start(),...flip,{type:'write'},say('alone'),...line('barangay'),{type:'post'},say('go')),
-      run(start(),{type:'write'},say('all'),{type:'name',who:'jessa',to:'out'},{type:'post'},say('pants'),say('merly')),
+      run(start(),...flip,{type:'write'},say('all'),{type:'name',who:'jessa',to:'out'},{type:'post'},say('pants'),say('merly')),
     ]) {
       expect([s.at,onTable(s),s.open]).toEqual(['list','list',false])
       expect(replies(s)).toEqual([])

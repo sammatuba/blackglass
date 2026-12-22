@@ -4,6 +4,9 @@ export const ARTIFACT_FORMATS: Record<string, string[]> = {
   "ampalaya-clickbait": [
     "webp"
   ],
+  "blazer": [
+    "webm"
+  ],
   "clone-accident-photo": [
     "webp"
   ],
@@ -16,9 +19,6 @@ export const ARTIFACT_FORMATS: Record<string, string[]> = {
   ],
   "kangkong-clickbait": [
     "webp"
-  ],
-  "legit-baseline": [
-    "webm"
   ],
   "malunggay-clickbait": [
     "webp"

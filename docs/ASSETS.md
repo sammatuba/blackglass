@@ -42,7 +42,7 @@ The requested paper style for Dead Air uses a limited exception to the catalog r
 
 The WebP assets are local exports at quality 87. No outside reference photos were supplied. The image tool did not expose a model version or seed. See [desktop](work/dead-air-papercut/cover.webp), [mobile](work/dead-air-papercut/mobile.webp), [phone](work/dead-air-papercut/phone.webp) and [breakfast](work/dead-air-papercut/breakfast.webp) previews.
 
-Everything else in Dead Air and the six exercises is drawn in code as SVG: Merly's calendar, the barangay hall, the family's paper and kitchen. The one exception is `/look`, whose pictures are the generated artifacts from section 2, plus one real clip (`legit-baseline`, public-domain VOA footage).
+Everything else in Dead Air and the six exercises is drawn in code as SVG: Merly's calendar, the barangay hall, the family's paper and kitchen. The one exception is `/look`, whose pictures are the generated artifacts from section 2, plus one real clip (`blazer.webm`: public-domain VOA footage, cut down to the jacket, with no face, name or sound).
 
 ## Rules
 

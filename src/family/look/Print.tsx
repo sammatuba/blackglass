@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { Words } from '../kit'
 import { GlassFrame } from './drawn'
-import { clean, keep, noticed, on, through, type State } from './model'
+import { keep, noticed, on, through, type State } from './model'
 import type { Picture } from './pictures'
 
 type Media = HTMLImageElement|HTMLVideoElement
@@ -28,8 +28,8 @@ export function Shot({p,whole,play,onMedia,onDraw}:{p:Picture; whole?:boolean; p
       : p.still ? <video ref={v=>{video.current=v;onMedia?.(v)}} src={src(p.file)+'#t='+p.still} muted playsInline preload="auto" tabIndex={-1} aria-hidden="true"
           style={{...style,opacity:ready?1:0}}
           onLoadedMetadata={e=>{e.currentTarget.currentTime=p.still!}}
-          onSeeked={e=>{if(clean(p,e.currentTarget.currentTime)) setReady(true);onDraw?.()}}
-          onTimeUpdate={e=>{const v=e.currentTarget;if(!v.paused && (v.currentTime>to || !clean(p,v.currentTime))) v.currentTime=from}}
+          onSeeked={()=>{setReady(true);onDraw?.()}}
+          onTimeUpdate={e=>{const v=e.currentTarget;if(!v.paused && v.currentTime>to) v.currentTime=from}}
           onEnded={e=>{e.currentTarget.currentTime=from;void e.currentTarget.play().catch(()=>{/* fine */})}}
           onError={()=>setBroken(true)}/>
       : <img ref={onMedia} src={src(p.file)} alt="" draggable={false} style={style} onLoad={onDraw} onError={()=>setBroken(true)}/>}
@@ -52,7 +52,7 @@ export function Photo({p,s,moving,onHold}:{p:Picture; s:State; moving?:boolean; 
     const c=canvas.current, m=media.current, b=box.current
     if(!c||!m||!b) return
     // Until it gets to the right place, a video hands over whatever it has.
-    if('videoWidth' in m && (m.seeking || m.readyState<2 || !clean(p,m.currentTime))) return
+    if('videoWidth' in m && (m.seeking || m.readyState<2)) return
     const size=c.clientWidth, dpr=Math.min(3,window.devicePixelRatio||1), px=Math.round(size*dpr)
     if(!size||!b.clientWidth) return
     if(c.width!==px) {c.width=px;c.height=px}

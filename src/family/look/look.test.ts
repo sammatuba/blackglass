@@ -1,6 +1,7 @@
+import { ARTIFACT_FORMATS } from '../../games/blackglass/artifact-list'
 import { describe, expect, it } from 'vitest'
 import { people } from '../people'
-import { answers, clean, clock, done, goodbye, keep, kind, mutter, nextAsk, on, picture, pulls, reasons, sound, start, step, talk, through, under, type Action, type State } from './model'
+import { answers, clock, done, goodbye, keep, kind, mutter, nextAsk, on, picture, pulls, reasons, sound, start, step, talk, through, under, type Action, type State } from './model'
 import { last, later, morning, nothing, pictures, proud, thought, tired, witness, papa, type Pic } from './pictures'
 
 const middle=(id:Pic,spot:string):[number,number]=>{
@@ -38,12 +39,6 @@ describe('the glass', () => {
       for(const q of p.spots) expect(found.has(q.id),p.id+'/'+q.id).toBe(true)
     }
   })
-  it('never plays the part of the tape with a name on it', () => {
-    const tape=pictures[at('blazer')]
-    for(const t of [0,1,2.4]) expect(clean(tape,t)).toBe(false)
-    for(const t of [tape.loop![0],tape.still!]) expect(clean(tape,t)).toBe(true)
-    expect(clean(pictures[0],0)).toBe(true)
-  })
   it('keeps every spot on its print', () => {
     for(const p of pictures) for(const q of p.spots) {
       const {x,y}=on(p,q.at)
@@ -58,13 +53,13 @@ describe('the glass', () => {
     }
     expect(keep([-3,9])).toEqual([0,1])
   })
-  it('keeps the journalist’s face, her name and the real logo off the jacket', () => {
-    const p=pictures[at('blazer')], [x,y]=p.crop
-    // Her mouth is above 260, the logo ends at 182, and the name is gone by 2.5 seconds.
-    expect(y).toBeGreaterThan(260)
-    expect(x).toBeGreaterThan(182)
-    expect(p.still!).toBeGreaterThan(2.5)
-    expect(p.loop![0]).toBeGreaterThan(2.5)
+  it('ships the jacket and nothing else of the journalist who wore it', () => {
+    const p=pictures[at('blazer')]
+    // The file is already cut down to the jacket. The broadcast it came from isn't here at all.
+    expect(p.file).toBe('blazer.webm')
+    expect(p.crop).toEqual([0,0,...p.size])
+    expect(Object.keys(ARTIFACT_FORMATS)).toContain('blazer')
+    expect(Object.keys(ARTIFACT_FORMATS)).not.toContain('legit-baseline')
   })
 })
 

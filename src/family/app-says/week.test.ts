@@ -153,14 +153,24 @@ describe('Sunday night', ()=>{
   const plan=(turned:number,way:Way='follow')=>live(days.slice(0,6).map((_,i)=>({way,turn:i<turned})))
 
   it('depends on what you showed her, with the very same answers',()=>{
+    expect(evening(plan(0,'check'))).toBe('asks')
+    expect(evening(plan(1,'check'))).toBe('asks')
+    expect(evening(plan(3,'check'))).toBe('turns')
     expect(evening(plan(0))).toBe('lets')
-    expect(evening(plan(1))).toBe('asks')
-    expect(evening(plan(3))).toBe('turns')
-    const lasts=[plan(0),plan(3)].map(s=>now(finish(s)).last!.en)
+    const lasts=[plan(0),plan(3,'check')].map(s=>now(finish(s)).last!.en)
     expect(new Set(lasts).size).toBe(2)
   })
+  it('turning it over and doing as it says anyway doesn’t teach her to',()=>{
+    expect(evening(plan(6))).toBe('asks')
+  })
+  it('she finds the back by accident if you never showed her, and it’s the first she’s seen of it',()=>{
+    const s=plan(0,'check')
+    expect(now(s).log.filter(m=>m.face?.side==='turns')).toHaveLength(1)
+    expect(words(s)).toMatch(/That thing has a BACK/)
+    expect(s.seen).toBe(true)
+  })
   it('she turns it over by herself once she’s seen you do it',()=>{
-    const s=plan(3)
+    const s=plan(3,'check')
     expect(now(s).ask).toEqual([])
     expect(now(s).log.some(m=>m.face?.side==='turns')).toBe(true)
     // She was already doing it that morning.
