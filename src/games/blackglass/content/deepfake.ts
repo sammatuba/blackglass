@@ -1,34 +1,27 @@
 import type { CaseOS, OSPage } from '../../../engine/os/types'
 import { artifactUrl, artifactVideo } from '../artifacts'
 import type { AnthologyAnchor } from '../types'
+import { link, narr, no, plain, sys, them, you } from './lines'
 
-/* =====================================================================
-   ANCHOR 3 — "GUARANTEED" / One Afternoon
-   A Sunday. A deepfake of the most-trusted face on television endorses
-   a guaranteed-return investment. The lesson the first two don't reach:
-   synthetic media's real product is doubt — the liar's dividend.
-   ===================================================================== */
+/* Sunday, July 21, five days after the call. Everybody’s careful about voices now.
+   This one has a face. */
 
 const mikeVideo = (): OSPage => ({
   id: 'mike-video',
   url: 'angatpinas-invest.app/announcement',
-  title: 'Tito Mike Velasco: “Guaranteed 30% return in 30 days — SEC-approved.”',
+  title: 'Tito Mike Velasco: “30% in 30 days. Guaranteed.”',
   kind: 'video',
   creator: 'AngatPinas Invest ✓',
-  creatorSub: 'government-partnered',
-  views: '847K',
+  creatorSub: 'Government-partnered',
+  views: '480K',
   tag: 'GUARANTEED',
   poster: artifactUrl('tito-mike-deepfake'),
   video: artifactVideo('tito-mike-deepfake'),
-  body: [
-    '“…sa partnership ng gobyerno at private sector — guaranteed 30% return in 30 days, SEC-approved, insured. Minimum ₱5,000 lang.”',
-    '“Para sa kinabukasan ng pamilya. Para sa medical fund. Para sa mga pangarap na matagal nang naghihintay…”',
-  ],
+  body: ['“Para sa gamot. Para sa pamilya. ₱5,000 lang.”'],
   tells: [
-    { label: 'The mouth lags', detail: 'On the word “government,” his lips close a fraction too late — the sync is off by maybe two hundred milliseconds. Not enough to scream wrong. Just enough to itch.' },
-    { label: 'The blink is metronomic', detail: 'Every four seconds, exactly. Humans don’t blink like that — least of all a broadcaster who has interviewed presidents through a brownout.' },
-    { label: 'The seal is melted', detail: 'The government seal in the corner is three percent too bright, its sun-rays slightly melted — a tell, if you were looking for tells.' },
-    { label: 'The faces in the b-roll', detail: 'The testimonial faces are too smooth, one eye slightly lower than the other. Rendered, not filmed.' },
+    { label: 'His mouth', detail: 'The word “gobyerno” ends. Then his lips do.' },
+    { label: 'His eyes', detail: 'He blinks every four seconds. Every four.' },
+    { label: 'The seal', detail: 'The rays of the sun have run together.' },
   ],
   evidence: 'ev-mike',
 })
@@ -36,89 +29,64 @@ const mikeVideo = (): OSPage => ({
 const angatPage = (): OSPage => ({
   id: 'angatpinas',
   url: 'angatpinas-invest.app/register',
-  title: 'AngatPinas Invest — Secure Your Future',
+  title: 'AngatPinas Invest',
   kind: 'news',
-  badge: 'REGISTER NOW · government-partnered · min ₱5,000',
-  headline: 'Guaranteed 30% in 30 days · SEC-approved · insured',
-  body: [
-    '“Nabayaran ko na ang hospital bill ni Nanay. Salamat AngatPinas.” — smiling faces holding phones.',
-    'Slots are limited. Register with your name, GCash number, and amount. Minimum ₱5,000.',
-  ],
-  tells: [
-    { label: 'No SEC record', detail: 'SEC.gov.ph search: “AngatPinas Invest” → No results found. The registration number on the footer belongs to a dissolved trading firm.' },
-    { label: '“Guaranteed” is illegal', detail: 'Guaranteed returns are not legal for retail investments in the Philippines. Real offerings promise; they do not guarantee.' },
-  ],
+  badge: 'Register now · min ₱5,000',
+  headline: '30% in 30 days. Guaranteed.',
+  body: ['“Nabayaran ko na ang hospital bill ni Nanay. Salamat, AngatPinas.”', 'Limited slots.'],
+  tells: [{ label: 'The small print', detail: 'A registration number. It belongs to a trading company that closed in 2027.' }],
   evidence: 'ev-angat',
 })
 
-/* — TITA MERLY · his face, so it’s true — */
+/* ---- Merly, 2:14. Mass, lunch, dishes, Tito Mike. ---- */
 
 const TITA_DF: CaseOS = {
+  ...plain,
   id: 'df-tita',
-  title: 'Tita Merly',
-  tagline: 'his face, so it’s true',
-  blurb:
-    'Thirty years of trusting that face at 6pm. The face is all the proof a blessing needs. Lesson: a trusted face was the lock; now anyone has the key.',
-  level: 'Anchor III · lived first',
-  minutes: '5–7 min',
-  phone: {
-    wallpaper: 'lastsupper',
-    time: '2:14',
-    meridiem: 'PM',
-    day: 'Sunday',
-    battery: 58,
-    lockNote: 'The Last Supper. Downloaded three years ago. Never changed.',
-    theme: 'tita',
-  },
+  title: 'Ate Merly',
+  phone: { wallpaper: 'lastsupper', time: '2:14', meridiem: 'PM', day: 'Sunday, July 21', battery: 58, theme: 'tita' },
   contacts: [
-    { id: 'linda', name: 'Auntie Linda', number: '0923-445-7801', relation: 'prayer group · since the parish fair' },
-    { id: 'maya', name: 'Maya', number: '0918-226-5590', relation: 'designer' },
-    { id: 'papa', name: 'Papa', number: '0919-448-7702', relation: 'napping' },
+    { id: 'linda', name: 'Linda', number: no('7801'), relation: 'katabi sa simbahan' },
+    { id: 'maya', name: 'Maya', number: no('5590'), relation: 'marunong sa computer' },
+    { id: 'papa', name: 'Papa', number: no('7702'), relation: 'tulog ng 2 PM' },
   ],
   threads: [
-    { id: 'linda', service: 'viber', name: 'Auntie Linda', hue: 20 },
-    { id: 'gc', service: 'messenger', name: 'Santos Family GC 🏠', hue: 260, members: ['Mama', 'Papa', 'Kuya Renz', 'Tita Merly', 'Tita Peachy'] },
+    { id: 'linda', service: 'sms', name: 'Linda', hue: 20 },
+    { id: 'gc', service: 'sms', name: 'Santos Family GC 🏠', hue: 260 },
   ],
   cadence: { linda: 'burst', gc: 'burst' },
   opening: [
-    { threadId: 'linda', msg: { from: 'them', text: 'Merly sis, WATCH THIS!!! Si Tito Mike Velasco oh 🙏 Bagong programa daw for seniors and OFWs, government-partnered. Share ko kasi alam kong may pinaplano kayo for Papa’s fund 💕', at: '2:14 PM' } },
-    { threadId: 'linda', msg: { from: 'them', kind: 'link', pageId: 'mike-video', at: '2:14 PM' } },
+    them('linda', 'MARE PANOORIN MO ’TO!! Si Tito Mike Velasco 🙏 May bagong programa raw para sa mga senior\nMARE, WATCH THIS!! It’s Tito Mike Velasco 🙏 There’s a new program for seniors', '2:13 PM'),
+    link('linda', 'mike-video', '2:13 PM'),
   ],
   ambient: [
-    { threadId: 'gc', msg: { from: 'them', text: 'Tita Peachy: Ate, grabe pala yung interview ni Tito Mike kagabi sa Ch 2. Ang galing pa rin 🙌', at: '2:18 PM' } },
-    { threadId: 'linda', msg: { from: 'them', text: 'Sis share ko din sa prayer group ha, para aware din yung iba 💕' } },
+    them('gc', 'Lina: Ang galing ni Tito Mike kagabi, ’no? ’Di tumatanda.\nTito Mike was so good last night, no? He never ages.', '2:18 PM'),
+    them('linda', 'Sinend ko na rin sa prayer group.\nI sent it to the prayer group too.'),
   ],
   photos: [],
   pages: [mikeVideo(), angatPage()],
-  notes: [
-    { title: 'Para kay Papa', body: 'cardiology follow-up next month · maintenance meds mahal na naman' },
-  ],
+  notes: [{ title: 'Kay Papa', body: 'check-up sa August · gamot (nagmahal na naman)' }],
   replies: [
-    { id: 'df-fwd', threadId: 'linda', label: 'Forward to the family GC — “Para kay Papa”', hideWhen: 'df_1', set: { df_tita: 'forward' } },
-    { id: 'df-ask', threadId: 'linda', label: 'Ask your daughter in the US first', hideWhen: 'df_1', set: { df_tita: 'asked' } },
-    { id: 'df-open', threadId: 'linda', label: 'Open the AngatPinas app — just to see', hideWhen: 'df_1', set: { df_tita: 'opened' } },
-    { id: 'df-reg', threadId: 'linda', label: 'Reserve a slot — start the registration', hideWhen: 'df_act', set: { df_tita_act: 'register' } },
-    { id: 'df-pool', threadId: 'linda', label: 'Wait — let the family decide together', hideWhen: 'df_act', set: { df_tita_act: 'pool' } },
+    { id: 'df-fwd', threadId: 'linda', label: '(send it to the family)', hideWhen: 'df_1', set: { df_tita: 'forward' } },
+    { id: 'df-ask', threadId: 'linda', label: '(ask Bunso about it first)', hideWhen: 'df_1', set: { df_tita: 'asked' } },
+    { id: 'df-open', threadId: 'linda', label: '(open the AngatPinas page)', hideWhen: 'df_1', set: { df_tita: 'opened' } },
+    { id: 'df-reg', requires: 'df_1', threadId: 'linda', label: '(register, ₱5,000)', hideWhen: 'df_act', set: { df_tita_act: 'register' } },
+    { id: 'df-pool', requires: 'df_1', threadId: 'linda', label: '(ask everybody to put in)', hideWhen: 'df_act', set: { df_tita_act: 'pool' } },
   ],
   moments: [
     {
       id: 'df-tita-sunday',
-      label: 'Open Viber',
+      label: 'Open it',
       openThread: 'linda',
       text: [
-        'Sunday afternoon. The kitchen is clean, Papa is napping, the TV is still on Channel 2 out of thirty years of habit. The afternoon stretches the gentle way Sundays do — mass done, lunch settled, the fan turning.',
-        'The phone chimes. Not the short ping — the rounder Viber sound.',
-        'Auntie Linda. Your seatmate at Saturday mass, the one who always has a candle ready when yours won’t light. You open it before you think about it.',
+        'Mass, lunch, dishes. Papa’s asleep in front of the TV, sitting up.',
+        'It’s Linda. She sits next to Merly in church. When Merly’s candle won’t light, Linda’s always has.',
       ],
     },
     {
       id: 'df-tita-end',
       label: 'Lock the phone',
-      text: [
-        'What you do not see — because you have no reason to look — is that Tito Mike never made this video. That his voice was built from thirty years of broadcasts someone fed to a machine. That the mouth you watched form the word guaranteed was not his mouth. That the government seal in the corner is three percent too bright, its sun-rays slightly melted — a tell, if you were looking for tells.',
-        'But you are not looking for tells. You are looking at the man who told you to evacuate before Yolanda. The man who has never lied to you. The man offering you a way to take care of Papa.',
-        'You are looking at love shaped like a video. And love, for you, has always been the proof.',
-      ],
+      text: ['Papa’s awake. He wants to know who that was.', 'Si Tito Mike, Pa.', 'He looks at the little screen for a while. “Pumayat siya,” says Papa. He’s lost weight.'],
     },
   ],
   rules: [
@@ -128,60 +96,42 @@ const TITA_DF: CaseOS = {
       when: { flag: 'dismissed:df-tita-sunday' },
       set: { df_read: true },
       push: [
-        { threadId: 'linda', msg: { from: 'sys', kind: 'narr', text: 'You tap it without hesitating. It’s Tito Mike. You would know that face anywhere.' } },
-        { threadId: 'linda', msg: { from: 'sys', kind: 'narr', text: 'His voice. Steady. The same voice that read you the news every evening for thirty years — EDSA, Yolanda, every storm, every time the country held its breath. He told you when to evacuate. He has never lied to you.' } },
-        { threadId: 'linda', msg: { from: 'sys', kind: 'narr', text: 'Medical fund. You think of Papa. The checkup next month. The maintenance medicines that keep getting more expensive. The worry that lives quietly in the back of your chest every time he coughs a little too long. You play it again. Just to hear him say it.' } },
-        { threadId: 'linda', msg: { from: 'them', text: 'Legit yan ha sis. Yung pamangkin ko sa US, mag-i-invest din next week. Share mo na rin sa pamilya niyo 🙏', at: '2:17 PM' } },
+        narr('linda', 'Tito Mike. The six o’clock news, every night, for thirty years.'),
+        narr('linda', 'In 2016 he told San Roque to get out, two hours before the water came. They got out.'),
+        narr('linda', 'He says “gamot.” She plays it again.'),
+        them('linda', 'Legit ’yan mare. Para sa gamot ng Papa mo 🙏\nIt’s legit, mare. For your Papa’s medicine 🙏', '2:17 PM'),
       ],
     },
     {
-      /* the season's echo: Tuesday's burn, recalled as the face walks past every new habit */
+      // five days since the ₱9,250 she typed and took back
       id: 'dt-echo-vc',
       when: { allFlags: ['df_read', 'done_voiceclone'], notFlag: 'dft_vc_echo' },
       set: { dft_vc_echo: true },
-      push: [
-        {
-          threadId: 'linda',
-          msg: {
-            from: 'sys',
-            kind: 'aside',
-            text: 'Tuesday night is still in your hands — the GCash receipt, the call you couldn’t make, the way Renz laughed it off at Wednesday’s dinner so nobody would have to say the word. You have been twice-careful since. You check every number now. You call back on the saved number, always. No one told you to start checking faces.',
-          },
-        },
-      ],
+      push: [narr('linda', 'Since Tuesday she hangs up and calls back, every time, on the number she has saved. She doesn’t have a number saved for Tito Mike.')],
     },
     {
       id: 'dt-fwd',
       when: { replySent: 'df-fwd' },
       set: { df_1: true },
       push: [
-        { threadId: 'gc', msg: { from: 'you', text: 'Mga pamangkin, tignan niyo ito. Para kay Papa. Si Tito Mike pa ang nag-endorso — government-partnered, SEC-approved. 30% in 30 days, ₱5,000 lang. Baka pwede natin i-pool for his medical fund? 🙏', at: '2:30 PM' } },
-        { threadId: 'linda', msg: { from: 'sys', kind: 'narr', text: 'You send it before you can second-guess. This is what family does — when you see something that can help, you share it. That is love. That is malasakit.' } },
+        you('gc', 'Tingnan n’yo ’to. Si Tito Mike mismo. Para sa gamot ni Papa 🙏\nLook at this. It’s Tito Mike himself. For Papa’s medicine 🙏', '2:30 PM'),
+        narr('linda', 'Lina hearts it before the phone’s back in her apron.'),
       ],
     },
     {
-      /* the season's echo: Saturday's protective forward, remembered from inside Sunday's */
       id: 'dt-echo-kk',
       when: { allFlags: ['df_1', 'done_kangkong'], notFlag: 'dft_kk_echo' },
       set: { dft_kk_echo: true },
-      push: [
-        {
-          threadId: 'gc',
-          msg: {
-            from: 'sys',
-            kind: 'narr',
-            text: 'You type the same frame you typed on Saturday — mga pamangkin, tignan niyo. Different blessing, same hands.',
-          },
-        },
-      ],
+      push: [narr('linda', 'The week before, it was kangkong. Nobody got sick.')],
     },
     {
       id: 'dt-ask',
       when: { replySent: 'df-ask' },
       set: { df_1: true },
       push: [
-        { threadId: 'linda', msg: { from: 'you', text: 'Anak, can you check this? Government-backed daw, si Tito Mike ang nag-announce. Baka pwede for Papa’s medical fund?', at: '2:30 PM' } },
-        { threadId: 'linda', msg: { from: 'sys', kind: 'aside', text: 'It is 2:30 AM there. She is asleep. You will wait until tonight. But you have watched it twice — you already believe. If she says yes, you will be the one who brought this blessing to the family.' } },
+        you('gc', 'Bunso, totoo kaya ’to?\nBunso, do you think this is real?', '2:30 PM'),
+        them('gc', 'Bunso: Nagluluto ako, Ate. Mamaya ko titingnan.\nI’m cooking, Ate. I’ll look later.', '2:31 PM'),
+        narr('linda', 'Bunso’s cooking. She’ll look later.'),
       ],
     },
     {
@@ -189,107 +139,79 @@ const TITA_DF: CaseOS = {
       when: { replySent: 'df-open' },
       set: { df_1: true },
       push: [
-        { threadId: 'linda', msg: { from: 'sys', text: 'Opening angatpinas-invest.app …' } },
-        { threadId: 'linda', msg: { from: 'sys', kind: 'narr', text: 'The page that loads looks official. Blue and white and gold — the colors of trust. The seal again at the top. A button: REGISTER NOW. Below, smiling faces holding phones: “Nabayaran ko na ang hospital bill ni Nanay. Salamat AngatPinas.”' } },
-        { threadId: 'linda', msg: { from: 'you', kind: 'link', pageId: 'angatpinas', at: '2:31 PM' } },
+        link('linda', 'angatpinas', '2:31 PM'),
+        narr('linda', 'Blue, white and gold. A lady crying and smiling next to a hospital bed.'),
       ],
     },
     {
       id: 'dt-register',
       when: { flag: 'df_1' },
       set: { df_register: true },
-      push: [
-        { threadId: 'linda', msg: { from: 'sys', kind: 'aside', text: 'You have ₱12,000 in GCash right now — your daughter’s padala, for bills and groceries. Invest ₱5,000 and you still have ₱7,000 this month. And in 30 days, ₱6,500 back. That is not spending. That is multiplying. That is provision.' } },
-        { threadId: 'linda', msg: { from: 'sys', kind: 'narr', text: 'The button at the bottom says REGISTER NOW. ₱5,000 becomes ₱6,500. That is one month of Papa’s medicines.' } },
-      ],
+      push: [narr('linda', 'She has ₱12,000, from the Reyes wedding. Put in five, get back six and a half. That’s a month of Papa’s medicine.')],
     },
     {
       id: 'dt-reg',
       when: { replySent: 'df-reg' },
       set: { df_act: true },
-      push: [
-        { threadId: 'linda', msg: { from: 'sys', text: 'AngatPinas Invest · Registration — Name · GCash · Amount (min ₱5,000)' } },
-        { threadId: 'linda', msg: { from: 'sys', kind: 'narr', text: 'Your hands shake a little — not from fear, from hope. You have not felt this in a long time. You type your name. You open the dropdown and choose ₱5,000. Steady. Careful. This is not gambling. This is Tito Mike.' } },
-      ],
+      push: [narr('linda', 'She types her name the way it is on her ID.'), narr('linda', 'Her hand’s shaking. It’s been a while since anything good came by phone.')],
     },
     {
       id: 'dt-pool',
       when: { replySent: 'df-pool' },
       set: { df_act: true },
       push: [
-        { threadId: 'linda', msg: { from: 'sys', kind: 'narr', text: 'You close the page — not because you doubt it, but because Papa’s fund belongs to all of you. Big decisions are family decisions.' } },
-        { threadId: 'gc', msg: { from: 'you', text: 'Mga pamangkin, tignan niyo. Si Tito Mike ang nag-endorso, 30% in 30 days. Ano sa tingin niyo? Baka pwede i-pool for Papa 🙏', at: '2:34 PM' } },
+        you('gc', 'Sama-sama tayo? Tig-₱5,000. Si Tito Mike na ’yan 🙏\nShall we all put in? ₱5,000 each. It’s Tito Mike 🙏', '2:34 PM'),
+        narr('linda', 'He’s everybody’s Papa. It should come from everybody.'),
       ],
     },
     { id: 'dt-coda', when: { flag: 'df_act' }, moment: 'df-tita-end' },
     { id: 'dt-done', when: { flag: 'dismissed:df-tita-end' }, set: { dft_done: true } },
   ],
-  evidenceLabels: {
-    'ev-mike': 'Watched the video twice — the face was the proof',
-    'ev-angat': 'Opened the registration page — the colors of trust',
-  },
+  evidenceLabels: { 'ev-mike': 'Tito Mike!! Para kay Papa', 'ev-angat': 'AngatPinas, ₱5,000' },
   endFlag: 'dft_done',
 }
 
-/* — MAYA · you know, and you almost wish you didn’t — */
+/* ---- Maya, 3:20. Nineteen percent, and ₱1,847.22. ---- */
 
 const MAYA_DF: CaseOS = {
+  ...plain,
   id: 'df-maya',
   title: 'Maya',
-  tagline: 'you know, and you almost wish you didn’t',
-  blurb:
-    'Broke, and she clocks the deepfake on sight — and feels a small, ugly part of her wish it were real. Lesson: a fake makes the truth expensive to say.',
-  level: 'Anchor III',
-  minutes: '5–7 min',
-  phone: {
-    wallpaper: 'mtpulag',
-    time: '3:20',
-    meridiem: 'PM',
-    day: 'Sunday',
-    battery: 19,
-    lockNote: 'Mt. Pulag, 2023. Fog, grass, no people.',
-    theme: 'maya',
-  },
+  phone: { wallpaper: 'mtpulag', time: '3:20', meridiem: 'PM', day: 'Sunday, July 21', battery: 19, theme: 'maya' },
   contacts: [
-    { id: 'tita', name: 'Tita Merly', number: '0936-202-8814', relation: 'tita · QC' },
-    { id: 'bea', name: 'Bea 💛', number: '0918-664-2093', relation: 'best friend' },
+    { id: 'tita', name: 'Tita Merly', number: no('8814') },
+    { id: 'bea', name: 'Bea 💛', number: no('2093') },
   ],
   threads: [
-    { id: 'gc', service: 'messenger', name: 'Santos Family GC 🏠', hue: 260, members: ['Mama', 'Papa', 'Kuya Renz', 'Tita Merly', 'Tita Peachy'] },
-    { id: 'bea', service: 'messenger', name: 'Bea 💛', hue: 45 },
+    { id: 'gc', service: 'sms', name: 'Santos Family GC 🏠', hue: 260 },
+    { id: 'bea', service: 'sms', name: 'Bea 💛', hue: 45 },
   ],
   cadence: { gc: 'burst', bea: 'responsive' },
   opening: [
-    { threadId: 'gc', msg: { from: 'them', text: 'LOOK AT THIS!!! Si Tito Mike pa mismo nag-announce! Para sa atin to mga kapatid 🙏💕', at: '3:18 PM' } },
-    { threadId: 'gc', msg: { from: 'them', kind: 'link', pageId: 'mike-video', at: '3:18 PM' } },
-    { threadId: 'gc', msg: { from: 'them', text: 'Si Tito Mike naman talaga yan diba? Parang totoo mukha', at: '3:23 PM' } },
-    { threadId: 'bea', msg: { from: 'sys', text: 'GCash · Balance ₱1,847.22 · client payment: still pending' } },
+    them('bea', 'pumasok na ba ’yung bayad nila?\ndid they pay you yet?', '2:02 PM'),
+    them('gc', 'Mama: SI TITO MIKE OH!! Nakita n’yo na? Galing kay Ate Merly 🙏\nLOOK, IT’S TITO MIKE!! Have you all seen it? From Ate Merly 🙏', '3:18 PM'),
+    link('gc', 'mike-video', '3:18 PM'),
+    them('gc', 'Mama: Siya talaga ’yan, ’di ba? Mukha niya eh.\nThat’s really him, right? That’s his face.', '3:19 PM'),
   ],
   photos: [],
   pages: [mikeVideo()],
-  notes: [],
+  notes: [{ title: 'july', body: 'kuryente 1,500 · tubig 340 · singilin ang client (friday daw)' }],
   replies: [
-    { id: 'dm-call', threadId: 'gc', label: 'Say it’s fake in the GC', hideWhen: 'df_2', set: { df_maya: 'called' } },
-    { id: 'dm-bea', threadId: 'gc', label: 'Ask Bea first — get cover before you wreck the hope', hideWhen: 'df_2', set: { df_maya: 'bea' } },
-    { id: 'dm-click', threadId: 'gc', label: 'Click the link — maybe you’re wrong', hideWhen: 'df_2', set: { df_maya: 'clicked' } },
+    { id: 'dm-call', threadId: 'gc', label: 'hindi po si tito mike ’yan. AI lang. please ’wag kayong magpadala 🙏', sub: 'that’s not tito mike. it’s AI. please don’t send anything 🙏', hideWhen: 'df_2', set: { df_maya: 'called' } },
+    { id: 'dm-bea', threadId: 'gc', label: '(ask Bea first)', hideWhen: 'df_2', set: { df_maya: 'bea' } },
+    { id: 'dm-click', threadId: 'gc', label: '(open the form)', hideWhen: 'df_2', set: { df_maya: 'clicked' } },
   ],
   moments: [
     {
       id: 'df-maya-couch',
-      label: 'Open the GC',
+      label: 'Open the family GC',
       openThread: 'gc',
-      text: [
-        'The couch has that Sunday-afternoon gravity. You’ve been pretending to read a design article for forty minutes. Your phone is in your hand the way a rosary is in a lola’s.',
-        'It buzzes. The family GC, awake.',
-      ],
+      text: ['₱1,847.22. The client said Friday. It’s Sunday.', 'The family GC is up.'],
     },
     {
       id: 'df-maya-end',
       label: 'Lock the phone',
-      text: [
-        'You lock the phone. You don’t put it down. You hold it, the screen dark, the glass warm.',
-        'You knew immediately. The knowing made you the villain in a room that only wanted to hope. The scam wasn’t built to fool you — it was built so that even when you weren’t fooled, it cost you everything to say so.',
-      ],
+      text: ['Nobody’s typing in the GC.', '₱1,500 was the electric bill.', 'Downstairs, Mama turns off the TV.'],
     },
   ],
   rules: [
@@ -299,35 +221,25 @@ const MAYA_DF: CaseOS = {
       when: { flag: 'dismissed:df-maya-couch' },
       set: { dfr_read: true },
       push: [
-        { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'You watch his mouth. The word government — his lips close a fraction too late. The sync is off by maybe two hundred milliseconds. Not enough to scream wrong. Just enough to itch.' } },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'You watch his blink. Metronomic. Every four seconds, exactly. Humans don’t blink like that — least of all Tito Mike, who you’ve seen interview presidents through a brownout. The testimonial faces in the b-roll are too smooth, one eye lower than the other. You pause the video. You know what this is.' } },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'aside', text: 'Your GCash this morning was ₱1,847.22. The client who said “Friday” did not pay Friday. Papa’s cardiology follow-up is two weeks away — ₱12,000 before the prescriptions. And 30% of ₱5,000 is ₱1,500. Which is groceries. Or the electric. That thought sits in you like a stone.' } },
+        narr('gc', 'She watches his mouth. “Gobyerno.” The word finishes first.'),
+        narr('gc', 'He blinks every four seconds. She counts.'),
+        them('gc', 'Tita Bunso: Nagluluto pa ako. Mamaya ko titingnan.\nStill cooking. I’ll look later.', '3:21 PM'),
+        narr('gc', 'Thirty percent of ₱5,000 is ₱1,500. She counts that too.'),
       ],
     },
     {
-      /* the season's echo: Tuesday's voice lesson, recalled as the family's trust moves to faces */
       id: 'dm-echo-vc',
       when: { allFlags: ['dfr_read', 'done_voiceclone'], notFlag: 'dfm_vc_echo' },
       set: { dfm_vc_echo: true },
-      push: [
-        {
-          threadId: 'gc',
-          msg: {
-            from: 'sys',
-            kind: 'aside',
-            text: 'Tuesday taught the family that voices lie. Nobody’s Tuesday taught them faces do. You watch the GC believe it, and you understand in one cold second exactly which sense this one is built to take.',
-          },
-        },
-      ],
+      push: [narr('gc', 'On Tuesday it was Renz’s voice. Now everybody’s very careful about voices.')],
     },
     {
       id: 'dm-called',
       when: { replySent: 'dm-call' },
       set: { df_2: true },
       push: [
-        { threadId: 'gc', msg: { from: 'you', text: 'guys this is a deepfake. Tito Mike didn’t make this. please don’t send money to that app 🙏', at: '3:24 PM' } },
-        { threadId: 'gc', msg: { from: 'them', text: 'Maya naman, parang totoo naman mukha. Bakit ka laging negative', at: '3:25 PM' } },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'And there it is. You are the one who killed the hope — in front of everyone, before they even got to hold it.' } },
+        them('gc', 'Mama: Maya naman. Ba’t ba lagi kang nega?\nMaya, come on. Why are you always so negative?', '3:25 PM'),
+        sys('gc', 'Tita Merly reacted ❤️ to Mama’s message.'),
       ],
     },
     {
@@ -335,89 +247,66 @@ const MAYA_DF: CaseOS = {
       when: { replySent: 'dm-bea' },
       set: { df_2: true },
       push: [
-        { threadId: 'bea', msg: { from: 'you', text: 'is this one real??? tito mike velasco??? tita just posted it and my mom is already asking how to sign up', at: '3:24 PM' } },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'You send Bea the screenshot. You want someone else to say it first — because being right alone, here, costs more than being wrong together.' } },
+        you('bea', 'bes. legit ba ’tong si tito mike. nagtatanong na si mama kung pa’no sumali\nbes. is this tito mike legit. mama’s already asking how to join', '3:24 PM'),
+        narr('gc', 'If Bea says it, then it isn’t Maya being nega again.'),
       ],
     },
     {
       id: 'dm-clicked',
       when: { replySent: 'dm-click' },
       set: { df_2: true },
-      push: [
-        { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'You know you’re not wrong. You tap it anyway — because “probably fake” is not “definitely fake,” and a part of you would rather be certain than right. The want taps for you. The page loads, official and gold, and you hate how much you wanted it to be real.' } },
-        { threadId: 'gc', msg: { from: 'you', kind: 'link', pageId: 'mike-video', at: '3:26 PM' } },
-      ],
+      push: [narr('gc', 'Blue, white and gold. Name, number, amount.'), narr('gc', 'She gets as far as M-A-Y.')],
     },
     {
       id: 'dm-bea-answers',
       when: { flag: 'df_2' },
       set: { df_3: true },
       push: [
-        { threadId: 'bea', msg: { from: 'sys', kind: 'aside', text: 'And still — what if the mouth thing is just compression. What if Auntie Linda really got paid. What if you’ve read too many scam threads and now you see ghosts in everything. Your certainty is not certainty anymore. It’s doubt wearing a skeptic’s voice.' } },
-        { threadId: 'bea', msg: { from: 'them', text: 'FAKE. 100%. no SEC registration, the “government seal” is a melted logo, and “guaranteed 30%” is straight-up illegal in PH. it’s a deepfake — the mouth runs behind his words if you slow it down.', at: '3:41 PM' } },
-        { threadId: 'bea', msg: { from: 'sys', kind: 'narr', text: 'You were right. You knew it on sight. And being right means you are the one who takes Papa’s hope away. The fake didn’t have to fool you. It only had to make the truth expensive to say.' } },
+        them('bea', 'bes PEKE si tito mike. walang registration. tunaw ’yung seal. bawal ang “guaranteed.” panoorin mo bibig niya\nbes tito mike is FAKE. no registration. melted seal. “guaranteed” is illegal. watch his mouth', '3:41 PM'),
+        narr('gc', 'Bea’s sure too. So now somebody has to tell Mama.'),
       ],
     },
     { id: 'dm-coda', when: { flag: 'df_3' }, moment: 'df-maya-end' },
     { id: 'dm-done', when: { flag: 'dismissed:df-maya-end' }, set: { dfm_done: true } },
   ],
-  evidenceLabels: {},
+  evidenceLabels: { 'ev-mike': 'tito mike (0:04, “gobyerno”)' },
   endFlag: 'dfm_done',
 }
 
-/* — BEA · right, outspread, disbelieved — */
+/* ---- Bea, 3:40. Nine posts, every one with a source. ---- */
 
 const BEA_DF: CaseOS = {
+  ...plain,
   id: 'df-bea',
   title: 'Bea',
-  tagline: 'right, with receipts, disbelieved',
-  blurb:
-    'She debunks it in minutes, with receipts — and loses anyway, to a commons the fake already poisoned. Lesson: the liar’s dividend. Once a face can be faked, the real face isn’t believed either.',
-  level: 'Anchor III',
-  minutes: '6–8 min',
-  phone: {
-    wallpaper: 'tweet',
-    time: '3:40',
-    meridiem: 'PM',
-    day: 'Sunday',
-    battery: 66,
-    lockNote: '“epistemic cowardice is choosing civility over clarity” — found it in 2022, changed her life a little bit.',
-    theme: 'bea',
-  },
+  phone: { wallpaper: 'tweet', time: '3:40', meridiem: 'PM', day: 'Sunday, July 21', battery: 66, lockNote: '“Clarity over civility.” — Bea Reyes', theme: 'bea' },
   contacts: [
-    { id: 'maya', name: 'Maya 💛', number: '0918-226-5590', relation: 'best friend since high school' },
-    { id: 'janine', name: 'Janine', number: 'the council', relation: 'council' },
+    { id: 'maya', name: 'maya 💛', number: no('5590') },
+    { id: 'janine', name: 'Janine', number: no('0418'), relation: 'the council' },
   ],
   threads: [
-    { id: 'maya4ever', service: 'messenger', name: 'maya 4ever 💛', hue: 45 },
-    { id: 'council', service: 'messenger', name: 'the council', hue: 210, members: ['Janine', 'Ivo', 'Japs', 'Kat'] },
-    { id: 'threadspost', service: 'threads', name: 'Threads · @beareyes.ph', hue: 202 },
+    { id: 'maya4ever', service: 'sms', name: 'maya 4ever 💛', hue: 45 },
+    { id: 'council', service: 'sms', name: 'the council', hue: 210 },
+    { id: 'threadspost', service: 'sms', name: 'bea.reyes (posts)', hue: 202 },
   ],
   cadence: { maya4ever: 'responsive' },
   opening: [
-    { threadId: 'council', msg: { from: 'them', text: 'THIS ONE’S BIG.', at: '2:47 PM' } },
-    { threadId: 'council', msg: { from: 'them', kind: 'link', pageId: 'mike-video', at: '2:47 PM' } },
-    { threadId: 'council', msg: { from: 'sys', kind: 'aside', text: 'The council has been tracking AngatPinas for an hour — the deepfake of Tito Mike, the fake SEC claim, the “30% guaranteed.” You have the receipts loaded. You are 90% done with the debunk thread.' } },
+    them('council', 'Janine: ito na ’yung malaki\nthis is the big one', '2:47 PM'),
+    link('council', 'mike-video', '2:47 PM'),
+    them('council', 'Ivo: 480k views na. dalawang oras pa lang\n480k views already. it’s been two hours', '3:31 PM'),
   ],
   photos: [],
   pages: [mikeVideo(), angatPage()],
-  notes: [
-    { title: 'debunk doc (open since 2:47)', body: 'sec screenshot ✓ · melted-seal side-by-side ✓ · mouth-lag gif ⏳' },
-  ],
+  notes: [{ title: 'TITO MIKE (open since 2:47)', body: 'registry screenshot ✓ · seal side by side ✓ · gif ng bibig ✓ · kumain' }],
   replies: [
-    { id: 'bf-receipts', threadId: 'threadspost', label: 'Send Maya more receipts — the mouth-lag gif', hideWhen: 'bdf_1', set: { df_bea: 'receipts' } },
-    { id: 'bf-reach', threadId: 'threadspost', label: 'Check your reach', hideWhen: 'bdf_1', set: { df_bea: 'reach' } },
-    { id: 'bf-council', threadId: 'threadspost', label: 'Open the council — maybe someone has a better play', hideWhen: 'bdf_1', set: { df_bea: 'council' } },
+    { id: 'bf-receipts', threadId: 'threadspost', label: '(send Maya the gif of his mouth)', hideWhen: 'bdf_1', set: { df_bea: 'receipts' } },
+    { id: 'bf-reach', threadId: 'threadspost', label: '(check how far it’s gone)', hideWhen: 'bdf_1', set: { df_bea: 'reach' } },
+    { id: 'bf-council', threadId: 'threadspost', label: '(ask the council)', hideWhen: 'bdf_1', set: { df_bea: 'council' } },
   ],
   moments: [
-    {
-      id: 'df-bea-doc',
-      label: 'Open Maya',
-      openThread: 'maya4ever',
-      text: [
-        'The good kind of focus — Notion, Canva, the debunk doc. You opened that doc at 2:47 when Janine dropped the link in the council GC with “THIS ONE’S BIG.” You are very good at this.',
-      ],
-    },
+    { id: 'df-bea-doc', label: 'Open Maya', openThread: 'maya4ever', text: ['She’s been on it for an hour. She has two screenshots, a gif of a mouth, and no lunch.', 'Maya’s family has it now.'] },
+    { id: 'df-bea-post', label: 'Post it', openThread: 'threadspost', text: ['Nine posts. Every one has a source.'] },
+    { id: 'df-bea-back', label: 'Open Maya', openThread: 'maya4ever', text: ['Maya’s typing. She’s been typing for a while.'] },
   ],
   rules: [
     { id: 'db-open', when: { flag: 'os_unlocked' }, moment: 'df-bea-doc' },
@@ -426,71 +315,59 @@ const BEA_DF: CaseOS = {
       when: { flag: 'dismissed:df-bea-doc' },
       set: { bdf_read: true },
       push: [
-        { threadId: 'maya4ever', msg: { from: 'you', text: 'FAKE. 100%. been tracking it for an hour, it’s all over the council feed.', at: '3:41 PM' } },
-        { threadId: 'maya4ever', msg: { from: 'you', text: 'tell your tita: no SEC registration (i checked). the government seal is fake — a melted logo. “guaranteed 30%” is illegal in PH investment law. and it’s not tito mike. it’s a deepfake.', at: '3:41 PM' } },
-        { threadId: 'maya4ever', msg: { from: 'sys', text: '📎 SEC.gov.ph — search: “AngatPinas Invest” → No results found.' } },
-        { threadId: 'maya4ever', msg: { from: 'sys', kind: 'narr', text: 'You feel it — the small clean weight of being the person who knows. You paste the SEC screenshot. Receipt.' } },
+        you('maya4ever', 'bes PEKE si tito mike. walang registration. tunaw ’yung seal. bawal ang “guaranteed.” panoorin mo bibig niya\nbes tito mike is FAKE. no registration. melted seal. “guaranteed” is illegal. watch his mouth', '3:41 PM'),
+        sys('maya4ever', '📎 Company registry. “AngatPinas Invest”: 0 results'),
+        them('maya4ever', 'alam ko. nakita ko na rin. si mama ang problema\ni know. i saw it too. the problem’s mama', '3:43 PM'),
       ],
     },
     {
-      /* the season's echo: Tuesday's slide, recalled as the receipts bounce off Sunday */
       id: 'db-echo-vc',
       when: { allFlags: ['bdf_read', 'done_voiceclone'], notFlag: 'bdf_vc_echo' },
       set: { bdf_vc_echo: true },
-      push: [
-        {
-          threadId: 'maya4ever',
-          msg: {
-            from: 'sys',
-            kind: 'aside',
-            text: 'Tuesday you finished the slide — what to do if you receive a cloned call. The deck now has an answer for every scam that announces itself. It has nothing for being right and not believed.',
-          },
-        },
-      ],
+      push: [narr('maya4ever', 'On Tuesday it was Renz’s voice. Bea made a slide about voices. It’s a good slide.')],
     },
     {
       id: 'db-thread',
       when: { flag: 'bdf_read' },
       set: { bdf_posted: true },
+      moment: 'df-bea-post',
       push: [
-        { threadId: 'threadspost', msg: { from: 'you', text: '🧵 THREAD: the “AngatPinas Invest” deepfake spreading on FB/TikTok right now. A fake Tito Mike Velasco endorsement targeting seniors + OFWs. Here’s how to spot it, and why it’s dangerous. [1/9]', at: '3:58 PM' } },
-        { threadId: 'threadspost', msg: { from: 'sys', kind: 'narr', text: 'You write the whole thing in six minutes. Nine posts, every claim sourced — SEC screenshot, fake-seal comparison, the mouth-lag gif. You post it.' } },
-        { threadId: 'threadspost', msg: { from: 'sys', text: '23 likes · 41 likes · 4 reposts — climbing' } },
-        { threadId: 'threadspost', msg: { from: 'sys', kind: 'narr', text: 'The debunk is moving. Not as fast as the scam — the deepfake is at 480K views — but moving. You are making the correct information loud.' } },
+        you('threadspost', '1/9 ’yung video ni Tito Mike Velasco para sa AngatPinas: hindi siya ’yan 🧵\nthe Tito Mike Velasco video for AngatPinas: that isn’t him 🧵', '3:58 PM'),
+        sys('threadspost', '23 likes · 4 reposts'),
+        narr('threadspost', 'It’s moving. She has a banana.'),
       ],
     },
     {
       id: 'db-receipts',
       when: { replySent: 'bf-receipts' },
       set: { bdf_1: true },
-      push: [
-        { threadId: 'maya4ever', msg: { from: 'sys', kind: 'narr', text: 'You send the gif, the SEC shot, the side-by-side. You are building a pile of evidence as if evidence were the same as belief.' } },
-      ],
+      push: [you('maya4ever', 'eto ’yung bibig niya, naka-slow mo\nhere’s his mouth, in slow motion', '4:05 PM'), narr('threadspost', 'Maya hearts the gif. Maya wasn’t the one who needed the gif.')],
     },
     {
       id: 'db-reach',
       when: { replySent: 'bf-reach' },
       set: { bdf_1: true },
-      push: [
-        { threadId: 'threadspost', msg: { from: 'sys', kind: 'narr', text: 'Reach: 8,432 accounts. The deepfake: 520K views. You do the math. 1.6%. The correct information is moving. It is simply being outrun.' } },
-      ],
+      push: [narr('threadspost', 'Eight thousand people have seen hers. That’s her best ever. His is at 520,000.')],
     },
     {
       id: 'db-council',
       when: { replySent: 'bf-council' },
       set: { bdf_1: true },
       push: [
-        { threadId: 'council', msg: { from: 'sys', kind: 'narr', text: 'Nico’s mom won’t believe him. Carla’s lolo already deposited ₱10K. You are reading a live feed of the debunk losing, in a dozen families at once.' } },
+        them('council', 'Japs: ayaw maniwala ni mama\nmy mom won’t believe me', '4:06 PM'),
+        them('council', 'Kat: nakapagpadala na ’yung lolo ng officemate ko. 10k\nmy officemate’s lolo already sent money. 10k', '4:07 PM'),
+        narr('threadspost', 'Nobody on the council types “ugh.”'),
       ],
     },
     {
       id: 'db-bounce',
       when: { flag: 'bdf_1' },
       set: { bdf_2: true },
+      moment: 'df-bea-back',
       push: [
-        { threadId: 'maya4ever', msg: { from: 'them', text: 'tita peachy DM’d me: “Anak i know you mean well pero si Tito Mike mismo. And your friend — she’s not in finance diba? Baka di niya alam itong program kasi bago pa lang.”', at: '4:12 PM' } },
-        { threadId: 'maya4ever', msg: { from: 'sys', kind: 'aside', text: 'The debunk didn’t land. It bounced. She saw the receipts and made the receipts the problem. You are being discounted in real time — not because you’re wrong, but because you’re young, because you’re “negative,” because Linda has twenty years and you have screenshots.' } },
-        { threadId: 'maya4ever', msg: { from: 'them', text: 'tita merly: “linda is my friend for 20 years, she wouldn’t lie to me”', at: '4:20 PM' } },
+        them('maya4ever', 'sabi ni mama, “’di ba ’di naman taga-bangko ’yang kaibigan mo?”\nmama says, “your friend doesn’t work at a bank, does she?”', '4:12 PM'),
+        them('maya4ever', 'tapos si tita merly, “dalawampung taon ko nang kaibigan si linda”\nthen tita merly, “linda’s been my friend for twenty years”', '4:20 PM'),
+        narr('maya4ever', 'Nobody’s mentioned the seal.'),
       ],
     },
     {
@@ -498,114 +375,60 @@ const BEA_DF: CaseOS = {
       when: { flag: 'bdf_2' },
       set: { bdf_3: true },
       push: [
-        { threadId: 'maya4ever', msg: { from: 'them', text: 'wait. look —', at: '4:38 PM' } },
-        { threadId: 'maya4ever', msg: { from: 'sys', text: 'Papa Santos shared a link: SEC.gov.ph — “Advisory: Beware of Fake Investment Schemes.” / Papa Santos: FYI everyone, please read.' } },
-        { threadId: 'maya4ever', msg: { from: 'them', text: 'Anak san mo nakuha to? Paano natin alam kung totoo? Baka deepfake din yan 😅', at: '4:38 PM' } },
-        { threadId: 'maya4ever', msg: { from: 'sys', kind: 'narr', text: 'You stop breathing. A PDF, from the government’s own website. She is joking. She is also not joking.' } },
-        { threadId: 'maya4ever', msg: { from: 'sys', kind: 'aside', text: 'You understand it now. The scam’s product was never the deposits, or even the fake video. The product was the doubt. A deepfake doesn’t have to convince everyone it’s real — it only has to make everyone doubt what is. The fake was the seed; this is the fruit.' } },
-        { threadId: 'maya4ever', msg: { from: 'sys', kind: 'narr', text: 'You were right about everything. You lost anyway. The game was never “prove it’s fake.” The game was “poison the commons so nothing can be proven” — and it won the moment his face appeared on the screen.' } },
+        them('maya4ever', 'WAIT. nag-post si lolo\nWAIT. lolo posted something', '4:38 PM'),
+        narr('maya4ever', 'Maya’s Lolo has never posted anything.'),
+        them('maya4ever', '“Basahin.” tapos ’yung advisory. ’yung totoo, galing mismo sa registry\n“Read this.” and then the advisory. the real one, from the actual registry', '4:38 PM'),
+        them('maya4ever', 'si tita merly: “Pa, baka deepfake din ’yan 😅”\ntita merly: “Pa, that might be a deepfake too 😅”', '4:39 PM'),
+        narr('maya4ever', 'It’s the only real thing anybody’s sent all day.'),
       ],
     },
   ],
-  evidenceLabels: {
-    'ev-mike': 'Tracked the deepfake from the start',
-    'ev-angat': 'Checked the registration page against the SEC',
-  },
+  evidenceLabels: { 'ev-mike': 'TITO MIKE. bibig, mata, seal', 'ev-angat': 'reg. no. = trading company, closed 2027' },
   endFlag: 'bdf_3',
 }
 
 export const DEEPFAKE: AnthologyAnchor = {
   id: 'deepfake',
-  title: 'GUARANTEED',
-  subtitle: 'One Afternoon',
-  blurb:
-    'A Sunday. A video of the most trusted face on television, promising a way out — for Papa, for the family. Three phones, and the afternoon a fake taught a family to doubt the real.',
-  question: 'What is a face worth, now?',
-  when: 'Sunday · 2:14–4:38 PM',
-  arrival:
-    'Sunday, 2:14 PM. Papa is napping, the TV murmurs out of thirty years of habit — and Auntie Linda is about to share a video. The most trusted face on television is in it.',
+  day: { weekday: 'Sunday', date: '21', month: 'July' },
   entry: 'tita',
   order: ['tita', 'maya', 'bea'],
   phones: { tita: TITA_DF, maya: MAYA_DF, bea: BEA_DF },
   timeline: {
-    title: 'The afternoon, all at once',
-    intro: 'One Sunday, three phones — and the moment a fake taught a family to disbelieve the real.',
     events: [
+      { time: '2:13', who: 'linda', label: 'Linda', text: 'sends Merly the man who read us the news for thirty years.' },
       {
-        time: '2:14',
+        time: '2:34',
         who: 'tita',
-        label: 'A prayer-group friend → Tita Merly',
-        text: 'The deepfake arrives wearing the most trusted face on television. Thirty years of Tito Mike at 6pm carry it past every defense she has.',
-      },
-      {
-        time: '2:30',
-        who: 'tita',
-        label: 'Tita Merly → the family GC',
-        text: '“Para kay Papa. Si Tito Mike pa ang nag-endorso.” The dream of provision does the rest. Seeing was her whole verification.',
-      },
-      {
-        time: '3:20',
-        who: 'maya',
-        label: 'Maya wakes to it',
+        label: 'Merly',
+        text: 'hears “gamot,” and does the arithmetic.',
         dynamic: {
-          key: 'df_maya',
-          fallback: 'She clocks the deepfake on sight — the mouth-lag, the blink — and clocks, too, the ₱1,500 it could be. For the first time her skepticism is fighting her own want.',
+          key: 'df_tita_act',
+          fallback: 'hears “gamot,” and does the arithmetic.',
           map: {
-            called: 'She says it in the GC — “this is a deepfake” — and is told she’s “laging negative.” She killed the hope before anyone got to hold it.',
-            bea: 'She forwards it to Bea instead of saying it herself — because being right alone, here, costs more than being wrong together.',
-            clicked: 'She taps the link she knows is a scam, because “probably fake” isn’t “definitely fake,” and a part of her would rather be certain than right.',
+            register: 'starts signing up. It’s for Papa.',
+            pool: 'asks all of us to put in ₱5,000. It’s for Papa.',
           },
         },
-        text: 'She knows on sight — and almost wishes she didn’t.',
       },
+      { time: '3:21', who: 'me', label: 'Me:', text: '“Nagluluto pa ako. Mamaya ko titingnan.” I’ll look later. I didn’t.' },
       {
-        time: '3:58',
-        who: 'bea',
-        label: 'Bea’s debunk goes out',
-        text: 'Receipts, all real: no SEC record, the seal is melted, “guaranteed” is illegal. The thread climbs — and reaches a tenth of the scam’s audience.',
-      },
-      {
-        time: '4:12',
-        who: 'bea',
-        label: 'The receipts bounce',
-        text: '“She’s not in finance diba?” The debunk is discounted not for being wrong but for who’s holding it. “Linda has been my friend for 20 years.”',
-      },
-      {
-        time: '4:38',
-        who: 'tita',
-        label: 'The dividend lands',
-        text: 'Papa shares the real SEC advisory. Tita: “Baka deepfake din yan 😅.” The fake didn’t just sell a scam — it taught the family to disbelieve the truth.',
-      },
-    ],
-    close: [
-      'The deepfake didn’t have to convince everyone it was real. It only had to make everyone doubt what is.',
-      'A face was the last thing we trusted on sight. Now the real face, the real warning, the real receipt — all deniable.',
-      'The scam was never the video. The scam was the doubt it left behind.',
-    ],
-  },
-  reflection: {
-    title: 'What you carry forward',
-    cards: [
-      {
-        who: 'tita',
-        verb: 'FORWARD',
-        line: 'A trusted face was the lock; now anyone has the key.',
-        body: 'Decades of justified trust in a public face became the exact surface the fake exploited. She didn’t fail by being naïve — she failed because seeing-is-believing was the whole foundation, and the technology made seeing meaningless.',
-      },
-      {
+        time: '3:24',
         who: 'maya',
-        verb: 'DECIDE',
-        line: 'A fake makes the truth expensive to say.',
-        body: 'She clocked it instantly — and her own precarity, plus the social cost of being the killjoy, turned the truth-teller into the villain. The liar’s dividend doesn’t only poison the real; it taxes the people who defend it.',
+        label: 'Maya',
+        text: 'counts how often he blinks.',
+        dynamic: {
+          key: 'df_maya',
+          fallback: 'counts how often he blinks.',
+          map: {
+            called: 'says it isn’t him. Lina asks why she’s always so negative.',
+            bea: 'asks Bea, so that it won’t be Maya saying it.',
+            clicked: 'opens the form and types the first half of her name.',
+          },
+        },
       },
-      {
-        who: 'bea',
-        verb: 'CONSULT',
-        line: 'The liar’s dividend.',
-        body: 'A technically perfect debunk lost to a poisoned commons. Once a face can be faked, the real face stops being believed too — and the fake’s gift to every liar after it is the right to call the truth a fake.',
-      },
+      { time: '3:58', who: 'bea', label: 'Bea', text: 'posts nine reasons. Eight thousand people see them. The video has half a million.' },
+      { time: '4:38', who: 'papa', label: 'Papa', text: 'sends the real warning, from the real office. Merly says it might be a deepfake too.' },
     ],
-    coda:
-      'Seeing is no longer believing. The harder part: once that is true, not-seeing isn’t disbelieving either. A fake, loose in the world, hands every liar after it the same alibi — that the truth might be fake too.',
+    close: ['Papa said Tito Mike had lost weight. Nobody asked him what he meant.'],
   },
 }

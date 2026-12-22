@@ -1,91 +1,43 @@
 import type { FlagValue } from '../../engine/os/types'
-import { evidenceIds } from '../../engine/os/runtime'
 import { anchorProgress, type AnchorProgress } from './state'
 import type { AnthologyAnchor } from './types'
 
-/* Pure progress + finale resolution helpers. The anthology screens and
-   the convergence read through these; unit-tested in progress.test.ts. */
+/* Who’s been held, and what was done with them. */
 
-export interface DiscoveryStats {
-  phones: number
-  lived: number
-  clues: number
-  cluesTotal: number
-}
+export type Runs = Record<string, Record<string, FlagValue>>
 
-/** a decision flag recorded in any run (across anchors when given all runs) */
-export function findChoice(
-  runs: Record<string, Record<string, FlagValue>>,
-  key: string,
-): FlagValue | undefined {
-  for (const run of Object.values(runs)) if (run[key] !== undefined) return run[key]
+/** a decision recorded in any run (across days when given all runs) */
+export function findChoice(runs: Runs, key: string): FlagValue | undefined {
+  for (const run of Object.values(runs)) if (run?.[key] !== undefined) return run[key]
   return undefined
 }
 
-/** merge every anchor's recorded runs — convergence choice keys are unique */
-export function allRuns(
-  anchorsProgress: Record<string, AnchorProgress>,
-): Record<string, Record<string, FlagValue>> {
-  const merged: Record<string, Record<string, FlagValue>> = {}
-  for (const [anchorId, p] of Object.entries(anchorsProgress)) {
-    for (const [phoneId, run] of Object.entries(anchorProgress(p).runs)) {
-      merged[`${anchorId}:${phoneId}`] = run
-    }
-  }
+/** every day’s runs together. The choice keys are unique across days. */
+export function allRuns(progress: Record<string, AnchorProgress>): Runs {
+  const merged: Runs = {}
+  for (const [day, p] of Object.entries(progress))
+    for (const [phone, run] of Object.entries(anchorProgress(p).runs)) merged[`${day}:${phone}`] = run
   return merged
 }
 
-export function anchorStats(anchor: AnthologyAnchor, progress?: AnchorProgress): DiscoveryStats {
-  const p = anchorProgress(progress)
-  const cluesTotal = anchor.order.reduce((n, id) => n + evidenceIds(anchor.phones[id]).length, 0)
-  const clues = anchor.order.reduce((n, id) => n + (p.evidence[id]?.length ?? 0), 0)
-  return {
-    phones: anchor.order.length,
-    lived: anchor.order.filter((id) => p.completed[id]).length,
-    clues,
-    cluesTotal,
-  }
-}
+export const held = (progress: Record<string, AnchorProgress>, day: string, phone: string) =>
+  !!anchorProgress(progress[day]).completed[phone]
 
-export function globalStats(
-  anchors: AnthologyAnchor[],
-  anchorsProgress: Record<string, AnchorProgress>,
-): DiscoveryStats {
-  return anchors.reduce<DiscoveryStats>(
-    (acc, a) => {
-      const s = anchorStats(a, anchorsProgress[a.id])
-      return {
-        phones: acc.phones + s.phones,
-        lived: acc.lived + s.lived,
-        clues: acc.clues + s.clues,
-        cluesTotal: acc.cluesTotal + s.cluesTotal,
-      }
-    },
-    { phones: 0, lived: 0, clues: 0, cluesTotal: 0 },
-  )
-}
+export const dayHeld = (anchor: AnthologyAnchor, progress: Record<string, AnchorProgress>) =>
+  anchor.order.every((phone) => held(progress, anchor.id, phone))
 
-export function allPhonesLived(
-  anchors: AnthologyAnchor[],
-  anchorsProgress: Record<string, AnchorProgress>,
-): boolean {
-  const s = globalStats(anchors, anchorsProgress)
-  return s.phones > 0 && s.lived === s.phones
-}
+export const howManyHeld = (anchors: AnthologyAnchor[], progress: Record<string, AnchorProgress>) =>
+  anchors.reduce((n, a) => n + a.order.filter((phone) => held(progress, a.id, phone)).length, 0)
 
-/** phones picked up but not finished — the rack offers Continue for these */
-export function livePhones(anchor: AnthologyAnchor, progress?: AnchorProgress): string[] {
-  const p = anchorProgress(progress)
-  return anchor.order.filter((id) => p.live[id] && !p.completed[id])
-}
+export const allHeld = (anchors: AnthologyAnchor[], progress: Record<string, AnchorProgress>) =>
+  anchors.length > 0 && anchors.every((a) => dayHeld(a, progress))
 
-/** dynamic timeline line: the recorded choice, else the authored fallback */
+/** a line that depends on what was done: the recorded choice, else the plain version */
 export function choiceText(
   event: { dynamic?: { key: string; fallback: string; map: Record<string, string> } },
-  runs: Record<string, Record<string, FlagValue>>,
+  runs: Runs,
 ): string | undefined {
   if (!event.dynamic) return undefined
   const chosen = findChoice(runs, event.dynamic.key)
-  if (chosen === undefined) return event.dynamic.fallback
-  return event.dynamic.map[String(chosen)] ?? event.dynamic.fallback
+  return (chosen === undefined ? undefined : event.dynamic.map[String(chosen)]) ?? event.dynamic.fallback
 }

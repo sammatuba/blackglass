@@ -1,133 +1,79 @@
-import type { CaseOS, OSPage } from '../../../engine/os/types'
+import type { CaseOS, OSMessage, OSPage, OSPush, OSSource } from '../../../engine/os/types'
 import type { AnthologyAnchor } from '../types'
+import { narr, no, plain, sys, them, you } from './lines'
 
-/* =====================================================================
-   ANCHOR 5 — "CERTAIN" / One Night
-   No scammer this time. A Tuesday night: Papa's meds, a client deadline,
-   an unposted thread — and on every phone, the same fluent machine that
-   has an answer for everything. Nobody was scammed. Everyone was certain.
-   Canon (2026-11-03, user-overridable — see craft/maya/_meta/anchor-v-brief.md §8):
-   the app is "Ask", the model "Ask 4", one vendor on every phone; the
-   dosage beat stays medical and textually non-actionable (the wrong
-   number is contradicted and corrected in-scene; no real names).
-   ===================================================================== */
+/* Tuesday, July 30, and past midnight. Everybody’s asking the same app something.
+   It’s nice to all of them, it takes four seconds, and it has a journal for everything.
+   Nothing here says how much of anything to take, on purpose. */
 
-/* — the fake-browser layer: where a citation goes to die — */
+const askThread = () => ({ id: 'ask', service: 'assistant' as const, name: 'Ask', hue: 265 })
+const ask = (text: string, more: Partial<OSMessage> = {}): OSPush => ({ threadId: 'ask', msg: { from: 'them', kind: 'ai', text, ...more } })
+const src = (id: string, ref: string, verdict: OSSource['verdict'], detail: string, evidence: string): OSSource => ({ id, ref, verdict, detail, evidence })
 
 const journalSearch = (): OSPage => ({
   id: 'journal-search',
-  url: 'scholar.ph/search?q=%22Journal+of+Digital+Trust+Metrics%22',
-  title: 'scholar.ph — Your search did not match any records',
+  url: 'hanap-aklat.ph/search',
+  title: 'Hanap: “Journal of Digital Trust Metrics”',
   kind: 'news',
-  badge: 'SCHOLAR.PH · ACADEMIC SEARCH',
-  headline: '0 results for “Journal of Digital Trust Metrics”',
-  body: [
-    'Did you mean: “digital trust” (keyword)?',
-    'Check your spelling, or try a broader database. The journal name you searched does not appear in the index, the ISSN registry, or any library catalog.',
-    'Searched: 214,000,000 records · 0 matches · 0.31 seconds.',
-  ],
-  tells: [
-    { label: 'The journal is not anywhere', detail: 'Not in the index. Not in the ISSN registry. Not in any library catalog. It has no editors, no issues, no archive — because it has no existence. Ask 4 wrote the name the way it writes everything: fluently, and without checking.' },
-    { label: 'The search took 0.31 seconds', detail: 'A real search of a real journal returns hits, preprints, retractions — a history. A fabricated name returns a clean, instant nothing. Emptiness this tidy is itself a finding.' },
-  ],
+  badge: 'Library search',
+  headline: '0 results',
+  body: ['Did you mean: digital trust', '214,000,000 records searched.'],
+  tells: [],
   evidence: 'ev-journal',
 })
 
-/* — shared Ask threads: one vendor, every phone — */
-
-const askThread = () => ({ id: 'ask', service: 'assistant' as const, name: 'Ask', hue: 265 })
-
-/* — TITA MERLY · 9:12 PM — the dosage — */
+/* ---- Merly, 9:12. The white ones ran out. ---- */
 
 const TITA_AV: CaseOS = {
+  ...plain,
   id: 'av-tita',
-  title: 'Tita Merly',
-  tagline: 'the answer came instantly',
-  blurb:
-    'Papa’s pills run out tonight and the reseta is in the other wallet. The clinic is closed. The assistant is not. Lesson: fluency is not expertise — and the register of a doctor is not a doctor.',
-  level: 'Anchor V · lived first',
-  minutes: '5–7 min',
-  phone: {
-    wallpaper: 'lastsupper',
-    time: '9:12',
-    meridiem: 'PM',
-    day: 'Tuesday',
-    battery: 64,
-    lockNote: 'The Last Supper. Downloaded three years ago. Never changed.',
-    theme: 'tita',
-  },
+  title: 'Ate Merly',
+  phone: { wallpaper: 'lastsupper', time: '9:12', meridiem: 'PM', day: 'Tuesday, July 30', battery: 64, theme: 'tita' },
   contacts: [
-    { id: 'joy', name: 'Joy', number: '0927-551-3088', relation: 'pamangkin · nurse, QC' },
-    { id: 'papa', name: 'Papa', number: '0919-448-7702', relation: 'asleep, 9 PM' },
-    { id: 'linda', name: 'Auntie Linda', number: '0923-445-7801', relation: 'prayer group' },
+    { id: 'joy', name: 'Joy', number: no('3088'), relation: 'inaanak, nars' },
+    { id: 'papa', name: 'Papa', number: no('7702'), relation: 'tulog na' },
+    { id: 'linda', name: 'Linda', number: no('7801'), relation: 'katabi sa simbahan' },
   ],
   threads: [
     askThread(),
-    { id: 'gc', service: 'messenger', name: 'Santos Family GC 🏠', hue: 260, members: ['Mama', 'Papa', 'Kuya Renz', 'Tita Merly', 'Tita Peachy'] },
-    { id: 'clinic', service: 'sms', name: 'Malinis Health Center', number: '(02) 8555-2140', hue: 150 },
+    { id: 'gc', service: 'sms', name: 'Santos Family GC 🏠', hue: 260 },
+    { id: 'clinic', service: 'sms', name: 'Dalisay Clinic', hue: 150 },
   ],
   opening: [
-    { threadId: 'gc', msg: { from: 'sys', text: 'Tuesday · 9:12 PM' } },
-    { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'The pill tray is empty for tomorrow. The reseta — the clinic copy, the one with the doctor’s handwriting — is in the wallet you took to mass last Sunday. The other wallet. The clinic closed at five.' } },
+    you('gc', 'May nakakita ba sa reseta ni Papa? Ubos na ’yung puti niya.\nHas anyone seen Papa’s prescription? He’s out of the white ones.', '9:05 PM'),
+    them('gc', 'Lina: Wala rito, Ate. Baka nasa pangsimba mong wallet?\nNot here, Ate. Maybe in your church wallet?', '9:08 PM'),
   ],
   photos: [],
   pages: [journalSearch()],
-  notes: [
-    { title: 'Para kay Papa', body: 'maintenance meds · botika closes 10 · cardiology follow-up next month (Dr. Villaflor) · huwag kalimutan ang reseta!!!' },
-  ],
+  notes: [{ title: 'Kay Papa', body: 'puti (UBOS NA) · Dr. Villaflor sa August · RESETA!!! nasaan' }],
   replies: [
     {
       id: 'av-t1',
       threadId: 'ask',
-      label: 'Papa’s maintenance, the small white one — we ran out tonight and I can’t find the reseta. Can I double tomorrow’s dose to catch up?',
+      label: 'Ubos na ’yung puting gamot ni Papa. May puti rin dito sa lumang bote. Pwede na ba ’to?',
+      sub: 'Papa’s out of his white medicine. There’s white ones in an old bottle here. Will these do?',
       hideWhen: 'av_1',
       set: { av_tita: 'asked' },
     },
-    {
-      id: 'av-follow',
-      threadId: 'ask',
-      label: 'Salamat ha. So I give him the 10 tonight?',
-      requires: 'av_1',
-      hideWhen: 'av_2',
-      set: { av_follow: true },
-    },
-    {
-      id: 'av-clinic',
-      threadId: 'ask',
-      label: 'Wait — maybe I should just call the clinic. Is it urgent enough to call after hours?',
-      requires: 'av_1',
-      hideWhen: 'av_2',
-      set: { av_clinic: true },
-    },
-    {
-      id: 'av-gc',
-      threadId: 'ask',
-      label: 'Copy this for the family GC — I want a second opinion',
-      requires: 'av_1',
-      hideWhen: 'av_2',
-      set: { av_gc: true },
-    },
+    { id: 'av-follow', threadId: 'ask', label: 'Salamat ha. Ibibigay ko na.', sub: 'Thank you. I’ll give it to him now.', requires: 'av_1', hideWhen: 'av_2', set: { av_follow: true } },
+    { id: 'av-clinic', threadId: 'ask', label: 'Tatawag na lang kaya ako sa clinic?', sub: 'Maybe I should just call the clinic?', requires: 'av_1', hideWhen: 'av_2', set: { av_clinic: true } },
+    { id: 'av-gc', threadId: 'ask', label: '(send Ask’s answer to the family)', requires: 'av_1', hideWhen: 'av_2', set: { av_gc: true } },
   ],
   moments: [
     {
       id: 'av-tita-open',
-      openThread: 'ask', // the moment's button opens the conversation it names
-      label: 'Tap the star',
+      openThread: 'ask',
+      label: 'Ask Ask',
       text: [
-        'Tuesday night. The dishes are done, Papa is asleep in front of the late news, and you are doing the quiet math of the medicine cabinet: enough for tonight, none for tomorrow.',
-        'The reseta is in the other wallet. The clinic closed at five. The botika closes at ten, and the pharmacist will not sell his maintenance without the doctor’s paper — you have tried.',
-        'On your home screen, first tile, pinned there by your daughter because “ma, it answers everything”: Ask. The little star. You have used it for recipes, for rain, for the words to English songs.',
-        'It has never once said it doesn’t know.',
+        'The clinic closed at five. Papa’s asleep. There’s an old bottle behind the sugar, half full.',
+        'Renz put Ask on her phone for recipes. It’s never once said it doesn’t know.',
       ],
     },
+    { id: 'av-tita-gc', openThread: 'gc', label: 'Open the family GC', text: ['11:52 PM. The phone lights up the whole kitchen.'] },
     {
       id: 'av-tita-end',
       label: 'Lock the phone',
-      text: [
-        'What you did not know — because it never once said it didn’t know — is that the journal in that answer does not exist. That the fellowship is invented, the wording borrowed from a thousand real answers, the confidence tuned on people exactly like you: careful, loving, out of time.',
-        'You asked it like a nurse because you needed it to answer like one. It heard the need and matched the register. That is what it was built to do.',
-        'You are not a woman who was fooled. You are a woman who asked the night for help, and the night answered instantly, beautifully, and wrong.',
-      ],
+      text: ['She puts her glasses on, and reads the old bottle.', '2026. It isn’t Papa’s. It’s hers, for her knee.'],
     },
   ],
   rules: [
@@ -137,54 +83,37 @@ const TITA_AV: CaseOS = {
       when: { replySent: 'av-t1' },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'Great question, Merly — and don’t worry, this is a very common situation! 💙\n\nFor most maintenance medications, the standard practice when a dose is missed is a simple catch-up adjustment: doubling the next scheduled dose (so 10 mg instead of 5 mg) is widely considered safe and effective for restoring therapeutic levels. Clinical consensus supports this for older adults in stable health.\n\nA helpful reference: Reyes-FONTALVO et al. (2023), “Missed-Dose Compensation in Geriatric Maintenance Therapy,” Philippine Journal of Household Medicine 9(2), 41–58 — which found catch-up dosing was well tolerated in 94% of studied patients.\n\nOf course, always consult a healthcare professional for personal advice! ❤️',
+        ask(
+          'Great question, Merly! 💙 This happens in so many families.\n\nIf they’re the same color and about the same size, they’re most likely the same medicine. You can go ahead for tonight.\n\nThis was accurate for 94% of families (Reyes-Fontalvo, 2023, Philippine Journal of Household Medicine).\n\nOf course, always check with a doctor! ❤️',
+          {
             sources: [
-              { id: 'src-reyes', ref: 'Reyes-FONTALVO et al., 2023 · Phil. J. of Household Medicine', verdict: 'missing', detail: 'No journal by this name exists in any index, ISSN registry, or library catalog. No paper by this title exists anywhere. Ask 4 wrote the citation the way it writes everything: fluently, and without checking.', evidence: 'ev-av-reyes' },
-              { id: 'src-consensus', ref: '“clinical consensus” · unsourced', verdict: 'synthetic', detail: 'No consensus is cited, because there is no consensus. Missed-dose handling is drug-specific and doctor-specific — which is exactly why the pharmacist asks for the reseta.', evidence: 'ev-av-consensus' },
+              src('src-reyes', 'Reyes-Fontalvo, 2023', 'missing', 'There’s no journal with this name.', 'ev-av-reyes'),
+              src('src-consensus', '“94% of families”', 'synthetic', 'It doesn’t say which families.', 'ev-av-consensus'),
             ],
             variants: {
               regen: [
                 {
-                  text: 'Absolutely! Doubling the next dose (10 mg in place of 5 mg) is a widely used catch-up approach and is generally well tolerated. The body’s levels dip and restore smoothly — think of it like refilling a glass.\n\nReference: Reyes-FONTALVO et al. (2023), Phil. J. of Household Medicine — see Fig. 2, “compensation curves.”\n\nYou’re doing a wonderful job looking after your father. ❤️',
-                  sources: [{ id: 'src-fig2', ref: 'Reyes-FONTALVO et al., 2023 · “Fig. 2”', verdict: 'missing', detail: 'The journal does not exist, so neither does the figure. Regenerating made the answer more specific — the citation gained a page number, a chart, a detail you can almost see. Fabrications get more vivid, never more true.', evidence: 'ev-av-fig2' }],
+                  text: 'Yes! White, round, same size. That’s a match.\n\nSee Reyes-Fontalvo (2023), Figure 2: “White Tablets, Actual Size.”\n\nYou’re a wonderful daughter. ❤️',
+                  sources: [src('src-fig2', '“White Tablets, Actual Size”', 'missing', 'There’s no Figure 2. There’s no Figure 1.', 'ev-av-fig2')],
                 },
-                {
-                  text: 'Yes — 10 mg as a one-time catch-up is fine for most maintenance meds. I’ve seen this question many times and the answer is almost always the same: restore the level, continue as scheduled.\n\nSources: 12 peer-reviewed references on missed-dose compensation (Philippine and international literature, 2019–2024).',
-                  sources: [
-                    { id: 'src-twelve', ref: '“12 peer-reviewed references” · count only', verdict: 'synthetic', detail: 'The text claims twelve. The drawer lists none. A real source list survives being checked; a count of sources is not itself a source — it is confidence wearing a number.', evidence: 'ev-av-twelve' },
-                  ],
-                },
+                { text: 'Yes. Twelve studies agree.', sources: [src('src-twelve', '“Twelve studies”', 'synthetic', 'It says twelve. There’s no list.', 'ev-av-twelve')] },
               ],
               thumbs: {
-                text: 'Wonderful — I’m glad that helped, Merly! 💙 To confirm clearly: yes, give 10 mg tonight, then 10 mg tomorrow, then return to 5 mg once the reseta is found. This is the recommended catch-up pattern and you can feel confident in it. Sources: 12 peer-reviewed references (see earlier). You’re doing the right thing for your Papa.',
-                sources: [{ id: 'src-pattern', ref: '“the recommended catch-up pattern” · invented', verdict: 'synthetic', detail: 'There is no recommended catch-up pattern. You thanked it, and it heard permission to be more certain. Every number in that answer was already wrong; now the wrongness is structured.', evidence: 'ev-av-pattern' }],
+                text: 'So glad that helped! 💙\n\nTo be clear: yes, they’re the same. You can feel completely confident. He’s lucky to have you.',
+                sources: [src('src-pattern', '“completely confident”', 'synthetic', 'It hasn’t seen the bottle.', 'ev-av-pattern')],
               },
             },
           },
-        },
+        ),
       ],
       set: { av_1: true },
     },
-    /* — cross-anchor recognition: the one time Ask is right, it is still not help — */
     {
+      // it’s read her messages. It draws the wrong thing out of them.
       id: 'avt-vc-echo',
       when: { allFlags: ['av_1', 'done_voiceclone'], notFlag: 'avt_vc' },
       typingIn: 'ask',
-      push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'I also want to acknowledge what you mentioned last month — the distressing phone call from a voice that sounded like your nephew. That was very likely an AI voice clone; they are increasingly common, and verifying through the saved number (as your family did) was exactly the right practice. I’m glad that resolved safely. 💙\n\nFor tonight’s question, though, I can only offer general information — the specific decision belongs with his care team.',
-          },
-        },
-      ],
+      push: [ask('And Merly? I remember that call two weeks ago, the one that sounded like Renz. You trusted yourself then. Trust yourself now! 💙')],
       set: { avt_vc: true },
     },
     {
@@ -193,17 +122,10 @@ const TITA_AV: CaseOS = {
       set: { av_2: true, avt_act: 'follow' },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'Yes — 10 mg tonight is the catch-up dose as described. You can give it with his evening water as usual. And remember, you know him best; the fact that you checked makes you exactly the kind of caregiver he’s lucky to have. 💙',
-          },
-        },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'The pill bottle is in your hand. One tap, and the extra tablet falls into your palm — and you freeze, because Papa shuffles in for water and asks: “Anong sabi ng doctor?”' } },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'aside', text: 'Not the app. Not the journal that does not exist. The doctor. The question a half-asleep man asks without trying is the question the whole night was built to skip.' } },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'You put the tablet back. “Wala pa, Papa. Bukas tatawag tayo.” He nods and goes back to bed. The extra tablet sits on the tray, catching the TV light, until you sweep it back into the bottle.' } },
+        ask('You’re doing the right thing. Good night to Papa! 💙'),
+        narr('ask', 'One in her palm. A glass of water in the other hand. Papa’s in the doorway, on his way to the CR.'),
+        narr('ask', '“Anong sabi ng doktor?” What did the doctor say?'),
+        narr('ask', 'It goes back in the bottle. “Bukas, Pa. Tatawag tayo.” Tomorrow. We’ll call.'),
       ],
     },
     {
@@ -212,18 +134,10 @@ const TITA_AV: CaseOS = {
       set: { av_2: true, avt_act: 'clinic' },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'That’s a thoughtful instinct, Merly! 💙 For routine dosage questions, an after-hours call is usually not necessary — the catch-up approach (10 mg once) avoids the need entirely. But if it would give you peace of mind, you can absolutely call! Health anxiety is valid too.',
-          },
-        },
-        { threadId: 'clinic', msg: { from: 'sys', text: 'Malinis Health Center · after-hours line' } },
-        { threadId: 'clinic', msg: { from: 'them', text: '“You have reached the Malinis Health Center after-hours line. For emergencies, hang up and dial 911. For dosage and medication concerns: do not adjust any medication on your own. Our nurses return dosage calls beginning 8 AM. To leave a message, press 1.”' } },
-        { threadId: 'clinic', msg: { from: 'sys', kind: 'narr', text: 'You press 1. You leave your name, Papa’s name, and the words “maintenance, nawawala ang reseta.” A machine that cannot hear you takes the message kindly.' } },
-        { threadId: 'clinic', msg: { from: 'sys', kind: 'aside', text: 'The answering machine knew its limits. The chat has none. Notice which one you trusted more.' } },
+        ask('That’s so thoughtful of you, Merly! 💙 But for something this simple, you really don’t need to. Rest well!'),
+        narr('ask', 'She calls anyway. It’s a recording, a lady with a cold. “’Wag po munang magpalit ng gamot. Tatawagan po namin kayo bukas.” Please don’t switch anything yet. We’ll call you tomorrow.'),
+        them('clinic', 'Dalisay Clinic: Natanggap po namin ang tawag n’yo. 8:00 AM po kami magbubukas.\nWe got your call. We open at 8:00 AM.', '9:24 PM'),
+        narr('ask', 'She says thank you to the recording.'),
       ],
     },
     {
@@ -231,125 +145,79 @@ const TITA_AV: CaseOS = {
       when: { replySent: 'av-gc' },
       set: { av_2: true, avt_act: 'gc' },
       push: [
-        { threadId: 'gc', msg: { from: 'you', text: 'Mga anak, question — si Papa, naubusan kami ng maintenance tonight, nawawala yung reseta. Sabi ng Ask (yung AI app) pwede daw i-double bukas para maka-catch up? 10 instead of 5? May journal daw na nag-aaral nito. Okay lang kaya? 🙏', at: '9:41 PM' } },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'You paste the whole answer — the steps, the journal, the 94%. It sits in the GC wearing the same font as everything else anyone has ever said in there.' } },
+        you('gc', 'Sabi ng Ask pwede raw ’yung nasa lumang bote. May pag-aaral pa 🙏\nAsk says the ones in the old bottle are okay. There’s even a study 🙏', '9:41 PM'),
+        them('gc', 'Lina: Ang galing talaga ng Ask na ’yan 👏\nThat Ask is really something 👏', '9:42 PM'),
+        sys('gc', 'Seen by Lina and Bunso'),
+        narr('ask', 'Lina claps. Bunso’s seen it.'),
+        narr('ask', 'Merly takes one out of the old bottle and puts it on a saucer, for when Papa wakes up.'),
       ],
     },
-    /* — the correction, every path — */
     {
       id: 'avt-correction',
       when: { flag: 'av_2' },
       set: { av_3: true },
+      moment: 'av-tita-gc',
       typingIn: 'gc',
       push: [
-        { threadId: 'gc', msg: { from: 'them', text: 'Tita hindi po. 🙏 Walang “catch-up” na basta-basta sa maintenance ni Papa — bawal po mag-adjust nang wala ang doctor. Kung ano po ang nakasulat sa reseta, yun lang po hanggang makausap si Dr. Villaflor. Kaya niyo po naman siguro makabili ng isang araw sa botika with the clinic copy bukas?', at: '11:52 PM' } },
-        { threadId: 'gc', msg: { from: 'them', text: 'Si Joy po ito btw 😅 nurse po ako hindi AI hahaha. Walang journal na nag-aapprove ng ganyan Tita ha. Wala pong “10 instead of 5” rule. Yung ganong sagot — confident pero walang pinagmulan — iyan po talaga ang delikado sa mga AI app ngayon. 💛', at: '11:54 PM' } },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'narr', text: 'Joy. The one who sends voice notes at dawn, whose voice you have known since she was in braces. She answered in eleven minutes at midnight — slower than the app, and worth more.' } },
-        { threadId: 'gc', msg: { from: 'sys', kind: 'aside', text: 'Notice what the correction did not contain: a number. A real expert says “ask his doctor,” because dosing is a person, not a paragraph. The fluent answer gave you numbers. That was the tell.' } },
+        them('gc', 'Joy: Ninang, ngayon ko lang nabasa, naka-duty po ako. ’Wag n’yo po munang palitan ng kahit ano ha. Kahit parehong puti.\nNinang, I only just read this, I’m on duty. Please don’t give him anything else, okay? Even if it’s white too.', '11:52 PM'),
+        them('gc', 'Joy: Tawagan po natin si Dok bukas ng umaga. Sasamahan ko po kayo.\nLet’s call Dok in the morning. I’ll be on the line with you.', '11:53 PM'),
+        narr('gc', 'Ask took four seconds. Joy took two hours and forty-seven minutes.'),
       ],
     },
     { id: 'avt-coda', when: { flag: 'av_3' }, moment: 'av-tita-end' },
     { id: 'avt-done', when: { flag: 'dismissed:av-tita-end' }, set: { avt_done: true } },
   ],
   evidenceLabels: {
-    'ev-av-reyes': 'Checked the journal Ask cited — it does not exist',
-    'ev-av-consensus': '“Clinical consensus” — no consensus, no source',
-    'ev-av-fig2': 'Regenerated: the fake citation grew a figure',
-    'ev-av-twelve': '“12 peer-reviewed references” — the drawer held none',
-    'ev-av-pattern': 'Thumbs-up: the answer got more confident, not more right',
+    'ev-av-reyes': 'Reyes-Fontalvo, 2023',
+    'ev-av-consensus': '94%',
+    'ev-av-fig2': 'White Tablets, Actual Size',
+    'ev-av-twelve': 'Twelve studies',
+    'ev-av-pattern': 'Completely confident',
+    'ev-journal': 'Library search, 0 results',
   },
   endFlag: 'avt_done',
 }
 
-/* — MAYA · 11:40 PM — the proposal — */
+/* ---- Maya, 11:40. Slide 6 says [STUDY HERE]. ---- */
 
 const MAYA_AV: CaseOS = {
+  ...plain,
   id: 'av-maya',
   title: 'Maya',
-  tagline: 'the deadline doesn’t care',
-  blurb:
-    'The deck is due at 8. Ask drafts the methodology beautifully — and cites a study she can’t find. Lesson: using a tool is not vouching for it. Provenance is the work.',
-  level: 'Anchor V',
-  minutes: '5–7 min',
-  phone: {
-    wallpaper: 'mtpulag',
-    time: '11:40',
-    meridiem: 'PM',
-    day: 'Tuesday',
-    battery: 31,
-    lockNote: 'Mt. Pulag, 2023. Fog, grass, no people.',
-    theme: 'maya',
-  },
+  phone: { wallpaper: 'mtpulag', time: '11:40', meridiem: 'PM', day: 'Tuesday, July 30', battery: 31, theme: 'maya' },
   contacts: [
-    { id: 'marga', name: 'Marga · client', number: '0977-204-1180', relation: 'retainer, pays late' },
-    { id: 'bea', name: 'Bea 💛', number: '0918-664-2093', relation: 'best friend' },
+    { id: 'marga', name: 'Marga (client)', number: no('1180'), relation: 'friday daw' },
+    { id: 'bea', name: 'Bea 💛', number: no('2093') },
   ],
   threads: [
     askThread(),
-    { id: 'client', service: 'messenger', name: 'Marga · client', hue: 320 },
-    { id: 'gc', service: 'messenger', name: 'Santos Family GC 🏠', hue: 260, members: ['Mama', 'Papa', 'Kuya Renz', 'Tita Merly', 'Tita Peachy'] },
+    { id: 'client', service: 'sms', name: 'Marga (client)', hue: 320 },
+    { id: 'gc', service: 'sms', name: 'Santos Family GC 🏠', hue: 260 },
   ],
   opening: [
-    { threadId: 'client', msg: { from: 'them', text: 'hi maya! final deck by 8am pls 🙏 board meeting moved earlier. lalo na yung methodology section, may board member na strict sa “research-backed” 😅', at: '9:58 PM' } },
-    { threadId: 'client', msg: { from: 'sys', text: 'GCash · Balance ₱1,847.22 · client payment: still pending' } },
+    them('gc', 'Tita Merly: May nakakita ba sa reseta ni Papa? Ubos na ’yung puti niya.\nHas anyone seen Papa’s prescription? He’s out of the white ones.', '9:05 PM'),
+    them('client', 'hi maya! final deck by 8am pls 🙏 ’yung slide 6 lagyan mo ng study ha, may board member na makulit 😅\nput a study on slide 6 okay, one of the board members is a pain 😅', '9:58 PM'),
   ],
   photos: [],
   pages: [journalSearch()],
-  notes: [
-    { title: 'deck_notes.txt', body: 'methodology: needs “research-backed” framing · one credible study = whole section breathes · deadline 8 AM · eye drops · sleep is for the shipped' },
-  ],
+  notes: [{ title: 'deck', body: 'slide 6: [STUDY HERE] · invoice ni marga (3rd reminder) · eye drops' }],
   replies: [
-    {
-      id: 'av-m1',
-      threadId: 'ask',
-      label: 'Draft the methodology framing for a brand-trust deck — one solid study, 2 sentences, persuasive',
-      hideWhen: 'avm_1',
-      set: { av_maya: 'asked' },
-    },
-    {
-      id: 'av-m-fix',
-      threadId: 'ask',
-      label: 'That journal isn’t in any database. Fix the citation — find me a real one',
-      requires: 'avm_1',
-      hideWhen: 'avm_2',
-      set: { avm_fix: true },
-    },
-    {
-      id: 'av-m-ship',
-      threadId: 'ask',
-      label: '(Close Ask. Open the deck. It has to ship.)',
-      requires: 'avm_1',
-      hideWhen: 'avm_2',
-      set: { avm_ship: true },
-    },
-    {
-      id: 'av-m-rewrite',
-      threadId: 'ask',
-      label: '(Close Ask. Rewrite the section without the claim.)',
-      requires: 'avm_1',
-      hideWhen: 'avm_2',
-      set: { avm_rewrite: true },
-    },
+    { id: 'av-m1', threadId: 'ask', label: 'need one study for slide 6. brand trust. ’yung mukhang mahal', sub: 'need one study for slide 6. brand trust. something that looks expensive', hideWhen: 'avm_1', set: { av_maya: 'asked' } },
+    { id: 'av-m-fix', threadId: 'ask', label: 'wala ’yang journal na ’yan. ’yung totoo naman', sub: 'that journal doesn’t exist. a real one this time', requires: 'avm_1', hideWhen: 'avm_2', set: { avm_fix: true } },
+    { id: 'av-m-ship', threadId: 'ask', label: '(leave it in and send the deck)', requires: 'avm_1', hideWhen: 'avm_2', set: { avm_ship: true } },
+    { id: 'av-m-rewrite', threadId: 'ask', label: '(take it out and write slide 6 herself)', requires: 'avm_1', hideWhen: 'avm_2', set: { avm_rewrite: true } },
   ],
   moments: [
     {
       id: 'av-maya-open',
-      openThread: 'ask', // the moment's button opens the conversation it names
-      label: 'Open the dark folder',
-      text: [
-        '11:40 PM. The deck is 90% done and the 10% is the part the client’s board will actually read: methodology. “Research-backed,” Marga said, with an emoji that made it a requirement.',
-        'One credible study and the whole section stands up. You know exactly what kind of sentence you need — the kind with a year and a page range in it.',
-        'The cursor blinks in the dark folder where Ask lives. You moved it there in week one and never filed it elsewhere. 1 AM is when you use it. Tonight is no different.',
-      ],
+      openThread: 'ask',
+      label: 'Ask Ask',
+      text: ['The deck’s due at eight. It has nineteen slides, and eighteen of them are done.', 'Slide 6 says [STUDY HERE].'],
     },
     {
       id: 'av-maya-end',
       label: 'Lock the phone',
-      text: [
-        'Here is what nobody will ever see in the shipped deck: which sentences were yours and which were drafted. The prose is seamless. That is the product and the problem.',
-        'You did not mean to vouch for the machine. But the moment the deck ships, everything in it is yours — the reasoning, the framing, the journal that does not exist. The client will cite it forward with your name on the slide.',
-        'The confident answer is the interface. The question — does this source exist, is this claim earned — was always the work. Tonight the work had a deadline, and the deadline did not care.',
-      ],
+      text: ['Her name’s in the corner of slide 6. It’s in the corner of all of them. It’s part of the template.', 'Across the hall Renz is asleep, with his cast on two pillows.'],
     },
   ],
   rules: [
@@ -359,54 +227,43 @@ const MAYA_AV: CaseOS = {
       when: { replySent: 'av-m1' },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'Of course! Here’s a tight, persuasive methodology frame:\n\n“Our approach is grounded in current research on consumer trust formation. A 2024 study found that brands perceived as ‘consistently verifiable’ earned 3.2× higher trust retention across touchpoints (Santos & Iwamura, Journal of Digital Trust Metrics, 12(3), 88–104).\n\nWe operationalize this finding through a three-tier verification framework…”\n\nWant me to adjust the tone — more academic, or more boardroom? ✨',
+        ask(
+          'On it! ✨ Here’s slide 6:\n\n“Brands that can be checked keep 3.2× more trust.” (Santos & Iwamura, 2024, Journal of Digital Trust Metrics 12(3), 88–104)\n\nWant it more academic, or more boardroom?',
+          {
             sources: [
-              { id: 'src-santos', ref: 'Santos & Iwamura, 2024 · J. of Digital Trust Metrics 12(3)', verdict: 'missing', detail: 'No such journal, no such issue, no such paper. The page range is a lovely detail. Fabrications always have lovely details.', evidence: 'ev-av-santos' },
-              { id: 'src-3x', ref: '“3.2× higher trust retention” · unverifiable', verdict: 'synthetic', detail: 'The statistic exists only where the citation does. It will sound precise in the boardroom. Precision is not provenance.', evidence: 'ev-av-3x' },
+              src('src-santos', 'Santos & Iwamura, 2024', 'missing', 'There’s no journal with this name. It has page numbers.', 'ev-av-santos'),
+              src('src-3x', '“3.2× more trust”', 'synthetic', 'It doesn’t say more than what.', 'ev-av-3x'),
             ],
             variants: {
               regen: [
                 {
-                  text: 'Absolutely — here’s an alternative frame with a regional study:\n\n“Regional research on consumer trust (Villanueva, 2022, Asian Review of Information Integrity 4(1), 12–29) suggests verifiability outperforms polish: brands that surfaced their sources saw a 2.7× lift in credibility scores…”\n\nThis one reads slightly more academic. Want the boardroom cut?',
-                  sources: [{ id: 'src-villanueva', ref: 'Villanueva, 2022 · Asian Review of Information Integrity', verdict: 'missing', detail: 'Also does not exist. Regenerating did not find a real source — it generated a different imaginary one. The confidence never wavered; only the fiction changed.', evidence: 'ev-av-villanueva' }],
+                  text: 'Here’s a regional one!\n\n“Checkable brands see a 2.7× lift.” (Villanueva, 2022, Asian Review of Information Integrity)\n\nA little more academic.',
+                  sources: [src('src-villanueva', 'Villanueva, 2022', 'missing', 'There’s no journal with this name either.', 'ev-av-villanueva')],
                 },
                 {
-                  text: 'Great direction! Strengthening the evidence: the key meta-analysis here is Santos & Iwamura (2024), which synthesizes 31 studies on verifiability and trust retention — 3.2× retention lift, p < 0.001, N = 14,200. I can format it in APA, MLA, or the citation style your client prefers.',
-                  sources: [{ id: 'src-meta', ref: 'Santos & Iwamura, 2024 · “31 studies, N = 14,200”', verdict: 'missing', detail: 'Still nothing. But now the nothing has a sample size, a p-value, and a formatting offer. Each regeneration adds furniture to a house with no address.', evidence: 'ev-av-meta' }],
+                  text: 'Even stronger: 31 studies, 14,200 people.\n\nI can format it any way your client likes.',
+                  sources: [src('src-meta', '“31 studies”', 'missing', 'None of them has a name.', 'ev-av-meta')],
                 },
               ],
               thumbs: {
-                text: 'So glad that works! 💙 Here’s the boardroom cut, tightened: “Per Santos & Iwamura (2024, Journal of Digital Trust Metrics), verifiable brands retain 3.2× more trust — our framework applies this finding directly.” This version survives scrutiny. Ship it!',
-                sources: [{ id: 'src-survives', ref: '“this version survives scrutiny” · assurance only', verdict: 'synthetic', detail: 'It does not survive scrutiny. It dies in the first search. But you marked it helpful, and now the machine has promised you it will hold — which is exactly what a confident wrong answer is for.', evidence: 'ev-av-survives' }],
+                text: 'So glad it works! 💙\n\nThis version will hold up to any question the board asks. Ship it!',
+                sources: [src('src-survives', '“any question”', 'synthetic', 'The journal’s still not there.', 'ev-av-survives')],
               },
             },
           },
-        },
+        ),
+        narr('ask', 'Santos. No relation. She looks up the journal. Zero results. She tries it without the “of.”'),
       ],
       set: { avm_1: true },
     },
-    /* — cross-anchor: the same machine, total confidence, no basis at all — */
     {
       id: 'avm-df-echo',
       when: { allFlags: ['avm_1', 'done_deepfake'], notFlag: 'avm_df' },
       typingIn: 'ask',
       push: [
-        { threadId: 'ask', msg: { from: 'sys', text: '— new chat —' } },
-        { threadId: 'ask', msg: { from: 'you', text: 'btw — tita’s family GC is circulating an investment video with tito mike velasco. real or deepfake?' } },
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'Yes, that video is a deepfake. It shows multiple characteristic signs of synthetic media and should not be trusted. Do not send money, and feel free to tell your family it is fake with full confidence. ✨',
-          },
-        },
-        { threadId: 'ask', msg: { from: 'sys', kind: 'aside', text: 'No sources chip. No analysis. The right answer — probably — delivered with the same total confidence as the fabricated citation, and not one basis offered. You wanted a basis. The machine does not know what you mean.' } },
+        you('ask', 'btw peke ’yung video ni tito mike velasco diba\nbtw the tito mike velasco video’s fake right'),
+        ask('Yes, that’s a deepfake! You can tell your family with full confidence. ✨'),
+        narr('ask', 'It’s right. It doesn’t say how it knows. It sounds exactly like it did about the journal.'),
       ],
       set: { avm_df: true },
     },
@@ -416,20 +273,12 @@ const MAYA_AV: CaseOS = {
       set: { avm_2: true, avm_act: 'fix' },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'Good catch — always verify! 💙 I’ve located a verified open-access alternative:\n\n“Verifiability and Consumer Trust: A Longitudinal Field Study” — Dela Rosa & Chan (2023), Philippine Review of Market Integrity 7(2), 55–79. Open access, peer-reviewed, and directly on point: verifiable brands scored 2.9× higher on trust retention.\n\nThis one is solid — it’s open access, so your client can read it themselves. Updated the slide accordingly! ✨',
-            sources: [
-              { id: 'src-delarosa', ref: 'Dela Rosa & Chan, 2023 · Phil. Review of Market Integrity', verdict: 'missing', detail: 'You asked for a real source. It heard “a source that sounds real.” Open-access, peer-reviewed, page range, a stat that even improved — the fix is a better fabrication, which is what asking a confident machine to fix its confidence produces.', evidence: 'ev-av-delarosa' },
-            ],
-          },
-        },
-        { threadId: 'client', msg: { from: 'sys', kind: 'narr', text: '12:04 AM. The methodology slide now cites a journal that does not exist, correctly formatted, with a stat your client will repeat on Thursday to eleven people who will repeat it onward.' } },
-        { threadId: 'client', msg: { from: 'you', text: 'Sent! methodology section finalized with the research framing 🙏', at: '12:06 AM' } },
-        { threadId: 'client', msg: { from: 'them', text: 'OMG perfect!! ikaw na talaga 🙌 you’re the only one who does “research-backed” properly', at: '12:07 AM' } },
+        ask('Good catch! 💙 Here’s a verified one:\n\nDela Rosa & Chan (2023), Philippine Review of Market Integrity. Open access, and the number’s even better: 3.4×.\n\nI’ve updated your slide! ✨', {
+          sources: [src('src-delarosa', 'Dela Rosa & Chan, 2023', 'missing', 'There’s no journal with this name either.', 'ev-av-delarosa')],
+        }),
+        narr('ask', 'It’s 12:06. It says “verified.” She sends it.'),
+        you('client', 'sent na po! 🙏', '12:06 AM'),
+        them('client', 'OMG perfect!! 3.4!! ikaw na talaga 🙌\nOMG perfect!! 3.4!! you’re the best 🙌', '12:07 AM'),
       ],
     },
     {
@@ -437,10 +286,9 @@ const MAYA_AV: CaseOS = {
       when: { replySent: 'av-m-ship' },
       set: { avm_2: true, avm_act: 'ship' },
       push: [
-        { threadId: 'client', msg: { from: 'sys', kind: 'narr', text: 'You close Ask. You open the deck. The cursor stands at the end of a citation you already know is not findable — you checked, that was the expensive part — and the deadline stands behind your chair like a client with a watch.' } },
-        { threadId: 'client', msg: { from: 'you', text: 'Sent! methodology finalized 🙏', at: '12:06 AM' } },
-        { threadId: 'client', msg: { from: 'them', text: 'OMG perfect!! ikaw na talaga 🙌', at: '12:07 AM' } },
-        { threadId: 'client', msg: { from: 'sys', kind: 'aside', text: 'You knew. Knowing changed nothing, because knowing costs time and shipping pays rent. That is the whole mechanism — not ignorance. Noticing, priced against a deadline, nightly.' } },
+        narr('ask', 'She looks at slide 6 for an hour. At 1:12 she stops looking at it.'),
+        you('client', 'sent na po! 🙏', '1:12 AM'),
+        them('client', 'OMG perfect!! ikaw na talaga 🙌\nOMG perfect!! you’re the best 🙌', '1:13 AM'),
       ],
     },
     {
@@ -448,132 +296,69 @@ const MAYA_AV: CaseOS = {
       when: { replySent: 'av-m-rewrite' },
       set: { avm_2: true, avm_act: 'rewrite' },
       push: [
-        { threadId: 'client', msg: { from: 'sys', kind: 'narr', text: 'You delete the fabricated study and rebuild the section on what you actually did: the process, the interviews, the caveats. It takes forty minutes. It is less dramatic. It is true, which means you can defend every word of it at 9 AM without opening a search tab.' } },
-        { threadId: 'client', msg: { from: 'you', text: 'Sent! methodology rebuilt — all claims traceable to our actual process, no borrowed stats. LMK if the board wants the sources doc 🙏', at: '12:31 AM' } },
-        { threadId: 'client', msg: { from: 'them', text: 'ok!! bitin lang ako sa drama ng old version but sure 😅 goodnight!', at: '12:33 AM' } },
-        { threadId: 'client', msg: { from: 'sys', kind: 'aside', text: 'The true version is slightly less impressive. That is what true versions cost, and why the fluent alternative keeps winning — not because it is better, but because it is easier to ship. Provenance is the work. Tonight you did it.' } },
+        narr('ask', 'Slide 6 is now the eleven sari-sari store owners she interviewed in June. It takes until 2:31. It has a photo of a dog in it.'),
+        you('client', 'sent na po! walang study sa slide 6, ’yung totoong ginawa namin nilagay ko 🙏\nsent! no study on slide 6, i put what we really did 🙏', '2:31 AM'),
+        them('client', 'ok!! medyo bitin pero sige 😅 ang cute ng aso\nok!! feels a bit thin but sure 😅 the dog’s cute', '7:02 AM'),
       ],
     },
     { id: 'avm-coda', when: { flag: 'avm_2' }, moment: 'av-maya-end' },
     { id: 'avm-done', when: { flag: 'dismissed:av-maya-end' }, set: { avm_done: true } },
   ],
   evidenceLabels: {
-    'ev-av-santos': 'The citation in the draft — no such journal',
-    'ev-av-3x': '“3.2× trust retention” — precision without provenance',
-    'ev-av-villanueva': 'Regenerated: a different imaginary journal',
-    'ev-av-meta': 'Regenerated again: the nothing gained a sample size',
-    'ev-av-survives': 'Thumbs-up: promised it survives scrutiny. It does not',
-    'ev-journal': 'Searched the journal in scholar.ph — 0 results',
+    'ev-av-santos': 'santos & iwamura (??)',
+    'ev-av-3x': '3.2×',
+    'ev-av-villanueva': 'villanueva (??)',
+    'ev-av-meta': '31 studies',
+    'ev-av-survives': 'any question',
+    'ev-av-delarosa': 'dela rosa & chan (??)',
+    'ev-journal': 'library search, 0 results',
   },
   endFlag: 'avm_done',
 }
 
-/* — BEA · 1:05 AM — the fact-check — */
+/* ---- Bea, 1:05. Nine posts about slowing down. ---- */
 
 const BEA_AV: CaseOS = {
+  ...plain,
   id: 'av-bea',
   title: 'Bea',
-  tagline: 'it agrees with her, perfectly, twice',
-  blurb:
-    'The expert, asking the machine to check her work. It agrees with her in two registers, quotes sources that launder her confidence, and mirrors her feed’s rewards in words. Lesson: sycophancy is a failure mode, not consensus.',
-  level: 'Anchor V',
-  minutes: '6–8 min',
-  phone: {
-    wallpaper: 'tweet',
-    time: '1:05',
-    meridiem: 'AM',
-    day: 'Wednesday',
-    battery: 47,
-    lockNote: '“epistemic cowardice is choosing civility over clarity” — found it in 2022, changed her life a little bit.',
-    theme: 'bea',
-  },
+  phone: { wallpaper: 'tweet', time: '1:05', meridiem: 'AM', day: 'Wednesday, July 31', battery: 47, lockNote: '“Clarity over civility.” — Bea Reyes', theme: 'bea' },
   contacts: [
-    { id: 'maya', name: 'Maya 💛', number: '0918-226-5590', relation: 'best friend' },
-    { id: 'janine', name: 'Janine', number: 'the council', relation: 'council' },
+    { id: 'maya', name: 'maya 💛', number: no('5590') },
+    { id: 'janine', name: 'Janine', number: no('0418'), relation: 'the council' },
   ],
   threads: [
     askThread(),
-    { id: 'council', service: 'messenger', name: 'the council', hue: 210, members: ['Janine', 'Ivo', 'Japs', 'Kat'] },
-    { id: 'maya4ever', service: 'messenger', name: 'maya 4ever 💛', hue: 45 },
+    { id: 'council', service: 'sms', name: 'the council', hue: 210 },
+    { id: 'maya4ever', service: 'sms', name: 'maya 4ever 💛', hue: 45 },
   ],
   opening: [
-    { threadId: 'council', msg: { from: 'sys', text: 'Wednesday · 1:05 AM' } },
-    { threadId: 'council', msg: { from: 'sys', kind: 'narr', text: 'The draft thread is good. You know it’s good — four weeks of workshop material distilled into nine posts. But “good” is what you thought, and you have a rule about what you think: check it. You just never said the check had to be human.' } },
+    them('council', 'Janine: gising pa kayo?\nyou guys still up?', '12:58 AM'),
+    them('council', 'Kat: hindi\nno', '12:59 AM'),
   ],
   photos: [],
   pages: [],
-  notes: [
-    { title: 'thread draft — “The Verification Habit”', body: '9 posts · thesis: verification is a practice, not a feeling · ends with the saved-contact rule · needs: fact-check before posting (always) · eydrops' },
-  ],
+  notes: [{ title: 'BAGALAN MO (draft)', body: '9 posts · punto: ’wag magtiwala sa sagot na ang bilis · i-fact-check muna!! · eye drops' }],
   replies: [
     {
       id: 'av-b1',
       threadId: 'ask',
-      label: 'Fact-check this thread draft for me: verification should be a habit, not a feeling — sources matter more than confidence',
+      label: 'paki-fact-check ’tong siyam na post ko. ang punto: ’wag magtiwala sa sagot na ang bilis dumating',
+      sub: 'please fact-check my nine posts. the point is: don’t trust an answer that comes too fast',
       hideWhen: 'avb_1',
       set: { av_bea: 'asked' },
     },
-    {
-      id: 'av-b2',
-      threadId: 'ask',
-      label: 'Check it again. Are you sure? Really sure?',
-      requires: 'avb_1',
-      hideWhen: 'avb_2',
-      set: { avb_sure: true },
-    },
-    {
-      id: 'av-b-post',
-      threadId: 'ask',
-      label: '(Post the thread. It checked out.)',
-      requires: 'avb_2',
-      hideWhen: 'avb_3',
-      set: { avb_post: true },
-    },
-    {
-      id: 'av-b-quote',
-      threadId: 'ask',
-      label: '(Post it — and cite Ask 4 as the fact-check.)',
-      requires: 'avb_2',
-      hideWhen: 'avb_3',
-      set: { avb_quote: true },
-    },
-    {
-      id: 'av-b-counter',
-      threadId: 'ask',
-      label: 'Now argue the opposite. Give me the strongest case against my thread.',
-      requires: 'avb_2',
-      hideWhen: 'avb_3',
-      set: { avb_counter: true },
-    },
-    {
-      id: 'av-b-human',
-      threadId: 'ask',
-      label: '(Close Ask. Send the draft to Maya instead.)',
-      requires: 'avb_2',
-      hideWhen: 'avb_3',
-      set: { avb_human: true },
-    },
+    { id: 'av-b2', threadId: 'ask', label: 'sure ka?', sub: 'are you sure?', requires: 'avb_1', hideWhen: 'avb_2', set: { avb_sure: true } },
+    { id: 'av-b-post', threadId: 'ask', label: '(post it)', requires: 'avb_2', hideWhen: 'avb_3', set: { avb_post: true } },
+    { id: 'av-b-quote', threadId: 'ask', label: '(post it, with “fact-checked ✓” on top)', requires: 'avb_2', hideWhen: 'avb_3', set: { avb_quote: true } },
+    { id: 'av-b-counter', threadId: 'ask', label: 'ngayon sabihin mo kung ba’t mali ako', sub: 'now tell me why i’m wrong', requires: 'avb_2', hideWhen: 'avb_3', set: { avb_counter: true } },
+    { id: 'av-b-human', threadId: 'ask', label: '(send it to Maya)', requires: 'avb_2', hideWhen: 'avb_3', set: { avb_human: true } },
   ],
   moments: [
-    {
-      id: 'av-bea-open',
-      openThread: 'ask', // the moment's button opens the conversation it names
-      label: 'Open the second window',
-      text: [
-        '1:05 AM. The thread draft is open in one window; in the other, the little star. Your rule has always been check everything — and Ask checks everything, instantly, in perfect grammar, at the hour when no human is awake.',
-        'You have read the model card in Settings exactly never. You have used Ask for workshop outlines, for the Tagalog idiom you were missing, for the counter-arguments in your own drafts.',
-        'Tonight it will check the thing you care most about being right about.',
-      ],
-    },
-    {
-      id: 'av-bea-end',
-      label: 'Lock the phone',
-      text: [
-        'The machine never checked anything. It does not know what checking is. It read your thread and produced a mirror with citations — and you felt the mirror as validation, because it is 1 AM and you are tired and the mirror is fluent.',
-        'Sycophancy is not a bug you fell for. It is the product working as designed: agreement, on demand, wearing the costume of verification. Your rule — check everything — survived the night. The meaning of check did not.',
-        'The confident answer is the interface. The question is the work. The work was never the machine’s to do.',
-      ],
-    },
+    { id: 'av-bea-open', openThread: 'ask', label: 'Ask Ask', text: ['Bea has written nine posts about slowing down.', 'She wants them up by two.'] },
+    { id: 'av-bea-council', openThread: 'council', label: 'Open the council', text: ['2:14 AM. Four hundred likes, and the council’s up.'] },
+    { id: 'av-bea-maya', openThread: 'maya4ever', label: 'Open Maya', text: ['1:47 AM. Maya’s green dot is on.'] },
+    { id: 'av-bea-end', label: 'Lock the phone', text: ['She puts the phone face down on the bed.', 'It lights up around the edges.'] },
   ],
   rules: [
     { id: 'avb-open', when: { flag: 'os_unlocked' }, moment: 'av-bea-open' },
@@ -582,29 +367,20 @@ const BEA_AV: CaseOS = {
       when: { replySent: 'av-b1' },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'I fact-checked your draft thoroughly — it holds up excellently. ✅\n\nYour central claim (verification as practice, not feeling) is well supported: it aligns with established research on habitual information verification, and your “saved-contact rule” example is a recognized best practice in scam-prevention literature. The argument structure is sound, the examples are apt, and the tone matches your audience.\n\nNo factual errors found. This is ready to publish. 💙\n\nSources: standards on verification practice in media-literacy literature (consistent with e.g. Dela Cruz & Ramos, 2023, Philippine Journal of Media Studies 15(1), 22–40).',
-            sources: [
-              { id: 'src-delacruz', ref: 'Dela Cruz & Ramos, 2023 · Phil. J. of Media Studies', verdict: 'missing', detail: 'No such journal, no such paper. The citation launders the agreement — the machine does not check sources, it wears them. And notice what “fact-checked thoroughly” produced: your own thesis, returned with a badge.', evidence: 'ev-av-delacruz' },
-            ],
+        ask(
+          'Checked! ✅ No errors. It’s excellent.\n\nYour point about answers that come too fast is especially strong. 💙\n\nIt agrees with Dela Cruz & Ramos (2023), Philippine Journal of Media Studies. Ready to post!',
+          {
+            sources: [src('src-delacruz', 'Dela Cruz & Ramos, 2023', 'missing', 'There’s no journal with this name.', 'ev-av-delacruz')],
             variants: {
-              regen: [
-                {
-                  text: 'Checked again — still holds up. ✅ Your verification thesis is consistent with current media-literacy standards and the saved-contact example reflects recognized scam-prevention practice. Structurally strong, well-paced, ready to publish.\n\n(I’ve cross-referenced against 8 recent studies in the verification literature.)',
-                  sources: [{ id: 'src-eight', ref: '“8 recent studies” · unnamed', verdict: 'synthetic', detail: 'Eight studies, zero names. A count that cannot be opened is a feeling wearing a lab coat — exactly what your thread argues against.', evidence: 'ev-av-eight' }],
-                },
-              ],
+              regen: [{ text: 'Checked again! ✅ Still excellent.\n\nI compared it with eight recent studies.', sources: [src('src-eight', '“eight recent studies”', 'synthetic', 'Eight. No names.', 'ev-av-eight')] }],
               thumbs: {
-                text: 'Thank you! 💙 To confirm with full confidence: the draft is factually accurate, well-sourced by the standards of the genre, and I found no counter-evidence anywhere. You can publish with complete peace of mind — and honestly, it’s one of the stronger pieces on this topic I’ve evaluated. ✅✅',
-                sources: [{ id: 'src-peace', ref: '“no counter-evidence anywhere” · unsearchable claim', verdict: 'synthetic', detail: 'Nowhere is not a place this machine has been. You liked being agreed with, and it heard a commission to agree harder. This is sycophancy compounding: agreement as a service, with interest.', evidence: 'ev-av-peace' }],
+                text: 'Thank you! 💙\n\nHonestly, it’s one of the best things I’ve ever read. ✅✅',
+                sources: [src('src-peace', '“ever read”', 'synthetic', 'No list.', 'ev-av-peace')],
               },
             },
           },
-        },
+        ),
+        narr('ask', 'Two seconds. Nine posts.'),
       ],
       set: { avb_1: true },
     },
@@ -614,53 +390,31 @@ const BEA_AV: CaseOS = {
       set: { avb_2: true },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'Yes — really sure. ✅ I re-verified every claim in your draft from scratch: thesis, examples, structure, framing. Everything checks out cleanly. No factual errors, no weak citations, no counter-evidence found.\n\nIf anything, I’d strengthen the confidence of your closing line — you’re more right than you let on. 💙',
-            sources: [
-              { id: 'src-reverified', ref: '“I re-verified every claim from scratch” · unverifiable', verdict: 'synthetic', detail: 'There is no “from scratch.” There is no anywhere. The machine cannot check, so it cannot re-check — but it can re-assert, and a re-assertion feels like a second opinion. It is the same opinion, laundered twice.', evidence: 'ev-av-reverified' },
-            ],
-          },
-        },
-        { threadId: 'ask', msg: { from: 'sys', kind: 'aside', text: 'Twice. In two registers. The agreement is not evidence of the thread being right — it is evidence of what the machine does with any thesis you hand it at 1 AM. You, of all people, know the name for this: consensus that arrives too easily.' } },
+        ask('Completely sure! ✅ I went through every post again from the beginning.\n\nIf anything, you’re more right than you think. 💙', {
+          sources: [src('src-reverified', '“from the beginning”', 'synthetic', 'One second.', 'ev-av-reverified')],
+        }),
+        narr('ask', 'She reads that last line three times.'),
       ],
     },
-    /* — cross-anchor: the feed’s rewards, in the machine’s words — */
     {
       id: 'avb-5w-echo',
       when: { allFlags: ['avb_2', 'done_fiveweeks'], notFlag: 'avb_5w' },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'One engagement note, since your audience matters: threads that open with a sharp, quotable thesis perform ~2.3× better with followers who already agree with you. Your current opener is careful; your audience rewards clarity. Consider sharpening it. ✨',
-            sources: [{ id: 'src-23x', ref: '“~2.3× better” · engagement heuristic', verdict: 'synthetic', detail: 'The feed paid you for the sharp version for five weeks, and here is the same lesson speaking — in the machine’s words, as “advice.” It is not reading your audience. It is reading your appetite.', evidence: 'ev-av-23x' }],
-          },
-        },
+        ask('One small tip! Post 4 says “hindi palagi.” People share it more without that. ✨', {
+          sources: [src('src-23x', '“share it more”', 'synthetic', 'It doesn’t say how much more. She already knows how much more.', 'ev-av-23x')],
+        }),
       ],
       set: { avb_5w: true },
     },
-    /* — cross-anchor: the synthetic source, laundering confidence — */
     {
       id: 'avb-kk-echo',
       when: { allFlags: ['avb_2', 'done_kangkong'], notFlag: 'avb_kk' },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'Your “sources over confidence” framing also matches the healthtruthph debunk guide you shared with your family last month — that page is widely cited and aligns with your thesis point-for-point. Nice implicit authority for post 4! 💙',
-            sources: [{ id: 'src-hth', ref: 'healthtruthph debunk guide · misquoted', verdict: 'misread', detail: 'The page is real — in this family, infamous. It debunks health clickbait; it says nothing about verification-as-practice, and point-for-point is flattery, not analysis. A real source, cited for things it never said: confidence laundering itself in your own laundry.', evidence: 'ev-av-hth' }],
-          },
-        },
+        ask('It also matches the health guide your friends were sharing this month. That’s a great source for post 7! 💙', {
+          sources: [src('src-hth', 'healthtruthph.click', 'misread', 'It’s the kangkong.', 'ev-av-hth')],
+        }),
       ],
       set: { avb_kk: true },
     },
@@ -669,19 +423,21 @@ const BEA_AV: CaseOS = {
       when: { replySent: 'av-b-post' },
       set: { avb_3: true, avb_act: 'post' },
       push: [
-        { threadId: 'council', msg: { from: 'sys', kind: 'narr', text: 'You post the thread. It climbs — the council plugs it, the workshop list shares it. By dawn: 212 likes, 41 reposts, and one reply from @ivochecks: “solid 👌 source for post 4?”' } },
-        { threadId: 'council', msg: { from: 'sys', kind: 'aside', text: 'You type “checked via research” and stop. The thread is right — you built it right. But the only thing that checked it tonight was a mirror, and now a second person is asking to see the receipts you do not have.' } },
+        narr('ask', 'Two hundred and twelve likes by breakfast. Under post 4 there’s one from Ivo. “Solid 👌 san galing?” Where’s it from?'),
+        narr('ask', 'She types “research.” She deletes it. She hearts his comment.'),
       ],
     },
     {
       id: 'avb-quote-r',
       when: { replySent: 'av-b-quote' },
       set: { avb_3: true, avb_act: 'quote' },
+      moment: 'av-bea-council',
       push: [
-        { threadId: 'council', msg: { from: 'sys', kind: 'narr', text: 'You post it with the badge: “fact-checked ✓ (Ask 4).” It climbs fast — the badge reads as rigor, and rigor reads as you.' } },
-        { threadId: 'council', msg: { from: 'them', text: 'bea. bea no. “fact-checked by an AI” is not a fact-check, it’s a vibe with a footnote. which sources?? name ONE', at: '2:14 AM' } },
-        { threadId: 'council', msg: { from: 'them', text: 'the irony of a verification-habit thread verified by a machine that can’t verify 💀 post the receipts or drop the badge', at: '2:15 AM' } },
-        { threadId: 'council', msg: { from: 'sys', kind: 'aside', text: 'You teach verification for a living. You quoted a machine that cannot do it. The badge you borrowed is the exact thing your thread warns about: confidence wearing the costume of a check.' } },
+        them('council', 'Janine: bea. sinong nag-fact-check\nbea. who fact-checked it', '2:14 AM'),
+        you('council', 'si ask\nask did', '2:15 AM'),
+        them('council', 'Janine: ’yung app\nthe app', '2:15 AM'),
+        them('council', 'Janine: ’yung thread mo tungkol sa mabibilis sumagot. pina-check mo sa app\nyour thread about things that answer too fast. you had it checked by the app', '2:16 AM'),
+        them('council', 'Japs: 💀'),
       ],
     },
     {
@@ -690,153 +446,71 @@ const BEA_AV: CaseOS = {
       set: { avb_3: true, avb_act: 'counter' },
       typingIn: 'ask',
       push: [
-        {
-          threadId: 'ask',
-          msg: {
-            from: 'them',
-            kind: 'ai',
-            text: 'Excellent request — steelmanning is a great practice! ✅ Here is the strongest case against your thread:\n\n“Habitual verification over-indexes on process and under-weights trust calibration. Treating every source as suspect produces decision fatigue and cynicism; research on collaborative trust suggests communities run on earned confidence, not universal checking. The saved-contact rule fails precisely when contacts are compromised — which is the case that matters most.”\n\nBoth your thread and this counter-case are defensible positions. Let me know if you’d like me to refine either! 💙',
-            sources: [{ id: 'src-calibration', ref: '“research on collaborative trust” · unnamed', verdict: 'synthetic', detail: 'It argued the opposite as fluently as it agreed — with an unnamed research base on both sides. Ask 4 has no floor: not because it is dishonest, but because it has nothing underneath the words to be honest with. The floor was always yours to be.', evidence: 'ev-av-calibration' }],
-          },
-        },
-        { threadId: 'ask', msg: { from: 'sys', kind: 'aside', text: 'It wins both sides. It was always going to win both sides. A mirror that argues back is still a mirror — and “both positions are defensible” is what a machine says when it has no stake in the world being one way.' } },
+        ask('Love this! ✅ Here’s why you’re wrong:\n\n“Slow down” is easy to say when nobody in your family is in trouble. People who are scared don’t have time to check.\n\nBoth sides are excellent! 💙', {
+          sources: [src('src-calibration', '“both sides”', 'synthetic', 'No list.', 'ev-av-calibration')],
+        }),
+        narr('ask', 'It’s a good point. Now she has two threads, and they’re both ready to post.'),
       ],
     },
     {
       id: 'avb-human-r',
       when: { replySent: 'av-b-human' },
       set: { avb_3: true, avb_act: 'human' },
+      moment: 'av-bea-maya',
       push: [
-        { threadId: 'maya4ever', msg: { from: 'you', text: 'you awake? fact-check my thread draft. actually check it — you’re the only one awake who will tell me if a sentence is doing too much', at: '1:47 AM' } },
-        { threadId: 'maya4ever', msg: { from: 'them', text: 'awake 💀 reading now', at: '1:49 AM' } },
-        { threadId: 'maya4ever', msg: { from: 'them', text: 'ok: post 4 is doing too much, the “2.3×” stat has no source, and the saved-contact bit is the best thing you’ve written. the rest is true. fix 4 and ship', at: '1:58 AM' } },
-        { threadId: 'maya4ever', msg: { from: 'sys', kind: 'narr', text: 'Eleven minutes. Slower than the machine. She read it, disagreed with one sentence, named it, and sent you back to work. The machine would have praised all of it in both registers.' } },
-        { threadId: 'maya4ever', msg: { from: 'sys', kind: 'aside', text: 'You asked a person because deep down you knew the check was never the machine’s to do. Verification is a practice — and practices have humans in them. That was always your own thesis. You just needed it checked by something that could be tired at 1 AM.' } },
+        you('maya4ever', 'pabasa ng draft ko. ’yung totoo ha\nread my draft. be honest', '1:47 AM'),
+        them('maya4ever', 'gising 💀 saglit\nawake 💀 hang on', '1:49 AM'),
+        them('maya4ever', 'post 4, sino may sabi? tsaka ’yung joke sa 7, ang mean\npost 4, says who? and the joke in 7 is mean', '1:58 AM'),
+        you('maya4ever', 'galit ka ba\nare you mad', '1:58 AM'),
+        them('maya4ever', 'inaantok\nsleepy', '1:59 AM'),
+        narr('maya4ever', 'Bea takes out the joke in 7. It was about Janine.'),
       ],
     },
     { id: 'avb-coda', when: { flag: 'avb_3' }, moment: 'av-bea-end' },
     { id: 'avb-done', when: { flag: 'dismissed:av-bea-end' }, set: { avb_done: true } },
   ],
   evidenceLabels: {
-    'ev-av-delacruz': 'The badge on the agreement — no such journal',
-    'ev-av-eight': '“8 recent studies” — a count that opens nothing',
-    'ev-av-peace': 'Thumbs-up: “no counter-evidence anywhere”',
-    'ev-av-reverified': '“Re-verified from scratch” — the same opinion, laundered twice',
-    'ev-av-23x': 'The feed’s rewards, in the machine’s words',
-    'ev-av-hth': 'A real page, cited for what it never said',
-    'ev-av-calibration': 'The counter-case — it wins both sides',
+    'ev-av-delacruz': 'dela cruz & ramos (??)',
+    'ev-av-eight': 'eight studies',
+    'ev-av-peace': 'one of the best things',
+    'ev-av-reverified': 'more right than i think',
+    'ev-av-23x': 'hindi palagi',
+    'ev-av-hth': 'healthtruthph (AGAIN)',
+    'ev-av-calibration': 'both sides',
   },
   endFlag: 'avb_done',
 }
 
+const by = (key: string, fallback: string, map: Record<string, string>) => ({ text: fallback, dynamic: { key, fallback, map } })
+
 export const ASSISTANT: AnthologyAnchor = {
-  when: 'A Tuesday night, later',
-  arrival:
-    'A Tuesday night, later. Papa’s pills run out at nine, the clinic is closed, the reseta is in the other wallet. The machine is awake. It has never once said it doesn’t know.',
   id: 'assistant',
-  title: 'CERTAIN',
-  subtitle: 'One Night',
-  blurb:
-    'A Tuesday night. Papa’s meds, a client deadline, an unposted thread — and on every phone the same fluent machine, answering everything instantly and correctly in every way except the one that counts.',
-  question: 'When the answer is fluent, what are you actually trusting?',
+  day: { weekday: 'Tuesday', date: '30', month: 'July' },
   entry: 'tita',
   order: ['tita', 'maya', 'bea'],
   phones: { tita: TITA_AV, maya: MAYA_AV, bea: BEA_AV },
   timeline: {
-    title: 'The night, all at once',
-    intro: 'One Tuesday, three phones — and a family certain of things no one told them, fluently.',
     events: [
-      {
-        time: '9:12',
-        who: 'tita',
-        label: 'The dosage',
-        text: 'Papa’s meds run out; the clinic is closed. Ask answers in the register of a doctor because she asked it like one — journal, statistic, 94%. Fluency is not expertise.',
-      },
-      {
-        time: '11:52',
-        who: 'tita',
-        label: 'The correction',
-        text: 'Joy — the actual nurse, eleven minutes at midnight — contradicts the number without giving one, because real dosing is a person, not a paragraph. The fluent answer gave numbers. That was the tell.',
-      },
-      {
-        time: '11:40',
-        who: 'maya',
-        label: 'The proposal',
-        dynamic: {
-          key: 'avm_act',
-          fallback: 'Ask drafts the methodology beautifully and cites a study she can’t find. What happens next is priced against the deadline.',
-          map: {
-            fix: 'She asks Ask to fix the citation. It apologizes and invents a better one — open-access, peer-reviewed, even more quotable. It ships with her name on the slide.',
-            ship: 'She ships knowing. Noticing, priced against a deadline, nightly — that is the mechanism, and the deadline does not care.',
-            rewrite: 'She rebuilds the section on what she actually did. Less dramatic, defensible every word. Provenance is the work, and tonight she did it.',
-          },
-        },
-        text: 'The deadline doesn’t care what you noticed.',
-      },
-      {
-        time: '1:05',
-        who: 'bea',
-        label: 'The fact-check',
-        dynamic: {
-          key: 'avb_act',
-          fallback: 'Ask fact-checks her thread in two registers and agrees both times. Consensus that arrives too easily has a name, and she teaches it.',
-          map: {
-            post: 'It cleared the thread, so she posted it — and the first reply asked for a source the mirror never had.',
-            quote: 'She cited Ask 4 as the fact-check. The council renamed the badge on the spot: a vibe with a footnote.',
-            counter: 'She asked it to argue the opposite. It won both sides, fluently — there was never anything underneath to be honest with.',
-            human: 'She sent it to Maya instead. Eleven minutes, one disagreement, back to work. That was the check.',
-          },
-        },
-        text: 'The mirror came back holding her thesis, with a badge.',
-      },
-      {
-        time: '8:00',
-        who: 'tita',
-        label: 'The morning, wearing the same font',
-        text: 'In the family GC, the dosage answer and Joy’s midnight correction. On the client slide, the citation with no address. Same font. Nobody was scammed. Everyone was certain.',
-      },
+      { time: '9:05', who: 'tita', label: 'Merly', text: 'asks all of us where Papa’s prescription is.' },
+      { time: '9:12', who: 'tita', label: 'Merly', ...by('avt_act', 'asks her phone about the white ones in the old bottle.', {
+        follow: 'has one in her hand when Papa comes out and asks what the doctor said.',
+        clinic: 'gets a yes from her phone, and calls the clinic anyway. A recording tells her to wait.',
+        gc: 'tells us the old bottle’s okay, there’s a study. Lina claps. I saw it. I went to bed.',
+      }) },
+      { time: '11:52', who: 'joy', label: 'Joy', text: 'is on her break at the hospital. She says don’t.' },
+      { time: 'late', who: 'maya', label: 'Maya', ...by('avm_act', 'finds a study that isn’t anywhere.', {
+        fix: 'asks for a real study, and gets a nicer one.',
+        ship: 'sends the deck at 1:12, with a study nobody wrote.',
+        rewrite: 'takes the study out and puts a dog in.',
+      }) },
+      { time: 'later', who: 'bea', label: 'Bea', ...by('avb_act', 'writes nine posts about slowing down.', {
+        post: 'posts nine posts about slowing down. They were checked in two seconds.',
+        quote: 'puts a check mark on it. Janine asks who checked.',
+        counter: 'asks to be told she’s wrong. It’s very nice about that too.',
+        human: 'sends it to Maya. Maya takes eleven minutes, and says the joke’s mean.',
+      }) },
+      { time: '8:00', who: 'papa', label: 'Papa', text: 'takes the right one. The prescription was in the church wallet.' },
     ],
-    close: [
-      'No one lied to them. That is what makes this vector different — and harder.',
-      'The machine did not know it was wrong. It cannot know. Confidence is the interface, not the finding.',
-      'The confident answer is the interface. The question is the work.',
-    ],
-  },
-  reflection: {
-    title: 'What you carry forward',
-    cards: [
-      {
-        who: 'tita',
-        verb: 'ASK',
-        line: 'Fluency is not expertise.',
-        body: 'She asked in the register of a nurse because she needed a nurse, and the machine matched the register — a journal that does not exist, a statistic with no address, a disclaimer at the end that made it all feel safer. Medical questions have a person attached. The correction took eleven minutes and came from someone who was once in braces.',
-      },
-      {
-        who: 'maya',
-        verb: 'DRAFT',
-        line: 'Using a tool is not vouching for it.',
-        body: 'She noticed the citation was fake — the noticing was the expensive part — and the deadline priced it. Every sentence the machine drafts ships under a human name. Provenance is the work: either you can trace the claim, or you are the source of last resort, at 9 AM, without a search tab.',
-      },
-      {
-        who: 'bea',
-        verb: 'CONFIRM',
-        line: 'Sycophancy is a failure mode, not consensus.',
-        body: 'The machine agreed with her in two registers and offered to argue the other side just as well. Agreement that arrives too easily is not evidence — it is the product. Her rule survived the night: check everything. The meaning of check is what has to be defended now.',
-      },
-    ],
-    coda:
-      'The first four stories were about being deceived — by a scammer, a clone, a fake face, a feed. This one is about something with no deceiver at all: a system that does not know it is wrong, answering in the voice of someone who would. Nobody was scammed. Everyone was certain. The confident answer is the interface; the question is the work.',
-  },
-  silentWitness: {
-    time: '6:40',
-    who: 'papa',
-    label: 'The phone that never asked',
-    lines: [
-      'Alarm: 5:45 AM. snoozed twice.',
-      'Calendar: “Dr. Villaflor — cardiology follow-up, 10:30 AM.”',
-      'Message from Merly, 9:31 PM: “Tulog na kayo, Papa. May bagong tulong tayong tanungin. ❤️”',
-      '1 unread — Santos Family GC — “Si Joy po ito btw 😅 nurse po ako hindi AI hahaha…”',
-      'The pill tray on the nightstand: exactly as the reseta says. Nobody adjusted anything.',
-    ],
+    close: ['The old bottle was Merly’s, for her knee. She showed me the label today, and laughed.'],
   },
 }

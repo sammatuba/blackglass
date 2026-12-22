@@ -1,124 +1,74 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { FlagValue, OSState } from '../../engine/os/types'
-import type { Grade, PhoneScore } from './score'
 
-/* Anthology progress. Per anchor:
-   - completed: which phones have been lived
-   - runs: the decision flags recorded in each lived run — the timeline
-     epilogue and the convergence finale read them to render your version
-   - evidence / inspected: the discovery record of each lived run
-   - live: the in-progress glassOS state, so a run resumes where it was left
-   cgAI_ prefix per convention. */
+/* What’s been done with each phone, by day. Saves made before the table came in
+   are still read: they may hold a day that’s gone (voiceclone) and old scores,
+   and neither is ever looked at. */
 
 export interface AnchorProgress {
-  /** phoneId -> lived */
+  /** phoneId -> held to the end */
   completed: Record<string, boolean>
-  /** phoneId -> final flags of that run (maya_choice, bea_vc, w1…) */
+  /** phoneId -> the flags of that run (maya_choice, w1…) */
   runs: Record<string, Record<string, FlagValue>>
-  /** phoneId -> evidence ids collected in the lived run */
   evidence: Record<string, string[]>
-  /** phoneId -> inspected ids (pages, photos…) in the lived run */
   inspected: Record<string, string[]>
-  /** phoneId -> in-progress OS state (resumable) */
+  /** phoneId -> a phone put down in the middle of something */
   live: Record<string, OSState>
-  /** phoneId -> best signal score of the lived runs */
-  scores: Record<string, PhoneScore>
 }
 
-export function emptyAnchorProgress(): AnchorProgress {
-  return { completed: {}, runs: {}, evidence: {}, inspected: {}, live: {}, scores: {} }
-}
-
-/** persisted progress can predate any field — read through defaults */
-export function anchorProgress(progress: AnchorProgress | undefined): AnchorProgress {
-  if (!progress) return emptyAnchorProgress()
+/** saved progress can be older than any field, so read it through defaults */
+export function anchorProgress(p: Partial<AnchorProgress> | null | undefined): AnchorProgress {
   return {
-    completed: progress.completed ?? {},
-    runs: progress.runs ?? {},
-    evidence: progress.evidence ?? {},
-    inspected: progress.inspected ?? {},
-    live: progress.live ?? {},
-    scores: progress.scores ?? {},
+    ...p,
+    completed: p?.completed ?? {},
+    runs: p?.runs ?? {},
+    evidence: p?.evidence ?? {},
+    inspected: p?.inspected ?? {},
+    live: p?.live ?? {},
   }
 }
 
 interface BlackglassState {
   anchors: Record<string, AnchorProgress>
-  saveLive: (anchorId: string, phoneId: string, state: OSState) => void
-  clearLive: (anchorId: string, phoneId: string) => void
-  completePhone: (
-    anchorId: string,
-    phoneId: string,
-    flags: Record<string, FlagValue>,
-    evidence: string[],
-    inspected: string[],
-  ) => void
-  recordScore: (anchorId: string, phoneId: string, total: number, grade: Grade) => void
+  saveLive: (day: string, phone: string, state: OSState) => void
+  completePhone: (day: string, phone: string, state: OSState) => void
   reset: () => void
 }
 
-const touch = (
-  anchors: Record<string, AnchorProgress>,
-  anchorId: string,
-  fn: (prev: AnchorProgress) => AnchorProgress,
-): Record<string, AnchorProgress> => ({
-  ...anchors,
-  [anchorId]: fn(anchorProgress(anchors[anchorId])),
-})
+/** what a browser kept, whatever shape it’s in */
+export const fromSaved = (saved: unknown): Record<string, AnchorProgress> => {
+  const anchors = (saved as { anchors?: unknown } | null | undefined)?.anchors
+  return anchors && typeof anchors === 'object' ? (anchors as Record<string, AnchorProgress>) : {}
+}
+
+const without = <T,>(all: Record<string, T>, id: string) => {
+  const { [id]: _gone, ...rest } = all
+  return rest
+}
 
 export const useBlackglass = create<BlackglassState>()(
   persist(
-    (set) => ({
-      anchors: {},
-      saveLive: (anchorId, phoneId, state) =>
-        set((s) => ({
-          anchors: touch(s.anchors, anchorId, (prev) => ({
-            ...prev,
-            live: { ...prev.live, [phoneId]: state },
+    (set) => {
+      const touch = (day: string, change: (p: AnchorProgress) => Partial<AnchorProgress>) =>
+        set((s) => {
+          const p = anchorProgress(s.anchors?.[day])
+          return { anchors: { ...s.anchors, [day]: { ...p, ...change(p) } } }
+        })
+      return {
+        anchors: {},
+        saveLive: (day, phone, state) => touch(day, (p) => ({ live: { ...p.live, [phone]: state } })),
+        completePhone: (day, phone, state) =>
+          touch(day, (p) => ({
+            completed: { ...p.completed, [phone]: true },
+            runs: { ...p.runs, [phone]: state.flags },
+            evidence: { ...p.evidence, [phone]: state.evidence },
+            inspected: { ...p.inspected, [phone]: state.inspected },
+            live: without(p.live, phone),
           })),
-        })),
-      clearLive: (anchorId, phoneId) =>
-        set((s) => ({
-          anchors: touch(s.anchors, anchorId, (prev) => {
-            const { [phoneId]: _gone, ...live } = prev.live
-            return { ...prev, live }
-          }),
-        })),
-      completePhone: (anchorId, phoneId, flags, evidence, inspected) =>
-        set((s) => ({
-          anchors: touch(s.anchors, anchorId, (prev) => {
-            const { [phoneId]: _gone, ...live } = prev.live
-            return {
-              ...prev,
-              completed: { ...prev.completed, [phoneId]: true },
-              runs: { ...prev.runs, [phoneId]: flags },
-              evidence: { ...prev.evidence, [phoneId]: evidence },
-              inspected: { ...prev.inspected, [phoneId]: inspected },
-              live,
-            }
-          }),
-        })),
-      recordScore: (anchorId, phoneId, total, grade) =>
-        set((s) => ({
-          anchors: touch(s.anchors, anchorId, (prev) => {
-            const old = prev.scores[phoneId]
-            const best = Math.max(old?.best ?? 0, total)
-            return {
-              ...prev,
-              scores: {
-                ...prev.scores,
-                [phoneId]: {
-                  best,
-                  grade: best === total ? grade : (old?.grade ?? grade),
-                  plays: (old?.plays ?? 0) + 1,
-                },
-              },
-            }
-          }),
-        })),
-      reset: () => set({ anchors: {} }),
-    }),
-    { name: 'cgAI_blackglass_v2' },
+        reset: () => set({ anchors: {} }),
+      }
+    },
+    { name: 'cgAI_blackglass_v2', merge: (saved, now) => ({ ...now, anchors: fromSaved(saved) }) },
   ),
 )

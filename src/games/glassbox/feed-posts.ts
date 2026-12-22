@@ -39,7 +39,7 @@ export const posts:Record<FeedGenre,Post[]>={
   ],
   grounding:[
     p('tanong.lang',9,'Sabi ng lola ko, paborito raw kasi ng lolo ko ang pasas.','My lola says it’s because my lolo loved raisins.'),
-    p('aling.belen',14,'Akin po ’yung karinderya. Turo po ng nanay ko ’yung pasas.','The karinderya’s mine po. My mother taught me the raisins.'),
+    p('aling.belen',14,'Akin po ’yung karinderya. Turo po ng nanay ko ’yung pasas.','The karinderya’s mine. My mother taught me the raisins.'),
     p('tanong.lang',12,'Nagtanong ako sa limang kapitbahay. Tatlo may pasas, dalawa wala. Lahat masarap.','I asked five neighbors. Three use raisins, two don’t. All delicious.'),
     p('marj.eats',11,'Nag-usap kami ng pinsan ko. Team Pasas pa rin siya. Okay lang.','My cousin and I talked. He’s still Team Raisins. It’s fine.','pinsan'),
     p('dyepoy.m',6,'Kumain ako sa karinderya kanina. Masarap pala.','I ate at the karinderya today. It’s actually good.','kumain',['sarado']),
