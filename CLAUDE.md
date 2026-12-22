@@ -177,7 +177,7 @@ Makes craft touchable. Builds interfaces, wires game logic, handles deployment.
 - Resilience — offline after first visit (PWA), slow phones, lean chunks
 
 **Conventions:**
-- Platform (`src/`): Vite + React + TypeScript strict, Tailwind v4 tokens, Motion for animation, Zustand for game state
+- Platform (`src/`): Vite + React + TypeScript strict, Tailwind v4 tokens, CSS for animation, Zustand for game state
 - Every surface is a lazy-loaded route chunk, including Dead Air and Messages
 - localStorage keeps the `cgAI_` prefix (`cgAI_<game>_v<N>`)
 - Legacy apps in `play/` stay vanilla and untouched (except copy fixes); they ship verbatim to `dist/legacy/` and load in iframes
