@@ -39,6 +39,7 @@ Facts the exercises added, so the next one agrees with them:
 - **The accident:** a white van hit Renz on his bike.
 - **Renz's phone:** smashed on Saturday. Monday 6 AM he's logged in on Lina's phone. She takes it to work, so he's on the landline all day. That evening he gets his own phone and a new number.
 - **Merly** sews barongs, and once a blazer with one covered button, for Ma'am Cora. **Baby** is a cousin who owes her ₱2,000, Tiya Puring's daughter.
+- **At Kap's court:** Aling Luz and Mang Ote (who shouts), Aling Baby, Ma'am Cora (a retired Grade 4 teacher), and Migs, who works for Pantay. Kap has 200 relief packs for 300 families, fifty a Saturday. Jenny and her child leave San Roque because someone is looking for them.
 - **Around them:** Mareng Vicky passes forwards to Merly. Aling Chit lives by Lina in Esmeralda. Kuya Nonoy packs relief in San Roque. Grace Mercado is the person at Takbo Express's Rider Desk who reads Joel's letter.
 - **What they call him:** the crew files Renz's voice under "Pandesal". Their human caller was Rommel.
 - **Companies:** Mayumi Bank, Takbo Express, Dalisay Clinic, Kasama (Lina's app), Sagot (Renz's app), Pantay (Kap's machine). All made up.
@@ -73,7 +74,7 @@ Maya says "Mama" for Lina, "Tita" for you and Merly. Renz calls Papa "Lolo".
 | One in a Thousand | same, reseated (`/glassbox/one-in-a-thousand`) | ••7012, sent by mistake | Run the crew's numbers | Why they'll call again |
 | The Feed Dial | same, reseated (`/glassbox/the-feed-dial`) | Bea | Turn the feed's dials | What it's paid to show you |
 | Phone anthology, 13 phones | **The other phones**, 10 phones. IT'S ME retired, because Dead Air is that night | Family group | Hold their phones | Nobody could see it from one phone |
-| — | **For groups** (`/groups`) | Teachers, parents | Print, play, talk | One question before, one after |
+| — | **For groups** (`/groups`, by address only) | Teachers, parents | Print, play, talk | One question before, one after |
 | Classic cut, Maya's Story, old card games | Off the menu. Files and old links stay | | | |
 
 ## Done, for this pass

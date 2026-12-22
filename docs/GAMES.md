@@ -21,6 +21,8 @@ There is no registry file. The menu is the list of threads in `src/family/thread
 | **The other phones** | `/blackglass` | The family group | Hold ten phones over four nights | Nobody could see it from one phone | `src/games/blackglass/` |
 | **For groups and classrooms** | `/groups` | Teachers, parents | Print it, play one, talk | A family plan for the fridge | `src/family/groups/` |
 
+Nothing in the story links to `/groups`, because the link made it smell of school (an AI first-time player and a reviewer both said so). Give group leaders the address.
+
 ## Behind old links only
 
 The first versions still open at `/legacy/<app>` and ship word for word from `play/`. They aren't in Messages.
