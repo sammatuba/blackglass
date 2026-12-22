@@ -1352,11 +1352,6 @@ function LockScreen({
             </div>
           </button>
         ))}
-        {returning && (
-          <p className="pt-1 text-center text-2xs italic leading-snug text-[var(--os-faint)]">
-            The conversation is where you left it.
-          </p>
-        )}
       </div>
 
       <button
@@ -1444,9 +1439,9 @@ function HomeScreen({
             ))}
           </div>
         )}
-        <div className="mx-auto mb-3 w-max rounded-full bg-[var(--os-chip)] px-4 py-1 text-2xs text-[var(--os-dim)]">
-          {os.evidence.length > 0 ? `${os.evidence.length} saved in Notes` : 'glassOS 4.0'}
-        </div>
+        {os.evidence.length > 0 && <div className="mx-auto mb-3 w-max rounded-full bg-[var(--os-chip)] px-4 py-1 text-2xs text-[var(--os-dim)]">
+          {os.evidence.length} saved in Notes
+        </div>}
         <div className="flex items-center justify-around rounded-[2rem] bg-[var(--os-chip)] px-4 py-3 backdrop-blur-md">
           {layout.dock.map(({ id, badge }) => (
             <button

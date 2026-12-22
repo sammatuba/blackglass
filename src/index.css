@@ -287,6 +287,13 @@ body {
   padding: 0 16px;
   overflow: hidden;
 }
+/* The phone never slides about inside its own glass, whatever gets focus. */
+.stage-root,
+.device-frame,
+.device-frame > .os-skin {
+  overflow: hidden;
+  overflow: clip;
+}
 .stage-tilt {
   position: relative;
   z-index: 1;

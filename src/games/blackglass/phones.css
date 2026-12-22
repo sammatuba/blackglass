@@ -184,8 +184,11 @@ button.ph-phone:hover {transform:translateY(-6px)}
   .ph-hand .stage-body .os-skin {height:min(calc(100dvh - 108px),880px);max-height:none;min-height:0;clip-path:inset(0 round 44px)}
   .ph-hand .os-app-body .border-t.px-3 {padding-bottom:36px}
 }
+@media(max-width:899px) {.ph-hand .stage-body>.relative,.ph-hand .device-frame,.ph-hand .device-frame .os-skin {height:100%}}
 @media(prefers-reduced-motion:reduce) {.ph-hand .stage-root,.ph-sun {transition:none;animation:none}}
 /* the engine's smaller buttons, made big enough for a thumb */
 .ph-hand button[aria-label="Back to conversations"] {width:44px;height:44px}
 .ph-hand .os-app-body button.font-medium {display:inline-flex;align-items:center;min-height:44px}
 .ph-hand [role=dialog][aria-label^="Photo:"] button {min-height:44px}
+.ph-hand .os-app-body input:not([type=range],[type=radio],[type=checkbox]) {min-height:44px}
+.ph-hand button[aria-label="Clear search"] {right:0;width:44px;height:44px}

@@ -54,8 +54,8 @@ export default function Sources() {
       line.focus({preventScroll:true})
       bring(line,'center')
     } else if(old.scene!==s.scene && s.focus==='chat') document.querySelector<HTMLElement>('.fam-log')?.focus({preventScroll:true})
-    else if((old.scene!==s.scene||old.focus!==s.focus) && s.focus==='table' && !s.open) {
-      const head=document.querySelector<HTMLElement>('.src-page h2,.src-gate .fam-button')
+    else if((old.scene!==s.scene||old.focus!==s.focus) && s.focus==='table') {
+      const head=document.querySelector<HTMLElement>(s.open ? '.src-desk h2' : '.src-page h2,.src-gate .fam-button')
       head?.focus({preventScroll:true})
       if(old.scene!==s.scene) head?.closest('.src-both,.src-again')?.scrollTo({top:0})
     }

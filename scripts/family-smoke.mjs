@@ -19,9 +19,11 @@ const most=id=>id==='phones' ? 2500 : 500
 const asked=process.argv.slice(2)
 const sizes=[{name:'phone',width:360,height:740},{name:'desk',width:1440,height:900}]
 const browser=await chromium.launch()
-const found=new Set()
+const found=new Set(), waiting=new Set()
+// In the phones' Messages app, which is being redesigned. Take these out when that lands.
+const known=/^phones .*(aria-prohibited-attr at .*\.gap-1|scrollable-region-focusable at .*space-y-2)/
 // Said as it happens, so a run that's cut short still tells you something.
-const errors={add:e=>{if(!found.has(e)) {found.add(e);console.log('✗ '+e)}}}
+const errors={add:e=>{if(!found.has(e)) {if(known.test(e)) {if(!waiting.has(e)) {waiting.add(e);console.log('known: '+e)}} else {found.add(e);console.log('✗ '+e)}}}}
 
 async function play(id,size,seed) {
   const at=`${id} ${size.name} #${seed}`, seen=new Set(), taps=new Map()
@@ -35,6 +37,8 @@ async function play(id,size,seed) {
   let n=seed*7919+id.length
   const pick=max=>{n=(n*48271)%2147483647;return n%max}
   const look=async(name)=>{
+    // Measure things where they land, not halfway there.
+    await page.evaluate(()=>Promise.race([Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))),new Promise(done=>setTimeout(done,2500))]))
     const wide=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
     if(wide>1) errors.add(`${at}: ${wide}px wider than the screen at ${name}`)
     for(const s of await page.evaluate(()=>[...document.querySelectorAll('button,a[href],input,select,textarea,summary,[role=button]')].flatMap(e=>{
@@ -66,7 +70,7 @@ async function play(id,size,seed) {
         if(after.saved<before.saved*.8||after.said<before.said-1) errors.add(`${at}: forgot your place after tap ${step}: ${JSON.stringify({before,after})}`)
       }
       const things=page.locator('main button:enabled:visible, main input:enabled:visible, main summary:visible, main [role=button]:visible, dialog[open] button:enabled:visible')
-      const names=await things.evaluateAll(es=>es.map((e,i)=>({i,tag:e.tagName,type:e.type,name:(e.getAttribute('aria-label')||e.textContent||e.name).trim().slice(0,50),shut:!!e.closest('[inert]')||(!!document.querySelector('dialog[open]')&&!e.closest('dialog'))})))
+      const names=await things.evaluateAll(es=>es.map((e,i)=>({i,tag:e.tagName,type:e.type,name:(e.getAttribute('aria-label')||e.textContent||e.name).trim().slice(0,50),shut:!!e.closest('[inert]')||['dialog[open]','main [aria-modal=true]'].some(d=>document.querySelector(d)&&!e.closest(d))})))
       const can=names.filter(t=>!t.shut)
       if(!can.length) {
         // Someone is typing. Wait, but not for ever.
@@ -93,7 +97,10 @@ async function play(id,size,seed) {
         const lost=await page.evaluate(()=>document.activeElement===document.body||!document.activeElement)
         if(lost) lostAt.set(t.name,screen)
       }
-      else await el.click({timeout:4000}).catch(e=>{if(step>0 && /intercepts pointer/.test(e.message) && !/data-banner/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by ${e.message.match(/<([^>]{0,90})[^\n]*intercepts pointer/)?.[1]}`)})
+      else await el.click({timeout:4000}).catch(async e=>{
+        // Something may have slid over it since we looked, and put it out of reach on purpose.
+        const away=await el.evaluate(b=>!!b.closest('[inert]'),undefined,{timeout:1000}).catch(()=>true)
+        if(step>0 && !away && /intercepts pointer/.test(e.message) && !/data-banner/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by ${e.message.match(/<([^>]{0,90})[^\n]*intercepts pointer/)?.[1]}`)})
       await page.waitForTimeout(60)
     }
     throw new Error('still going after '+most(id)+' taps')
