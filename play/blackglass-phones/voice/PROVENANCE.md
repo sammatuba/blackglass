@@ -13,6 +13,9 @@ by the project owner. The clips were made on a paid plan that includes a commerc
 | `renz-pickup.mp3` | Renz, answering his own phone | `eleven_v4` | |
 | `lina-call.mp3` | Ate Lina, his mother | `eleven_ttv_v4` | approved audition |
 | `joel-call.mp3` | Joel, his doubles partner | `eleven_ttv_v4` | approved audition |
+| `merly-call.mp3` | Ate Merly, cancelling the payment | `eleven_ttv_v4` | approved audition |
+| `renz-fake-where.mp3`, `renz-fake-stay.mp3`, `renz-fake-scared.mp3` | "Renz", answering your questions on the first call | `eleven_v4` | one take each; no mention of money in any recording |
+| `renz-second-call.mp3` | the real Renz, eleven days later | `eleven_v4` | same voice as the fake |
 
 - Voice ids and spare takes: `craft/dead-air/auditions/`. Script and subtitles: `src/dead-air/voices.ts`.
 - Clips are mono 64 kbps MP3 with matched loudness. After changing one, run `npm run assets:sync`

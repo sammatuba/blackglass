@@ -1,0 +1,225 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { DeviceFrame } from '../../engine/os/Device'
+import { AppGlyph, AppIcon } from '../../engine/os/ios/AppIcon'
+import { Avatar } from '../../engine/os/apps/shared'
+import { initialOSState } from '../../engine/os/runtime'
+import { sfx } from '../../engine/os/sound'
+import type { CaseOS } from '../../engine/os/types'
+import { Typing } from '../delivery'
+import { Transcript, VoiceNote } from '../Evidence'
+import { hush } from '../voices'
+import { LiveCall, prime, Speaker } from './Line'
+import { begin, canBlock, canPay, choices, names, over, step, type Action, type App, type Entry, type Msg, type State, type Thread, type Who } from './story'
+import '../phone.css'
+import './calls.css'
+
+const numbers:Record<Who,string> = {
+  renz:'09•• ••• 3345', lina:'09•• ••• 1984', merly:'09•• ••• 6057', joel:'09•• ••• 0619',
+  unknown:'09•• ••• 7012', borrowed:'09•• ••• 4480',
+}
+const relations = {renz:'Nephew',lina:'Sister · Renz’s mother',merly:'Sister',joel:'Renz’s doubles partner'}
+const people = ['renz','lina','merly','joel'] as const
+const titles:Record<App,string> = {...names,family:'Santos family',messages:'Messages',contacts:'Phone'}
+const subtitles:Partial<Record<App,string>> = {family:'Family group',renz:'Nephew',lina:'Sister',joel:'Renz’s doubles partner',unknown:numbers.unknown,borrowed:numbers.borrowed}
+const strangers:App[] = ['unknown','borrowed']
+// The art beside the phone never shows Renz while you're still wondering about him.
+const place = (s:State) => s.scene==='merly' ? 'merly' : s.scene==='days' && !s.locked && !s.call ? 'morning' : 'street'
+
+export default function Calls({entry='start'}:{entry?:string}) {
+  const navigate=useNavigate()
+  const from=(['first','question','second'].includes(entry) ? entry : 'start') as Entry
+  const [run,setRun]=useState(0)
+  useEffect(()=>{document.title='Dead Air — BLACKGLASS'},[])
+  return <>
+    <Speaker/>
+    <Story key={run} entry={run ? 'start' : from} open={run>0 || from!=='start'} again={()=>setRun(n=>n+1)} leave={()=>navigate('/')}/>
+  </>
+}
+
+// The story lives here, not in the phone, so putting the phone down is only a pause.
+function Story({entry,open,again,leave}:{entry:Entry;open:boolean;again:()=>void;leave:()=>void}) {
+  const [s,send]=useReducer(step,entry,begin)
+  const [playing,setPlaying]=useState(open)
+  const [started,setStarted]=useState(open)
+  if(s.scene==='end') return <Credits again={again} leave={leave}/>
+  return playing ? <Phone s={s} send={send} leave={()=>setPlaying(false)}/>
+      : <main className="da da-feature tc-cover">
+        <div className="da-art" aria-hidden="true"/>
+        <section className="da-cover">
+          <div className="da-label">A story on your phone <span>·</span> About 8 min</div>
+          <h1>Dead <em>Air</em></h1>
+          <p>It’s a Tuesday night in Manila. You’re the youngest of three sisters, and your nephew Renz has sent you another long voice message.</p>
+          <p className="tc-sound">Turn your sound on. Everyone speaks Taglish, with English underneath.</p>
+          <div className="da-actions"><button className="da-primary" onClick={()=>{prime();setStarted(true);setPlaying(true)}}>{started?'Back to the phone':'Pick up the phone'}</button></div>
+          <p className="tc-small">Nothing here calls, texts or pays anyone real.</p>
+        </section>
+      </main>
+}
+
+function Credits({again,leave}:{again:()=>void;leave:()=>void}) {
+  const heading=useRef<HTMLHeadingElement>(null)
+  useEffect(()=>{heading.current?.focus({preventScroll:true});window.scrollTo(0,0)},[])
+  return <main className="da da-active tc-end">
+    <div className="da-art da-morning" aria-hidden="true"/>
+    <section className="da-scene">
+      <h1 ref={heading} tabIndex={-1}>If someone you love called right now, who could go to them?</h1>
+      <p>Every voice in this story was made with AI. Including Renz’s.</p>
+      <p>Both calls used the same AI voice. Only the story made one of them real.</p>
+      <div className="da-options">
+        <button onClick={again}>Play again <span>↻</span></button>
+        <button onClick={leave}>Back to Blackglass <span>→</span></button>
+      </div>
+    </section>
+  </main>
+}
+
+function Phone({s,send,leave}:{s:State;send:(a:Action)=>void;leave:()=>void}) {
+  const [brightness,setBrightness]=useState(100)
+  const [shade,setShade]=useState(false)
+  const [control,setControl]=useState(false)
+  const body=useRef<HTMLDivElement>(null)
+  const {call,app,locked}=s
+
+  // One thing arrives at a time, and nothing arrives while you're on a call.
+  const next=s.queue[0]
+  const held=!next || (!!call && call.phase!=='ended') || (!!next.hold && (locked || app!==next.hold))
+  useEffect(()=>{
+    if(held) return
+    const timer=setTimeout(()=>send({type:'tick'}),next.wait)
+    return ()=>clearTimeout(timer)
+  },[next,held,send])
+
+  const count=s.msgs.length
+  const heard=useRef(count)
+  useEffect(()=>{
+    if(count>heard.current && s.msgs[count-1].who) sfx.receive()
+    heard.current=count
+  },[count,s.msgs])
+  useEffect(()=>{
+    if(call?.phase!=='incoming') return
+    hush()
+    sfx.callIncoming()
+    const timer=setInterval(()=>sfx.callIncoming(),2700)
+    return ()=>clearInterval(timer)
+  },[call?.phase])
+  useEffect(()=>{if(call?.phase==='ended' && !call.dropped) sfx.callEnd()},[call?.phase,call?.dropped])
+  useEffect(()=>{if(locked) hush()},[locked])
+  useLayoutEffect(()=>{
+    const el=body.current
+    if(!el) return
+    if(app && app!=='messages' && app!=='contacts') el.scrollTop=el.scrollHeight
+  },[app,count,next,locked,call])
+
+  const open=useCallback((app:App)=>{sfx.open();send({type:'open',app})},[send])
+  const dial=(who:Who)=>{prime();hush();sfx.callConnect();send({type:'dial',who})}
+  const threads=useMemo(()=>{
+    const latest=new Map<Thread,Msg>()
+    for(const m of s.msgs) {latest.delete(m.thread);latest.set(m.thread,m)}
+    return [...latest].reverse()
+  },[s.msgs])
+  const banner=!locked && !call ? s.unread.find(t=>t!==app) : undefined
+  const waiting=banner && threads.find(([t])=>t===banner)?.[1]
+
+  const caseDef:CaseOS={
+    id:'dead-air-calls',title:'Dead Air',tagline:'Manila',level:'01',blurb:'',
+    phone:{wallpaper:'manila',time:s.clock.time,meridiem:s.clock.meridiem,day:s.clock.day,battery:s.scene==='alone'?12:38},
+    contacts:people.map(id=>({id,name:names[id],number:numbers[id],relation:relations[id]})),
+    threads:s.unread.map(id=>({id,name:titles[id],hue:173,service:strangers.includes(id)?'viber':'sms'})),
+    replies:[],rules:[],opening:[],photos:[],pages:[],notes:[],endFlag:'done',
+  }
+  const os=initialOSState(caseDef)
+  for(const [id,m] of threads) os.inbox[id]=[{id:String(m.id),from:'them',text:m.en}]
+  os.call=call && {callId:call.who,from:names[call.who],number:numbers[call.who],direction:call.dir,phase:call.phase,
+    sub:call.phase!=='ended' ? undefined : call.dropped ? 'Call dropped' : call.dir==='out' ? 'Call ended' : undefined}
+
+  const options=app && app!=='messages' && app!=='contacts' ? choices(s,app) : []
+  const typing=!held && next.msg?.who && next.msg.thread===app ? next.msg : undefined
+  const payment=canPay(s)
+
+  const content=<>
+    {app ? <div className="ph-app os-safe-app" data-app={app==='borrowed'?'unknown':app}>
+      <header>
+        <button aria-label="Back" onClick={()=>app==='messages'||app==='contacts'?send({type:'home'}):open('messages')}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div><b>{titles[app]}</b>{subtitles[app] && <small>{subtitles[app]}</small>}</div>
+        <button aria-label="Home screen" onClick={()=>send({type:'home'})}><svg viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v10H15v-7H9v7H3Z"/></svg></button>
+      </header>
+      <div key={app} ref={body} className="ph-content" tabIndex={-1}>
+        {app==='messages' ? threads.map(([id,m])=>
+          <button key={id} className="ph-row" onClick={()=>open(id)}>
+            <Avatar name={titles[id]} hue={id==='family'?15:190}/>
+            <span>{titles[id]}<small>{strangers.includes(id)?numbers[id as Who]+' · ':''}{m.en}</small></span>
+            {s.unread.includes(id) && <i className="tc-dot" role="img" aria-label="Unread"/>}
+          </button>)
+        : app==='contacts' ? people.map(id=>
+          <button key={id} className="ph-row" onClick={()=>dial(id)} aria-label={'Call '+names[id]}>
+            <Avatar name={names[id]} hue={id==='renz'?185:23}/><span>{names[id]}<small>{relations[id]}</small></span><AppGlyph app="phone" className="w-6"/>
+          </button>)
+        : <>
+          {strangers.includes(app) && <button className="ph-row" onClick={()=>dial(app as Who)}><AppGlyph app="phone" className="w-5"/>Call this number back</button>}
+          {s.msgs.filter(m=>m.thread===app).map(m=><Bubble key={m.id} msg={m} group={app==='family'}/>)}
+          {typing && <span className="bubble tc-typing"><Typing name={names[typing.who!]}/></span>}
+          {app==='unknown' && payment && <Payment pay={()=>{sfx.send();send({type:'pay'})}}/>}
+          {strangers.includes(app) && canBlock(s,app as Thread) &&
+            <button className="ph-row tc-block" onClick={()=>send({type:'block',thread:app as Thread})}>Block this number</button>}
+        </>}
+      </div>
+      <div className="ph-composer">
+        {options.length>0 && <div className="ph-attach tc-choices">{options.map(({id,tl,en})=>
+          <button key={id} onClick={()=>{prime();sfx.send();send({type:'choose',id})}}>{tl && <span lang="fil">{tl}</span>}{tl?<small>{en}</small>:en}</button>)}</div>}
+        {!options.length && over(s) && <div className="ph-attach tc-choices"><button onClick={()=>send({type:'finish'})}>Put the phone down</button></div>}
+      </div>
+    </div> : <div className="os-safe-home ph-home tc-home">
+      {s.scene==='night' && <button className="ph-exit" onClick={()=>send({type:'sleep'})}>Put the phone down and sleep</button>}
+      <div>
+        <button aria-label="Open Phone" onClick={()=>open('contacts')}><AppIcon app="phone"/>Phone</button>
+        <button aria-label="Open Messages" onClick={()=>open('messages')}><AppIcon app="messages" badge={s.unread.length||undefined}/>Messages</button>
+      </div>
+    </div>}
+    {banner && waiting && <button className="ph-alert" onClick={()=>open(banner)}>
+      <Avatar name={titles[banner]} hue={banner==='family'?15:190}/>
+      <span><b>{titles[banner]}</b><small>{waiting.tl ?? waiting.en}</small></span>›</button>}
+  </>
+
+  return <main className="da-handset tc-stage">
+    <div className={'da-art da-'+place(s)} aria-hidden="true"/>
+    <button className="ph-desk" onClick={leave}>‹ Leave</button>
+    <div className="episode-phone"><DeviceFrame
+      caseDef={caseDef} os={os} content={content} locked={locked} returning={false}
+      brightness={brightness} onBrightness={setBrightness}
+      onUnlock={()=>{prime();sfx.unlock();send({type:'unlock'})}} onLock={()=>send({type:'lock'})}
+      onExitRequest={leave} onGoHome={()=>send({type:'home'})}
+      onOpenThread={id=>open(id as Thread)} onOpenApp={()=>open('messages')} onOpenNotification={id=>{prime();open(id as Thread)}}
+      onAcceptCall={()=>{prime();sfx.callConnect();send({type:'answer'})}} onEndCall={()=>send({type:'end'})}
+      callContent={call?.phase==='live' ? <div className="tc-call"><LiveCall key={call.who+call.kind} call={call} send={send}>
+        {payment && <Payment pay={()=>{sfx.send();send({type:'pay'})}} message/>}
+      </LiveCall></div> : undefined}
+      onDismissMoment={()=>{}}
+      bannerLog={s.unread.map((id,i)=>({id:i,title:titles[id],app:'Messages',threadId:id,text:threads.find(([t])=>t===id)?.[1].en ?? '',icon:'●'}))}
+      unread={s.unread.length} shadeOpen={shade} onOpenShade={()=>setShade(true)} onCloseShade={()=>setShade(false)} onClearLog={()=>setShade(false)}
+      controlCenter={control} onOpenControlCenter={()=>setControl(true)} onCloseControlCenter={()=>setControl(false)}
+    /></div>
+  </main>
+}
+
+function Bubble({msg:m,group}:{msg:Msg;group:boolean}) {
+  return <>
+    {m.day && <time>{m.day}</time>}
+    {m.note ? <time>{m.en}</time>
+      : m.clip ? <div className="tc-clip"><VoiceNote clip={m.clip}/><details><summary>Read it</summary><Transcript clip={m.clip}/></details></div>
+      : <div className={'bubble ph-arrive'+(m.who?'':' mine')}>
+        {group && m.who && <strong className="ph-author">{names[m.who]}</strong>}
+        {m.tl && <span lang="fil">{m.tl}</span>}{!m.tl ? m.en : m.tl!==m.en && <small>{m.en}</small>}
+      </div>}
+  </>
+}
+
+// Two taps, so nobody pays by accident. Paying is still one of the choices.
+function Payment({pay,message}:{pay:()=>void;message?:boolean}) {
+  const [sure,setSure]=useState(false)
+  return <div className="tc-pay" role="group" aria-label="Payment request">
+    {message && <p><span lang="fil">Ayaw niya akong paalisin, Tita. 18,500 daw.</span><small>He won’t let me leave, Tita. He’s asking for 18,500.</small></p>}
+    {sure ? <div><b>Send ₱18,500 to J••• D.?</b><span><button onClick={()=>setSure(false)}>Not now</button><button className="tc-send" onClick={pay}>Send it</button></span></div>
+      : <button onClick={()=>setSure(true)}>₱18,500 to J••• D. <span>Pay ›</span></button>}
+  </div>
+}

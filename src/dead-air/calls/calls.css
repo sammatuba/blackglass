@@ -1,0 +1,61 @@
+/* The two calls. Shares the phone with phone.css. */
+.tc-cover p {max-width:32em}
+.da-feature .da-cover>p.tc-sound {margin-top:14px;font-weight:650}
+.da-feature .da-cover>p.tc-small {margin-top:20px;font-size:14px;color:#405854}
+.tc-end .da-scene h1 {text-wrap:balance}
+@media(max-aspect-ratio:11/10),(max-width:760px) and (min-height:521px) {
+  .tc-cover.da-feature .da-cover,.tc-end .da-scene {margin-top:var(--art-height)}
+}
+
+/* The lock screen's own exit reads like a story choice. The story has its own. */
+.tc-stage .os-safe-lock .pov-only {display:none}
+.tc-home {justify-content:flex-end;gap:22px}
+.tc-home .ph-exit {margin:0 auto}
+.tc-dot {width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none}
+.tc-stage .bubble span,.tc-stage .bubble small {display:block}
+.tc-stage .bubble small {margin-top:3px;font-size:13px}
+.tc-stage .bubble.mine small {color:#cfeae4}
+.tc-stage .ph-content .tc-typing span {display:inline}
+.tc-stage .ph-content .tc-block {color:#9c2f1c;border:0;font-size:14px}
+.tc-clip>*+* {margin-top:6px}
+.tc-stage .ph-composer .tc-choices {max-height:min(52dvh,380px)}
+.tc-choices span,.tc-choices small {display:block}
+.tc-choices small {margin-top:2px;font-weight:450;font-size:13px}
+
+/* The call fills the screen, and End call never leaves it. */
+.tc-stage .episode-phone .os-safe-call,.tc-stage .os-safe-call {overflow:hidden}
+.tc-stage .episode-phone .os-safe-call>.tc-call {flex:1 1 0;min-height:0}
+.tc-call {width:100%;max-width:340px;margin-block:14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
+.tc-transcript {flex:0 1 auto;min-height:64px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:start;scrollbar-width:thin}
+.tc-transcript .tc-mine {background:#1d5f5c;margin-left:15%}
+.tc-state {text-align:center;color:#d4e6e2;margin-top:14px}
+.tc-asks {display:grid;gap:8px;margin-top:auto;flex:none}
+.tc-asks button {min-height:46px;border-radius:16px;border:1px solid #9ad2c880;padding:6px 14px;text-align:left}
+.tc-asks button:hover {background:#ffffff14}
+.tc-asks span,.tc-asks small {display:block}
+.tc-asks small {color:#b9d6d1;font-size:12.5px}
+.tc-pay {background:#fff;color:#122e3b;border-radius:16px;padding:12px 14px 4px;display:grid;gap:6px;font-size:14px;flex:none;border:1px solid #8cbfb4}
+.tc-pay span,.tc-pay small {display:block}
+.tc-pay small {color:#475d63}
+.tc-pay>button {display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:650;border-top:1px solid #15394230}
+.tc-pay>button:only-child {border:0}
+.tc-pay>button span {color:#075962}
+.tc-pay div>span {display:flex;gap:10px;margin-block:8px}
+.tc-pay div button {flex:1;min-height:44px;border-radius:22px;border:1px solid #abcfc5;font-weight:650}
+.tc-pay .tc-send {background:#075962;color:#fff}
+@media(max-width:899px) {
+  .tc-stage .episode-phone .device-frame,.tc-stage .episode-phone .os-skin {height:100dvh}
+}
+@media(max-height:760px) {
+  .tc-stage .os-safe-call .font-display,.tc-stage .os-safe-call>[aria-hidden=true] {display:none}
+  .tc-call {margin-block:8px;gap:8px}
+  .tc-stage .ph-transcript p {padding:6px 12px}
+}
+@media(max-height:640px) {
+  .tc-asks {grid-template-columns:1fr 1fr}
+  .tc-asks button {padding:4px 10px;font-size:13px;line-height:1.3}
+  .tc-asks small {font-size:12px}
+  .tc-transcript {min-height:48px}
+  .tc-pay {padding-top:8px;font-size:13px}
+  .tc-pay small {font-size:12px}
+}

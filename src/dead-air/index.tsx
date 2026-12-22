@@ -11,6 +11,8 @@ import './story.css'
 
 const Storyboard = lazy(()=>import('./Storyboard'))
 const Handset = lazy(() => import('./Handset'))
+// The new story's two calls, playable at #calls. Not linked from the cover yet.
+const Calls = lazy(() => import('./calls'))
 
 const saveKey = 'blackglass.dead-air.v1'
 
@@ -25,6 +27,7 @@ function Wave() {
 export default function DeadAir() {
   const {hash}=useLocation()
   const [mode,trail]=hash.split('/')
+  if(mode==='#calls') return <Calls key={hash} entry={trail}/>
   if(mode==='#storyboard' || mode==='#map' || mode==='#try') {
     const saved=load()
     const path=trail ? restore(JSON.stringify(trail.split('.'))) : saved

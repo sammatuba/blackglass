@@ -1,0 +1,380 @@
+// The two calls: a playable slice of craft/dead-air/treatment.md.
+// The first call is a lie, the second is really Renz. Neither can be told
+// apart by ear, so both nights are settled by someone who can see him.
+//
+// Everything that arrives by itself waits in one queue, so two threads never
+// talk over each other. The screen only runs the clock on the first item.
+import type { Clip } from '../Evidence'
+
+// 'unknown' is the scammer's number. 'borrowed' is the one Renz calls from on
+// the second night. They look alike, but they are never the same thread.
+export type Who = 'renz'|'merly'|'lina'|'joel'|'unknown'|'borrowed'
+export type Thread = 'renz'|'family'|'lina'|'joel'|'unknown'|'borrowed'
+export type App = Thread|'messages'|'contacts'
+export type Scene = 'evening'|'checking'|'merly'|'question'|'days'|'night'|'waiting'|'found'|'alone'|'end'
+export type Promise = 'callback'|'word'|'duster'
+
+export type Msg = {
+  id:number; thread:Thread; who?:Who; tl?:string; en:string
+  clip?:Clip; pay?:true; note?:true; day?:string
+}
+type Draft = Omit<Msg,'id'>
+export type Clock = {time:string; meridiem:'AM'|'PM'; day:string}
+
+export type Kind = 'fake'|'second'|'voicemail'|'straight'|'lina'|'joel'|'pickup'|'merly'|'busy'|'dead'|'noanswer'
+export type Call = {who:Who; kind:Kind; dir:'in'|'out'; phase:'incoming'|'live'|'ended'; connected?:true; dropped?:true}
+
+type Step = {
+  wait:number
+  msg?:Draft
+  clock?:Clock
+  ring?:'fake'|'second'|'merly'
+  /** put away the "Call ended" screen */
+  close?:true
+  lock?:true
+  scene?:Scene
+  /** only runs while this thread is being read */
+  hold?:Thread
+}
+
+export type State = {
+  scene:Scene; clock:Clock; msgs:Msg[]; queue:Step[]
+  app:App|null; locked:boolean; unread:Thread[]; call:Call|null
+  declined:number; paid:boolean; promise?:Promise
+  tried:Who[]; chosen:string[]; blocked:Thread[]
+}
+
+export const names:Record<Who,string> = {
+  renz:'Renz', merly:'Ate Merly', lina:'Ate Lina', joel:'Joel Cruz', unknown:'Unknown number', borrowed:'Unknown number',
+}
+
+const tuesday='Tuesday, July 16', saturday='Saturday, July 27', sunday='Sunday, July 28'
+const at=(time:string,day=tuesday,meridiem:'AM'|'PM'='PM'):Clock=>({time,meridiem,day})
+const from=(who:Who,thread:Thread,tl:string,en:string,more?:Partial<Draft>):Draft=>({who,thread,tl,en,...more})
+const mine=(thread:Thread,tl:string,en:string,more?:Partial<Draft>):Draft=>({thread,tl,en,...more})
+
+const money=from('unknown','unknown','Ayaw niya akong paalisin, Tita. 18,500 daw.','He won’t let me leave, Tita. He’s asking for 18,500.',{pay:true})
+const opening:Draft[]=[
+  from('renz','renz','Practice hanggang ten, Tita. ’Pag ’di ako sumagot, si Joel ang tawagan mo.','Practice till ten, Tita. If I don’t pick up, call Joel.'),
+  {who:'renz',thread:'renz',clip:'real',en:'Voice message · 0:21'},
+]
+
+function start(over:Partial<State>={}):State {
+  return {
+    scene:'evening', clock:at('9:32'), msgs:opening.map((m,id)=>({...m,id})), queue:[],
+    app:null, locked:true, unread:['renz'], call:null, declined:0, paid:false, tried:[], chosen:[], blocked:[], ...over,
+  }
+}
+
+export type Entry = 'start'|'first'|'question'|'second'
+export function begin(entry:Entry='start'):State {
+  switch(entry) {
+    case 'first': return start({unread:[],clock:at('9:46'),queue:[{wait:1200,ring:'fake'}],chosen:['two','forward']})
+    case 'question': return start({unread:[],app:'renz',locked:false,scene:'question',chosen:['two','forward'],clock:at('11:20'),queue:question(false)})
+    case 'second': return start({unread:[],scene:'days',clock:at('11:47',saturday),queue:[{wait:1600,ring:'second'}],promise:'duster',chosen:['two','forward','duster','comfy']})
+    default: return start()
+  }
+}
+
+function question(paid:boolean):Step[] {
+  return [
+    ...(paid ? [{wait:2200,msg:from('lina','family','Na-report na natin sa wallet. Under review pa raw ’yung pera mo.','We’ve reported it to the wallet. They say your money’s under review.')}] : []),
+    {wait:2600,clock:at('11:20'),msg:from('renz','renz','Tita, gising ka pa?','Tita, still up?')},
+    {wait:3400,msg:from('renz','renz','Paano kung totoo na sa susunod? Maniniwala ka pa ba sa ’kin?','What if it’s real next time? Will you still believe me?')},
+  ]
+}
+
+export type Choice = {id:string; tl?:string; en:string}
+
+/** What you could type in this thread right now. */
+export function choices(s:State,thread:Thread):Choice[] {
+  if(s.queue.some(q=>q.msg?.thread===thread)) return []
+  const done=(id:string)=>s.chosen.includes(id)
+  if(s.scene==='evening') {
+    if(thread==='renz' && !done('two') && !done('six')) return [
+      {id:'two',tl:'Dalawa. ’Yung sunog, ha.',en:'Two. The burnt ones, okay?'},
+      {id:'six',tl:'Anim. Mahal kita, pero mas mahal ko ’yung pandesal.',en:'Six. I love you, but I love pandesal more.'},
+    ]
+    if(thread==='family' && s.msgs.some(m=>m.thread==='family') && !done('forward') && !done('refuse')) return [
+      {id:'forward',en:'Forward Renz’s voice message'},
+      {id:'refuse',tl:'’Wag, Ate. Nakakahiya!',en:'Don’t, Ate. That’s embarrassing!'},
+    ]
+  }
+  if(s.scene==='merly' && thread==='family' && !done('stop')) return [s.paid
+    ? {id:'stop',tl:'Ate, ’WAG! Hindi si Renz ’yon. Nagpadala na ako.',en:'Ate, DON’T! That wasn’t Renz. I already sent mine.'}
+    : {id:'stop',tl:'Ate, ’WAG! Kausap ko si Renz. Nasa court lang siya.',en:'Ate, DON’T! I just talked to Renz. He’s at the court.'}]
+  if(s.scene==='question' && thread==='renz' && !s.promise) return [
+    {id:'callback',tl:'Ibababa ko, tapos tatawagan kita.',en:'I’ll hang up, then I’ll call you back.'},
+    {id:'word',tl:'Bigyan mo ’ko ng salitang tayo lang ang may alam.',en:'Give me a word only the two of us know.'},
+    {id:'duster',tl:'Pupuntahan kita. Kahit naka-duster ako.',en:'I’ll come and get you. Even in my house dress.'},
+  ]
+  if(s.scene==='days' && thread==='family' && !done('comfy') && s.msgs.findLast(m=>m.thread==='family')?.tl?.includes('’wag naka-duster')) return [
+    {id:'comfy',tl:'Komportable eh.',en:'It’s comfortable.'},
+  ]
+  if(s.scene==='night') {
+    if(thread==='family') {
+      if(!done('tell')) return [{id:'tell',tl:'Tumawag din sa ’kin. Nabangga raw siya, nasa barangay sa San Roque.',en:'He called me too. He says he got hit and he’s at the San Roque barangay hall.'}]
+      if(!done('doubt')) return [doubt(s)[0]]
+    }
+    if(thread==='joel' && s.tried.includes('joel')) return [
+      {id:'ask',tl:'Puwede mo ba siyang puntahan? Nasa barangay raw si Renz, sa San Roque. Baka scam. Baka hindi.',en:'Can you go and check? Someone says Renz is at the San Roque barangay hall. Might be a scam. Might not.'},
+      ...(done('nothing') ? [] : [{id:'nothing',tl:'Wala, wala. Matulog ka na.',en:'It’s nothing. Go back to sleep.'}]),
+    ]
+  }
+  if(s.scene==='found' && thread==='joel' && !done('coming')) return [{id:'coming',tl:'Papunta na ako.',en:'I’m on my way.'}]
+  return []
+}
+
+// The promise you made on the first night, held up against the second.
+function doubt(s:State):[Choice,Draft] {
+  const answer=(tl:string,en:string)=>from('merly','family',tl,en)
+  if(s.promise==='word') return [
+    {id:'doubt',tl:'’Di niya sinabi ’yung word namin. Baka nakalimutan lang niya.',en:'He didn’t say our word. Maybe he just forgot.'},
+    answer('O baka hindi siya ’yon.','Or maybe it isn’t him.')]
+  if(s.promise==='duster') return [
+    {id:'doubt',tl:'Nangako akong pupuntahan ko siya.',en:'I promised I’d come and get him.'},
+    answer('Saan? Sa sinabi ng scammer?','Where? Where the scammer told you to go?')]
+  if(s.tried.includes('renz')) return [
+    {id:'doubt',tl:'Tinawagan ko siya. Voicemail agad.',en:'I called him back. It went straight to voicemail.'},
+    answer('Eh voicemail din no’ng una, ’di ba? Nasa court lang pala.','It was voicemail the first time too, right? And he was just at the court.')]
+  return [
+    {id:'doubt',tl:'Paano kung siya talaga?',en:'What if it’s really him?'},
+    answer('Eh ’di sana ’yung number niya ang ginamit.','Then he would’ve used his own number.')]
+}
+
+/** What happens when you call someone. */
+export function lineFor(s:State,who:Who):Kind {
+  if(who==='unknown'||who==='borrowed') return 'dead'
+  switch(s.scene) {
+    case 'evening': return who==='renz' ? 'voicemail' : 'noanswer'
+    case 'checking':
+      if(who==='renz') return s.tried.includes('lina')||s.tried.includes('joel')||s.msgs.some(m=>m.thread==='renz'&&m.tl?.startsWith('Tita, talo')) ? 'pickup' : 'voicemail'
+      // Merly is on the line with "Renz" herself.
+      return (who==='lina'||who==='joel') && !s.tried.includes(who) ? who : 'busy'
+    case 'merly': return who==='merly' ? 'merly' : 'busy'
+    case 'night': case 'waiting': return who==='renz' ? 'straight' : 'noanswer'
+    default: return 'busy'
+  }
+}
+
+export type Action =
+  | {type:'tick'|'unlock'|'lock'|'home'|'answer'|'connected'|'money'|'pay'|'sleep'|'finish'}
+  | {type:'open';app:App} | {type:'block';thread:Thread} | {type:'choose';id:string} | {type:'dial';who:Who} | {type:'end';dropped?:true}
+
+export function step(s:State,a:Action):State {
+  switch(a.type) {
+    case 'tick': return tick(s)
+    case 'unlock': return seen({...s,locked:false})
+    case 'lock': return {...s,locked:true}
+    case 'home': return {...s,app:null,locked:false}
+    case 'open': return seen({...s,app:a.app,locked:false})
+    case 'answer': return s.call?.phase==='incoming' ? {...s,locked:false,call:{...s.call,phase:'live'}} : s
+    case 'connected': return s.call ? {...s,call:{...s.call,connected:true}} : s
+    case 'dial': return s.call ? s : {...s,locked:false,call:{who:a.who,kind:lineFor(s,a.who),dir:'out',phase:'live'}}
+    case 'end': return hangUp(s,!!a.dropped)
+    case 'money': return s.msgs.some(m=>m.pay) ? s : deliver(s,money)
+    case 'pay': return pay(s)
+    case 'block': return !canBlock(s,a.thread) ? s : deliver({...s,blocked:[...s.blocked,a.thread],queue:s.queue.filter(q=>q.msg?.thread!==a.thread)},{thread:a.thread,note:true,en:'You blocked this number.'})
+    case 'choose': return choose(s,a.id)
+    case 'sleep': return s.scene!=='night' ? s : sleep(s)
+    case 'finish': return {...s,scene:'end'}
+  }
+}
+
+/** The first night can't start with a block: he hasn't said anything yet. */
+export function canBlock(s:State,thread:Thread) {
+  return s.scene!=='evening' && !s.blocked.includes(thread) && !s.queue.some(q=>q.msg?.thread===thread)
+}
+export function canPay(s:State) {
+  return !s.paid && !s.blocked.includes('unknown') && s.msgs.some(m=>m.pay) && (s.scene==='evening'||s.scene==='checking')
+}
+
+function seen(s:State):State {
+  return s.locked || !s.app ? s : {...s,unread:s.unread.filter(t=>t!==s.app)}
+}
+function deliver(s:State,m:Draft):State {
+  const reading=!s.locked && !s.call && s.app===m.thread
+  return {...s,msgs:[...s.msgs,{...m,id:s.msgs.length}],
+    unread:!m.who||reading ? s.unread : [m.thread,...s.unread.filter(t=>t!==m.thread)]}
+}
+function tick(s:State):State {
+  const [now,...queue]=s.queue
+  if(!now) return s
+  let n:State={...s,queue}
+  if(now.clock) n.clock=now.clock
+  if(now.scene) n.scene=now.scene
+  if(now.lock) n={...n,locked:true,app:null}
+  if(now.close) n=seen({...n,call:null})
+  if(now.msg) n=deliver(n,now.msg)
+  if(now.ring) n.call={who:now.ring==='merly'?'merly':now.ring==='fake'?'unknown':'borrowed',kind:now.ring,dir:'in',phase:'incoming'}
+  return n
+}
+
+function hangUp(s:State,dropped:boolean):State {
+  const c=s.call
+  if(!c) return s
+  if(c.phase==='ended') return seen({...s,call:null,queue:s.queue.filter(q=>!q.close)})
+  const declined=c.phase==='incoming'
+  // Long enough to notice how quiet it is.
+  const quiet=c.kind==='fake'||c.kind==='second' ? 2600 : 1300
+  let n:State={...s,
+    call:declined ? null : {...c,phase:'ended',...(dropped && {dropped:true as const})},
+    app:declined ? s.app : 'contacts', locked:declined && s.locked}
+  const steps:Step[]=[]
+  const first=(who:Who)=>{const is=!s.tried.includes(who); if(is) n.tried=[...n.tried,who]; return is}
+
+  if(c.kind==='fake') {
+    if(declined && !s.declined) {
+      n.declined=1
+      steps.push({wait:1100,msg:from('unknown','unknown','Tita, si Renz ’to. Sagutin mo, please.','Tita, it’s Renz. Please pick up.')},{wait:3200,ring:'fake'})
+    } else {
+      n.scene='checking'
+      n.clock=at('9:49')
+      if(declined) steps.push({wait:1400,msg:{who:'unknown',thread:'unknown',clip:'fake',en:'Voice message · 0:17'}})
+      else steps.push({wait:1700,msg:from('unknown','unknown','Tita, bakit mo binaba?','Tita, why did you hang up?')})
+      if(!s.msgs.some(m=>m.pay)) steps.push({wait:2600,msg:money})
+    }
+  }
+  if(c.kind==='second') {
+    n.scene='night'
+    n.tried=[]
+    n.clock=at('11:48',saturday)
+    n=deliver(n,{thread:'borrowed',note:true,en:dropped?'Incoming call · 11:47 PM · 0:21':declined?'Missed call · 11:47 PM':'Incoming call · 11:47 PM'})
+    // Whoever it was, he had more to say than you let him.
+    if(!dropped) steps.push({wait:2200,msg:{who:'borrowed',thread:'borrowed',clip:'second',en:'Voice message · 0:21'}})
+    // He tried her first. She did what the family learned to do.
+    steps.push({wait:5200,msg:from('merly','family','Tumawag ulit ’yung scammer. Boses na naman ni Renz. ’Di na tayo maloloko, blinock ko na 💪','The scammer called again. Renz’s voice again. We’re not falling for it this time. I blocked him 💪')})
+  }
+  if(c.kind==='voicemail' && s.scene==='checking' && first('renz') && !s.paid && !s.blocked.includes('unknown'))
+    steps.push({wait:1200,msg:from('unknown','unknown','Tita, please. Nagagalit na siya.','Tita, please. He’s getting angry.')})
+  if(c.kind==='straight') first('renz')
+  if((c.kind==='lina'||c.kind==='joel') && c.connected) {first(c.who); n.clock=at('9:52')}
+  if(c.kind==='pickup' && c.connected) {
+    n.scene='merly'
+    n.clock=at('9:55')
+    steps.push(
+      {wait:1500,msg:from('merly','family','Bunso! Tumawag si Renz sa ’kin. Nabangga raw siya!','Bunso! Renz called me. He says he was in a crash!')},
+      {wait:2800,msg:from('merly','family','Ipapadala ko na ’yung 9,250. Kalahati raw muna.','I’m sending the 9,250 now. He says half is fine for now.')})
+  }
+  if(c.kind==='merly' && (c.connected || declined)) {
+    n.scene='question'
+    n.queue=n.queue.filter(q=>q.msg?.thread!=='family' && q.ring!=='merly')
+    if(declined) steps.push({wait:1500,msg:from('merly','family','Kinansela ko na. Hindi ko na-send.','I cancelled it. I didn’t send it.')})
+    steps.push(...question(s.paid))
+  }
+  if(c.kind==='noanswer' && s.scene==='night') {
+    if(c.who==='merly' && first('merly') && !s.chosen.includes('tell'))
+      steps.push({wait:1800,msg:from('merly','family','Bunso? Tumawag din ba sa ’yo?','Bunso? Did he call you too?')})
+    if(c.who==='lina' && first('lina'))
+      steps.push({wait:1800,msg:from('lina','lina','Auto-reply: Naka-silent ako ’pag tulog. Bukas na lang.','Auto-reply: My phone’s on silent when I sleep. Talk tomorrow.')})
+    if(c.who==='joel' && first('joel'))
+      steps.push({wait:2000,msg:from('joel','joel','Tita? Sorry po, tulog na po ako. Bakit po?','Tita? Sorry po, I was asleep. What is it po?')})
+  }
+  n.queue=[...(declined ? [] : [{wait:quiet,close:true as const}]),...n.queue,...steps]
+  return n
+}
+
+function pay(s:State):State {
+  if(!canPay(s)) return s
+  const live=!!s.call
+  const n=deliver({...s,paid:true,scene:'checking',clock:at('9:49'),
+    call:s.call && {...s.call,phase:'ended'},app:live?'contacts':s.app},
+    {thread:'unknown',note:true,en:'You sent ₱18,500 to J••• D.'})
+  n.queue=[...(live ? [{wait:2200,close:true as const}] : []),...n.queue.filter(q=>q.msg?.thread!=='unknown'),
+    {wait:1600,msg:from('unknown','unknown','Salamat, Tita. Lowbat na ’ko, ’wag ka nang tumawag.','Thank you, Tita. My battery’s dying, don’t call.')},
+    // From his own number, with no idea.
+    {wait:6500,msg:from('renz','renz','Tita, talo na naman kami 😂 Gising ka pa?','Tita, we lost again 😂 Still up?')}]
+  return n
+}
+
+function sleep(s:State):State {
+  let n:State={...s,scene:'alone',clock:at('2:05',sunday,'AM'),locked:true,app:null,queue:[],unread:[]}
+  n=deliver(n,from('lina','lina','Kanina pa kita tinatawagan.','I’ve been calling and calling you.'))
+  n=deliver(n,from('lina','lina','Nasa barangay si Renz. Dalawang oras na raw siyang nakaupo do’n.','Renz is at the barangay hall. They say he’s been sitting there for two hours.'))
+  n.queue=[
+    {wait:4200,hold:'lina',msg:from('renz','lina','Si Renz ’to, Tita. Phone ni Mama. Okay lang ako, braso lang.','It’s Renz, Tita, on Mama’s phone. I’m okay, it’s just my arm.')},
+    {wait:4600,hold:'lina',msg:from('renz','lina','Okay lang, Tita. Kung ako ’yon, ’di rin ako maniniwala.','It’s okay, Tita. If it were me, I wouldn’t have believed it either.')},
+  ]
+  return n
+}
+
+function choose(s:State,id:string):State {
+  const thread=(['renz','family','joel'] as const).find(t=>choices(s,t).some(c=>c.id===id))
+  if(!thread) return s
+  const c=choices(s,thread).find(c=>c.id===id)!
+  let n:State={...s,chosen:[...s.chosen,id]}
+  n=deliver(n,id==='forward' ? {thread,en:'Forwarded · Renz’s voice message · 0:21'} : mine(thread,c.tl!,c.en))
+  const steps:Step[]=[]
+  const say=(wait:number,...m:Parameters<typeof from>)=>steps.push({wait,msg:from(...m)})
+  switch(id) {
+    case 'two': case 'six':
+      say(1900,'renz','renz','Noted. Isang order ng uling 🫡','Noted. One order of charcoal 🫡')
+      say(2600,'merly','family','Bunso, sikat ka raw sa bakery? 😂 Pa-forward naman ng voice message ni Renz!','Bunso, I hear you’re famous at the bakery? 😂 Forward me Renz’s voice message!')
+      say(2200,'merly','family','Ipo-post ko sa page ng shop.','I’ll post it on the shop’s page.')
+      break
+    case 'forward':
+      say(2400,'merly','family','Ang cute ng batang ’to 😍 Posted na!','This kid is so cute 😍 Posted!')
+      steps.push({wait:4200,clock:at('9:46'),ring:'fake'})
+      break
+    case 'refuse':
+      say(2200,'renz','family','Too late, Tita. Pinost ko na. Ang benta eh 😁','Too late, Tita. I already posted it. It’s a hit 😁')
+      steps.push({wait:4200,clock:at('9:46'),ring:'fake'})
+      break
+    case 'stop':
+      steps.push({wait:1800,ring:'merly'})
+      break
+    case 'callback': case 'word': case 'duster':
+      n.promise=id
+      if(id==='callback') say(2000,'renz','renz','Promise ’yan, ha.','That’s a promise, okay?')
+      if(id==='word') say(2400,'renz','renz','“Sunog.” 😂','“Burnt.” 😂')
+      if(id==='duster') say(2000,'renz','renz','Tita, ’wag naka-duster 😭','Tita, not in the house dress 😭')
+      steps.push(...days(s.paid))
+      break
+    case 'comfy':
+      steps.push({wait:2800,lock:true,clock:at('11:47',saturday)},{wait:3400,ring:'second'})
+      break
+    case 'tell':
+      say(2200,'merly','family','SCAM ’YAN! Hihingi din ’yan mamaya. I-block mo na!','THAT’S A SCAM! He’ll ask for money later. Block it!')
+      say(3200,'merly','family','’Wag mo na akong takutin ulit, Bunso. ’Di pa ako nakakatulog nang maayos.','Don’t scare me like that again, Bunso. I still haven’t been sleeping right.')
+      break
+    case 'doubt': steps.push({wait:2600,msg:doubt(s)[1]}); break
+    case 'nothing': say(1800,'joel','joel','Sige po. Ingat po, Tita.','Okay po. Take care, Tita.'); break
+    case 'ask':
+      n.scene='waiting'
+      say(2600,'joel','joel','Po? Nauna siyang umuwi sa ’kin kanina. Naka-bike.','Po? He went home before me. On his bike.')
+      say(2400,'joel','joel','Malapit lang ’yon. Pupunta na po ako.','It’s close by. I’m going now po.')
+      // Nothing to do but watch the clock.
+      steps.push(
+        {wait:4000,clock:at('12:02',sunday,'AM')},
+        {wait:4500,clock:at('12:09',sunday,'AM')},
+        {wait:4500,clock:at('12:17',sunday,'AM')},
+        {wait:4000,clock:at('12:20',sunday,'AM'),msg:from('joel','joel','Tita.','Tita.')},
+        {wait:3400,msg:from('joel','joel','Nandito nga siya. Siya nga.','He’s here. It’s really him.')},
+        {wait:2800,scene:'found',msg:from('joel','joel','Braso lang po. Tinali nila gamit ’yung jersey niya.','It’s just his arm po. They tied it up with his jersey.')})
+      break
+    case 'coming':
+      say(3200,'renz','joel','Tita, si Renz ’to. Kay Joel ’tong phone.','Tita, it’s Renz. This is Joel’s phone.')
+      say(3600,'renz','joel','’Wag naka-duster, ha.','Not in the house dress, okay?')
+      break
+  }
+  n.queue=[...n.queue,...steps]
+  return n
+}
+
+function days(paid:boolean):Step[] {
+  const line=(wait:number,clock:Clock|undefined,...m:Parameters<typeof from>):Step=>({wait,clock,msg:from(...m)})
+  return [
+    {...line(4200,at('2:14','Thursday, July 18'),'merly','family','May rider sa labas. May package daw ako. SCAM ’YAN.','There’s a rider outside. He says I have a package. THAT’S A SCAM.',{day:'Thursday, July 18'}),scene:'days'},
+    {...line(2600,undefined,'lina','family','Ate, sinulid mo ’yon.','Ate, that’s your thread.'),hold:'family'},
+    {...line(3600,at('6:40','Saturday, July 20'),'renz','family','Tinawagan ko si Tita kanina. Binabaan ako, tapos siya ang tumawag 😭','I called Tita earlier. She hung up on me, then called me back 😭',{day:'Saturday, July 20'}),hold:'family'},
+    {...line(2200,undefined,'lina','family','Dapat lang.','As she should.'),hold:'family'},
+    ...(paid ? [{...line(3200,at('9:05','Tuesday, July 23','AM'),'lina','family','Bunso, wala pa ring balita sa 18,500 mo?','Bunso, still no news about your 18,500?',{day:'Tuesday, July 23'}),hold:'family' as const}] : []),
+    {...line(3600,at('5:30','Wednesday, July 24'),'merly','family','Nakita ko si Bunso sa tindahan. Naka-duster na naman 😂','I saw Bunso at the store. In her house dress again 😂',{day:'Wednesday, July 24'}),hold:'family'},
+    {...line(2400,undefined,'renz','family','Tita, ’wag naka-duster!!','Tita, not in the house dress!!'),hold:'family'},
+  ]
+}
+
+/** The last message has been read. All that's left is to put the phone down. */
+export function over(s:State) {
+  return !s.queue.length && !s.call && (s.scene==='alone' || (s.scene==='found' && s.chosen.includes('coming')))
+}

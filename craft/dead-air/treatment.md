@@ -1,6 +1,6 @@
 # Dead Air · new treatment
 
-Proposed 22 December 2026. Not built. The current game still runs the old story.
+22 December 2026. The two calls are playable at `#calls` (`src/dead-air/calls/`), with short text scenes between them. The rest isn't built, and the current game still runs the old story.
 
 ## The premise
 
@@ -84,7 +84,7 @@ Ordinary life, scrolling past. Pandesal. Jersey fittings. Renz ends every call w
 
 ### 6. The second call (11:47 PM, 2 min)
 
-An unknown number. It opens with the same words as the first night, in the same voice.
+An unknown number, and not the one from the first night. It opens with the same words as the first night, in the same voice.
 
 > **Renz:** Tita? Tita, si Renz 'to. Nabangga ako. Naka-bike ako, pauwi na. Okay lang ako, 'yung braso ko lang. Basag 'yung phone ko, nakihiram lang ako dito sa barangay, sa San Roque. Alam ko, Tita. Alam ko kung ano'ng iniisip mo. Ako talaga 'to. Paano ko ba... Tita? Nandiyan ka pa ba?
 > *Tita? Tita, it's Renz. I got hit. I was on my bike, heading home. I'm okay, it's just my arm. My phone's smashed, I borrowed one here at the barangay, in San Roque. I know, Tita. I know what you're thinking. It's really me. How do I even... Tita? Are you still there?*
@@ -97,7 +97,12 @@ Now your promise is tested, and it isn't enough on its own:
 - **The word:** he never said it. He was scared and he forgot.
 - **Go to him:** go where? All you have is what an unknown caller told you.
 
-And the family, who learned their lesson, all tell you the same thing.
+He tried Merly first. Before you've decided anything, she writes to the family, proud of herself:
+
+> **Merly:** Tumawag ulit 'yung scammer. Boses na naman ni Renz. 'Di na tayo maloloko, blinock ko na 💪
+> *The scammer called again. Renz's voice again. We're not falling for it this time. I blocked him.*
+
+Tell her what he said, and she tells you what the family has learned.
 
 > **Merly:** Scam 'yan! Hihingi din 'yan mamaya! I-block mo na!
 > *That's a scam! He'll ask for money later! Block it!*

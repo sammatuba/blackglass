@@ -4,13 +4,14 @@ import type { Scene } from './story'
 
 const base = import.meta.env.BASE_URL
 
-export function Transcript({clip}:{clip:'real'|'fake'}) {
+export type Clip = 'real'|'fake'|'second'
+export function Transcript({clip}:{clip:Clip}) {
   return <div className="da-transcript">{voices[clip].lines.map(({tl,en})=>
     <p key={en}><span lang="fil">{tl}</span><small>{en}</small></p>)}</div>
 }
 
 type NoteState = 'idle'|'playing'|'heard'
-export function VoiceNote({clip='fake',preview=false,onState}:{clip?:'real'|'fake';preview?:boolean;onState?:(state:NoteState)=>void}) {
+export function VoiceNote({clip='fake',preview=false,onState}:{clip?:Clip;preview?:boolean;onState?:(state:NoteState)=>void}) {
   const voice = voices[clip]
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)

@@ -65,7 +65,31 @@ function tone(
   osc.stop(t0 + dur + 0.05)
 }
 
+/** a flat line tone, like the ones a phone network plays */
+function line(freq: number, dur: number, delay = 0) {
+  const a = ac()
+  if (!a) return
+  const t0 = a.currentTime + delay
+  const osc = a.createOscillator()
+  const g = a.createGain()
+  osc.frequency.value = freq
+  g.gain.setValueAtTime(0, t0)
+  g.gain.linearRampToValueAtTime(0.028, t0 + 0.02)
+  g.gain.setValueAtTime(0.028, t0 + dur - 0.03)
+  g.gain.linearRampToValueAtTime(0, t0 + dur)
+  osc.connect(g).connect(a.destination)
+  osc.start(t0)
+  osc.stop(t0 + dur)
+}
+
 export const sfx = {
+  /** what the caller hears while the other phone rings */
+  ringback() {
+    line(425, 1)
+  },
+  busy() {
+    for (let i = 0; i < 4; i++) line(425, 0.4, i * 0.8)
+  },
   unlock() {
     tone(520, 0.09, { type: 'triangle', gain: 0.05 })
     tone(780, 0.12, { type: 'triangle', gain: 0.04, delay: 0.06 })

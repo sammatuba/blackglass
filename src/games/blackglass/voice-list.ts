@@ -3,9 +3,14 @@
 export const VOICE_FILES: string[] = [
   "joel-call.mp3",
   "lina-call.mp3",
+  "merly-call.mp3",
+  "renz-fake-scared.mp3",
   "renz-fake-short.mp3",
+  "renz-fake-stay.mp3",
+  "renz-fake-where.mp3",
   "renz-fake.mp3",
   "renz-pickup.mp3",
   "renz-real.mp3",
+  "renz-second-call.mp3",
   "renz-voicemail.mp3"
 ]
