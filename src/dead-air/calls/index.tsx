@@ -9,7 +9,7 @@ import type { CaseOS } from '../../engine/os/types'
 import { Transcript, Typing, VoiceNote } from '../VoiceNote'
 import { useKeepPlace } from '../../ui/keepPlace'
 import { hush, voices } from '../voices'
-import { finish } from '../../family/store'
+import { finish, remember } from '../../family/store'
 import { LiveCall, prime, Speaker } from './Line'
 import { night, Street, useNight } from './Night'
 import { hotline, PhotoView, ShopPost } from './Shop'
@@ -79,7 +79,7 @@ function Story({entry,saves,open,again,leave,wake,heard,sound}:{entry:Entry;save
     // His last word is what your Messages show from now on.
     finish('dead-air',s.chosen.includes('coming') ? {tl:'Dalawang pandesal, sunog. Kinain ko na ’yung isa.',en:'Two pandesal, burnt. I already ate one.'}
       : {tl:'Okay lang, Tita. Ako ’yon.',en:'It’s okay, Tita. That was me.'})
-    if(saves) forget()
+    if(saves) {remember('first-call',s.paid ? 'paid' : 'kept');forget()}
   },[s,saves])
   useEffect(()=>{
     if(!saves || !started || s.call || s.scene==='end') return

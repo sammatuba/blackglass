@@ -18,6 +18,15 @@ export function finish(id:string,last:Line) {
   try {localStorage.setItem(key,JSON.stringify({...finished(),[id]:last}))} catch {/* private mode */}
 }
 
+const didKey='cgAI_family_did_v1'
+/** Something you did in one story that another one knows about. */
+export function did():Record<string,string> {
+  try {return (JSON.parse(localStorage.getItem(didKey) ?? '{}') ?? {}) as Record<string,string>} catch {return {}}
+}
+export function remember(what:string,how:string) {
+  try {localStorage.setItem(didKey,JSON.stringify({...did(),[what]:how}))} catch {/* private mode */}
+}
+
 const place=(id:string)=>'cgAI_family_'+id+'_v1'
 
 /** Keeps your place. `ok` turns away anything saved by an older version. */

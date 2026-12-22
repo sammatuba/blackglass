@@ -1,5 +1,6 @@
 import type { FlagValue } from '../../../engine/os/types'
 import type { Line } from '../../../family/people'
+import { did } from '../../../family/store'
 import { choiceText, findChoice, type Runs } from '../progress'
 import type { TimelineEvent } from '../types'
 
@@ -48,15 +49,15 @@ export const LEAVES: Leaf[] = [
     }),
   ] },
 ]
-/** One more line for July 16, in the third person like the others, once Dead Air’s result
-    is saved somewhere this can read. It isn’t yet, so the page keeps quiet about you. */
-export function whatYouDidThatNight(): string | undefined {
-  return undefined
+/** One more line for July 16, if you've lived it. */
+function whatYouDidThatNight() {
+  const how = did()['first-call']
+  return how === 'paid' ? ['I sent him ₱18,500. It wasn’t him.'] : how ? ['I didn’t send it. I wanted to.'] : []
 }
 
 export const leafLines = (leaf: Leaf, runs: Runs) => [
   ...leaf.lines.map((line) => choiceText(line, runs) ?? line.text),
-  ...(leaf.date === '16' ? [whatYouDidThatNight() ?? []].flat() : []),
+  ...(leaf.date === '16' ? whatYouDidThatNight() : []),
 ]
 
 /* ---- what the inbox says ---- */
