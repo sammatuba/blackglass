@@ -1,3 +1,5 @@
+> **December 23, 2026.** Written before the rebuild around one family. Parts of it describe things that are retired. Current: [`work/one-family.md`](work/one-family.md) and [`GAMES.md`](GAMES.md).
+
 # Writing a Blackglass episode
 
 Design each new or revised story for **10–15 minutes on a first playthrough**, including the short reflection. Ten minutes is the design floor for an ordinary first visit. Let a returning player act immediately. Keep the phone usable while messages arrive.

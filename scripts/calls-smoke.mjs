@@ -94,7 +94,9 @@ const scenes={
     await tap('Call Renz');await see(/it’s loud/);await tap('End call')
     await page.locator('.ph-alert').filter({hasText:'Santos'}).click();await tap(/I just talked to Renz/)
     await tap('Accept');await see(/You talked to him/);await see(/Did you send it/);await see(/I didn’t send it/);await readable();await shot('09-merly');await tap('End call')
-    await page.locator('.ph-alert').filter({hasText:'Renz'}).waitFor()
+    // She has the same message. You hear it, he works out where his voice came from, and he comes over.
+    await page.locator('.ph-alert').filter({hasText:'Santos'}).click();await see(/This is what he left me/);await page.getByRole('button',{name:/It’s the same one/}).waitFor();await shot('09-same');await tap(/It’s the same one/);await see(/only thing online/);await see(/bring your charcoal/)
+    await page.getByRole('heading',{name:'6:15 AM'}).waitFor();await see(/Which one’s me/)
   },
   // Pay, and the real Renz texts from his own number.
   async paid() {
@@ -118,14 +120,17 @@ const scenes={
     await page.locator('.tc-ways').getByRole('button',{name:/Call someone/}).waitFor();assert.equal(await page.locator('.tc-ways button').count(),1);await inReach(/Pay ›/);await shot('09-ask')
     await tap('Home screen');await page.getByRole('button',{name:'Open Messages'}).waitFor();await shot('09-home')
   },
-  // His question, your promise, eleven days, and the phone rings again.
+  // Breakfast. Two recordings, his question, your promise, eleven days, and the phone rings again.
   async question() {
-    const {page,tap,see,shot}=await open('question')
-    await see(/Will you still believe me/)
-    // Nobody would answer now, so there's no call button to try.
-    assert.equal(await page.getByRole('button',{name:'Call Renz'}).count(),0);await shot('12-question');await tap(/in my house dress/)
-    await see(/Not in the house dress|not in the house dress/i);await tap(/Santos family/)
-    await page.getByRole('button',{name:/It’s comfortable/}).waitFor();await shot('13-days');await tap(/It’s comfortable/)
+    const {page,tap,see,shot,readable}=await open('question')
+    await see(/Which one’s me/);await page.getByRole('button',{name:'Play recording 1'}).waitFor()
+    // You can't pick before you've heard them both.
+    assert.equal(await page.getByRole('button',{name:/The first one/}).count(),0)
+    for(const n of [1,2]) {await tap('Play recording '+n);await page.locator(`[data-heard=true][aria-label="Play recording ${n}"]`).waitFor()}
+    await readable();await shot('12-breakfast');await tap(/The second one/);await tap(/I’m sure/);await see(/can’t tell anymore/);await tap(/take it down/)
+    await see(/Will you still believe me/);await page.getByRole('button',{name:/house dress/}).waitFor();await readable();await shot('12-question');await tap(/house dress/);await see(/Not in the house dress!/)
+    await tap(/Santos family/);await page.getByRole('button',{name:/It’s comfortable/}).waitFor()
+    assert.equal(await page.getByRole('button',{name:/photo from the shop/}).count(),1);await shot('13-days');await tap(/It’s comfortable/)
     await page.getByRole('button',{name:'Accept'}).waitFor();await shot('14-second-rings')
   },
   // Hear him out until the line drops.
@@ -141,8 +146,23 @@ const scenes={
     await tap('Call Joel Cruz');await page.locator('.ph-alert').filter({hasText:'Joel'}).click()
     await tap(/Can you go and check/);await see(/I’m going now/);await page.waitForTimeout(5000);await shot('17-waiting')
     await see(/It’s really him/);await tap(/on my way/);await see(/Not in the house dress/);await shot('18-found')
+    // You go. He looks up.
+    await tap(/Get your keys/);await page.getByRole('heading',{name:'12:41 AM'}).waitFor();await see(/you’re in your house dress/);await readable();await shot('19-chair')
+    await tap(/told you I would/);await see(/Let’s go home/);await see('6:05');await shot('19-monday')
+    // One more ordinary morning. Call him first, to be sure.
+    await tap('Swipe up to open');await page.locator('.ph-alert').click();await see(/two pandesal, burnt/);await tap('Call Renz');await see(/It’s really me/);await tap('End call')
     await tap('Put the phone down');await see(/who could go to them/);await readable();await shot('19-credits')
+    // Messages remembers it.
+    assert.match(await page.evaluate(()=>JSON.parse(localStorage.getItem('cgAI_family_v1'))['dead-air'].en),/pandesal/)
     await tap('Play again');await page.getByRole('button',{name:'Swipe up to open'}).waitFor()
+  },
+  // Nobody gives you this number. It's on the wall in Merly's photo.
+  async hall() {
+    const {page,tap,see,shot,inReach,readable}=await open('second',{size:small})
+    await tap('Decline');await tap('Swipe up to open');await tap('Open Messages');await tap(/Santos family/)
+    await tap(/photo from the shop/);await inReach(/Text 09/);await readable();await shot('24-wall');await tap(/Text 09/)
+    await tap(/Is there a Renz Santos/);await see(/Who is this/);await tap(/I’m his aunt/);await see(/jersey for a sling/);await tap(/on my way/);await see(/not in the house dress/i)
+    await tap(/Get your keys/);await see(/you’re in your house dress/);await inReach(/told you I would/)
   },
   // Decline, read what he said, believe the family, go to sleep.
   async alone() {
@@ -155,7 +175,8 @@ const scenes={
     await page.getByRole('button',{name:/Go to sleep/}).waitFor();await inReach(/Go to sleep/);await inReach(/Call someone else/);await shot('20-small-family')
     await tap('Home screen');await inReach('Put the phone down and sleep');await shot('21-sleep');await tap('Put the phone down and sleep')
     await see('2:05');assert.equal(await page.getByRole('button',{name:'Put the phone down'}).count(),0);await shot('22-two-am');await tap(/Ate Lina/)
-    await see(/wouldn’t have believed it either/);assert.equal(await page.getByRole('button',{name:'Call Ate Lina'}).count(),0);await shot('23-alone');await tap('Put the phone down');await see(/who could go to them/)
+    await see(/wouldn’t have believed it either/);assert.equal(await page.getByRole('button',{name:'Call Ate Lina'}).count(),0);await shot('23-alone');await tap('Put the phone down')
+    await see('6:05');await tap('Swipe up to open');await page.locator('.ph-alert').click();await see(/two pandesal, burnt/);await tap('Put the phone down');await see(/who could go to them/)
   },
   // The calls still work with no sound at all.
   async silent() {
@@ -200,12 +221,14 @@ const scenes={
     await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/);await see(/call Joel/)
     assert.equal(await page.getByText(/The burnt ones/).count(),0)
   },
-  // His answer stays in view when the next message arrives.
+  // Leave in the middle of breakfast. He picks up from the last thing he said.
   async word() {
-    const {page,tap,see,shot}=await open('question')
-    await tap(/Give me a word/);await see('“Burnt.” 😂');await page.locator('.ph-alert').filter({hasText:'Santos'}).waitFor();await page.waitForTimeout(700)
-    const [answer,banner]=await Promise.all([page.locator('.bubble').last(),page.locator('.ph-alert')].map(l=>l.boundingBox()))
-    assert(answer.y+answer.height<=banner.y,'the word is behind the banner');await shot('29-word')
+    const {page,tap,see,inReach}=await open('',{size:small})
+    await tap('Pick up the phone');await page.getByRole('button',{name:'Swipe up to open'}).waitFor();await page.evaluate(()=>{
+      const key='cgAI_dead_air_calls_v1', s=JSON.parse(localStorage.getItem(key))
+      localStorage.setItem(key,JSON.stringify({...s,scene:'question',chosen:['two','forward','same','one','sure','down'],queue:[],app:null,locked:false,call:null}))
+    })
+    await page.reload();await tap('Back to the phone');await see(/Will you still believe me/);await tap(/Give me a word/);await inReach(/Leave/);await see(/That’s our word now/)
   },
   // Something else stops the sound. The call carries on when it's free again.
   async stopped() {
@@ -220,6 +243,24 @@ const scenes={
     await page.getByRole('button',{name:'Accept'}).waitFor({state:'detached',timeout:42000});await page.getByText('11:48').first().waitFor()
   },
   // A big screen. End call works in the first second, and leaving is only a pause.
+  // The first night with Tab and Enter only. After every press you're still somewhere on the page.
+  async keys() {
+    const {page,see}=await open('first')
+    const press=async(name)=>{
+      await page.getByRole('button',{name}).first().waitFor()
+      await page.waitForTimeout(700)
+      for(let i=0;i<30;i++) {
+        const on=await page.evaluate(()=>{const e=document.activeElement;return e?.matches('button,a,[role=button]') ? (e.getAttribute('aria-label')||e.textContent).trim() : ''})
+        if(name.test(on)) {await page.keyboard.press('Enter');await page.waitForTimeout(500);return i}
+        await page.keyboard.press('Tab')
+      }
+      throw new Error('Tab never reaches '+name)
+    }
+    const placed=async after=>assert(await page.evaluate(()=>document.activeElement!==document.body),'lost the keyboard after '+after)
+    await press(/Accept/);await see(/Whose number is this/);await placed('answering')
+    await press(/Where are you/);await placed('asking');await press(/End call/);await placed('hanging up')
+    await press(/Home screen|Open Messages/);await placed('going home')
+  },
   async early() {
     const {page,tap,see,shot}=await open('second',{size:desk})
     await tap('Accept');await shot('24-desktop');await tap('End call')
@@ -230,9 +271,11 @@ const scenes={
 }
 try {
   const only=process.argv.slice(2)
-  const results=await Promise.allSettled(Object.entries(scenes).filter(([n])=>!only.length||only.includes(n))
-    .map(([name,play])=>play().catch(e=>{throw new Error(name+': '+e.message.split('\n').slice(0,4).join(' '))})))
-  for(const r of results) if(r.status==='rejected') errors.push(r.reason.message)
+  const todo=Object.entries(scenes).filter(([n])=>!only.length||only.includes(n))
+  // JOBS=3 for a busy computer. Too many at once and everything times out.
+  await Promise.all(Array.from({length:Number(process.env.JOBS ?? 20)},async()=>{
+    for(let next;next=todo.shift();) await next[1]().then(()=>process.env.JOBS && console.log('ok '+next[0]),e=>{const said=next[0]+': '+e.message.split('\n').slice(0,4).join(' ');errors.push(said);if(process.env.JOBS) console.log('✗ '+said)})
+  }))
   assert.deepEqual(errors,[])
   console.log('The two calls passed')
 } finally { await browser.close() }

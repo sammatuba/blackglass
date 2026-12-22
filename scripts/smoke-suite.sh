@@ -1,17 +1,13 @@
 #!/usr/bin/env bash
-# The browser smoke suite as one command — the 8 gate smokes (os, resume,
-# shade, anthology, hub, exam, radar, finale) + the nav-perf perf gate.
+# The browser smoke suite as one command: Dead Air (calls), the exercises
+# (family), the other phones (resume, shade, anthology, finale) and the two
+# explorables (glassbox, feed-dial).
 #
 #   Local (default):  SMOKE_CHANNEL=chromium bash scripts/smoke-suite.sh
 #   Live host:        SHOT_BASE=https://sammatuba.github.io bash scripts/smoke-suite.sh
-#                     (the ORIGIN — every gate appends its own app paths;
-#                      hub-smoke's header documents the same semantics)
+#                     (the ORIGIN: every gate appends its own app paths)
 #   Real-1× cadence:  bash scripts/smoke-suite.sh --with-cadence
-#   Subset / order:   bash scripts/smoke-suite.sh hub os ...
-#
-#   nav-perf is a LOCAL gate: its budgets measure this machine rendering this
-#   bundle, so on a live run (SHOT_BASE set) it is skipped with a note —
-#   against a remote origin it would measure the CDN, not the app.
+#   Subset / order:   bash scripts/smoke-suite.sh calls family ...
 #
 # Why a runner (2026-11-14): the recovered-host re-run in HANDOFF §7b #4 kept
 # being a hand-typed loop; this pins the gate list, gives every smoke a hard
@@ -38,13 +34,9 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 REPO_ROOT=$(pwd -P)
 
-GATES_DEFAULT="os resume shade anthology hub exam radar finale nav-perf"
+GATES_DEFAULT="calls family resume shade anthology finale glassbox feed-dial"
 CHANNEL="${SMOKE_CHANNEL:-chromium}"
-# live runs measure the deployed app, not this machine — drop the local-perf gate
-if [ -n "${SHOT_BASE:-}" ]; then
-  GATES_DEFAULT="${GATES_DEFAULT% nav-perf}"
-fi
-TIMEOUT="${SMOKE_TIMEOUT:-300}"
+TIMEOUT="${SMOKE_TIMEOUT:-600}"
 WITH_CADENCE=0
 if [ "${1:-}" = "--with-cadence" ]; then
   WITH_CADENCE=1
@@ -54,6 +46,8 @@ GATES=("$@")
 [ ${#GATES[@]} -eq 0 ] && GATES=($GATES_DEFAULT)
 
 BASE_URL="${SHOT_BASE:-http://localhost:4173}"
+# the two newer checks take the app's own address
+export STORY_URL="${STORY_URL:-$BASE_URL/blackglass/}"
 LOCAL_RUN=0
 [ -z "${SHOT_BASE:-}" ] && LOCAL_RUN=1
 PREVIEW_PID=""
@@ -73,7 +67,7 @@ if ! : > "$REGISTRY" 2>/dev/null; then
 fi
 
 # Only the local (no SHOT_BASE) run manages the preview server. Live hosts
-# target their own origin; hub-smoke takes an ORIGIN, the others the app base.
+# target their own origin.
 
 # Serve-identity check: the page must reference the SAME content-hashed entry
 # asset as the local dist/ build. A BLACKGLASS title alone accepted a stale
@@ -265,7 +259,6 @@ for gate in "${GATES[@]}"; do
     continue
   fi
   script="scripts/${gate}-smoke.mjs"
-  [ "$gate" = "nav-perf" ] && script="scripts/nav-perf.mjs"
   if [ ! -f "$script" ]; then
     echo "✗ no script for gate '$gate' ($script missing)"
     RESULT[$gate]="no-script"

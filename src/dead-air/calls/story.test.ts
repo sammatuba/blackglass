@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { begin, canBlock, canPay, choices, over, step, type Action, type State, type Thread, type Who } from './story'
+import { begin, canBlock, canPay, choices, over, step, table, type Action, type State, type Thread, type Who } from './story'
 import { voices } from '../voices'
-import { clips } from './talk'
+import { arrival, breakfast, clips } from './talk'
 
 /** Let everything that arrives by itself arrive, reading whatever needs reading. */
 function settle(s:State):State {
@@ -21,7 +21,8 @@ const texts=(s:State,thread:Thread)=>s.msgs.filter(m=>m.thread===thread).map(m=>
 const ringing=()=>run(begin(),{type:'unlock'},...say('two','forward'))
 const checked=()=>run(ringing(),{type:'answer'},{type:'end'},...call('renz'),...call('joel'),...call('renz'))
 const asked=()=>run(checked(),...say('stop'),{type:'answer'},{type:'connected'},{type:'end'})
-const secondCall=(promise='callback')=>run(asked(),...say(promise,'comfy'))
+const morning=(promise='callback'):Action[]=>[...say('two-guess','switch','leave',promise),{type:'finish'}]
+const secondCall=(promise='callback')=>run(asked(),...say('same'),...morning(promise),...say('comfy'))
 const night=(promise?:string)=>run(secondCall(promise),{type:'answer'},{type:'end',dropped:true})
 
 describe('the first call',()=>{
@@ -57,7 +58,7 @@ describe('the first call',()=>{
   it('lets the real Renz text you after you pay, and carries the loss forward',()=>{
     const paid=run(ringing(),{type:'answer'},{type:'money'},{type:'pay'})
     expect(texts(paid,'renz')).toContain('we lost again')
-    const s=run(paid,...call('renz'),...say('stop'),{type:'answer'},{type:'connected'},{type:'end'},...say('word'))
+    const s=run(paid,...call('renz'),...say('stop'),{type:'answer'},{type:'connected'},{type:'end'},...say('enough'),...morning('word'))
     expect(texts(s,'family')).toContain('under review')
     expect(texts(s,'family')).toContain('still no news about your 18,500')
     expect(paid.msgs.filter(m=>m.pay)).toHaveLength(1)
@@ -69,13 +70,37 @@ describe('the first call',()=>{
   it('gets to Merly by text or by call, and only once',()=>{
     for(const actions of [say('stop'),[{type:'dial',who:'merly'}] as Action[]]) {
       const s=run(checked(),...actions,{type:'answer'},{type:'connected'},{type:'end'})
-      expect(s.scene).toBe('question')
+      expect(s.scene).toBe('after')
       expect(s.call).toBeNull()
-      expect(texts(s,'renz')).toContain('Will you still believe me?')
+      expect(s.msgs.filter(m=>m.thread==='family'&&m.clip==='missed')).toHaveLength(1)
+      expect(run(s,...say('same'))).toMatchObject({scene:'question',clock:{time:'6:15',meridiem:'AM'}})
     }
     let both=step(checked(),{type:'choose',id:'stop'})
     both=run(both,{type:'dial',who:'merly'},{type:'connected'},{type:'end'})
     expect(both.call).toBeNull()
+  })
+})
+
+describe('breakfast',()=>{
+  const words=(s:State)=>breakfast(s).map(t=>'voice' in t ? t.voice.lines.map(l=>l.en).join(' ') : t.en).join('\n')
+  it('never tells you which recording was him, whatever you pick',()=>{
+    const ends=[['one','sure'],['one','switch'],['two-guess','sure'],['two-guess','switch']].map(ids=>words(run(begin('question'),...say(...ids))))
+    for(const said of ends) {
+      expect(said).toContain('I can’t tell anymore either')
+      expect(said).not.toMatch(/right|wrong|correct|tama|mali/i)
+    }
+  })
+  it('won’t let you leave the table without a promise',()=>{
+    const s=run(begin('question'),...say('one','sure','down'))
+    expect(words(s)).toContain('Will you still believe me?')
+    expect(step(s,{type:'finish'})).toBe(s)
+    expect(step(step(s,{type:'choose',id:'word'}),{type:'finish'}).scene).toBe('days')
+  })
+  it('only takes answers to what he just asked',()=>{
+    const s=run(begin('question'),...say('duster','down','sure'))
+    expect(s.chosen).not.toContain('duster')
+    expect(s.promise).toBeUndefined()
+    expect(table(s).map(c=>c.id)).toEqual(['one','two-guess'])
   })
 })
 
@@ -120,6 +145,30 @@ describe('the second call',()=>{
     expect(end.msgs.at(-1)?.en).toBe('Not in the house dress, okay?')
     expect(over(end)).toBe(true)
   })
+  it('can also be settled by the number on Merly’s wall, which nobody gives you',()=>{
+    let s=night()
+    // It has been in her photos twice, long before you need it.
+    expect(s.msgs.filter(m=>m.photo).map(m=>m.thread)).toEqual(['family','family'])
+    s=run(s,{type:'open',app:'hall'},...say('hall','aunt'))
+    expect(s.scene).toBe('found')
+    expect(texts(s,'hall')).toContain('he’s here')
+    expect(over(run(s,...say('coming')))).toBe(true)
+    expect(choices(begin('first'),'hall')).toEqual([])
+  })
+  it('takes you to him, and then to one more ordinary morning',()=>{
+    const there=run(night('duster'),{type:'open',app:'hall'},...say('hall','aunt','coming'),{type:'finish'})
+    expect(there.scene).toBe('arrive')
+    expect(arrival(run(there,...say('told'))).some(t=>'en' in t && t.en==='I told you I would.')).toBe(true)
+    for(const from of [run(there,...say('told'),{type:'finish'}),run(night(),{type:'sleep'},{type:'finish'})]) {
+      expect(from).toMatchObject({scene:'last',clock:{time:'6:05',day:'Monday, July 29'}})
+      expect(over(from)).toBe(false)
+      expect(over(run(from,{type:'heard'}))).toBe(true)
+      // Read it, if there's nothing to play yet.
+      expect(over(run(from,{type:'open',app:'renz'}))).toBe(!voices.bread.file)
+      expect(over(run(from,...call('renz')))).toBe(true)
+      expect(run(from,{type:'heard'},{type:'finish'}).scene).toBe('end')
+    }
+  })
   it('ends with him waiting if you go to sleep, blocked or not',()=>{
     for(const first of [[],[{type:'block',thread:'borrowed'}],say('tell','doubt')] as Action[][]) {
       const s=run(night(),...first,{type:'sleep'})
@@ -141,12 +190,13 @@ describe('blocking',()=>{
     const finish=(s:State)=>{
       if(s.scene==='checking') s=run(s,...call('joel'),...call('renz'))
       if(s.scene==='merly') s=run(s,...say('stop'),{type:'answer'},{type:'connected'},{type:'end'})
-      if(s.scene==='question') s=run(s,...say('word'))
+      if(s.scene==='after') s=run(s,...say('same'))
+      if(s.scene==='question') s=run(s,...morning('word'))
       if(s.scene==='days') s=run(s,...say('comfy'))
       return s.call?.kind
     }
     const hungUp=run(ringing(),{type:'answer'},{type:'end'})
-    const played=run(asked(),...say('word'))
+    const played=run(asked(),...say('same'),...morning('word'))
     for(const s of [hungUp,checked(),asked(),played]) {
       expect(finish(run(s,block))).toBe('second')
     }
@@ -174,6 +224,6 @@ describe('the script',()=>{
   it('starts from every preview link',()=>{
     expect(settle(begin('first')).call?.kind).toBe('fake')
     expect(settle(begin('second')).call?.kind).toBe('second')
-    expect(choices(settle(begin('question')),'renz')).toHaveLength(3)
+    expect(table(begin('question'))).toHaveLength(2)
   })
 })

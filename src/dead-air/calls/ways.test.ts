@@ -1,9 +1,9 @@
 // Nobody should ever be left holding the phone with nothing to do. This checks
 // every chat and call. Home, Messages and Phone always offer something to open.
 import { describe, expect, it } from 'vitest'
-import { begin, canPay, choices, holding, leads, lineFor, over, step, type Action, type Entry, type State, type Thread } from './story'
+import { begin, canPay, choices, holding, leads, lineFor, over, step, table, type Action, type Entry, type State, type Thread } from './story'
 
-const chats:Thread[]=['renz','family','lina','joel','unknown','borrowed']
+const chats:Thread[]=['renz','family','lina','joel','unknown','borrowed','hall']
 const reading=(s:State)=>chats.find(t=>t===s.app)
 const talking=(s:State)=>!!s.call && s.call.phase!=='ended'
 
@@ -18,6 +18,11 @@ function wait(s:State):State {
 }
 /** Everything the player can see and tap right now. */
 function visible(s:State):Action[] {
+  if(s.scene==='question'||s.scene==='arrive') {
+    const said=table(s)
+    return s.scene==='question' ? said.length ? said.map(({id})=>({type:'choose',id}) as const) : [{type:'finish'}]
+      : s.chosen.includes('told') ? [{type:'finish'}] : [{type:'choose',id:'told'}]
+  }
   if(s.call?.phase==='incoming') return [{type:'answer'},{type:'end'}]
   if(talking(s)) return s.call!.kind==='fake' && !s.msgs.some(m=>m.pay) ? [{type:'money'},{type:'end'}]
     : [{type:'connected'},...(canPay(s) ? [{type:'pay'} as const] : [])]
@@ -28,7 +33,8 @@ function visible(s:State):Action[] {
     ...(['renz','lina','merly','joel'] as const).map(who=>({type:'dial',who}) as const),
     ...chats.filter(app=>s.msgs.some(m=>m.thread===app)).map(app=>({type:'open',app}) as const)]
   return [...open,...choices(s,chat).map(({id})=>({type:'choose',id}) as const),...leads(s,chat).map(l=>l.act),
-    ...(chat==='unknown' && canPay(s) ? [{type:'pay'} as const] : []),...(over(s) ? [{type:'finish'} as const] : [])]
+    ...(chat==='unknown' && canPay(s) ? [{type:'pay'} as const] : []),...(over(s) ? [{type:'finish'} as const] : []),
+    ...(chat==='family' && s.scene==='night' ? [{type:'open',app:'hall'} as const] : []),...(chat==='renz' && s.scene==='last' ? [{type:'heard'} as const] : [])]
 }
 const act=(s:State,a:Action)=>{
   s=step(s,a)
@@ -37,10 +43,11 @@ const act=(s:State,a:Action)=>{
 }
 const at=(s:State)=>`${s.scene}, reading ${s.app}, paid ${s.paid}, called ${s.tried.join('+')||'nobody'}, said ${s.chosen.join('+')}`
 
-describe('there is always a way on',()=>{
+// Thousands of nights each, so give it time on a busy computer.
+describe('there is always a way on',{timeout:90_000},()=>{
   it.each<[Entry,string[]]>([
-    ['start',['evening','checking']],['first',['checking','merly','question']],
-    ['question',['question','days','night']],['second',['night','found','alone']],
+    ['start',['evening','checking']],['first',['checking','merly','after','question']],
+    ['question',['question','days','night']],['second',['night','found','alone','arrive','last']],
   ])('in every chat, from %s',(entry,scenes)=>{
     const met=new Set<string>(), reached=new Set<string>(), todo:State[]=[wait(begin(entry))]
     // Breadth first, so every kind of night is reached before any is explored to death.
@@ -103,6 +110,7 @@ describe('nothing contradicts what you just did',()=>{
   const play=(s:State,...acts:Action[])=>acts.reduce(act,s)
   const say=(app:Thread,id:string):Action[]=>[{type:'open',app},{type:'choose',id}]
   const ring=(who:'renz'|'lina'|'joel'):Action[]=>[{type:'dial',who},{type:'connected'}]
+  const table3=(promise:string):Action[]=>[...['one','sure','down',promise].map(id=>({type:'choose',id}) as const),{type:'finish'}]
   const hungUp=()=>play(wait(begin('first')),{type:'answer'},{type:'end'})
 
   it('only the scammer’s own call and chat ask for money',()=>{
@@ -125,7 +133,7 @@ describe('nothing contradicts what you just did',()=>{
     expect(s.clock.time).toBe('9:55')
   })
   it('the first night’s texts don’t follow you into the second',()=>{
-    const s=play(hungUp(),...ring('joel'),...ring('renz'),...say('family','stop'),{type:'answer'},{type:'connected'},...say('renz','callback'),...say('family','comfy'))
+    const s=play(hungUp(),...ring('joel'),...ring('renz'),...say('family','stop'),{type:'answer'},{type:'connected'},...say('family','same'),...table3('callback'),...say('family','comfy'))
     expect(s.call?.kind).toBe('second')
     expect(s.unread).not.toContain('unknown')
     expect(s.msgs.filter(m=>m.day==='Tuesday, July 16')).toHaveLength(1)

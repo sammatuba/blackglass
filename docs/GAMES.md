@@ -1,37 +1,50 @@
-# Game Inventory — Blackglass Suite
+# What's in Blackglass
 
-Status: `shipped` (playable, maintained) · `legacy` (playable, frozen) · `port-planned` (legacy, slated for the new engine) · `building` (in active development) · `idea` (concept only).
+One family, one inbox. You're Bunso, the youngest of three sisters in Manila, and Tita to everyone else. The plan and the canon are in [`docs/work/one-family.md`](work/one-family.md). The design of each exercise is in [`craft/family/briefs.md`](../craft/family/briefs.md).
 
-The canonical machine-readable registry for game cards lives at `src/app/registry.ts`; Glassbox explorables are catalogued in `src/games/glassbox/catalog.ts`. Update both this file and the matching registry when a game's status changes.
+There is no registry file. The menu is the list of threads in `src/family/threads.ts`, and the routes are in `src/App.tsx`. Keep this page in step with those two.
 
-## Shipped & building
+## Playable now
 
-| Game | Pillar | Path | What it trains | Tech | Status |
+| Name | Route | Who needs you | What you do | What stays with you | Code |
 |---|---|---|---|---|---|
-| **BLACKGLASS — the phone anthology** | PLAY | `src/games/blackglass/` | The full-game flagship: the four vectors on glassOS — clickbait, voice cloning, deepfake endorsement, algorithmic capture — 10 phones with continuity, a discovery record, and THE CONVERGENCE finale. Rashomon structure: each phone is a different way of being fooled. | Platform (React + Vite + TS) on the shared engine; diegetic-artifact pipeline; Veo video pilot | `shipped` |
-| **BLACKGLASS — Four Ways to Be Fooled** (legacy vanilla cut) | PLAY | `play/blackglass-phones/` | The original first-playable — same four vectors, vanilla beat engine, kept playable as the reference cut. | Vanilla JS, data-driven beat engine, Gemini diegetic-artifact pipeline | `legacy` |
-| **BLACKGLASS — Maya's Story** | PLAY | `play/blackglass/` | Single-POV interactive fiction: one scam-heavy day, 12 scenes / 3 acts (~15K words). Superseded by the anthology but kept as the long-form read. | Vanilla JS, mini-Ink engine | `legacy` |
-| **Scam Radar** | TRAIN | `src/games/scam-radar/` | Scam-readiness skills: judge the feed (Scam / Legit / Verify first — 31 items, 6 red-flag families), then work 3 narrative case files (voice-clone, deepfake investment, courier scam) with artifact inspection, response choices, and consequence debriefs. | Platform (React + Vite + TS), shared phone/beat engine | `shipped` |
-| **Tell Exam** | TRAIN | `src/games/tell-exam/` | The objective pedagogy measure (E6, `docs/game-design-eval.md`): the anthology's synthetic artifacts one at a time — tap where the planted tell is, reveal, scored against the manifest's tell coordinates; best local-only. Exam data auto-generated from the artifact manifest. | Platform (React + Vite + TS); exam-data from `scripts/sync-artifacts.mjs` | `shipped` |
-| **One in a Thousand** (Glassbox 01) | LEARN — Glassbox | `src/games/glassbox/` | The scam economy as a tinkerable ledger, told as a four-scene scroll narrative with pinned paper stages: reach, cost per attempt, reply rate, average payment, then the verification lever. Discovers why AI-scale deception works even when most people refuse, and computes break-even adoption (~98% for the AI line vs ~14% for a human crew). Anchored to the voice-clone call. | Platform (React + Vite + TS); paper register; native scroll-driven CSS; passive scroll + rAF; pure model + unit tests | `shipped` |
-| **The Feed Dial** (Glassbox 02) | LEARN — Glassbox | `src/games/glassbox/` | The attention loop behind Five Weeks as a tunable recommender: three ranking weights, 35 days of supply adaptation across conflict, new, and context, then a cap on conflict reach and a context payment. The default feed drifts 44→67% conflict; capping alone hands the room to novelty, and only cap plus payment makes context lead — at a cost in clicks. Anchored to Bea's drift. | Platform (React + Vite + TS); paper register; shared scrollytelling primitives; pure feed model + unit tests | `shipped` |
-| **Human-in-the-Loop** (v1.3) | LEARN — shelf | `play/human-in-the-loop/` | Automation bias, trust calibration: accept or override AI recommendations; classroom mode. | Vanilla JS + scenarios.json | `legacy` |
-| **Bias Bounty** (v1.1) | LEARN — shelf | `play/bias-bounty-lite/` | Matching AI harms to bias patterns: biased data, flawed metrics, proxy discrimination. | Vanilla JS | `legacy` |
-| **Hallucination Hunt** | LEARN — shelf | `play/hallucination-hunt/` | Verification skills: fact-check AI claims with tool cards; stamp VERIFIED / HALLUCINATED / UNVERIFIABLE. | Vanilla JS + claims_data.js | `legacy` |
-| **Risk Assessment Protocol** (v1.1) | LEARN — shelf | `play/risk-assessment-protocol/` | Governing AI risk: NIST AI RMF (MAP/MEASURE/MANAGE/GOVERN), EU AI Act tiers. | Vanilla JS | `legacy` |
+| **Dead Air** | `/` | Renz | Answer the same call twice. The first time it's a lie, the second time it's him | Ask who can go and see him | `src/dead-air/` |
+| **Messages** | `/messages` | Everyone | Open a thread. Their last message is your progress | | `src/family/Inbox.tsx` |
+| **Legit Ba ’To?** | `/legit` | Ate Merly | Answer a day of forwards while people wait on you | Check by a road the message didn't give you, and let the real ones through | `src/family/legit/` |
+| **May Source Ba?** | `/sources` | Renz | Save a report before 8 AM | Open the source. Asking the machine again isn't checking | `src/family/sources/` |
+| **Sabi ng App** | `/app-says` | Ate Lina | Follow, check or ignore an assistant for a week | Ask what it could possibly know, and what happens if it's wrong | `src/family/app-says/` |
+| **Denied** | `/denied` | Joel | Change one answer at a time until the app says yes | When a machine says no, change one thing, then find a person | `src/family/denied/` |
+| **Sino’ng Nag-post?** | `/look` | Maya | Look closely at a picture, or ask where it came from | Looking finds some of them. Asking finds them all | `src/family/look/` |
+| **Barangay Meeting** | `/barangay` | Kap | Choose the conditions, then live with them for a month | Ask who can say "mali", and who has to listen | `src/family/barangay/` |
+| **One in a Thousand** | `/glassbox/one-in-a-thousand` | ••7012, by mistake | Run the caller's numbers | Why they'll call again | `src/games/glassbox/` |
+| **The Feed Dial** | `/glassbox/the-feed-dial` | Bea | Turn the feed's dials | What it's paid to show you | `src/games/glassbox/` |
+| **The other phones** | `/blackglass` | The family group | Hold ten phones over four nights | Nobody could see it from one phone | `src/games/blackglass/` |
+| **For groups and classrooms** | `/groups` | Teachers, parents | Print it, play one, talk | A family plan for the fridge | `src/family/groups/` |
 
-## Glassbox (LEARN pillar)
+## Behind old links only
 
-Short, self-contained explorables where the reader takes a mechanism from the fiction apart. One visible model, 3–4 controls, a designed reveal, and a lever that changes the reader's model of the problem — no score, no fail state. Format rules, guardrails, and the first piece's design record live in [`docs/GLASSBOX.md`](GLASSBOX.md).
+The first versions still open at `/legacy/<app>` and ship word for word from `play/`. They aren't in Messages.
 
-- **01 · One in a Thousand** — the scam economy behind the voice-clone call, delivered as scrollytelling: four pinned paper stages (ledger, sample, machine, defense) advance with the reader's scroll and stay live under their thumb. The reader runs a day at the syndicate, then discovers the last mile: verification adoption, not individual skepticism, is what changes the business. Verified by `scripts/glassbox-smoke.mjs` and `src/games/glassbox/model.test.ts`.
-- **02 · The Feed Dial** — the supply loop behind Bea's five weeks, delivered in the same scrollytelling form: a four-post lineup, three ranking weights, a 35-day drift chart, and a cap-plus-payment defense. The reveal is that capping conflict makes room but does not pay for context; the better feed is a worse scoreboard. Verified by `scripts/feed-dial-smoke.mjs` and `src/games/glassbox/feed-model.test.ts`.
+| App | Replaced by |
+|---|---|
+| `blackglass-phones` | The other phones |
+| `blackglass` (Maya's Story) | Nothing. A long read, still worth keeping |
+| `human-in-the-loop` | Sabi ng App |
+| `bias-bounty-lite` | Denied |
+| `hallucination-hunt` | May Source Ba? |
+| `risk-assessment-protocol` | Barangay Meeting |
 
-## Shared infrastructure
+`/scam-radar` now opens Legit Ba ’To?, `/tell-exam` opens Sino’ng Nag-post?, and `/library` opens Messages. The code for Scam Radar, Tell Exam, the radio desk and the forms version of Dead Air is in git before December 23, 2026.
 
-- `play/shared/card-base.css` + `game-utils.js` — the literacy games' card design system (used by the four legacy LEARN games only).
-- `play/blackglass-phones/gen-images.mjs` + `assets/manifest.json` — authoring-time pipeline that generates *diegetic* artifacts (the AI images characters are fooled by) via Gemini, each with planted `tells[]` that power the "Look again" examine layer. Runtime is fully offline with CSS fallbacks; commit the generated PNGs.
-- `src/engine/` (new) — the generalized phone/beat engine extracted from the anthology; Scam Radar's Case Files run on it, and the anthology ports onto it in Phase 4.
+## Rules for adding one
+
+1. Someone in the family needs something, and it's a thread before it's a game.
+2. One thing to put your hands on. No how-to, no score, no lesson on the screen.
+3. Every choice is something a sensible, loving person might do. Refusing something real has a price too.
+4. What you did comes back as something that happened to them.
+5. The model is a pure file with tests. The screen is a separate file.
+6. It plays to the end in `node scripts/family-smoke.mjs <id>`.
+7. Content obeys `world/guardrails.md`: fictional brands and numbers, never a usable scam script.
 
 ## Idea backlog (from `research/card-game-brainstorming.md`)
 
@@ -49,10 +62,3 @@ Evaluated but unbuilt concepts, kept visible as roadmap seeds:
 - **SYNTHETIC TRUST** — relationship-building game where one participant may be AI.
 
 Mechanic innovations worth carrying into any port: probabilistic dice+cards, transparent overlay cards, journal-legacy, ARG real-world integration.
-
-## Curation rules
-
-- One pillar per game; games state their pillar on the hub card.
-- `legacy` apps ship verbatim from `play/` into `dist/legacy/` at build time and are embedded via iframe — no edits except copy fixes; port or retire, don't drift.
-- Every new game runs on the shared engine unless it has a reason not to; the reason goes in its design doc.
-- Content obeys `world/guardrails.md`: depict deception, never produce working scam templates, fictional brands/numbers only.

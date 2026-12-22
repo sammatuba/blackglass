@@ -23,8 +23,8 @@ const MODE = process.argv[2] ?? 'compare'
 const MAX_DIFF_PCT = 0.5
 
 const SCREENS = [
-  { name: 'hub', url: '/blackglass/', viewport: { width: 1280, height: 800 }, settle: 2500 },
-  { name: 'radar-menu', url: '/blackglass/scam-radar', viewport: { width: 420, height: 900 }, settle: 900 },
+  { name: 'dead-air', url: '/blackglass/', viewport: { width: 1280, height: 800 }, settle: 2500 },
+  { name: 'messages', url: '/blackglass/messages', viewport: { width: 420, height: 900 }, settle: 1500 },
   { name: 'anthology-maya', url: '/blackglass/blackglass', viewport: { width: 420, height: 920 }, settle: 1500 },
 ]
 

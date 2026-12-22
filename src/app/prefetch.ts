@@ -8,15 +8,19 @@
    - requested: a fetch is in flight (NOT warm — a click during it still
      deserves the boot screen)
    - ready: the chunk resolved and the module can mount instantly
-   Stations call prefetchRoute() on hover/focus; the hub warms everything
+   Threads call prefetchRoute() on hover/focus; the inbox warms everything
    once when the browser goes idle. */
 
 const loaders: Record<string, () => Promise<unknown>> = {
-  'scam-radar': () => import('../games/scam-radar'),
-  blackglass: () => import('../games/blackglass'),
-  'tell-exam': () => import('../games/tell-exam'),
-  glassbox: () => import('../games/glassbox/OneInAThousand'),
-  'glassbox-feed': () => import('../games/glassbox/TheFeedDial'),
+  legit: () => import('../family/legit'),
+  sources: () => import('../family/sources'),
+  'app-says': () => import('../family/app-says'),
+  denied: () => import('../family/denied'),
+  look: () => import('../family/look'),
+  barangay: () => import('../family/barangay'),
+  phones: () => import('../games/blackglass'),
+  ledger: () => import('../games/glassbox/OneInAThousand'),
+  feed: () => import('../games/glassbox/TheFeedDial'),
 }
 
 const inflight = new Map<string, Promise<unknown>>()

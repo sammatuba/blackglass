@@ -1,0 +1,44 @@
+{
+  "work_id": "dead-air-papercut",
+  "phase": "wrapup",
+  "status": "complete",
+  "intent": "Give Dead Air a hand-cut paper style while keeping the stakes serious and the simulated phone familiar.",
+  "scope_boundary": [
+    "Preserve story, dialogue, choices, saved paths and gameplay."
+  ],
+  "observable_checks": [
+    "Check the cover, chapter art, family photo, morning and storyboard in context, including phone and desktop widths.",
+    "Verify legibility, action placement, navigation, story routes, tests and production build."
+  ],
+  "references": [
+    "docs/work/dead-air-story-map.json",
+    "src/dead-air/story.css",
+    "src/dead-air/phone.css",
+    "scripts/check-story.mjs",
+    "docs/ASSETS.md",
+    "docs/work/dead-air-papercut/cover.webp",
+    "vite.config.ts",
+    "scripts/check-blocked.mjs"
+  ],
+  "acceptance_results": [
+    "Five original cut-paper illustrations and five SVG texture and edge files are connected to the episode, directory, radio display and storyboard. Story content and player choices are unchanged.",
+    "All 149 unit tests passed. Production build and asset budget passed. npm run check:story passed on desktop and mobile after making the browser check wait for the selected route and target the history link. The subsequent change to Vite packaging only adds precached files.",
+    "Playwright checked the cover, library, phone and map at 27 viewport sizes from 320×568 to 2560×1080. Fixed a clipped card title and tablet overflow. Sampled axe runs reported no violations.",
+    "Fresh production build installed its worker. In offline Chromium the reloaded desktop cover, rotated mobile cover, all edge and grain SVGs and all five WebP images decoded with zero failed requests.",
+    "Confirmed offline voice preview playback after service worker installation and a fresh reload with the network disabled.",
+    "Release build matched the reviewed files byte for byte. 149 tests and asset budget passed. GitHub Pages deployed successfully. Live Chromium at 1440×900 and 390×844 opened the paper cover, family chat and all 42 storyboard nodes. All five live illustrations and the service worker match the release files."
+  ],
+  "review": [
+    "20261221T010125Z requested changes. Added the paper assets, voice preview and two Latin fonts to precache. Recorded the provenance and narrow exception in docs/ASSETS.md under the user's explicit creative discretion. No CC0 claim. Production offline check and story playthrough passed.",
+    "20261221T010717Z accepted. Both findings resolved. No remaining findings."
+  ],
+  "next_action": "Deployment is complete. The source changes stay in the local working tree on main.",
+  "release": {
+    "url": "https://sammatuba.github.io/blackglass/",
+    "branch": "gh-pages",
+    "commit": "39f85b65bb7e707b96fa0e8b0bf5e72d4630bf0b",
+    "previous": "4f41476dd3df6fda80421d1587f945152ae4089f",
+    "workflow": "https://github.com/sammatuba/blackglass/actions/runs/50705747856",
+    "status": "deployed and verified"
+  }
+}

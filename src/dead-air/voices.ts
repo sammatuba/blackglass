@@ -2,7 +2,7 @@
 // second at which it starts in the recording. Sources and voice credits are
 // in play/blackglass-phones/voice/PROVENANCE.md.
 export type Line = {at:number; tl:string; en:string}
-export type Voice = {file:string; seconds:number; lines:Line[]; bars?:number[]}
+export type Voice = {/** none yet means it plays in subtitles */ file?:string; seconds:number; lines:Line[]; bars?:number[]}
 
 export const voices = {
   real: {file:'renz-real', seconds:21.9, lines:[
@@ -75,9 +75,21 @@ export const voices = {
     {at:3, tl:'’Pag importante, si Joel ang tawagan mo. Bye!', en:'If it’s important, call Joel. Bye!'},
     {at:6.5, tl:'', en:'[Beep]'},
   ]},
+  // The last night, and the morning after.
+  again: {file:'', seconds:5, lines:[
+    {at:0, tl:'Tita! Alam mo ba’ng tawag sa ’yo sa bakery?', en:'Tita! Do you know what they call you at the bakery?'},
+    {at:3, tl:'Ma’am Sunog!', en:'Ma’am Burnt!'},
+  ], bars:[3,8,14,5,22,26,21,8,3,5,4,9,13,10,9,21,8,24,26,14,9,19,11,12,13,14,7,11,8,6,3,3,4,6,23,15,11,9,15,15,12,26,24,9,10,3,4,8,3,3]},
+  okay: {file:'', seconds:4.6, lines:[
+    {at:0, tl:'Okay lang, Tita. Kung ako ’yon, ’di rin ako maniniwala.', en:'It’s okay, Tita. If it were me, I wouldn’t have believed it either.'},
+  ], bars:[3,6,14,18,12,3,3,9,16,14,8,3,11,17,13,9,12,16,18,11,8,6,3,3]},
+  bread: {file:'', seconds:7, lines:[
+    {at:0, tl:'Tita! Good news: dalawang pandesal, sunog.', en:'Tita! Good news: two pandesal, burnt.'},
+    {at:4, tl:'Bad news: kinain ko na ’yung isa.', en:'Bad news: I already ate one.'},
+  ], bars:[4,14,22,9,3,12,18,21,13,8,16,24,19,3,3,10,15,20,17,9,22,14,6,3]},
 } satisfies Record<string,Voice>
 
-export const voiceUrl = (voice:Voice) => import.meta.env.BASE_URL+'voicenotes/'+voice.file+'.mp3'
+export const voiceUrl = (voice:Voice) => !voice.file ? undefined : import.meta.env.BASE_URL+'voicenotes/'+voice.file+'.mp3'
 
 export function lineAt(lines:readonly Line[], seconds:number) {
   return Math.max(0,lines.findLastIndex(line=>line.at<=seconds))

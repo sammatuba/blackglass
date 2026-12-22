@@ -77,3 +77,57 @@
   .tc-pay {padding-top:8px;font-size:13px}
   .tc-pay small {font-size:12px}
 }
+
+/* ---- breakfast, and the plastic chair ---- */
+.tc-table {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;min-height:100dvh}
+.tc-cloth {position:absolute;inset:0 50% 0 0;z-index:-1;overflow:hidden;background:#7a4526}
+.tc-cloth::before {content:"";position:absolute;inset:0;background:url('/paper-morning.webp') 47% 100%/auto 236% no-repeat}
+.tc-late .tc-cloth::before {background:url('/paper-fiber.svg');opacity:.5;mix-blend-mode:multiply;z-index:1}
+.tc-hall {position:absolute;inset:0;width:100%;height:100%}
+.tc-cut {filter:drop-shadow(1px 4px 4px #04161c73)}
+.tc-table>section {grid-column:2;display:flex;flex-direction:column;gap:18px;height:100dvh;width:min(100%,560px);margin-inline:auto;padding:clamp(20px,5vh,56px) clamp(18px,4vw,56px)}
+.tc-table h1 {font:620 clamp(26px,2.6vw,40px)/1 var(--font-display);letter-spacing:-.04em;outline:0}
+.tc-table .tc-transcript {flex:1 1 0;display:flex;flex-direction:column;gap:10px;outline-offset:4px}
+@media(min-width:860px) {.tc-table>section {justify-content:center}.tc-table .tc-transcript {flex:0 1 auto}}
+@media(max-width:859px) {.tc-table .tc-transcript>:first-child {margin-top:auto}}
+.tc-table .tc-transcript p {background:#fff;color:var(--ink);border-radius:18px 18px 18px 5px;width:fit-content;max-width:92%;padding:11px 16px;font-size:17px;box-shadow:0 1px 1px #6e442d2b;animation:enter .25s ease-out}
+.tc-table .tc-transcript span,.tc-table .tc-transcript small {display:block}
+.tc-table .tc-transcript small {font-size:14px;color:#475d63;margin-top:2px}
+.tc-table .tc-transcript .tc-mine {align-self:flex-end;margin:0;background:var(--teal);color:#fff;border-radius:18px 18px 5px 18px}
+.tc-table .tc-transcript .tc-mine small {color:#cfeae4}
+.tc-table .tc-transcript .tc-buzz {align-self:center;border-radius:20px;border:1px solid #a8c8be;box-shadow:0 6px 24px #052b2829;font-size:15px}
+.tc-buzz b {font-size:13px}
+.tc-tapes {display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#17232b;border-radius:22px;padding:16px;rotate:-1.2deg;box-shadow:0 10px 26px #2a14084d}
+.da .tc-tapes button {justify-content:center;min-height:76px;border-radius:14px;background:#22363f;color:#eaf6f2;font:620 30px var(--font-display);gap:12px}
+.da .tc-tapes button:hover {color:#fff;background:#2c4650}
+.da .tc-tapes button[data-on=true] {background:#0d6d6d;color:#fff}
+.da .tc-tapes button:disabled {cursor:default}
+.tc-tapes svg {width:26px}
+.tc-say {display:grid;gap:10px}
+.da .tc-say button {display:block;text-align:left;min-height:52px;padding:10px 18px;border-radius:17px;background:#e2f4ef;color:#085247;font-weight:600}
+.da .tc-say button:hover {background:#cfeae1;color:#085247}
+.tc-say span,.tc-say small {display:block}
+.tc-say small {font-weight:450;font-size:13.5px;color:#3f5d5c}
+.da .tc-away {align-self:flex-start;font-size:14px;font-weight:620;color:var(--teal)}
+@media(max-width:859px) {
+  .tc-table {grid-template:30dvh minmax(0,1fr)/1fr}
+  .tc-cloth {inset:0 0 auto;height:31dvh}
+  .tc-cloth::before {background-size:auto 240%;background-position:54% 100%}
+  .tc-late {grid-template-rows:44dvh minmax(0,1fr)}
+  .tc-late .tc-cloth {height:45dvh}
+  .tc-table>section {grid-area:2/1;height:auto;min-height:0;gap:12px;padding:14px 18px calc(10px + env(safe-area-inset-bottom));background:var(--stock)}
+  .tc-table {height:100dvh;overflow:hidden}
+  .da .tc-tapes button {min-height:58px}
+}
+
+/* ---- Merly's photo ---- */
+.tc-post {display:block;width:min(100%,250px);border-radius:14px;overflow:hidden;margin-bottom:6px}
+.tc-photo {position:relative;display:block;aspect-ratio:1;overflow:hidden;background:#173c46}
+.tc-photo>i {position:absolute;inset:0;background:url('/paper-merly.webp') 0 92%/176% auto}
+.tc-photo .tc-calendar {position:absolute;right:5%;top:9%;width:31%;rotate:1.4deg;filter:drop-shadow(1px 3px 3px #0008)}
+.tc-view {margin:auto;padding:0;border:0;background:none;width:min(94vw,86dvh,620px);max-height:100dvh;overflow:visible}
+.tc-view::backdrop {background:#061418e0}
+.tc-view .tc-photo {border-radius:8px}
+.tc-shut {display:grid;place-items:center;width:46px;height:46px;margin-left:auto;color:#fff}
+.tc-shut svg {width:26px}
+.tc-number {display:block;margin:16px auto 0;min-height:50px;padding:0 26px;border-radius:25px;background:#fff6e5;color:#122e3b;font-weight:680}

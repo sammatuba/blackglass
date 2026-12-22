@@ -1,6 +1,10 @@
 # Dead Air · new treatment
 
-22 December 2026. The two calls are playable at `#calls` (`src/dead-air/calls/`), with short text scenes between them. Every call is a conversation: your lines are text, theirs are voices, and nobody talks for more than nine seconds at a time. The rest isn't built, and the current game still runs the old story.
+22 December 2026, built on 23 December. This is the story at `/` now. The older version with the fabric errand and the badminton club is retired, and git has it. Every call and table scene is a conversation: your lines are text, theirs are voices, and nobody talks for more than nine seconds at a time.
+
+**What changed while building it.** Merly's photo of her shop, with the barangay calendar on the wall, comes in twice before you need the number on it. Nobody points at it. Breakfast is its own scene, at the table, away from the phone. Every ending goes on to one more ordinary morning, where you can play Renz's message or call him first.
+
+**Still in subtitles only,** until they're recorded: breakfast, the chair at the barangay hall, Renz's last message, and his answer when you call to be sure.
 
 ## The premise
 

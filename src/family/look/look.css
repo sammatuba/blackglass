@@ -1,0 +1,151 @@
+/* A table at night, one lamp, and somebody's photographs. */
+.fam-table:has(>.look) {padding:0}
+.look {position:relative;isolation:isolate;min-height:100%;display:flex;flex-direction:column;overflow-x:clip;background:#17313b;container-type:inline-size}
+.look-lamp {position:absolute;inset:0;z-index:-1;width:100%;height:100%}
+.look-lamp path {filter:drop-shadow(0 3px 5px #00000052)}
+.look-lamp .l1 {fill:#1f414b}.look-lamp .l2 {fill:#3f5f5a}.look-lamp .l3 {fill:#b89a5c}.look-lamp .l4 {fill:#e2c07a}
+.look[data-day=true] {background:#c9d9d2}
+.look-lamp[data-day=true] .l1 {fill:#dbe5da}.look-lamp[data-day=true] .l2 {fill:#ecead6}.look-lamp[data-day=true] .l3 {fill:#f7e6c0}.look-lamp[data-day=true] .l4 {fill:#fbf0d2}
+.look-merienda {position:absolute;z-index:-1;left:6%;bottom:34px;width:min(38%,250px);filter:drop-shadow(0 4px 5px #0000005c)}
+.look:has(.look-dock) .look-merienda {display:none}
+.look-spool {position:absolute;left:-13px;top:-24px;width:44px;filter:drop-shadow(0 2px 3px #00000059)}
+.look-in {flex:1;display:grid;align-content:start;justify-items:center;gap:16px;padding:20px 14px 22px}
+
+/* ---- a print ---- */
+/* A tall picture still leaves room for what's under it. */
+.look-print {position:relative;z-index:2;width:100%;display:grid;justify-items:center;--fit:max(230px,calc((100dvh - var(--rest,345px))*var(--shape,1.3)))}
+.look-paper {position:relative;z-index:1;width:min(100%,var(--fit,640px));background:#fffdf7;padding:9px 9px 0;box-shadow:0 1px 2px #0007,3px 9px 22px #0000005c;rotate:-.7deg;animation:look-turn .34s ease-out}
+.look-photo {position:relative;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.look-photo:focus-visible {outline:3px solid #c65124;outline-offset:3px}
+.look-shot {position:relative;display:block;overflow:hidden;background:#24323a}
+.look-shot>img,.look-shot>video {position:absolute;max-width:none;height:auto;pointer-events:none}
+.look-shot[data-tape=true] {background:#4a87a9}
+.look-broken {position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#f7ecd4}
+.look-caption {position:relative;min-height:54px;padding:7px 5px 9px;font:italic 560 17px/1.25 var(--font-display);color:#1d3a55}
+.look-caption>span {display:block}
+.look-caption>small {font:400 13px/1.35 var(--font-ui);color:var(--soft)}
+.look-caption[data-tape=true] {padding-right:86px}
+.look-caption>button {position:absolute;right:0;bottom:4px;min-width:72px;min-height:44px;padding-right:5px;font:620 14px/1.2 var(--font-ui);color:var(--teal);text-align:right}
+.look-caption>button small {font-size:12px}
+.look-under {position:absolute;z-index:0;top:14px;width:min(86%,520px);background:#fffdf7;padding:8px 8px 40px;rotate:4.5deg;translate:7% 0;box-shadow:0 2px 7px #0000004d}
+.look-facedown {position:relative;z-index:1;width:min(88%,430px);aspect-ratio:4/3;display:grid;place-items:center;background:#f3ead6 url('/paper-fiber.svg');box-shadow:0 1px 2px #0007,3px 9px 22px #0000005c;rotate:-2deg;transition:rotate .2s,translate .2s}
+.look-facedown>span {display:grid;gap:4px;rotate:-4deg;font:italic 500 17px/1.2 var(--font-display);color:#41566a}
+.look-facedown b {font-size:32px;font-weight:560;color:#1d3a55;letter-spacing:-.02em}
+.look-facedown[data-book=true] {width:min(62%,270px);aspect-ratio:320/392;background:#a53921;border-left:16px solid #7d2a18;border-radius:3px 7px 7px 3px}
+.look-facedown[data-book=true]>span {background:#fff6e5;padding:14px 24px;rotate:none;text-align:center}
+@keyframes look-turn {from {transform:perspective(900px) rotateY(80deg)}}
+
+/* An old tape is flat and gray. This is only the contrast, on all of it. */
+.look-photo[data-tape=true] video,.look-photo[data-tape=true] canvas {filter:contrast(1.3)}
+.look-bed {gap:30px;padding-top:4vh}
+.look-pile {position:relative;width:min(80%,400px);aspect-ratio:1/1}
+.look-pile>div {position:absolute;width:56%;padding:6px 6px 17px;background:#fffdf7;box-shadow:0 2px 8px #0006}
+.look-pile .look-shot {aspect-ratio:4/3!important}
+.look-pile>div:nth-child(1) {left:0;top:4%;rotate:-9deg}.look-pile>div:nth-child(2) {right:0;top:0;rotate:7deg}.look-pile>div:nth-child(3) {left:6%;top:34%;rotate:5deg}
+.look-pile>div:nth-child(4) {right:-2%;top:33%;rotate:-6deg}.look-pile>div:nth-child(5) {left:-1%;bottom:0;rotate:-4deg}.look-pile>div:nth-child(6) {right:12%;bottom:-3%;rotate:8deg}
+.look-switch {position:relative;min-height:54px;padding:9px 26px;background:#fbeed3;color:var(--ink);font-weight:650;box-shadow:0 2px 0 #b79a63,0 5px 9px #0000004d;border-radius:2px}
+.look-switch small {font-size:13px;color:#4c5a58}
+.look-switch::before {content:"";position:absolute;left:50%;top:-30px;height:30px;border-left:2px solid #2d2a26}
+
+/* ---- what you've noticed ---- */
+.look-rings {position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;pointer-events:none}
+.look-rings path {vector-effect:non-scaling-stroke;stroke:#fffef4;stroke-width:3;stroke-dasharray:1600;animation:look-draw .9s ease-out}
+.look-rings path:first-child {stroke:#1b1b1bb0;stroke-width:6}
+@keyframes look-draw {from {stroke-dashoffset:1600}to {stroke-dashoffset:0}}
+.look-mutter {width:min(100%,var(--fit,640px));min-height:58px;margin-top:12px;position:relative;z-index:1}
+.look-mutter>span {display:block;width:fit-content;max-width:100%;padding:8px 16px 9px;background:#fff6e5;box-shadow:0 2px 5px #00000040;font:italic 520 17px/1.25 var(--font-display);color:var(--ink);rotate:.5deg;
+  clip-path:polygon(0 5%,34% 0,70% 4%,100% 0,99% 52%,100% 97%,63% 100%,28% 96%,1% 100%);animation:look-set .2s ease-out}
+.look-mutter small {font:400 13px/1.35 var(--font-ui);color:var(--soft)}
+@keyframes look-set {from {opacity:0;transform:translateY(4px)}}
+
+/* ---- the glass ---- */
+.look-glass {position:absolute;z-index:3;border-radius:50%;width:clamp(128px,40%,232px);aspect-ratio:1;translate:-50% -50%;cursor:grab;filter:drop-shadow(3px 7px 6px #00000059)}
+.look-photo:active .look-glass {cursor:grabbing}
+/* You can pick it up by the glass or the handle, not by the air in the corners. */
+.look-glass>svg {pointer-events:none}.look-glass>svg * {pointer-events:auto}
+.look-glass canvas {display:block;width:100%;height:100%;border-radius:50%}
+.look-glass>svg {position:absolute;inset:-2%;width:104%;height:104%;overflow:visible;fill:none;stroke-linecap:round}
+.g-rim {stroke:#2d2a26;stroke-width:9}.g-edge {stroke:#d9a441;stroke-width:3}.g-light {stroke:#ffffffb8;stroke-width:5}
+.g-neck {stroke:#d9a441;stroke-width:13}.g-grip {stroke:#7a2d1a;stroke-width:23}.g-shine {stroke:#b2553a;stroke-width:5}.g-shade {stroke:none}
+.look-glass[data-idle=true] {animation:look-here 1.5s ease-in-out .7s 2}
+@keyframes look-here {30% {transform:translate(-14%,-9%)}65% {transform:translate(11%,8%)}}
+
+/* ---- the thread ---- */
+.look-thread {position:relative;z-index:1;width:min(100%,520px);display:grid;gap:12px;align-content:start;padding-left:34px}
+.look-thread::before {content:"";position:absolute;left:8px;top:22px;bottom:26px;border-left:3px dashed #c23a22}
+.look-thread ol {display:grid;gap:12px}
+.look-thread ol:empty {display:none}
+.look-tag {position:relative;padding:10px 16px 12px 30px;background:#fff6e5;box-shadow:0 2px 6px #0000004a;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 calc(100% - 15px),0 15px);animation:look-pull .34s ease-out}
+.look-tag::before {content:"";position:absolute;left:9px;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:#c23a22;box-shadow:0 0 0 3px #e3cfa4}
+.look-tag b {display:block;font-size:13px;font-weight:680;color:var(--rust)}
+.look-tag small {font-size:13px;color:var(--soft);margin-top:2px}
+@keyframes look-pull {from {opacity:0;transform:translateX(-26px)}}
+.look-pull {display:flex;align-items:center;gap:12px;min-height:56px;width:fit-content;max-width:100%;padding:7px 20px 7px 0;margin-left:-22px;text-align:left}
+.look-pull>span {padding:8px 16px;background:#fffdf7;box-shadow:0 2px 0 #0000003d,0 3px 8px #00000040;font-weight:620;color:var(--teal);border-radius:2px}
+.look-pull small {font-size:13px;color:var(--soft)}
+.look-needle {flex:none;width:58px;overflow:visible;fill:none;transition:translate .2s}
+.n-thread {stroke:#c23a22;stroke-width:3;stroke-linecap:round}.n-steel {fill:#eef1ee;stroke:#4b565a;stroke-width:1.2}.n-eye {stroke:#4b565a;stroke-width:2;stroke-linecap:round}
+.look-knot {width:15px;height:13px;margin:4px 0 12px -26px;border-radius:55% 45% 60% 40%;background:#c23a22;box-shadow:5px 4px 0 -2px #a22d18}
+.look-trio {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.look-trio .look-shot {outline:3px solid #fffdf7;box-shadow:0 2px 5px #0005}
+.look-whole {display:block;width:min(180px,58%);margin-top:9px;outline:4px solid #fffdf7;box-shadow:0 2px 8px #0006}
+.look-end {height:1px;scroll-margin-bottom:210px}
+
+/* ---- what you do about it ---- */
+.look-dock {position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#17313b;box-shadow:0 -2px 9px #00000059}
+.look[data-day=true] .look-dock {background:#aac2ba}
+.look-dock>button {position:relative;min-height:54px;padding:8px 10px;background:#fbeed3;color:var(--ink);font-weight:640;font-size:15px;line-height:1.25;border-radius:2px;box-shadow:0 2px 0 #b79a63,0 5px 9px #0000004d}
+.look-dock:not([data-talking])>button:nth-child(odd) {rotate:-.8deg}.look-dock:not([data-talking])>button:nth-child(2) {rotate:.7deg}
+.look-dock>button:active {transform:translateY(2px);box-shadow:none}
+.look-dock small {font-size:12.5px;line-height:1.3;color:#4c5a58;margin-top:2px}
+.look-dock[data-talking] {grid-template-columns:1fr;max-height:62dvh;overflow:auto}
+.look-dock[data-talking]>button {display:grid;align-content:center;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;text-align:left;padding:9px 16px}
+.look-dock[data-talking]>button>span,.look-dock[data-talking]>button>small {grid-column:1}
+.look-dock em {grid-area:1/2/3/3;align-self:center;max-width:92px;text-align:right;font-size:12px;line-height:1.25;font-weight:500;color:#6b4a1e}
+.look-dock>.look-back {background:none;box-shadow:none;justify-self:start;min-height:44px;color:#f7e6c0}
+.look-dock>.look-back small {color:#d3dcd3}
+
+/* ---- in the chat, and at the end ---- */
+.look-thumb {display:block;width:min(230px,62vw);margin-bottom:5px;padding:6px 6px 14px;background:#fffdf7;box-shadow:0 1px 5px #4432223d;rotate:-1deg}
+.look-cover {display:grid;place-items:center;height:120px;background:#a53921;color:#fff6e5;border-left:12px solid #7d2a18;font:italic 560 25px var(--font-display)}
+.look-page {width:min(74%,320px);filter:drop-shadow(2px 6px 9px #44322252);rotate:-1.2deg}
+.look-notebook {display:block;width:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.p-page {fill:#fff3c9}.p-rule {stroke:#8fb3b85c}.p-margin {stroke:#c23a2266}.p-hole {fill:#e6d6a5}
+.p-pen {stroke:#1d3a6b;stroke-width:1.8}.p-pen text {fill:#1d3a6b;stroke:none;font:italic 540 18px var(--font-display)}.p-pen text:first-child {font-size:25px}
+.p-paid {stroke:#a53921;stroke-width:2.4}.p-pen .p-red {fill:#a53921;font-size:19px;font-weight:700}
+.p-pencil {stroke:#4c4a46;stroke-width:1.7}.p-arrow {stroke:#a53921;stroke-width:2.2}
+.look-backs {margin-bottom:30px}
+.look-backs>div {display:flex;flex-wrap:wrap;gap:12px 0;padding-left:20px}
+.look-backs button {width:104px;min-height:84px;margin-left:-20px;padding:5px 5px 11px;background:#fffdf7;box-shadow:0 1px 6px #44322252;transition:translate .2s}
+.look-backs button:nth-child(odd) {rotate:-4deg}.look-backs button:nth-child(even) {rotate:3deg;margin-top:9px}
+.look-backs button:focus-visible {translate:0 -5px;z-index:2}
+.look-backs button .look-shot {aspect-ratio:4/3!important}
+.look-nobody {display:grid;padding-right:20px;place-items:center;aspect-ratio:4/3;font:italic 560 16px/1.15 var(--font-display);color:#41566a}
+.look-backs p {min-height:46px;margin-top:14px;font-size:15px;color:var(--soft)}
+
+/* A finger leaves the last thing it touched looking pressed. */
+@media (hover:hover) {
+  .look-facedown:hover {rotate:-.5deg;translate:0 -3px}
+  .look-switch:hover {background:#f1dcae}
+  .look-pull:hover>span {background:#e2f4ef}
+  .look-pull:hover .look-needle {translate:5px 0}
+  .look-dock>button:hover {background:#f1dcae}
+  .look-dock>.look-back:hover {background:#ffffff14}
+  .look-backs button:hover {translate:0 -5px;z-index:2}
+}
+
+@container (min-width:760px) {
+  .look-in {grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);column-gap:44px;padding:44px 48px 40px;align-items:start;max-width:1320px;width:100%;margin-inline:auto}
+  .look-in:has(.look-facedown),.look-in:has(.look-bed) {grid-template-columns:1fr;padding-top:9vh}
+  .look-print {--rest:300px}
+  .look-thread {padding-top:26px}
+  .look-spool {top:0}
+  .look-thread::before {top:50px}
+  .look-pull {padding-right:0}
+  .look-dock {grid-template-columns:repeat(3,minmax(0,220px));justify-content:center;gap:16px;padding-block:16px}
+  .look-dock[data-talking] {grid-template-columns:repeat(2,minmax(0,450px));gap:12px 16px}
+  .look-dock>.look-back {align-self:center}
+  .look-page {width:min(100%,330px)}
+  .look[data-day=true] .look-in:has(.look-page) {grid-template-columns:minmax(240px,340px) minmax(0,1fr)}
+  .look-end {scroll-margin-bottom:120px}
+}

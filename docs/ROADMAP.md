@@ -1,3 +1,5 @@
+> **December 23, 2026.** This roadmap ended with Phase 6. The project is now one family and one inbox: see [`work/one-family.md`](work/one-family.md) for the plan and [`GAMES.md`](GAMES.md) for what's playable. Kept as a record.
+
 # Roadmap
 
 Phases ship something usable each. Phases 1–5 are done; Phase 6 is the explorable-explanation push. Outcomes, targets, and the placeholder register live in `docs/GAME-PLAN.md`.

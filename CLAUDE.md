@@ -12,7 +12,20 @@ Both stand on their own. Together they compound: the fiction handles what knowle
 
 Project names are provisional. Describe by essence, not title.
 
-**Current milestone:** Phase 4 (glassOS & the premium pass) is **complete and deployed** (gh-pages; deploy with `scripts/deploy.sh` — Actions is deliberately manual-only on the free tier, see `.github/workflows/ci.yml`). Shipped: glassOS runtime, 3 cases, 4 anthology anchors, Learn shelf, hero perf, 7 diegetic artifacts, Kitbitz debrief vignettes. **The video register pilot:** `dr-anita-still.mp4` (Veo i2v via the user's Google AI Pro, 10s/720p/9:16, 2.3MB) is committed, synced, and wired; runtime support (artifactVideo → real `<video>`, stills as posters, `OSTell.at` timestamps, videos out of PWA precache) shipped. **Pilot verified end-to-end (2026-09-11):** `node scripts/anita-video-shot.mjs` against `npm run preview` — or `SHOT_BASE=https://sammatuba.github.io/blackglass` against the deployed site, falling in through the hub where the host has no SPA fallback — drives Maya→Bea→council→For You, opens the clip (Bea's `bea-won` chain is gated on `inspected: 'anita'` — the video is required, not raced), asserts `<video src*=dr-anita>` + poster, and rides the coda out to the rack. **Full-game push (2026-09-11):** `docs/GAME-PLAN.md` defines outcomes, targets, milestones M1–M7, and the external-asset placeholder register. Shipped in this push: **continuity** (live glassOS runs persist per phone — “Continue” on the rack; verified by `scripts/resume-smoke.mjs`), the **case board** (evidence/inspected stored per lived run, clues surfaced on the rack and anchor select), and **THE CONVERGENCE** (the global finale, unlocked by living all 10 phones, assembled from the player’s recorded choices with a signal report; verified by `scripts/finale-smoke.mjs`). **Next:** the user's review of the 2026-09-13 design pass on the live site, then the Tito Mike clip (`deepfake.ts`, add `at` tells once it lands), M6 content breadth, and whatever the review surfaces. **Human cadence (2026-09-12):** the rule pump now types like a person — typing time is derived per message from its length, a burst shows one indicator and its lines land seconds apart, prose gets reading air, and a single serialized pump keeps two storylines from interleaving; Settings → Chat pace (Relaxed/Normal/Brisk, `cgAI_glassos_pace`) lets players choose, `scripts/cadence-smoke.mjs` audits the real 1× feel (~3s typing beat, ~3.5s reaction), and every smoke runs at 8× via the same key. **M4/M5 surfaces (2026-09-11/12):** anthology screen transitions + the pace-aware anchor cold open (skippable boot card, reduced-motion safe), the glassOS notification center (tappable banners + a shade), gallery zoom, side-by-side artifact compare (`OSPhoto.series`; `scripts/compare-smoke.mjs`), voice-note play/pause, Notes search, link forward/share (`forwardMessage`: marked copies + Copy link, no story flags), and the deeper stage — time-of-day desk light (`timeMood`) plus a tilt-driven glass sheen (`shade-smoke.mjs`, `artifact-smoke.mjs`). **Design pass (2026-09-13):** an OpenDesign-driven review (headless daemon + `od lint` on rendered DOM + opencode v2 plan-mode assessment against the exported design system) produced 8 findings, all applied and verified (build, lint 0/0/0, hub+os smokes): phone chrome consumes the os-skin contract everywhere (home, banners, call overlay — no hardcoded whites/hex), `--os-faint` holds WCAG AA per skin, verdict tokens `--color-ok/warn/danger` plus `ink-200`/`--radius-card/-well`/`--shadow-card/-lift`/`--ease-glass`/`--text-2xs` (11px floor) landed in `@theme`, the hub got a ghost CTA + single-word status chips + `data-od-id` anchors, touch targets ≥44px, and the Contacts focus-ring striptease was reverted. Canonical design prose lives at `docs/design-system.md` (the OpenDesign `user:blackglass` package is an export of it; re-export = one POST + PATCH). The reusable headless workflow is the `opendesign-headless` skill at `~/.agents/skills/` (agent-agnostic: lint + tokens via daemon, assessment by whichever agent drives). All smoke/shot scripts now launch via system Chrome (`channel: 'chrome'`) — the ms-playwright cache is stale. **Eval chain (2026-10-04):** the objective evaluation framework lives at `docs/game-design-eval.md` (11 facets, composite ≈3.9). Executed from the aligned plan: **E1** tell-survival baseline measured every artifact against its manifest tells — 2 tells absent, 6 weak (`docs/tell-survival-baseline.md`; regen prompts must plant tells explicitly, see `play/blackglass-phones/GENERATE-VIA-AGY.md`); **E3** axe-core runs inside `os/radar/hub` smokes — clean on serious/critical (moderate landmark/heading notes on debrief screens are the known polish list); **E5** weight gate `npm run assets:budget`; **artifact dedupe + WebP** — artifacts live ONCE in `public/artifacts/` (webp canonical, q80; legacy iframe retargets via the probe shim in its index.html; `npm run assets:sync` = copy + webp + emitted `artifact-list.ts`/`exam-data.ts`/`voice-list.ts`) → **dist 37 MB → 7 MB, PWA precache → 1.6 MB**; **E6 Tell Exam built** (`/tell-exam`, TRAIN pillar: tap where the tell is, scored against manifest coordinates, best in `cgAI_tellExam_best`; verified by `scripts/exam-smoke.mjs`, which also verifies the legacy iframe's deduped artifact path); **E7** `npm run shots:diff` (pixelmatch vs committed `shots-baseline/`); **E2** transcript capture (`TRANSCRIPT=1 node scripts/anthology-smoke.mjs` → chat bubbles per beat) with the first playthrough judgment in `docs/e2-playthrough-judgment.md` (voiceclone: PASS on all four acceptance criteria); **legit-baseline contrast clip** in the manifest (VOA public-domain news, 10 s/0.4 MB via `scripts/transcode-clip.mjs` — the real broadcast the deepfake gets measured against; pairing into a content page is a writing-session decision); **voice notes** engine path live (`OSMessage.audio` → `voicenoteUrl`; synthesized pacing until files land — `play/blackglass-phones/GENERATE-VOICE.md` covers Kokoro + Chatterbox with the clone-from-synthetic guardrail). Manifest gained a top-level `provenance` note + the legit-baseline register; `docs/ASSETS.md` gained the disclosure CREDITS + regen rules. **Next (aligned):** the user runs `GENERATE-VIA-AGY.md` (OAuth login; regens: Tito Mike still → the clip + `at` tells → kangkong garble → dr-anita melt), then `GENERATE-VOICE.md`, then the queued design-pass review and M6 writing sessions. See `play/blackglass-phones/VIDEO-WORKSHEET.md`, `research/ai-visual-workflows-2026.md`.
+**Current milestone: one family, one inbox (December 2026).** Everything is rebuilt around the story that works. **Dead Air** is the front door (`/`): the same call comes twice, the first time it's a lie, the second time it's Renz. After it, **Messages** (`/messages`) is the menu: six exercises, two explorables and the other phones, each opened because someone in the family needs you. The plan, the canon and the rules every piece follows are in `docs/work/one-family.md`. What's playable is in `docs/GAMES.md`. The hub, radio desk, library, Scam Radar, Tell Exam and the forms version of Dead Air are retired (in git, and `/legacy` links still work). Earlier milestones: `archive/milestones-2026.md`.
+
+**How the user wants it:**
+- *Show, don't state.* No explaining text, taglines, how-tos, scores or lessons on screen. Use a control or a moment.
+- Calls are dialogue, voice messages are short, and everyone talks like a real Filipino family. No robotic voices, ever.
+- Every screen has an obvious next thing to do.
+- Tita and Renz are aunt and nephew. Never let a picture make them look like a couple.
+- The user picks every voice by ear, from three or four samples at most.
+
+**Working on it:**
+- Dead Air's plot is a pure reducer (`src/dead-air/calls/story.ts`) and every conversation is data (`talk.ts`). `ways.test.ts` walks thousands of nights and fails if anyone is ever left with nothing to do.
+- A line without a recording plays in timed subtitles, so the story always works. Recordings: `play/blackglass-phones/voice/PROVENANCE.md`, cut with `scripts/cut-voices.sh`, copied with `npm run assets:sync`.
+- Browser checks against a running build: `scripts/calls-smoke.mjs` (Dead Air), `scripts/family-smoke.mjs` (every exercise, played to its end). `JOBS=2` on a busy computer. A crashed browser or a timeout proves nothing either way.
+- Deploy with `bash scripts/deploy.sh`, only when the user asks.
 
 ---
 
@@ -33,9 +46,10 @@ Pipeline flows down: research → world → craft → play. Each layer expands w
 ### Where things are
 
 **docs/**
-- `VISION.md` — the three-pillar platform vision (PLAY / TRAIN / LEARN)
+- `work/one-family.md` — the current plan, canon and rules. Start here
+- `VISION.md` — why it exists and the principles
 - `GLASSBOX.md` — the explorable format (LEARN pillar) and the One in a Thousand design record
-- `GAMES.md` — the canonical game inventory + idea backlog
+- `GAMES.md` — what's playable, how to add one, and the idea backlog
 - `ASSETS.md` — asset sources (Kitbitz CC0 catalog, Gemini diegetic pipeline) and rules
 
 **research/**
@@ -47,7 +61,9 @@ Pipeline flows down: research → world → craft → play. Each layer expands w
 - `guardrails.md` — ethical and creative boundaries for depicting deception
 
 **craft/**
-- `maya/` — the IF (primary work)
+- `dead-air/` — the treatment, the family's voices, the auditions
+- `family/briefs.md` — the design of each exercise
+- `maya/` — the earlier long-form IF
   - `arc.md` — the polished full-narrative reading layer (12 scenes, ~15K words)
   - `_meta/` — cross-cutting writing notes: character baseline, continuity, editorial commentary, phone-anthology architecture, graphics-and-completion approach, design bible
   - `scenes/<slug>/` — per-scene dossier: `design-brief.md`, `drafts.md` (workshop output), `handoff.md` (build note). See `maya/README.md`.
@@ -61,10 +77,11 @@ Pipeline flows down: research → world → craft → play. Each layer expands w
 - `human-in-the-loop/`, `bias-bounty-lite/`, `hallucination-hunt/`, `risk-assessment-protocol/` — the four literacy games
 
 **src/** — the platform (Vite + React + TypeScript)
-- `app/` — hub shell, router, game registry
-- `engine/` — generalized phone/beat engine (typed schema, React components, tests)
-- `games/scam-radar/` — the scam-readiness trainer
-- `ui/` — design system: tokens, components
+- `dead-air/` — the story and the front door
+- `family/` — Messages (`Inbox.tsx`, `threads.ts`), the six exercises, the page for groups, and what they share (`kit.tsx`, `people.ts`, `store.ts`)
+- `games/blackglass/` — the other phones · `games/glassbox/` — One in a Thousand, The Feed Dial
+- `engine/` — the phone itself (glassOS), pacing and sound
+- `app/` — route loading and the viewer for old `/legacy` links
 
 **archive/**
 - `maya/` — superseded scene drafts and revision notes for the IF
@@ -161,10 +178,10 @@ Makes craft touchable. Builds interfaces, wires game logic, handles deployment.
 
 **Conventions:**
 - Platform (`src/`): Vite + React + TypeScript strict, Tailwind v4 tokens, Motion for animation, Zustand for game state
-- Every game is a lazy-loaded route chunk; the hub is the only eagerly loaded surface
+- Every surface is a lazy-loaded route chunk, including Dead Air and Messages
 - localStorage keeps the `cgAI_` prefix (`cgAI_<game>_v<N>`)
 - Legacy apps in `play/` stay vanilla and untouched (except copy fixes); they ship verbatim to `dist/legacy/` and load in iframes
-- New games run on `src/engine/` unless they have a documented reason not to
+- New exercises use `src/family/kit.tsx`: a pure model file with tests, and a separate screen
 
 **Boundary:** Does not invent mechanics, rewrite narrative, or add unspecified features.
 

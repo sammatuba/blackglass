@@ -5,13 +5,15 @@
 import { voices, type Voice } from '../voices'
 import type { Kind } from './story'
 
-export type Mine = {tl:string; en:string; ask?:string}
+export type Mine = {tl:string; en:string; ask?:string; /** a text that lands while you're talking */ by?:'merly'}
 export type Theirs = {voice:Voice; id?:string}
 export type Turn = Mine|Theirs
 type Ask = {id:string; tl:string; en:string; reply:Voice; after?:string}
 export type About = {paid?:boolean; promise?:string; dir?:'in'|'out'; joel?:boolean}
 
 const you=(tl:string,en:string):Mine=>({tl,en})
+/** No recording yet: it plays in subtitles, at about the pace he'd say it. */
+const soon=(...lines:[tl:string,en:string][]):Theirs=>({voice:{seconds:1.2+lines.reduce((n,[tl])=>n+tl.length*.075,0),lines:lines.map(([tl,en],i)=>({tl,en,at:lines.slice(0,i).reduce((n,[tl])=>n+tl.length*.075+.4,0)}))}})
 const clip=(file:string,seconds:number,...lines:[tl:string,en:string,at?:number][]):Voice =>
   ({file,seconds,lines:lines.map(([tl,en,at=0])=>({tl,en,at}))})
 const them=(...args:Parameters<typeof clip>):Theirs=>({voice:clip(...args)})
@@ -105,6 +107,11 @@ const scripts:Partial<Record<Kind,(a:About)=>Turn[]>> = {
     you('Eh sino ’yon?','Then who was it?'),
     them('pickup-4',3.6,['Wait, nag-text si Tita Merly.','Wait, Tita Merly just texted.'],['Nakabangga raw ako.','She says I was in a crash.',2.3]),
   ],
+  sure:()=>[
+    soon(['Tita! Ba’t ka tumawag? Nag-voice message na nga ako eh!','Tita! Why are you calling? I just sent you a voice message!']),
+    you('Para sure.','To be sure.'),
+    soon(['Para sure. Oo na, oo na. Ako talaga ’to.','To be sure. Okay, okay. It’s really me.']),
+  ],
   merly:({paid,dir})=>[
     ...(dir==='out' ? [you('Ate, ’wag! Kausap ko si Renz.','Ate, don’t! I just talked to Renz.')] : []),
     them('merly-1',2.2,['Nakausap mo? Siya mismo?','You talked to him? Him, himself?']),
@@ -117,6 +124,35 @@ const scripts:Partial<Record<Kind,(a:About)=>Turn[]>> = {
       : you('Narinig ko, Ate. Akala ko rin siya.','I heard it, Ate. I thought it was him too.'),
     them('merly-5',6.7,['Lagi ko kasing sinasabi sa kanya, ’pag may problema ka, tumawag ka lang.','I’m always telling him, if you’re ever in trouble, just call.'],['Akala ko, ayan, tumawag na.','I thought, there, he finally called.',4.2]),
   ],
+}
+
+type Morning = {chosen:string[]; promise?:string}
+/** Breakfast, as far as it's got. He plays you two recordings and never says which one was him. */
+export function breakfast({chosen,promise}:Morning):Turn[] {
+  const did=(id:string)=>chosen.includes(id)
+  const said:Turn[]=[soon(['O, Tita, pikit. Alin dito ’yung ako?','Okay, Tita, close your eyes. Which one’s me?'])]
+  if(!did('one') && !did('two-guess')) return said
+  said.push(did('one') ? you('’Yung una.','The first one.') : you('’Yung pangalawa.','The second one.'),
+    soon(['Sure ka? Eighteen-five ang taya.','You sure? Eighteen-five says you’re not.']))
+  if(!did('sure') && !did('switch')) return said
+  said.push(did('sure') ? you('Sure.','I’m sure.') : you('Teka. ’Yung isa pala.','Wait. No, the other one.'),
+    soon(['Sa totoo lang, Tita… ’di ko na rin alam.','Honestly, Tita… I can’t tell anymore either.']),
+    {...you('2,300 hearts na ’yung voice message mo. Ibaba ko ba?','Your voice message is at 2,300 hearts. Should I take it down?'),by:'merly'})
+  if(!did('down') && !did('leave')) return said
+  said.push(did('down') ? you('Ate, ibaba mo na.','Ate, take it down.') : you('Hayaan mo na, Ate. Kalat na ’yan.','Leave it, Ate. It’s all over by now.'))
+  if(did('down')) said.push(soon(['Nando’n na ’yon, Tita. Kahit burahin pa natin.','It’s out there, Tita. Even if we delete it.']))
+  said.push(soon(['Tita… paano kung totoo na sa susunod?','Tita… what if it’s real next time?'],['Maniniwala ka pa ba sa ’kin?','Will you still believe me?']))
+  if(promise==='callback') said.push(you('Ibababa ko, tapos tatawagan kita.','I’ll hang up, then I’ll call you back.'),soon(['Promise ’yan, ha.','That’s a promise, okay?']))
+  if(promise==='word') said.push(you('Bigyan mo ’ko ng salitang tayo lang ang may alam.','Give me a word only the two of us know.'),soon(['Sunog. ’Yan na ’yung word natin.','Burnt. That’s our word now.']))
+  if(promise==='duster') said.push(you('Pupuntahan kita. Kahit naka-duster ako.','I’ll come and get you. Even in my house dress.'),soon(['Tita naman! ’Wag naka-duster!','Tita! Not in the house dress!']))
+  return said
+}
+/** A plastic chair, a jersey for a sling. */
+export function arrival({chosen,promise}:Morning):Turn[] {
+  const said:Turn[]=[soon(['Tita… naka-duster ka.','Tita… you’re in your house dress.'])]
+  if(chosen.includes('told')) said.push(promise==='duster' ? you('Sinabi ko naman sa ’yo.','I told you I would.') : you('Tumayo ka na diyan.','Come on, get up.'),
+    soon(['Uwi na tayo, Tita.','Let’s go home, Tita.']))
+  return said
 }
 
 /** Every recording this call might use. */

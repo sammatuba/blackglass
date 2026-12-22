@@ -1,29 +1,38 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
-import { Route, Routes } from 'react-router-dom'
-import DeadAir from './dead-air'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import LegacyViewer from './app/pages/LegacyViewer'
 import RouteBoot from './app/RouteBoot'
 import { ensureRoute, isRouteReady } from './app/prefetch'
 
-const ScamRadar = lazy(() => import('./games/scam-radar'))
-const Blackglass = lazy(() => import('./games/blackglass'))
-const TellExam = lazy(() => import('./games/tell-exam'))
-const Glassbox = lazy(() => import('./games/glassbox/OneInAThousand'))
-const FeedDial = lazy(() => import('./games/glassbox/TheFeedDial'))
+const DeadAir = lazy(() => import('./dead-air'))
+const Inbox = lazy(() => import('./family/Inbox'))
+const Legit = lazy(() => import('./family/legit'))
+const Sources = lazy(() => import('./family/sources'))
+const AppSays = lazy(() => import('./family/app-says'))
+const Denied = lazy(() => import('./family/denied'))
+const Look = lazy(() => import('./family/look'))
+const Barangay = lazy(() => import('./family/barangay'))
+const Groups = lazy(() => import('./family/groups'))
+const Phones = lazy(() => import('./games/blackglass'))
+const Ledger = lazy(() => import('./games/glassbox/OneInAThousand'))
+const Feed = lazy(() => import('./games/glassbox/TheFeedDial'))
 
 /* pathname → the prefetch id of the chunk that route needs */
 const ROUTE_MODULES: { pattern: RegExp; id: string }[] = [
-  { pattern: /^\/scam-radar(\/|$)/, id: 'scam-radar' },
-  { pattern: /^\/blackglass(\/|$)/, id: 'blackglass' },
-  { pattern: /^\/tell-exam/, id: 'tell-exam' },
-  { pattern: /^\/glassbox\/the-feed-dial/, id: 'glassbox-feed' },
-  { pattern: /^\/glassbox/, id: 'glassbox' },
+  { pattern: /^\/(legit|sources|app-says|denied|look|barangay)(\/|$)/, id: '$1' },
+  { pattern: /^\/blackglass(\/|$)/, id: 'phones' },
+  { pattern: /^\/glassbox\/the-feed-dial/, id: 'feed' },
+  { pattern: /^\/glassbox/, id: 'ledger' },
 ]
 
 function destModule(pathname: string): string | null {
   const base = import.meta.env.BASE_URL
   const path = pathname.startsWith(base) ? pathname.slice(base.length - 1) : pathname
-  return ROUTE_MODULES.find((r) => r.pattern.test(path))?.id ?? null
+  for (const { pattern, id } of ROUTE_MODULES) {
+    const hit = pattern.exec(path)
+    if (hit) return id === '$1' ? hit[1] : id
+  }
+  return null
 }
 
 /* React Router v7 wraps navigation in startTransition, so a suspending
@@ -89,7 +98,7 @@ function RouteBootGate() {
 
   if (!pending) return null
   return (
-    <div className="fixed inset-0 z-50 bg-ink-950">
+    <div className="fixed inset-0 z-50 bg-[#fff6e5]">
       <RouteBoot />
     </div>
   )
@@ -102,14 +111,23 @@ export default function App() {
       <Suspense fallback={<RouteBoot />}>
         <Routes>
           <Route path="/" element={<DeadAir />} />
-          <Route path="/library" element={<DeadAir />} />
-          <Route path="/scam-radar/*" element={<ScamRadar />} />
-          <Route path="/blackglass" element={<Blackglass />} />
-          <Route path="/tell-exam" element={<TellExam />} />
-          <Route path="/glassbox" element={<Glassbox />} />
-          <Route path="/glassbox/one-in-a-thousand" element={<Glassbox />} />
-          <Route path="/glassbox/the-feed-dial" element={<FeedDial />} />
+          <Route path="/messages" element={<Inbox />} />
+          <Route path="/legit" element={<Legit />} />
+          <Route path="/sources" element={<Sources />} />
+          <Route path="/app-says" element={<AppSays />} />
+          <Route path="/denied" element={<Denied />} />
+          <Route path="/look" element={<Look />} />
+          <Route path="/barangay" element={<Barangay />} />
+          <Route path="/groups" element={<Groups />} />
+          <Route path="/blackglass" element={<Phones />} />
+          <Route path="/glassbox" element={<Ledger />} />
+          <Route path="/glassbox/one-in-a-thousand" element={<Ledger />} />
+          <Route path="/glassbox/the-feed-dial" element={<Feed />} />
           <Route path="/legacy/*" element={<LegacyViewer />} />
+          {/* where older links used to go */}
+          <Route path="/library" element={<Navigate to="/messages" replace />} />
+          <Route path="/scam-radar/*" element={<Navigate to="/legit" replace />} />
+          <Route path="/tell-exam" element={<Navigate to="/look" replace />} />
           <Route path="*" element={<DeadAir />} />
         </Routes>
       </Suspense>

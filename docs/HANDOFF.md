@@ -1,3 +1,5 @@
+> **December 23, 2026.** Written before the rebuild around one family. Parts of it describe things that are retired. Current: [`work/one-family.md`](work/one-family.md) and [`GAMES.md`](GAMES.md).
+
 # HANDOFF — BLACKGLASS (2026-11-03)
 
 Tool-agnostic handoff: everything a person — or any assistant, of any tooling —

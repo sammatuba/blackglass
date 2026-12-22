@@ -1,3 +1,5 @@
+> **December 23, 2026.** Written before the rebuild around one family. Parts of it describe things that are retired. Current: [`work/one-family.md`](work/one-family.md) and [`GAMES.md`](GAMES.md).
+
 # Full-Game Plan — Outcomes & Targets
 
 *2026-09-11. The working definition of "full-blown game" for BLACKGLASS, the gap

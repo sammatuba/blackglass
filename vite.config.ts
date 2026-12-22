@@ -26,13 +26,13 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['legacy/**/*', 'paper-*.webp', 'paper-fiber.svg', 'cut-*.svg', 'voicenotes/*.mp3'],
       manifest: {
-        name: 'BLACKGLASS — Seeing Clearly in a World Shaped by AI',
-        short_name: 'BLACKGLASS',
+        name: 'Blackglass',
+        short_name: 'Blackglass',
         description:
-          'Games for AI safety, scam-readiness, and cyber-security — play the story, train the instincts, learn the concepts.',
+          'A family in Manila, a voice you know, and everyone who needs you after.',
         lang: 'en',
-        theme_color: '#070b14',
-        background_color: '#070b14',
+        theme_color: '#fff6e5',
+        background_color: '#fff6e5',
         display: 'standalone',
         start_url: BASE,
         icons: [
@@ -43,16 +43,14 @@ export default defineConfig({
       },
       workbox: {
         // Preserve the default shell patterns and the episode’s display and UI fonts.
-        globPatterns: ['**/*.{js,wasm,css,html}', 'assets/*-latin-wght-normal-*.woff2'],
+        globPatterns: ['**/*.{js,wasm,css,html}', 'assets/*-latin-wght-normal-*.woff2', 'assets/fraunces-latin-wght-italic-*.woff2'],
         navigateFallback: BASE,
         // iframe navigations into legacy apps must load their own HTML
         navigateFallbackDenylist: [/^\/(?:blackglass\/)?legacy\//],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
-        // Capability-gated/runtime-loaded media stays out of the precache:
-        // the hero chunk (reduced-motion / low-RAM devices get the CSS
-        // gradient) and artifact clips (multi-MB; cached by the browser on
-        // first play instead of charged to every first visit).
-        globIgnores: ['**/HeroScene-*.js', '**/*.webm', '**/*.mp4', '**/artifacts/*.png'],
+        // Artifact clips stay out of the precache. They're several MB, so the
+        // browser keeps them on first play instead.
+        globIgnores: ['**/*.webm', '**/*.mp4', '**/artifacts/*.png'],
       },
     }),
   ],

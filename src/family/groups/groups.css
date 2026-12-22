@@ -1,0 +1,43 @@
+.fam-groups {display:grid;gap:26px;justify-content:center;grid-template-columns:min(100%,980px);padding:14px clamp(12px,4vw,48px) 60px}
+.fam-groups nav {display:flex;align-items:center;justify-content:space-between}
+.fam-groups nav a {display:inline-flex;align-items:center;min-height:44px;font-weight:620;color:var(--teal)}
+.fam-groups h1 {font:620 clamp(32px,4.4vw,52px)/1.05 var(--font-display);letter-spacing:-.05em}
+.gr-guide>p {margin-top:12px;font-size:19px;max-width:48ch}
+.gr-how {display:grid;gap:10px;margin:22px 0 0;padding-left:1.3em;list-style:decimal;max-width:68ch}
+.gr-how li::marker {font-weight:700;color:var(--rust)}
+.fam-groups table {width:100%;border-collapse:collapse;text-align:left}
+.fam-groups caption {text-align:left;font:620 24px/1.15 var(--font-display);letter-spacing:-.03em;padding-bottom:14px}
+.gr-table thead th {font-size:13px;font-weight:700;color:var(--rust);padding:0 14px 8px 0}
+.gr-table tbody th,.gr-table tbody td {vertical-align:top;padding:13px 14px 13px 0;border-top:1px solid var(--line);font-size:15px}
+.gr-table tbody th {width:21%}
+.gr-table tbody th a {display:inline-block;font-weight:680;color:var(--teal);text-decoration:underline;text-underline-offset:3px;padding-block:3px}
+.fam-groups small {font-size:13px;color:var(--soft)}
+.gr-care p {margin-top:12px;max-width:66ch}
+.gr-plan {border:2px dashed #a5392166}
+.gr-plan h2 {font-size:34px}
+.gr-plan h2 small {font:450 15px var(--font-ui);letter-spacing:0;margin-top:4px}
+.gr-first {margin:14px 0 20px;font-size:21px;font-weight:650}
+.gr-plan th {font-size:15px;font-weight:660;padding:0 12px 8px 0;vertical-align:bottom}
+.gr-plan td {height:50px;border:1px solid #15394266}
+.gr-line {display:block;margin-top:20px}
+.gr-line i {display:inline-block;width:min(260px,60%);border-bottom:1px solid var(--ink);height:1em;margin-left:6px}
+@media(max-width:699px) {
+  .gr-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .gr-table table,.gr-table tbody,.gr-table tr,.gr-table caption {display:block}
+  .gr-table tr {padding:16px 0;border-top:1px solid var(--line)}
+  .gr-table tbody th,.gr-table tbody td {display:block;width:auto;border:0;padding:0 0 9px}
+  .gr-table tbody th a {font-size:19px;min-height:44px;padding-top:10px}
+  .gr-table td::before {content:attr(data-label);display:block;font-size:13px;font-weight:700;color:var(--rust)}
+  .gr-plan th {font-size:13px}
+}
+@media print {
+  @page {margin:14mm}
+  .fam-groups {display:block;padding:0;background:none;font-size:11pt}
+  .fam-groups nav {display:none}
+  .fam-groups .fam-sheet {background:none;box-shadow:none;padding:0;margin-bottom:9mm}
+  .fam-groups h1 {font-size:25pt}
+  .gr-table tbody th,.gr-table tbody td {font-size:9.5pt;padding-block:5pt}
+  .gr-table tr,.gr-care {break-inside:avoid}
+  .fam-groups .gr-plan {break-before:page;padding:9mm;margin:0}
+  .gr-plan td {height:15mm}
+}

@@ -1,0 +1,100 @@
+// Plays every exercise the way a stranger would: taps whatever is there until the
+// person writes back. Fails on a dead end, an error, something too small to tap,
+// a page wider than the phone, or a serious accessibility problem.
+//   STORY_URL=http://127.0.0.1:4173/blackglass/ node scripts/family-smoke.mjs [legit denied …]
+//   KEYS=1 plays with the keyboard only, with reduced motion on, and fails if the page loses your place.
+//   SEEDS=3 plays each one three different ways. SHOTS=<folder> saves pictures. JOBS=2 is kind to a busy computer.
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+import axe from 'axe-core'
+
+const url=process.env.STORY_URL ?? 'http://127.0.0.1:4173/blackglass/'
+const keys=!!process.env.KEYS
+const shots=process.env.SHOTS, seeds=Number(process.env.SEEDS ?? 1), jobs=Number(process.env.JOBS ?? 3)
+const all=['legit','sources','denied','app-says','look','barangay']
+const asked=process.argv.slice(2)
+const sizes=[{name:'phone',width:360,height:740},{name:'desk',width:1440,height:900}]
+const browser=await chromium.launch()
+const found=new Set()
+// Said as it happens, so a run that's cut short still tells you something.
+const errors={add:e=>{if(!found.has(e)) {found.add(e);console.log('✗ '+e)}}}
+
+async function play(id,size,seed) {
+  const at=`${id} ${size.name} #${seed}`, seen=new Set(), taps=new Map()
+  const context=await browser.newContext({viewport:size,serviceWorkers:'block',hasTouch:size.name==='phone',reducedMotion:keys?'reduce':'no-preference'})
+  // Messages arrive fast, everything else is as it ships.
+  await context.addInitScript(()=>{localStorage.setItem('cgAI_glassos_pace','8')})
+  const page=await context.newPage()
+  page.on('pageerror',e=>errors.add(`${at}: ${e}`))
+  page.on('console',m=>{if(m.type()==='error') errors.add(`${at}: ${m.text()}`)})
+  const lostAt=new Map()
+  let n=seed*7919+id.length
+  const pick=max=>{n=(n*48271)%2147483647;return n%max}
+  const look=async(name)=>{
+    const wide=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
+    if(wide>1) errors.add(`${at}: ${wide}px wider than the screen at ${name}`)
+    for(const s of await page.evaluate(()=>[...document.querySelectorAll('button,a[href],input,select,textarea,summary,[role=button]')].flatMap(e=>{
+      const b=e.getBoundingClientRect(), hit=e.closest('label')?.getBoundingClientRect() ?? b
+      return b.width && !e.disabled && getComputedStyle(e).visibility!=='hidden' && !e.closest('[inert],.sr-only') && (hit.height<43.5||hit.width<40) ? [`${(e.getAttribute('aria-label')||e.textContent).trim().slice(0,30)} (${e.className||e.tagName}) is ${Math.round(hit.width)}×${Math.round(hit.height)}`] : []
+    }))) errors.add(`${at}: too small to tap: ${s}`)
+    await page.evaluate(axe.source)
+    const scan=await page.evaluate(()=>window.axe.run(document,{runOnly:['wcag2a','wcag2aa']}))
+    for(const v of scan.violations) if(['serious','critical'].includes(v.impact)) errors.add(`${at}: ${v.id} at ${name}: ${v.nodes.slice(0,2).map(n=>n.target.join(' ')+' '+(n.any[0]?.message??'')).join(' | ').slice(0,260)}`)
+    if(shots) await page.screenshot({path:`${shots}/${id}-${size.name}-${seed}-${String(seen.size).padStart(2,'0')}.png`})
+  }
+  try {
+    await page.goto(url+id);await page.locator('.fam').first().waitFor({timeout:40000})
+    let empty=0
+    for(let step=0;step<500;step++) {
+      if(await page.locator('.fam-end').count()) {
+        await page.waitForTimeout(500);await look('the end')
+        assert(await page.getByRole('link',{name:'Back to Messages'}).count(),'no way back from the end')
+        await page.getByRole('link',{name:'Back to Messages'}).click();await page.getByRole('heading',{name:'Messages'}).waitFor({timeout:20000})
+        assert.equal(await page.locator(`[data-thread="${id}"] time i`).count(),0,'Messages still shows it as unread')
+        for(const name of lostAt.keys()) errors.add(`${at}: keyboard focus is lost after “${name}”`)
+        console.log(`ok ${at}, ${step} taps`);return
+      }
+      const things=page.locator('main button:enabled:visible, main input:enabled:visible, main summary:visible, dialog[open] button:enabled:visible')
+      const names=await things.evaluateAll(es=>es.map((e,i)=>({i,tag:e.tagName,type:e.type,name:(e.getAttribute('aria-label')||e.textContent||e.name).trim().slice(0,50),shut:!!document.querySelector('dialog[open]')&&!e.closest('dialog')})))
+      const can=names.filter(t=>!t.shut)
+      if(!can.length) {
+        // Someone is typing. Wait, but not for ever.
+        if(++empty>45) throw new Error('nothing to tap after 13 seconds: '+(await page.locator('main').innerText()).slice(-160).replace(/\s+/g,' '))
+        await page.waitForTimeout(300);continue
+      }
+      empty=0
+      const screen=await page.evaluate(()=>[...document.querySelectorAll('main *')].map(e=>typeof e.className==='string' ? e.className.split(' ')[0] : '').filter((c,i,a)=>c&&a.indexOf(c)===i).sort().join())
+      if(!seen.has(screen) && seen.size<Number(process.env.SCREENS ?? 14)) {seen.add(screen);await page.waitForTimeout(250);await look('screen '+seen.size)}
+      // Mostly things you haven't touched, sometimes something you have.
+      const fewest=Math.min(...can.map(t=>taps.get(t.name)??0)), fresh=can.filter(t=>(taps.get(t.name)??0)===fewest)
+      const from=pick(5) ? fresh : can, t=from[pick(from.length)]
+      taps.set(t.name,(taps.get(t.name)??0)+1)
+      if(process.env.LOUD) console.log(`${step} ${t.name.replace(/\s+/g,' ')}  (${can.length})`)
+      const el=things.nth(t.i)
+      if(t.type==='range') {await el.focus().catch(()=>{});await page.keyboard.press(pick(2)?'ArrowRight':'PageDown')}
+      else if(t.tag==='INPUT' && ['text','search'].includes(t.type)) await el.fill('Renz').catch(()=>{})
+      else if(keys) {
+        // Tab has to be able to land on it, and Enter has to work.
+        const ok=await el.evaluate(e=>{e.focus();return document.activeElement===e && e.tabIndex>=0}).catch(()=>true)
+        if(!ok) errors.add(`${at}: the keyboard can’t reach “${t.name}”`)
+        await page.keyboard.press('Enter');await page.waitForTimeout(500)
+        // Then the next Tab should carry on from here, not from the top of the page.
+        const lost=await page.evaluate(()=>document.activeElement===document.body||!document.activeElement)
+        if(lost) lostAt.set(t.name,screen)
+      }
+      else await el.click({timeout:4000}).catch(e=>{if(step>0 && /intercepts pointer/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by something: ${e.message.match(/<[^>]{0,90}/)?.[0]}`)})
+      await page.waitForTimeout(60)
+    }
+    throw new Error('still going after 500 taps')
+  } catch(e) {
+    errors.add(`${at}: ${e.message.split('\n')[0]}`)
+    if(shots) await page.screenshot({path:`${shots}/${id}-${size.name}-${seed}-stuck.png`}).catch(()=>{})
+  } finally {await context.close()}
+}
+
+const todo=(asked.length?asked:all).flatMap(id=>sizes.flatMap(size=>Array.from({length:seeds},(_,i)=>[id,size,i+1])))
+try {
+  await Promise.all(Array.from({length:jobs},async()=>{for(let next;next=todo.shift();) await play(...next)}))
+  assert.equal(found.size,0,found.size+' problems')
+  console.log('Every exercise can be played to its end')
+} finally {await browser.close()}

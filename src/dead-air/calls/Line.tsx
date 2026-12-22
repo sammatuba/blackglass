@@ -37,7 +37,9 @@ export function Spoken({voice,done}:{voice:Voice;done:()=>void}) {
       lines.slice(1).forEach((line,i)=>later(line.at*1000,()=>setCount(n=>Math.max(n,i+2))))
       later(seconds*1000,end)
     }
-    el.src=voiceUrl(voice)
+    const url=voiceUrl(voice)
+    if(!url) {timed();return ()=>{over=true;timers.forEach(clearTimeout)}}
+    el.src=url
     el.ontimeupdate=()=>setCount(n=>Math.max(n,lineAt(lines,el.currentTime)+1))
     el.onended=end
     el.onerror=timed
@@ -60,7 +62,7 @@ export function Spoken({voice,done}:{voice:Voice;done:()=>void}) {
   return <>{voice.lines.slice(0,count).map(({tl,en})=><p key={en}>{tl && <span lang="fil">{tl}</span>}{tl!==en && <small>{en}</small>}</p>)}</>
 }
 
-function Transcript({children,follow}:{children:ReactNode;follow:unknown}) {
+export function Transcript({children,follow}:{children:ReactNode;follow:unknown}) {
   const box=useRef<HTMLDivElement>(null)
   useLayoutEffect(()=>{
     const el=box.current!
@@ -76,7 +78,7 @@ function Transcript({children,follow}:{children:ReactNode;follow:unknown}) {
   return <div ref={box} role="log" aria-label="Call transcript" tabIndex={0} className="ph-transcript tc-transcript">{children}</div>
 }
 
-const rings:Partial<Record<Kind,number>>={voicemail:3,lina:2,joel:2,pickup:2,merly:1,dead:1,noanswer:3}
+const rings:Partial<Record<Kind,number>>={voicemail:3,lina:2,joel:2,pickup:2,merly:1,sure:1,dead:1,noanswer:3}
 const nobody:Partial<Record<Kind,string>>={
   busy:'Line busy', dead:'The number you dialed can’t be reached right now.', noanswer:'No answer',
 }
@@ -88,7 +90,7 @@ export function LiveCall({call,about,send,children}:{call:Call;about:About;send:
   const ringing=rung<total
   const silent=nobody[kind]
   // Fetch the whole conversation early, so nobody pauses to load.
-  useEffect(()=>{for(const v of clips(kind)) void fetch(voiceUrl(v)).catch(()=>{})},[kind])
+  useEffect(()=>{for(const v of clips(kind)) {const url=voiceUrl(v);if(url) void fetch(url).catch(()=>{})}},[kind])
   useEffect(()=>{
     if(!ringing) return
     sfx.ringback()
