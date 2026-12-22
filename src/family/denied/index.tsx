@@ -4,7 +4,7 @@ import '@fontsource-variable/fraunces/wght-italic.css'
 import { useEffect, useLayoutEffect, useReducer, useRef, useState, type CSSProperties } from 'react'
 import { scaled } from '../../engine/os/pacing'
 import { sfx } from '../../engine/os/sound'
-import { Avatar, Chat, Ending, Room, Sheet, Words, type Msg } from '../kit'
+import { Avatar, Chat, Ending, Room, Sheet, useArrived, Words, type Msg } from '../kit'
 import type { Line } from '../people'
 import { finish, forget, useKeep, useSaved } from '../store'
 import { answers, differ, fields, flood, mark, needle, options, passes, people, printed, riders, weeks, type Field, type Whose } from './app'
@@ -18,21 +18,6 @@ const still=()=>typeof matchMedia==='function' && matchMedia('(prefers-reduced-m
 export default function Denied() {
   const [run,setRun]=useState(0)
   return <Play key={run} again={()=>{forget('denied');setRun(r=>r+1)}}/>
-}
-
-/** How many messages have arrived. The table waits for the talk, so nothing is given away early. */
-function useArrived(first:number) {
-  const [arrived,setArrived]=useState(first)
-  useEffect(()=>{
-    const log=document.querySelector('.fam-log')
-    if(!log) return
-    const count=()=>setArrived(log.querySelectorAll(':scope>.fam-msg,:scope>.fam-note').length)
-    const watch=new MutationObserver(count)
-    watch.observe(log,{childList:true})
-    count()
-    return ()=>watch.disconnect()
-  },[])
-  return arrived
 }
 
 type Wait = ReturnType<typeof useNeedle>

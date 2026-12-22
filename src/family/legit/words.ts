@@ -183,7 +183,7 @@ export const slips:Slip[]=[
       'Hi Mommy! This is Nurse Jo from Dalisay Clinic 😊 How’s Renz’s arm? There’s still ₱650 left on his x-ray. Any time today is fine. Hope he heals fast!'),
     wait:l('Naka-break si Lina hanggang 2:00.','Lina’s on her break till 2:00.'),
     ask:[m('lina','Ang bait. Kinumusta pa si Renz.','How kind. She even asked about Renz.'),m('lina','650 lang naman. Bayaran ko na?','It’s only 650. Should I pay it?')],
-    nag:m('lina','Sampung minuto na lang ’yung break ko.','I’ve got ten minutes of break left.'),
+    nag:m('lina','Patapos na ’yung break ko.','My break’s almost over.'),
     roads:[
       road('sender',5,l('Itanong kay Nurse Jo kung para saan','Ask Nurse Jo what it’s for'),
         l('“Sa x-ray po, Mommy! Kanang braso po, ’di ba? Kawawa naman siya 🥺”','“The x-ray, Mommy! His right arm, yes? Poor thing 🥺”')),
@@ -288,8 +288,8 @@ export const slips:Slip[]=[
     },
     later:{
       legit:{at:at(18,30),lines:[{note:true,en:'Ate Lina added Joel Cruz'},m('joel','Umabot po ng ₱4,150, Tita! Bibili na po kami ng phone niya.','We got to ₱4,150 po, Tita! We’re buying him a phone.')]},
-      scam:{at:at(18,30),lines:[{note:true,en:'Maya added Joel Cruz'},m('joel','Tita, kami po ’yung page. Pambili po sana ng phone ni Renz.','Tita, that page was us. It was for Renz’s phone.'),m('joel','₱4,150 na po sana. Na-lock na po.','We’d reached ₱4,150 po. It’s locked now.')]},
-      late:{at:at(18,30),lines:[{note:true,en:'Maya added Joel Cruz'},m('joel','Tita, kami po ’yung page. Pambili po sana ng phone ni Renz.','Tita, that page was us. It was for Renz’s phone.'),m('joel','₱4,150 na po sana. Na-lock na po.','We’d reached ₱4,150 po. It’s locked now.')]},
+      scam:{at:at(18,30),lines:[{note:true,en:'Ate Lina added Joel Cruz'},m('joel','Tita, kami po ’yung page. Pambili po sana ng phone ni Renz.','Tita, that page was us. It was for Renz’s phone.'),m('joel','₱4,150 na po sana. Na-lock na po.','We’d reached ₱4,150 po. It’s locked now.')]},
+      late:{at:at(18,30),lines:[{note:true,en:'Ate Lina added Joel Cruz'},m('joel','Tita, kami po ’yung page. Pambili po sana ng phone ni Renz.','Tita, that page was us. It was for Renz’s phone.'),m('joel','₱4,150 na po sana. Na-lock na po.','We’d reached ₱4,150 po. It’s locked now.')]},
     },
     recap:{legit:l('may bagong phone si renz','renz has a new phone'),scam:l('ni-report natin si joel','we reported joel'),late:l('ni-report natin si joel','we reported joel')},
   },
@@ -302,11 +302,11 @@ export const empty:Partial<Road>={back:l('“Zero pa rin, Bunso.”','“Still z
 export const spoiled=m('joel','Kaso alam na raw po niya. Tumawag daw po kayo 😅','But he says he already knows. He says you called him 😅')
 
 /** Things the family says whether or not they need you. */
-export const chatter:{at:number; lines:Said[]}[]=[
+export const chatter:{at:number; lines:Said[]; /** how it starts if you got something wrong this morning */ burned?:Said}[]=[
   {at:at(9,15),lines:[
     m('merly','Pinost ko ’yung picture ni Renz sa Dalisay Clinic. Ang daming nagdarasal 🙏','I posted Renz’s picture at Dalisay Clinic. So many people praying 🙏'),
     m('lina','Nakanganga siya do’n, Ate. Wala siyang phone kaya sa ’kin siya nagrereklamo.','His mouth’s wide open in it, Ate. He has no phone, so I get the complaints.')]},
-  {at:at(10,5),lines:[
+  {at:at(10,5),burned:m('merly','Basta, kay Bunso pa rin ako magtatanong.','Anyway, I’m still asking Bunso.'),lines:[
     m('merly','Basta ngayon, lahat idadaan ko muna kay Bunso.','Anyway, from now on everything goes through Bunso first.'),
     m('lina','Pati ulam?','Even what’s for dinner?'),m('merly','Pati ulam.','Even dinner.')]},
   {at:at(14,35),lines:[
@@ -361,8 +361,9 @@ export const dressed=m('lina','Bunso, naka-duster ka pa rin, ’no?','Bunso, you
 
 /** Maya comes out of a meeting. The best three, worst first. */
 export const recapOrder=['fund','angel','lunch','parcel','order','baby','card','nurse','rider']
+export const wrong=(fates:Record<string,Fate>,id:string)=>fates[id]!==(slips.find(s=>s.id===id)!.real ? 'legit' : 'scam')
 export function recap(fates:Record<string,Fate>):Said[] {
-  const bad=(id:string)=>fates[id]!==(slips.find(s=>s.id===id)!.real ? 'legit' : 'scam')
+  const bad=(id:string)=>wrong(fates,id)
   const three=recapOrder.filter(id=>fates[id]).sort((a,b)=>Number(bad(b))-Number(bad(a))).slice(0,3).map(id=>slips.find(s=>s.id===id)!.recap[fates[id]])
   return [m('maya','isang meeting lang ako. tapos pagbalik ko:','i was in one meeting. and i come back to:'),
     m('maya',three.map(t=>t.tl).join(', tapos '),three.map(t=>t.en).join(', and '))]

@@ -1,8 +1,8 @@
 import { ARTIFACT_FORMATS } from '../../games/blackglass/artifact-list'
 import { describe, expect, it } from 'vitest'
 import { people } from '../people'
-import { answers, clock, done, goodbye, keep, kind, mutter, nextAsk, on, picture, pulls, reasons, sound, start, step, talk, through, under, type Action, type State } from './model'
-import { last, later, morning, nothing, pictures, proud, thought, tired, witness, papa, type Pic } from './pictures'
+import { answers, clock, done, goodbye, inside, keep, kind, mutter, nextAsk, on, picture, pulls, reasons, sound, start, step, talk, through, under, type Action, type State } from './model'
+import { last, later, morning, nearTummy, nothing, pictures, proud, thought, tired, witness, papa, type Pic } from './pictures'
 
 const middle=(id:Pic,spot:string):[number,number]=>{
   const p=pictures.find(p=>p.id===id)!, {x,y}=on(p,p.spots.find(q=>q.id===spot)!.at)
@@ -136,6 +136,26 @@ describe('the night', () => {
     }
     expect(was).toBeLessThan(12*60)
     expect(clock(step(s,{type:'sleep'}))).toBe('9:10 AM')
+  })
+})
+
+describe('whose chat you’re in', () => {
+  it('starts with Maya, follows you to Merly, and comes back', () => {
+    const s=run(upTo('blazer'),flip,pull), said=run(s,say(reasons(s)[0].id))
+    expect(inside(talk(start()))).toBe('maya')
+    const all=talk(said), merly=all.findLastIndex(e=>e.line.en==='Ate Merly')
+    expect(inside(all,merly)).toBe('maya')
+    expect(inside(all,merly+1)).toBe('merly')
+    expect(inside(all)).toBe('maya')
+  })
+  it('says family when everyone can read it', () => {
+    const all=talk(run(upTo('kotse'),flip,say('fake'))), at=all.findLastIndex(e=>e.line.en==='Santos family')
+    expect(inside(all,at+2)).toBe('family')
+  })
+  it('keeps where the button is in sight, under the picture', () => {
+    const s=run(upTo('blazer'),flip,pull,pull,pull)
+    expect(mutter(s)).toBe(nearTummy)
+    expect(mutter(run(s,{type:'hold',at:middle('blazer','button')}))?.en).toMatch(/something round/)
   })
 })
 

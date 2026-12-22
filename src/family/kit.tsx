@@ -99,11 +99,26 @@ export function Room({who,time,chat,children,focus='chat',onFocus,peek}:{
       <h1 ref={name} tabIndex={-1}>{p.name}<small>{p.note}</small></h1>
       <time>{time}</time>
       {children && onFocus && <button className="fam-turn" onClick={()=>onFocus(focus==='chat'?'table':'chat')}>
-        {focus==='chat' ? peek?.en ?? 'Look' : 'Messages'}</button>}
+        {focus==='chat' ? peek?.en ?? 'Look' : 'Chat'}</button>}
     </header>
     <section className="fam-side" aria-label="Conversation">{chat}</section>
     {children && <section className="fam-table" tabIndex={0} aria-label={peek?.en}>{children}</section>}
   </main>
+}
+
+/** How many messages have arrived. The table can wait for the talk, so nothing is given away early. */
+export function useArrived(first:number) {
+  const [arrived,setArrived]=useState(first)
+  useEffect(()=>{
+    const log=document.querySelector('.fam-log')
+    if(!log) return
+    const count=()=>setArrived(log.querySelectorAll(':scope>.fam-msg,:scope>.fam-note').length)
+    const watch=new MutationObserver(count)
+    watch.observe(log,{childList:true})
+    count()
+    return ()=>watch.disconnect()
+  },[])
+  return arrived
 }
 
 /** Paper on the table. */

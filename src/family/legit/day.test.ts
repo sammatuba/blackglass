@@ -104,6 +104,16 @@ describe('one Monday',()=>{
   })
 })
 
+describe('ten o’clock',()=>{
+  it('only hands you everything if the morning went well',()=>{
+    const good=live(careful('scam')), bad=always('scam')
+    expect(hurt(bad)).toContain('rider')
+    expect(texts(bad)).toContain('Anyway, I’m still asking Bunso.')
+    expect(texts(bad)).not.toContain('from now on everything goes through Bunso')
+    if(!hurt(good).some(id=>['rider','bank'].includes(id))) expect(texts(good)).toContain('from now on everything goes through Bunso')
+  })
+})
+
 describe('the clock',()=>{
   it('lets people act without you',()=>{
     let s=begin()

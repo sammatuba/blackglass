@@ -4,18 +4,19 @@ import { useEffect, useRef, useState } from 'react'
 import { scaled } from '../../engine/os/pacing'
 import { gameSfx, sfx } from '../../engine/os/sound'
 import { Avatar, Sheet, Words } from '../kit'
+import { bring } from '../scroll'
 import { people } from '../people'
-import { chore, clock, hers, roads, slip, waiting, type Move, type State } from './day'
+import { chore, clock, hers, options, roads, slip, waiting, type Move, type State } from './day'
 import type { Road, Said, Slip, Stamp } from './words'
 
 type Act = (m:Move)=>void
 const stamps={legit:{tl:'Legit ’yan',en:'It’s legit'},scam:{tl:'Scam ’yan',en:'It’s a scam'}}
 const light=(n:number)=>n<660 ? 'morning' : n<870 ? 'noon' : n<1050 ? 'afternoon' : 'evening'
 
-export function Table({s,act,quiet,news}:{s:State; act:Act; quiet:boolean; news?:Said}) {
+export function Table({s,act,quiet,news,chat}:{s:State; act:Act; quiet:boolean; news?:Said; chat:()=>void}) {
   const [ahead,setAhead]=useState(0)
   const [mark,setMark]=useState<Stamp|null>(null)
-  const box=useRef<HTMLDivElement>(null)
+  const box=useRef<HTMLDivElement>(null), asked=useRef('')
   const held=s.hand ? slip(s.hand) : null, late=held && s.slips[held.id].fate, hung=waiting(s).filter(x=>x.id!==s.hand)
   const night=hers(s)
   // They stopped waiting while you were busy finding out.
@@ -57,9 +58,9 @@ export function Table({s,act,quiet,news}:{s:State; act:Act; quiet:boolean; news?
         <p className="lg-wait" data-soon={!late && held.until-s.now<=10} data-gone={!!late}><Words {...held.wait}/></p>
         <ul className="lg-roads" aria-label="Find out first">{roads(s,held.id).map(r=>{
           const found=s.slips[held.id].found.find(f=>f.road===r.id)
-          return found ? <Found key={r.id} road={r} at={found.at}/> : !late && <li key={r.id}>
+          return found ? <Found key={r.id} road={r} at={found.at} fresh={asked.current===held.id+r.id}/> : !late && <li key={r.id}>
             <button disabled={!!mark} onPointerEnter={()=>setAhead(r.min)} onPointerLeave={()=>setAhead(0)} onFocus={()=>setAhead(r.min)} onBlur={()=>setAhead(0)}
-              onClick={()=>{gameSfx.tick();setAhead(0);act({t:'road',id:r.id})}}>
+              onClick={()=>{gameSfx.tick();setAhead(0);asked.current=held.id+r.id;act({t:'road',id:r.id})}}>
               <Pie min={r.min}/><span><Words {...r.go}/></span><time>{r.min} min</time></button></li>
         })}</ul>
       </Sheet>
@@ -71,6 +72,7 @@ export function Table({s,act,quiet,news}:{s:State; act:Act; quiet:boolean; news?
     </div> : night ? <div className="lg-desk"><Sheet className="lg-sheet lg-hers" key="hers" role="group" aria-label={'Message from '+night.from}>
       <Message who="merly" from={night.from} text={night.text}/>
       {night.way && <p className="lg-hand"><Words {...night.way}/><b>{night.stamp}</b></p>}
+      {quiet && <button className="fam-button lg-phone lg-reply" onClick={chat}>{options(s).length ? <Words tl="Sagutin si Ate" en="Answer Ate"/> : <Words tl="Balik sa chat" en="Back to the chat"/>}</button>}
     </Sheet><Breakfast now={s.now}/></div>
       : <Mine s={s}>{quiet && !s.rest && !s.talk && !s.done && <button className="lg-chore" onClick={()=>act({t:'rest'})}><Words {...chore(s)}/></button>}</Mine>}
   </div>
@@ -84,9 +86,14 @@ function Message({who,said,from,text}:{who:Slip['who']; said?:Said; from:string;
 }
 
 /** The road you took, with what was at the end of it. */
-function Found({road,at}:{road:Road; at:number}) {
+function Found({road,at,fresh}:{road:Road; at:number; fresh:boolean}) {
   const box=useRef<HTMLLIElement>(null)
-  useEffect(()=>{if(document.activeElement===document.body) box.current?.focus({preventScroll:true})},[])
+  useEffect(()=>{
+    if(document.activeElement===document.body) box.current?.focus({preventScroll:true})
+    // On a phone the stamps sit over the bottom of the slip, and the answer you asked for could land underneath.
+    const tray=document.querySelector('.lg-tray')?.getBoundingClientRect(), it=box.current?.getBoundingClientRect()
+    if(fresh && tray && it && it.bottom>tray.top && it.right>tray.left) bring(box.current,'center')
+  },[fresh])
   return <li className="lg-found" ref={box} tabIndex={-1}><small><span lang="fil">{road.go.tl}</span><time>{clock(at,true)}</time></small><p><Words {...road.back}/></p></li>
 }
 

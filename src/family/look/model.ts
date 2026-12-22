@@ -1,8 +1,8 @@
 // The night, as plain data. Six prints come one at a time. You look, you ask,
 // and then you say something to somebody. The chat is worked out from what you
 // did, so a saved place only has to remember that.
-import type { Line } from '../people'
-import { friday, goodnight, last, later, morning, nothing, papa, pictures, place, proud, thought, tired, witness, type Pic, type Picture, type Reason, type Rect, type Said, type Spot } from './pictures'
+import { people, type Line, type Person } from '../people'
+import { friday, goodnight, last, later, morning, nearTummy, nothing, papa, pictures, place, proud, thought, tired, witness, type Pic, type Picture, type Reason, type Rect, type Said, type Spot } from './pictures'
 
 export type Side = 'chat'|'table'
 export type State = {
@@ -104,7 +104,7 @@ export function step(s:State,a:Action):State {
     case 'sleep': return done(s) && !s.slept ? {...s,slept:true,side:'chat'} : s
     case 'flip': return done(s) && !s.slept ? s : s.up ? {...s,side:'table'} : {...s,up:true,side:'table',glass:picture(s).id==='blazer' ? [.2,.26] : [.5,.5],mutter:null}
     case 'hold': return hold(s,keep(a.at))
-    case 'pull': return !s.up || done(s) || !nextAsk(s) ? s : {...s,pulled:{...s.pulled,[picture(s).id]:pulls(s)+1}}
+    case 'pull': return !s.up || done(s) || !nextAsk(s) ? s : {...s,pulled:{...s.pulled,[picture(s).id]:pulls(s)+1},mutter:picture(s).id==='blazer' && pulls(s)===2 ? 'told' : s.mutter}
     case 'say': {
       if(!s.up || done(s) || !['share','leave','fake',...reasons(s).map(r=>r.id)].includes(a.how)) return s
       return {...s,at:s.at+1,up:false,said:[...s.said,a.how],side:'chat',mutter:null}
@@ -124,6 +124,7 @@ function hold(s:State,at:[number,number]):State {
 /** What you say to yourself about it. */
 export function mutter(s:State):Line|null {
   if(!s.mutter) return null
+  if(s.mutter==='told') return nearTummy
   const p=picture(s), q=p.spots.find(q=>q.id===s.mutter)
   // There's only so long you can stare at somebody's bookshelf.
   if(p.id==='doktora' && noticed(s).length>=7 && !q) return tired
@@ -166,6 +167,12 @@ export function talk(s:State):Entry[] {
   all.push({line:papa[1],pic:'notebook'},{line:witness})
   if(s.reply) add(place('Ate Merly'),{...morning[s.reply].say},...morning[s.reply].back,place('Maya'),{from:'maya',...goodbye(s)})
   return all
+}
+
+/** Whose chat you're in, once this many messages have arrived. */
+export function inside(all:Entry[],arrived=all.length):Person {
+  const at=all.slice(0,arrived).map(e=>e.line.note && (Object.keys(people) as Person[]).find(id=>e.line.en.split(' · ')[0]===people[id].name)).filter(Boolean).at(-1)
+  return at || 'maya'
 }
 
 /** What Maya says at the end depends on what the family picked up from you. */

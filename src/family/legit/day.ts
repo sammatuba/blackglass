@@ -3,7 +3,7 @@
 // The day is a fixed list of things that happen at a certain minute: someone
 // asks, gets impatient, stops waiting, or finds out hours later. Whatever you do
 // moves the clock, and everything it passes happens. Nothing runs in real time.
-import { asks, chatter, chores, dennis, dressed, eaten, empty, at, nights, noon, recap, renz, slips, slow, spoiled, talks, ulam,
+import { asks, chatter, chores, dennis, dressed, eaten, empty, at, nights, noon, recap, renz, slips, slow, spoiled, wrong, talks, ulam,
   type Fate, type Option, type Road, type Said, type Slip, type Stamp, type Talk, type Ways } from './words'
 
 export type Move = {t:'take'; id:string} | {t:'road'; id:string} | {t:'stamp'; as:Stamp} | {t:'say'; id:string} | {t:'aside'|'rest'|'tick'|'bye'}
@@ -82,7 +82,7 @@ const events:Event[]=[
       return f && x.later[f].at===t ? fallout(s,slip(id),f) : s
     })),
   ]),
-  ...chatter.map(({at,lines})=>on(at,s=>say(s,...lines))),
+  ...chatter.map(({at,lines,burned})=>on(at,s=>say(s,...(burned && Object.keys(fates(s)).some(id=>wrong(fates(s),id)) ? [burned,...lines.slice(1)] : lines)))),
   on(at(12,55),s=>({...say(s,noon(ways(s))),talk:guesses(s) ? 'fast' : null})),
   on(at(19,10),s=>say(s,...recap(fates(s)))),
   on(at(19,12),s=>({...say(s,...(Object.values(s.slips).filter(x=>x.fate==='late').length>1 ? [slow] : []),dressed),talk:'duster'})),

@@ -39,7 +39,7 @@ export function Report({s,onPick,marked}:{s:State; onPick?:(id:Id)=>void; marked
   }
   const line=(id:Id)=>{
     const {n}=sentence(id), as=s.marks[id], plus=more.find(x=>x.id===id)
-    const inside=<Edited of={bits(s,id)} end={<><sup className={as==='cut'?'src-del':''}>{n}</sup>{plus && <sup className="src-more"><Hand>{String(plus.n)}</Hand></sup>}</>}/>
+    const inside=<Edited of={bits(s,id)} end={<><sup className={as==='cut'?'src-del':''}>{n}</sup>{plus && <sup className="src-more"><Hand>{', '+plus.n}</Hand></sup>}</>}/>
     if(!onPick) return <span key={id}>{inside}{' '}<span className="src-red" lang="fil"><i aria-hidden="true"><Hand by="maam">{String(n)}</Hand></i><Hand by="maam">{red(s,id).tl!}</Hand><small lang="en">{red(s,id).en}</small></span> </span>
     // A real button can't wrap across lines the way a sentence does.
     const key=(e:KeyboardEvent)=>{if(e.key==='Enter'||e.key===' ') {e.preventDefault();onPick(id)}}

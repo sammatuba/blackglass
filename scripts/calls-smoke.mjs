@@ -73,7 +73,7 @@ const scenes={
     await see(/Whose number is this/);await tap(/Where are you/);await see(/don’t even know where I am/)
     await tap(/Are you hurt/);await see(/borrowing one here/)
     await see(/He’s asking for 18,500/);await inReach('End call');await readable();await shot('06-money')
-    await tap(/call you back/)
+    await tap(/Hang up. I’ll call you/)
     await see(/Stay with me, please/);await inReach('End call');await shot('07-scared')
     await tap('End call');assert.equal(await speaking(),0);await shot('08-dead-air')
   },

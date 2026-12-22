@@ -4,7 +4,7 @@ import { Avatar, Words } from '../kit'
 import { scaled } from '../../engine/os/pacing'
 import { Find, roads } from './Finds'
 import { Hand } from './Hand'
-import { bring } from './scroll'
+import { bring } from '../scroll'
 import { asleep, askLine, can, extras, fixes, found, nenaBusy, type Action, type State } from './story'
 import { nenaLast, sentence, ways, type Id, type Way } from './words'
 

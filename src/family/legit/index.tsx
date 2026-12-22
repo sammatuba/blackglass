@@ -31,6 +31,8 @@ function Day({again}:{again:()=>void}) {
   useKeep(id,place,s.gone)
 
   const act=(m:Move)=>{setBefore(s.log.length);go(m)}
+  // You've just read the chat, so the table only shows what comes in from here on.
+  const look=(to:View)=>{if(to==='table') setBefore(s.log.length);setView(to)}
   const free=idle(s), was=useRef(free)
   useEffect(()=>{
     if(free && !was.current) setView('chat')
@@ -61,16 +63,16 @@ function Day({again}:{again:()=>void}) {
   </Ending>
 
   const need=waiting(s).length
-  return <Room who="family" time={clock(s.now)} focus={view} onFocus={setView}
-    peek={{en:need ? need+' waiting' : hers(s) ? 'The slip' : 'The table'}}
+  return <Room who="family" time={clock(s.now)} focus={view} onFocus={look}
+    peek={{en:need ? need+' waiting' : hers(s) ? 'Ate’s message' : 'The table'}}
     chat={/* Her first messages were already there when you opened the thread. */
       <Chat group resumed log={log} replies={options(s)} onReply={id=>act({t:'say',id})}>
       <Quiet on={setQuiet}/>
-      {!free ? <div className="lg-foot lg-phone"><button className="fam-button" onClick={()=>setView('table')}><Words tl="Tingnan" en="Take a look"/></button></div>
+      {!free ? <div className="lg-foot lg-phone"><button className="fam-button" onClick={()=>look('table')}><Words tl="Tingnan" en="Take a look"/></button></div>
         : s.done ? <div className="lg-foot"><button className="fam-button" onClick={()=>act({t:'bye'})}><Words tl="Ibaba ang phone" en="Put the phone down"/></button></div>
         : !s.rest && !s.talk && <div className="lg-foot lg-phone"><button className="fam-button" onClick={()=>act({t:'rest'})}><Words {...chore(s)}/></button></div>}
     </Chat>}>
-    <Table s={s} act={act} quiet={quiet} news={s.log.slice(before).filter((m:Said)=>m.from && !m.slip).at(-1)}/>
+    <Table s={s} act={act} quiet={quiet} chat={()=>look('chat')} news={s.log.slice(before).filter((m:Said)=>m.from && !m.slip).at(-1)}/>
   </Room>
 }
 

@@ -85,7 +85,7 @@ export const pictures:Picture[]=[
     id:'ampalaya',who:'papa',file:'ampalaya-clickbait.webp',...loud,
     alt:'EXPOSED again, in the same yellow letters. Now it’s ampalaya crossed out in red, and the same worried man.',
     caption:t('Bawal pala.','So it’s not allowed.'),
-    before:[from('maya','kay lolo naman. first time niyang nag-forward, tita','this one’s lolo’s. it’s the first thing he’s ever forwarded, tita')],
+    before:[from('maya','kay lolo naman. pangalawang forward na niya ngayong linggo, tita','this one’s lolo’s. that’s his second forward this week, tita')],
     answer:t('Sagutin si Papa','Answer Papa'),share:t('Kampihan si Papa','Side with Papa'),
     spots:[
       spot('print',small,'“Prndukfong” na naman. Kopyang-kopya.','“Prndukfong” again. Letter for letter.',
@@ -287,7 +287,7 @@ export const pictures:Picture[]=[
         from('merly','Kasi marunong akong mamalantsa.','Because I know how to iron.')),
       spot('chain',[154,162,28,45],'Kuwintas. O dalawa?','A necklace. Or two?'),
     ],
-    rest:t('Pulang pader. Ang labo.','A red wall. So blurry.'),
+    rest:t('Ang labo. Lumang TV eh.','So blurry. It’s old TV.'),
     pulls:[
       {ask:t('Saan galing ’to, Ate?','Where’s this from, Ate?'),who:'merly',
         line:t('Binili ni Ma’am Cora, pangregalo sa kaibigan niyang taga-TV. Nahanap ng apo niya ’yung video!','Ma’am Cora bought it for a friend who worked in TV. Her grandson found the video!'),
@@ -311,6 +311,9 @@ export const pictures:Picture[]=[
       {note:true,en:'Ate Merly deleted a photo.'}],
   },
 ]
+
+/** Merly has just told you where to look, and the picture is what you want in front of you. */
+export const nearTummy=t('Sa gilid daw, bandang tiyan.','By the edge, she says, near the tummy.')
 
 /** What you say to the family once you've asked her, or seen it move. */
 export const proud=(saw:boolean):Said[]=>[gc,saw ? me('Totoo ’to. May video, gumagalaw pa.','It’s real. There’s a video, it moves and everything.')

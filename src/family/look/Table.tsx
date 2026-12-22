@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { sfx } from '../../engine/os/sound'
 import { Words } from '../kit'
 import { people, type Line } from '../people'
+import { bring } from '../scroll'
 import { Lamp, Merienda, Needle, Notebook, Spool } from './drawn'
 import { answers, clock, done, mutter, nextAsk, picture, pulls, reasons, type Action, type State } from './model'
 import { morning, pictures, type Picture, type Pull } from './pictures'
@@ -27,8 +28,10 @@ function Thread({s,act}:{s:State; act:(a:Action)=>void}) {
   useEffect(()=>{
     if(n<=count.current) return
     count.current=n
-    end.current?.scrollIntoView({block:'nearest',behavior:calm() ? 'auto' : 'smooth'})
-  },[n])
+    // The video and the button are both up in the picture. Everything else is in the thread.
+    if(p.id==='blazer' && n>1) bring(document.querySelector<HTMLElement>('.look-print'),'start')
+    else end.current?.scrollIntoView({block:'nearest',behavior:calm() ? 'auto' : 'smooth'})
+  },[n,p.id])
   return <div className="look-thread" data-pulled={n>0}>
     <Spool/>
     <ol aria-live="polite" aria-label="Who it came from">{p.pulls.slice(0,n).map((q,i)=><Tag key={i} q={q}/>)}</ol>
