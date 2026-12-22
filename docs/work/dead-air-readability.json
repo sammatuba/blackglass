@@ -1,0 +1,40 @@
+{
+  "work_id": "dead-air-readability",
+  "phase": "verify",
+  "status": "active",
+  "intent": "Rewrite Dead Air in plain conversational English. Establish the relationships, the two payments and each immediate task. Let players finish reading before moving on. Reimagine the interface from episode selection to decision review, keeping the radio desk accessible. User feedback on the transfer route: prevent interruptions and let the player read and choose one step at a time. Make the blocked sender route discoverable and provide a branching storyboard with isolated playtesting.",
+  "scope_boundary": [
+    "Keep saved choices valid, retain the recorded voice and accurate transcript, keep non-audio and reduced-motion paths."
+  ],
+  "observable_checks": [
+    "An independent cold read can reconstruct events and identify the next action. No automatic app switches on send. Stagger attachments, decisions, calls, confirmations and transitions. Verify both browser routes.",
+    "No automatic incoming call over the receipt or family transition after reporting. Confirm or cancel, open the call, read the login alert and continue to Merly at the player’s pace. Keep saved routes usable.",
+    "Blocked sender has a persistent action through back, interrupted calls and reload. Storyboard can branch, rewind and test without modifying the real choices or message timers."
+  ],
+  "references": [
+    "docs/work/dead-air-readability.md",
+    "scripts/check-story.mjs",
+    "docs/work/dead-air-observer.html",
+    "src/dead-air/Wallet.tsx",
+    "src/dead-air/Storyboard.tsx",
+    "src/dead-air/branches.ts",
+    "scripts/check-blocked.mjs"
+  ],
+  "next_action": "Verify full browser routes and isolated storyboard tests then review player feedback.",
+  "acceptance_results": [
+    "Rewrote player-facing dialogue and story copy, retained the recorded voice and transcript. 132 unit tests and the production build passed.",
+    "Independent editorial review 20261219T141641Z reconstructed the story and identified interrupted calls, the paid route, optional photo and context discrepancies. Changes applied. Focused browser probe passed after interruption, declining a call and reloading.",
+    "Review 20261219T142324Z requested deferring the Merly and Tess outcomes and removing unsupported confirmation after declining Renz. Both fixed and verified on desktop and reduced-motion mobile Chromium routes, including interruption and reload.",
+    "Review 20261219T143141Z confirmed both fixes and found an obsolete warning draft after completing the call. A completed phone warning now clears that draft. An interrupted call retains it. Added regression coverage for both. All 132 unit tests, production build, script syntax and git diff --check passed.",
+    "Added reading and comprehension prompts to the local observer sheet. Chromium verified draft restoration, session save, reset and JSON export with synthetic data. No human sessions yet.",
+    "Chromium verified that an interrupted call retains an unsent warning and a completed warning clears it.",
+    "Full-screen cover and preview, radio desk navigation, chapter log, handset changes and illustrated ending implemented. 135 tests passed. Production build and updated desktop and reduced-motion mobile Chromium walkthroughs passed, including the direct payment and no-link forks.",
+    "Technical review 20261219T144713Z requested rework. Fixed late club-page evidence, optional photo after voicemail, desk access to completed runs and delivery key naming with migration. Author recheck passed all 137 tests, production build, whitespace, script syntax, old delivery state migration and focused Chromium saved routes. A new independent verdict on these fixes is pending.",
+    "Checked the cover on nine viewport sizes, including landscape. Hub smoke passed. Automated accessibility checks found no serious or critical issues on the tested cover, thread, journal, decision review, archive and desk. No physical device or first-visit timings.",
+    "Final npm run check:story exited 0 on the production build after all corrections, including both full routes and the late evidence and completed desk save checks. Ready for user playthrough.",
+    "Reproduced old 1.8 s call takeover and 1.7 s report transition at 375 × 667. Removed both timers. Verified the receipt and report resume through a reload at 320 × 568. Initial full Chromium pass succeeded. Added a separate login-alert action and a more compact follow-up. 138 tests and production build passed.",
+    "Transfer review 20261219T154357Z requested rework for a warning below the viewport when reading older texts. Explicitly opening it now scrolls the conversation to the alert and focuses it. Author regression probe at 320 × 568 with reduced motion verified the full alert inside the visible thread and recovery without sharing the code. App build, syntax, whitespace and all 138 tests passed.",
+    "Final npm run check:story passed desktop and mobile after the warning visibility correction, with the desktop code-sharing and 320 × 568 no-code recovery paths. Independent review has not been repeated after this correction.",
+    "Reproduced the missing in-thread action after leaving Contacts and returning. Saved trail still advanced from blocked to court to family using the saved number. Reproduced the transfer support exit after declining the incoming call. Added a persistent next action, interactive storyboard and graph tests. All 140 unit tests passed."
+  ]
+}

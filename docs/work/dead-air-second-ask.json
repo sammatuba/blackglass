@@ -1,0 +1,26 @@
+{
+  "work_id": "dead-air-the-second-ask",
+  "phase": "wrapup",
+  "status": "complete",
+  "intent": "Let players investigate a reused club clip, choose how to protect the team, repair an unsafe share and negotiate a fallback with family. Close with a new request and personal debrief.",
+  "scope_boundary": [
+    "Simulated actions only. Preserve earlier saves, desktop and mobile, sound-off and reduced motion."
+  ],
+  "observable_checks": [
+    "Compare sources and verify independently. Exercise link correction and call-only warnings. Family choices affect the agreement. Test persistence, reports, feedback and replay."
+  ],
+  "references": [
+    "docs/work/dead-air-second-ask.md",
+    "docs/work/dead-air-pacing.md",
+    "scripts/check-story.mjs"
+  ],
+  "next_action": "Observe fresh players using docs/work/dead-air-pacing.md. Capture the first action on the bakery request before prompting.",
+  "acceptance_results": [
+    "Production build passed with a chunk size warning. 131 tests passed across 18 files. Diff whitespace passed.",
+    "Full desktop and mobile Chromium walkthroughs passed, including direct payment, prevention, reporting, clean no-link warning, attaching the June post, correcting the new post, all three bakery actions and replay. Focused clean warning probe passed separately. Inspected mobile comparison and final SMS screenshots.",
+    "Independent review 20261219T133511Z findings addressed. Closing 20261219T135814Z accepted the fixes. Completed browser evidence recorded here.",
+    "Human pacing, comprehension and retention have not been measured. Prior scene artwork provenance question remains open before publication."
+  ],
+  "committed": false,
+  "deployed": false
+}

@@ -1,0 +1,27 @@
+{
+  "work_id": "blackglass-dead-air-p0",
+  "phase": "wrapup",
+  "status": "complete",
+  "intent": "Ensure payment always triggers recovery dialogue and Tess and Merly require an exchange before credit.",
+  "references": [
+    "docs/work/dead-air-audit.md",
+    "docs/work/dead-air-pacing.md",
+    "docs/work/blackglass-m84a-messages-phone.json"
+  ],
+  "scope_boundary": [
+    "Preserve M8.4a and the club evidence choices. Keep existing saves valid."
+  ],
+  "acceptance_results": [
+    "Incoming recovery bypasses voicemail. Explicit call actions credit Merly and Tess. Phone warnings use a separate saved scene and call record.",
+    "128 tests passed across 18 files. Production build passed with chunk size warning. Chromium desktop and mobile passed including both payment transcripts at full opacity, early hang-up, retry and both completed exchanges after reload.",
+    "Independent review 20261219T121550Z requested stronger tests. Closing review 20261219T121753Z accepted both fixes."
+  ],
+  "next_action": "P1: observe 3–5 fresh players on the P0 build using docs/work/dead-air-pacing.md before changing club guidance.",
+  "observable_checks": [
+    "Direct payment and payment after voicemail show recovery dialogue",
+    "Immediate hang-up permits retry without credit. Completed exchanges survive reload.",
+    "Tests, build and both Chromium routes"
+  ],
+  "committed": false,
+  "deployed": false
+}

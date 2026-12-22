@@ -1,0 +1,24 @@
+{
+  "work_id": "dead-air-message-pacing",
+  "phase": "wrapup",
+  "status": "complete",
+  "intent": "Stage new Dead Air chat messages with sender-specific typing indicators and bubble arrivals.",
+  "scope_boundary": [
+    "Keep history, story choices, attachments, phone navigation and P0 behavior intact."
+  ],
+  "observable_checks": [
+    "Opening messages arrive separately. Completed chats do not replay. Reduced motion and fast reading work. Verify both story routes."
+  ],
+  "references": [
+    "src/dead-air/delivery.tsx",
+    "scripts/check-story.mjs"
+  ],
+  "acceptance_results": [
+    "Build and 128 tests passed. Reviewed 390px mobile chat with sender labels and typing dots.",
+    "Desktop and reduced-motion mobile Chromium passed through breakfast with sender order, skip, club gating and browser-context desk re-entry checks. Short mobile manual probe preserved scroll position.",
+    "Independent reviews 20261219T122602Z and 122829Z led to persistent delivery state and stronger coverage. 122949Z accepted desk re-entry fix."
+  ],
+  "next_action": "Observe fresh players on the paced build using docs/work/dead-air-pacing.md. Record skipping and stalls.",
+  "committed": false,
+  "deployed": false
+}

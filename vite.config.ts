@@ -24,7 +24,7 @@ export default defineConfig({
     }),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['legacy/**/*'],
+      includeAssets: ['legacy/**/*', 'paper-*.webp', 'paper-fiber.svg', 'cut-*.svg', 'voicenotes/renz-clone.mp3'],
       manifest: {
         name: 'BLACKGLASS — Seeing Clearly in a World Shaped by AI',
         short_name: 'BLACKGLASS',
@@ -42,6 +42,8 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // Preserve the default shell patterns and the episode’s display and UI fonts.
+        globPatterns: ['**/*.{js,wasm,css,html}', 'assets/*-latin-wght-normal-*.woff2'],
         navigateFallback: BASE,
         // iframe navigations into legacy apps must load their own HTML
         navigateFallbackDenylist: [/^\/(?:blackglass\/)?legacy\//],

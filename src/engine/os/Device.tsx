@@ -673,6 +673,7 @@ type FrameControls = {
   onOpenThread: (id: string) => void
   onGoHome: () => void
   onAcceptCall: () => void
+  callContent?: ReactNode
   onEndCall: (declined: boolean) => void
   onDismissMoment: () => void
   bannerLog: Banner[]
@@ -779,6 +780,7 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
               caseDef={caseDef}
               onAccept={props.onAcceptCall}
               onEnd={props.onEndCall}
+              content={props.callContent}
             />
           )}
 
@@ -1532,11 +1534,13 @@ function AppSurface(props: {
    ===================================================================== */
 
 function CallOverlay({
+  content,
   call,
   caseDef,
   onAccept,
   onEnd,
 }: {
+  content?: ReactNode
   call: NonNullable<OSState['call']>
   caseDef: CaseOS
   onAccept: () => void
@@ -1578,7 +1582,7 @@ function CallOverlay({
         {call.sub && <div className="mt-1 text-2xs text-[var(--os-faint)]">{call.sub}</div>}
       </div>
 
-      {live && call.transcript && (
+      {live && (content ?? (call.transcript && (
         <div className="mt-6 w-full max-w-xs space-y-2.5" aria-live="polite">
           {call.transcript.map((line, i) => (
             <p
@@ -1590,7 +1594,7 @@ function CallOverlay({
             </p>
           ))}
         </div>
-      )}
+      )))}
 
       <div className="mt-auto flex w-full flex-col items-center">
         {call.phase === 'incoming' && (

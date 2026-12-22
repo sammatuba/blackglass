@@ -26,11 +26,24 @@ Where visual assets come from, what each source is good for, and the rules for u
 - Iconography: inline SVG in-repo (stroke icons, currentColor) — no icon-font dependency.
 - App icons/PWA art: generated locally by `scripts/make-icons.mjs` (zero-dep PNG writer).
 
+## 4. Dead Air paper illustrations
+
+The requested paper style for Dead Air uses a limited exception to the catalog rule below, under the project owner's grant of creative freedom. The five illustrations were generated for this episode with OpenAI image generation. They carry no claim of CC0 licensing. The family snapshot and the court image in the club post share the same visual language as the rest of the fiction. Neither is a test of whether a player can spot synthetic imagery. The existing synthetic voice, evidence and teaching materials retain their own provenance.
+
+| File in `public/` | Subject and source |
+| --- | --- |
+| `paper-street.webp` | Original text prompt for the aunt in Manila at night. Establishes the character and palette. |
+| `paper-court.webp`, `paper-merly.webp` | Top and bottom scenes of a second generation using the street illustration as reference. |
+| `paper-morning.webp`, `paper-bay.webp` | Left and right scenes of a third generation using the first two outputs as references. |
+| `paper-fiber.svg`, `cut-*.svg` | Original SVG paper texture, silhouettes and masks authored in the project. |
+
+The WebP assets are local exports at quality 87. No outside reference photos were supplied. The image tool did not expose a model version or seed. See [desktop](work/dead-air-papercut/cover.webp), [mobile](work/dead-air-papercut/mobile.webp), [phone](work/dead-air-papercut/phone.webp) and [breakfast](work/dead-air-papercut/breakfast.webp) previews.
+
 ## Rules
 
 1. Every third-party asset ships with its license noted in an `ASSETS.md`-style manifest next to the files.
 2. Kitbitz SVGs may be recolored/scaled freely (CC0) — keep the original catalog `assetId` in metadata for provenance.
-3. Diegetic artifacts stay on the open-generation pipeline (hosted UI/API, agy CLI with Google AI Pro OAuth, or open local models — the distinction in `research/ai-visual-workflows-2026.md` is about register, not vendor); scene/decor art stays on Kitbitz/CC0. Never swap them — the distinction *is* the pedagogy.
+3. Diegetic artifacts stay on the open-generation pipeline (hosted UI/API, agy CLI with Google AI Pro OAuth, or open local models — the distinction in `research/ai-visual-workflows-2026.md` is about register, not vendor); scene/decor art stays on Kitbitz/CC0 except for the original Dead Air artwork listed in section 4. Never swap them — the distinction *is* the pedagogy.
 4. Every regenerated diegetic artifact records `model` + `seed` on its manifest entry (the 2026-09-06 chat-UI batch is recorded once, in the manifest's top-level `provenance` note — exact per-image model unrecorded).
 5. Tell survival is audited, not assumed: every regen ends with an E1 pass (`docs/tell-survival-baseline.md` method) before `npm run assets:sync`.
 

@@ -1,0 +1,31 @@
+{
+  "work_id": "dead-air-story-map",
+  "phase": "wrapup",
+  "status": "complete",
+  "intent": "Make the choice structure understandable before writing dialogue. Give first-time players a welcoming phone story where they know who they are, can find the next action, and see how their decisions affect the family.",
+  "scope_boundary": [
+    "Keep saved routes, original voice and transcript, isolated test runs and radio desk. No real messages, calls or transfers."
+  ],
+  "observable_checks": [
+    "Every current story event is on a whole-episode map backed by playable routes. Verify splits, joins, knowledge and consequences before revising the chats.",
+    "Trace prevention, payment, recovery and club warnings from the map. Check no save mutation. Run desktop and small-screen playthroughs, reduced motion, unit tests and build."
+  ],
+  "references": [
+    "docs/work/dead-air-story-map.md",
+    "docs/work/dead-air-readability.json",
+    "src/dead-air/branches.ts",
+    "src/dead-air/StoryMap.tsx",
+    "scripts/check-story.mjs",
+    "docs/work/dead-air-routes.pdf",
+    "src/dead-air/StoryMap.test.tsx",
+    "scripts/print-storyboard.mjs"
+  ],
+  "next_action": "Observe 3–5 first-time players on the same build using docs/work/dead-air-observer.html. Check whether they can find the saved contacts, explain which money is at risk and verify the last text without coaching.",
+  "acceptance_results": [
+    "Baseline and revised desktop and mobile Chromium runs passed. Corrected two stale selectors for the new dialogue and Reply label. Revised cover, app library, illustrated guide, phone apps, map and daybreak screens inspected at multiple sizes. One-page A4 print verified. Fixed the chapter progress semantics and missing headings. Follow-up axe-core scans clean on the inspected map, library, Merly thread, deposit and review.",
+    "Mapped 42 current events and 3 complete example routes before dialogue work. Updated the paid family dialogue and removed unearned account digits from club warnings. Independent review 20261220T013243Z requested rework. Split atomic rewind from legacy dial-only restoration, added late screenshot insertion after blocking and gated receipt comparison on the first Wallet/Salo payee and copied club post. Corrected the photo audience and isolated replay confirmation. Preserved the unrelated inherited src/engine/os/apps/index.tsx changes without editing them.",
+    "Independent review 20261220T020106Z confirmed four fixes, but the map still marked a legacy interrupted callback as successful. The label now uses the selected history, while a future choice uses its resulting trail. Added server-rendered and browser assertions for interrupted, completed and offered calls. Focused independent verification 20261220T020510Z accepted the remaining correction.",
+    "Final npm test passed 149 tests in 21 files. npm run build, node --check for all three walkthrough and print scripts and git diff --check passed. Final npm run check:story passed in Chromium, covering both full routes, narrow reduced-motion forks, saved calls, evidence order, isolated preview/replay, map history, menu and library navigation. Generated and verified a three-page A4 route comparison with scripts/print-storyboard.mjs.",
+    "No physical device or first-time human sessions. The 10–15 min duration is a target. The episode and shared entry points were redesigned. Older standalone activities retain their own interfaces. Nothing published."
+  ]
+}

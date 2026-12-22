@@ -36,12 +36,12 @@
 @keyframes desk-tune {from {opacity:.55;filter:brightness(1.8)}}
 .desk .da-cover {
   min-height:100%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
-  background:linear-gradient(90deg,#030908ee,#030908ae 35%,transparent 72%),url('/dead-air.webp') 67% center/cover;
+  background:linear-gradient(90deg,#030908ee,#030908d9 42%,transparent 80%),url('/paper-street.webp') 67% center/cover;
   padding:3cqh 5.5cqw;
 }
 .desk .da-label {font:700 max(11px,1.95cqw) monospace;color:var(--amber);gap:1.6cqw}
 .desk .da-label:before {width:5cqw}
-.desk .da-cover h1 {width:49cqw;margin:2.4cqh 0 2.5cqh}
+.desk .da-cover h1 {font:650 10cqw/.95 var(--font-display);letter-spacing:-.055em;margin:2.4cqh 0 2.5cqh}
 .desk .da-cover p {font-size:max(13px,2.33cqw);line-height:1.48;color:var(--paper);text-shadow:0 1px 5px black}
 .desk .da-actions {gap:3cqw;margin-top:4.5cqh;font-size:max(13px,2.2cqw)}
 .desk .da-actions span {font-size:max(11px,1.9cqw);color:#daebe7}
@@ -139,8 +139,8 @@
   .desk-clock {font-size:3cqw}
   .desk header button {width:10cqw}
   .desk header button svg {width:5cqw}
-  .desk .da-cover {background-position:66% center;justify-content:flex-end;padding-bottom:5cqh;background-image:linear-gradient(0deg,#030908f7,transparent 85%),linear-gradient(90deg,#030908aa,transparent 80%),url('/dead-air.webp')}
-  .desk .da-cover h1 {width:62cqw}
+  .desk .da-cover {background-position:66% center;justify-content:flex-end;padding-bottom:5cqh;background-image:linear-gradient(0deg,#030908f7,transparent 85%),linear-gradient(90deg,#030908aa,transparent 80%),url('/paper-street.webp')}
+  .desk .da-cover h1 {font-size:12cqw}
   .desk .da-cover p {font-size:max(13px,3.75cqw)}
   .desk .da-label,.desk .da-actions span {font-size:max(11px,3cqw)}
   .desk .da-actions {font-size:max(14px,4cqw);gap:5cqw}
@@ -184,4 +184,16 @@
 }
 .device-keys a[data-lit=true]:after,.device-keys a:hover:after {
   background:#fff7d4;box-shadow:0 0 5px 2px #ff692a;
+}
+
+.desk-board {display:flex;align-items:center;justify-content:space-between;min-height:44px;color:var(--mint);border-top:1px solid #98ded334;font-size:max(14px,2.3cqw);font-weight:650}
+.desk-board:hover {color:var(--paper)}
+.desk-board small {font:600 max(11px,1.84cqw) monospace}
+.desk .da-actions {display:flex;align-items:center}
+.desk .da-cover p {max-width:66%}
+.desk .da-help {font-weight:650;text-shadow:0 2px 5px black}
+.desk .da-label {display:flex;align-items:center}
+.desk .da-wave {display:none}
+@container (max-aspect-ratio:1.25) {
+  .desk .da-cover p {max-width:94%}
 }

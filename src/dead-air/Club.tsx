@@ -1,8 +1,11 @@
+import { ClubPost, ComparePosts } from './ClubPost'
+import type { Delivery } from './delivery'
 import { useState } from 'react'
 import { contacts, type App, type Person } from './phone'
 import type { Scene } from './story'
 
 type Props = {
+  delivery: Delivery
   app: App
   path: Scene[]
   step: (...steps: Scene[]) => void
@@ -10,7 +13,7 @@ type Props = {
   dial: (id:Person) => void
 }
 
-export function Club({app,path,step,open,dial}:Props) {
+export function Club({delivery,app,path,step,open,dial}:Props) {
   const scene = path.at(-1)
   const has = (id:Scene) => path.includes(id)
   const [problem, setProblem] = useState('')
@@ -22,39 +25,41 @@ export function Club({app,path,step,open,dial}:Props) {
   const copy = app==='copy'
   switch(app) {
     case 'notes': return <>
-      <h3>Wednesday pickups</h3>
-      <time>Pinned · Edited yesterday by Merly</time>
-      <p>Rent due tomorrow · ₱18,000. Landlord comes by at noon.</p>
-      <p>Bakery first. Six pandesal. Ask them to leave one in a little longer.</p>
-      <p>Renz can carry ONE roll on the jeep. Take the navy for the team. The white is for the clinic next week.</p>
+      <h3>Fabric for Wednesday</h3>
+      <time>Shared by Merly · Santos Alterations</time>
+      <p>Mila Textiles · Stall 14, Divisoria</p>
+      <p>Renz can only carry one roll on the jeep. Navy first for the badminton team.</p>
+      <p>Leave the white cotton for next week.</p>
       <button className="ph-payment" onClick={()=>open('slip')}>Mila Textiles · Two orders<small>Open pickup tickets ›</small></button>
-      <p>Coach Tess is bringing the first six kids for fittings at 10. Ask her to bring the old shirts so we can get the names right.</p>
+      <details><summary>Team payment and contacts</summary><p>The parents paid in June. I’ve set aside ₱9,250 for the navy roll.</p>
       <button className="ph-row" onClick={()=>dial('coach')}>Coach Tess · {contacts.coach.number} ↗</button>
-      <button className="ph-row" onClick={()=>open('club')}>Bayan Badminton · Saved in June ›</button>
+      <button className="ph-row" onClick={()=>open('club')}>Bayan Badminton · Saved in June ›</button></details>
     </>
     case 'slip': return <>
       <h3>Mila Textiles</h3>
-      <time>Divisoria · Stall 14 · Tuesday, July 16</time>
-      <p>Bring the ticket on your phone. We hold unconfirmed rolls until 8 AM. After that they go back on the floor.</p>
-      {['White cotton · 26 m','Navy dry-fit · 37 m'].map((item,i)=>
+      <time>Stall 14 · Wednesday, July 17</time>
+      <p>Show this ticket at the stall. Pay when you pick up the fabric.</p>
+      {scene==='pickup' && <button className="ph-payment" onClick={()=>open('renz')}>Ticket sent · Read Renz’s reply ›</button>}
+      {scene==='reserved' && <button className="ph-payment" onClick={()=>open('family')}>Pickup booked · Return to family chat ›</button>}
+      {['White cotton · 26 m','Navy dry-fit · 37 m'].map((item,i)=> (i || !has('ticket') || scene==='ticket') ?
         <div className="da-slip" key={item}>
           <div>MT-48{i+1}<b>{i?'₱9,250':'₱5,200'}</b></div>
           <p>{item}</p>
           <div>{i?'Santos Alterations · Bayan':'Santos Alterations · Clinic'}</div>
           {scene==='ticket' && <button className="ph-action" onClick={()=>{
-            if(!i) return setProblem('Merly left a note on this ticket. “Clinic order on hold until they confirm sizes. Please send the team roll first.”')
-            step('pickup');open('renz')
+            if(!i) return setProblem('Clinic order · Merly needs the navy fabric for the team first.')
+            setProblem('');step('pickup')
           }}>Send MT-48{i+1} to Renz</button>}
           {!!i && has('reserved') && <p>Confirmed · Renz Santos · 7–8 AM · Pay at counter</p>}
-        </div>)}
+        </div> : null)}
       {problem && <p role="status">{problem}</p>}
       {scene==='order' && <form className="ph-form" onSubmit={e=>{
         e.preventDefault()
-        if(collector!=='Renz' || slot!=='7') return setProblem('Merly · I’m at the machine till noon and Renz starts class at 9. Can you book him the first slot?')
-        step('reserved');open('family')
+        if(collector!=='Renz' || slot!=='7') return setProblem('Renz has class at nine. Book him for 7–8 AM.')
+        setProblem('');step('reserved')
       }}>
         <strong>Reserve MT-482 · Pay at counter</strong>
-        <label>Collecting for Santos Alterations<select required value={collector} onChange={e=>setCollector(e.target.value)}>
+        <label>Who will pick it up?<select required value={collector} onChange={e=>setCollector(e.target.value)}>
           <option value="">Select a name</option><option value="Merly">Merly Santos</option><option value="Renz">Renz Santos</option>
         </select></label>
         <label>Pickup time<select required value={slot} onChange={e=>setSlot(e.target.value)}>
@@ -65,36 +70,32 @@ export function Club({app,path,step,open,dial}:Props) {
       {scene==='shift' && <button className="ph-row" onClick={()=>open('family')}>Santos family · New message ›</button>}
     </>
     case 'club': case 'copy': return <>
-      <div className="club-mark" aria-hidden="true">B<span>★</span></div>
-      <h3>Bayan Badminton</h3>
-      <p>@{copy?'bayan.courts':'bayan.court'}</p>
-      <details><summary>Page history and contact info</summary>
-        {copy?'Created today · 8:41 PM · 18 followers · Messages only':'Created March 2022 · 816 followers · Tess Ramos · '+contacts.coach.number}
-      </details>
-      <time>{copy?'Tonight · 9:41 PM':'June 28 · Pinned post'}</time>
-      <p className="bubble">{copy?'Parents, we’re still short one roll for the uniforms. The shop needs ₱9,250 tonight or we lose our slot. Send your share to J. D. •• 7012 and message your receipt here.':'We made it! The last ₱9,250 came in today. All 24 jerseys are paid for. Merly is donating the sewing. Please come to fittings with your old shirt and a safety pin for the name tag.'}</p>
-      <div className="da-slip">
-        <b>Club reel · Captions · 0:19</b>
-        <p>Renz, holding a torn jersey up to the camera — “Tita Merly says she’s retiring this one. You can see the whole court through it.”</p>
-        <p>[Laughter] “Thanks to everyone who chipped in. See you at the finals!”</p>
-        <small>{copy?'Uploaded tonight':'Published June 28'} · Public</small>
-      </div>
+      <ClubPost copy={copy}/>
       {has('lead') && <>
-        <button className="ph-row" onClick={()=>open(copy?'club':'copy')}>{copy?'Compare with page saved in Notes':'See page forwarded by Renz'} ›</button>
+        <ComparePosts/>
+        <button className="ph-row" onClick={()=>open(copy?'club':'copy')}>{copy?'Open June post':'See page forwarded by Renz'} ›</button>
         <button className="ph-row" onClick={()=>open('contacts')}>Open saved contacts ›</button>
-        {copy && <button className="ph-row" onClick={()=>open('reportPage')}>{reported?'Report status':'Report this page'} ›</button>}
+        <button className="ph-row" onClick={()=>open(copy?'reportPage':'reportSaved')}>{reported && copy?'Report status':'Report this page'} ›</button>
         {has('coach') && <button className="ph-row" onClick={()=>open('squad')}>Parents & players ›</button>}
       </>}
     </>
-    case 'reportPage': return reported ? <p>Report submitted · BP-311. We saved the collection post for review.</p> :
+    case 'reportSaved': return <>
+      <h3>Report @bayan.court?</h3>
+      <p>This is the post you saved in June. Did you mean to report the one asking for money tonight?</p>
+      <button className="ph-row" onClick={()=>open('copy')}>Review tonight’s post ›</button>
+      <button className="ph-row" onClick={()=>open('club')}>Cancel ›</button>
+    </>
+    case 'reportPage': return reported ? <>
+      <p role="status">We’re reviewing the post. Your report number is BP-311.</p>
+      <button className="ph-row" onClick={()=>open(has('coach')?'squad':'copy')}>{has('coach')?'Return to team chat':'Return to the post'} ›</button>
+    </> :
       <form className="ph-form" onSubmit={e=>{
         e.preventDefault()
-        if(original==='courts') return setProblem('That is the page you’re reporting. Check the handle on the page saved in Notes.')
-        if(!has('coach')) {step('flagged');open('copy')}
-        else {step('filed');open('squad')}
+        if(original==='courts') return setProblem('That is the page you’re reporting. Check the spelling on the page in Notes.')
+        step(has('coach')?'filed':'flagged')
       }}>
         <h3>Report @bayan.courts</h3>
-        <p>Attach the collection post and its payment details. Your name stays private.</p>
+        <p>Your report includes the post and the payment details.</p>
         <label>Reason<select required value={reason} onChange={e=>setReason(e.target.value)}>
           <option value="">Select reason</option><option>Impersonation</option><option>Fraudulent collection</option>
         </select></label>
@@ -106,21 +107,33 @@ export function Club({app,path,step,open,dial}:Props) {
       </form>
     case 'squad': return <>
       <time>Bayan Badminton · 38 members</time>
-      <p className="bubble">Bea · Nico grew another inch. Can we still go up a size?</p>
-      <p className="bubble mine">Bring him at ten. Merly left room in the seams.</p>
+      <details className="ph-earlier"><summary>Earlier messages</summary>
+        <p className="bubble">Bea · Can you make Nico’s shirt a size bigger?</p>
+        <p className="bubble mine">Sure. Bring him by the shop at ten.</p>
+      </details>
       <time>10:02 PM</time>
-      <p className="bubble">Bea · Sorry, just saw the collection. Is anyone else paying tonight? I thought we were done.</p>
-      <p className="bubble">Joel · It’s Renz in the video. I shared it to the alumni group already.</p>
-      <button className="ph-payment" onClick={()=>open('copy')}>Forwarded · @bayan.courts<small>{reported?'Report BP-311 · Under review':'Open collection post ›'}</small></button>
+      <p className="bubble"><strong className="ph-author">Bea</strong>Didn’t we pay for the shirts already? Nico’s dad has his wallet open.</p>
+      {delivery.line('coach',1,'Joel','Oh no. I saw Renz in the video and sent it to our old team.')}
+      {delivery.item('coach',2,'Joel',<button className="ph-payment" onClick={()=>open('copy')}>Forwarded · @bayan.courts<small>{reported?'Report BP-311 · Under review':'Open collection post ›'}</small></button>)}
+      {has('echo') && <>
+        <p className="bubble mine">{has('team')?'You removed a post':misdirect}</p>
+        {delivery.line('echo',1,'Bea','Wait, that goes straight to the payment page. Nico’s dad just tapped it!')}
+      </>}
       {has('team') && <>
-        <p className="bubble mine">{correction}</p>
-        <button className="ph-payment" onClick={()=>open('club')}>Bayan Badminton · @bayan.court<small>June 28 · Paid in full ›</small></button>
-        <p className="bubble">Joel · I took it down and called the three who replied. Two saw it. One’s still at work.</p>
-        <p className="bubble">Bea · I’ll catch her at the gate. We’re on the same shift.</p>
-        <button className="ph-row" onClick={()=>open('family')}>Santos family · Merly ›</button>
+        <p className="bubble mine">{warningText(path)}</p>
+        {!has('spoken') && <button className="ph-payment" onClick={()=>open('club')}>Bayan Badminton · @bayan.court<small>June 28 · Paid in full ›</small></button>}
+
+        {delivery.line('correction',1,'Joel','I took it down. Got everyone on the phone except Joy.')}
+        {delivery.line('correction',2,'Bea',has('echo')?'Nico’s dad closed the link. He didn’t pay. I’ll call Joy.':'I’ll catch her on the jeep tomorrow. We ride to work together.')}
+        {delivery.ready('correction',2) && <button className="ph-row" onClick={()=>open('family')}>Santos family · Merly ›</button>}
       </>}
     </>
   }
 }
 
-export const correction = 'Just spoke to Coach Tess. The uniforms are paid for. Don’t send to 7012. I’ve attached the original receipt post. Please call anyone you forwarded it to.'
+export const misdirect = 'Don’t pay! This is the post I mean. ↗ @bayan.courts'
+export function warningText(path:Scene[], spoken=path.includes('spoken')) {
+  const prefix = path.includes('echo') ? 'Sorry, I removed that link. ' : ''
+  const evidence = spoken ? '' : ' Here’s the June post.'
+  return prefix+'I called Coach Tess. We paid in June. Please don’t send any more money.'+evidence+' If you forwarded that post, tell them too.'
+}

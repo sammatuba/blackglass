@@ -1,0 +1,23 @@
+{
+  "work_id": "blackglass-dead-air-p1",
+  "phase": "verify",
+  "status": "active",
+  "intent": "Observe 3–5 first-time players on P0 and separate prevention and recovery pacing from desk navigation.",
+  "scope_boundary": [
+    "No player UI changes, telemetry, recruitment or publishing."
+  ],
+  "references": [
+    "docs/work/blackglass-dead-air-p0.json",
+    "docs/work/dead-air-pacing.md",
+    "docs/work/dead-air-observer.html"
+  ],
+  "observable_checks": [
+    "Exclude interruptions and desk time. Separate incomplete sessions. Report route medians and ranges. Keep notes local."
+  ],
+  "next_action": "Observe 3–5 first visits with consent across mobile and desktop. Analyze the latest anonymous observer export by route.",
+  "acceptance_results": [
+    "P0 preview served locally at /blackglass/ on port 4175. Observer-only timing, route medians, ranges, pause, undo, draft reload and JSON download verified with synthetic Chromium runs.",
+    "MEOS 20261219T122043Z requested partial early-stop timing. Fixed and self-verified a paused 40-second partial phase and phone duration in exported JSON.",
+    "No human observations yet. No duration or transfer verdict."
+  ]
+}

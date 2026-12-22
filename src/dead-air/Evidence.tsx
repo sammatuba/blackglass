@@ -3,7 +3,11 @@ import type { Scene } from './story'
 
 const base = import.meta.env.BASE_URL
 
-function VoiceNote() {
+export const transcript = '“Auntie, it’s Renz. My phone was stolen earlier. I’ve had an accident. I need help, please.”'
+// Peak amplitudes sampled from the episode recording.
+const bars = [3,4,13,20,17,21,9,5,3,3,4,12,18,17,21,20,16,11,21,16,11,16,8,6,3,3,4,19,23,24,21,24,22,14,19,18,13,14,24,27,20,11,15,23,19,15,10,7,4,5,20,22,19,12,18,24,16,20,18,14,22,21,23,22,14,16,8,4,3,9,29,26,22,21,17,23,20,11,15,15,15,16,21,18,11,10,18,17,10,11,9,4]
+
+export function VoiceNote({preview=false}:{preview?:boolean}) {
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [seconds, setSeconds] = useState(0)
@@ -14,22 +18,24 @@ function VoiceNote() {
     if (el.paused) void el.play().catch(() => setFailed(true))
     else el.pause()
   }
+  const label = preview ? "voice preview" : "voice note"
   return <>
     <audio ref={audio} preload="metadata" src={base+'voicenotes/renz-clone.mp3'}
-      onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+      onEnded={() => setSeconds(0)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
       onTimeUpdate={e => setSeconds(e.currentTarget.currentTime)}
       onError={() => setFailed(true)}/>
-    {failed ? <p>Audio unavailable. Transcript below.</p> :
-      <button className="da-note" onClick={toggle} aria-label={playing ? 'Pause voice note' : 'Play voice note'}>
-        <strong>{playing ? 'Ⅱ' : '▶'}</strong>
+    {failed ? <p>Audio unavailable. {preview ? transcript : 'Transcript below.'}</p> :
+      <button className="da-note" onClick={toggle} aria-label={(playing ? 'Pause ' : 'Play ')+label}>
+        <strong aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d={playing?'M3 2h4v12H3zM9 2h4v12H9z':'M4 1l11 7L4 15z'}/></svg></strong>
+        {preview && <b>{playing?'Playing':'Voice preview'}</b>}
         <span aria-hidden="true">
-          {Array.from({length:72}, (_, i) => <i key={i} style={{
-            height: 4 + 30 * Math.abs(Math.sin(i*.28) * Math.cos(i*2.4)),
-            opacity: seconds / (audio.current?.duration || 7) > i/72 ? 1 : .45,
+          {bars.map((height,i)=><i key={i} style={{
+            height, opacity: seconds / (audio.current?.duration || 8.6) > i/bars.length ? 1 : .48,
           }}/>)}
         </span>
-        <time>0:0{Math.floor(seconds || audio.current?.duration || 8)}</time>
+        <time>0:0{Math.floor(seconds || audio.current?.duration || 8.6)}</time>
       </button>}
+    {preview && playing && <p className="da-subtitle">{transcript}</p>}
   </>
 }
 

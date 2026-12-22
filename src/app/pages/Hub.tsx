@@ -7,6 +7,7 @@ import { anthologyStamp, examStamp, radarStamp, readSeason } from '../season'
 import { EXPLORABLES } from '../../games/glassbox/catalog'
 import { DEFAULT_DIAL, simulateFeed } from '../../games/glassbox/feed-model'
 import { formatPercent } from '../../games/glassbox/format'
+import Library from './Library'
 import './desk.css'
 
 const conflict = formatPercent(simulateFeed(DEFAULT_DIAL).weekFive.shares.outrage, 0)
@@ -23,7 +24,7 @@ const stations = [
 ]
 const tapes = GAMES.filter(game => game.status === 'legacy')
 const panels = [
-  { hash:'', title:'On air', icon:'radar' },
+  { hash:'#desk', title:'On air', icon:'radar' },
   { hash:'#directory', title:'Directory', icon:'search' },
   { hash:'#tapes', title:'Tape archive', icon:'book' },
   { hash:'#log', title:'Logbook', icon:'clipboard' },
@@ -41,44 +42,52 @@ function Logbook({progress}: {progress:string}) {
       <div><dt>Scam Radar</dt><dd>{r ? r.score+' pts · '+r.worked+' cases · '+r.streak+'× streak' : '—'}</dd></div>
       <div><dt>Tell Exam</dt><dd>{examStamp() || '—'}</dd></div>
     </dl>
+    <Link className="desk-board" to="/#storyboard">Dead Air storyboard <small>Spoilers ↗</small></Link>
     <p>Records stay on this device.</p>
   </div>
 }
 
 type DeskProps = {
   children: ReactNode
+  feature: ReactNode
+  clock: string
   progress: string
   sound: boolean
   toggleSound: () => void
   start: () => void
 }
 
-export default function Hub({children, progress, sound, toggleSound, start}: DeskProps) {
+export default function Hub({children, feature, clock, progress, sound, toggleSound, start}: DeskProps) {
   const { hash, pathname } = useLocation()
   const navigate = useNavigate()
-  const panel = panels.find(p => p.hash === (pathname === '/library' ? '#directory' : hash)) ?? panels[0]
+  const library = pathname==='/library' || hash==='#games'
+  const panel = panels.find(p => p.hash === hash) ?? panels[0]
   const [zoom, setZoom] = useState(false)
   const screen = useRef<HTMLDivElement>(null)
-  const home = panel.hash === ''
+  const home = panel.hash === '#desk'
+  const cover = !library && home && hash !== '#desk'
   useEffect(() => {
-    if (panel.hash === '#directory') warmRoutesWhenIdle()
+    if (library || panel.hash === '#directory') warmRoutesWhenIdle()
     if (screen.current) screen.current.scrollTop = 0
-    document.title = 'BLACKGLASS · ' + panel.title
-  }, [panel])
+    window.scrollTo(0,0)
+    document.title = library ? 'All games · Blackglass' : cover ? 'Dead Air · Blackglass' : 'BLACKGLASS · ' + panel.title
+  }, [panel,cover,library])
   useEffect(() => {
     function press(e: KeyboardEvent) {
-      if (e.altKey || e.ctrlKey || e.shiftKey || e.metaKey || e.repeat) return
+      if (document.querySelector('dialog[open]') || e.altKey || e.ctrlKey || e.shiftKey || e.metaKey || e.repeat) return
       if (e.key === 'Escape') {
         if (zoom) setZoom(false)
-        else if (!home) navigate('/')
+        else if (!cover) navigate('/')
       }
       if (e.key === '6') navigate('/#tapes')
       if (/^[1-5]$/.test(e.key)) navigate(stations[Number(e.key)-1].to)
     }
     window.addEventListener('keydown',press)
     return () => window.removeEventListener('keydown',press)
-  }, [navigate, home, zoom])
+  }, [navigate, cover, zoom])
 
+  if (library) return <Library progress={progress}/>
+  if (cover) return feature
   return <main className={'desk' + (zoom ? ' desk-zoom' : '')} data-od-id="desk">
     <div className="desk-room">
       <div className="desk-window" aria-hidden="true"/>
@@ -88,7 +97,7 @@ export default function Hub({children, progress, sound, toggleSound, start}: Des
             <svg viewBox="0 0 32 34" fill="currentColor" aria-hidden="true"><path d="M1 1h13l-4 15L1 33zm16 0h14L13 16zM13 19l14-12-7 26H5z"/></svg>
             BLACKGLASS
           </Link>
-          <span className="desk-clock">MNL <time>21:46</time></span>
+          <span className="desk-clock">MNL <time>{clock}</time></span>
           <button onClick={toggleSound} aria-label="Ambient sound" title="Ambient sound" aria-pressed={sound}>
             <svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path d={sound?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M22 9L16 15'}/></svg>
           </button>

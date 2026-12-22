@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dead Air · P1 observer</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:780px;background:#0b191e;color:#f3efe6;font:16px/1.5 system-ui}
+header,section{border-bottom:1px solid #375056;padding:16px 0}
+small,label,summary{color:#8ee3d8}h1,h2,p{margin:6px 0}h2{font-size:19px}
+button,select,textarea{font:inherit;border:1px solid #567278;border-radius:7px;color:inherit;background:#152c33;padding:10px;margin:5px 0}
+button{cursor:pointer}button:disabled{opacity:.45;cursor:default}#mark{background:#ff925d;color:#161918;font-weight:bold}
+textarea{display:block;width:100%;min-height:80px;color:white}
+output{display:block;font:32px monospace;margin:12px 0}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:10px 0}
+</style>
+<header><small>BLACKGLASS / P1 · FACILITATOR ONLY</small>
+<h1>Dead Air</h1>
+<p>Use a separate screen. Ask permission for anonymous notes. Start with a fresh player profile and say “Play as you normally would.”</p>
+<p id="storage"></p></header>
+<section>
+<h2 id="session"></h2>
+<label>Device <select id="device"><option>Mobile</option><option>Desktop</option></select></label>
+<label>Outcome <select id="route"><option>Unclassified</option><option>Prevention</option><option>Recovery</option><option>Stopped early</option></select></label>
+<output id="clock"></output>
+<button id="mark"></button> <button id="pause"></button>
+<button id="undo">Undo last mark</button>
+<p>Pause only for outside interruptions. Keep timing hesitation and reading.</p>
+<div id="splits"></div>
+</section>
+<section>
+<label>First club action and evidence used
+<textarea id="evidence" placeholder="Record what happened before and after any in-game hint."></textarea></label>
+<label>Hesitation, navigation stalls and help
+<textarea id="help" placeholder="Include any facilitator prompts or reason for stopping."></textarea></label>
+<label>Reading and timing
+<textarea id="reading" placeholder="Note rereads, missed replies, skipped typing, changes of app and interruptions."></textarea></label>
+<label>Bakery text
+<textarea id="bakery" placeholder="Record the first action and any change of mind."></textarea></label>
+<h2>After reflection</h2>
+<p>Ask one question at a time. Keep the player’s words separate from your observations.</p>
+<label>Why did Renz need your help at the start?
+<textarea id="errand"></textarea></label>
+<label>Who had the fabric money?
+<textarea id="funds"></textarea></label>
+<label>How did you know where Renz was?
+<textarea id="whereabouts"></textarea></label>
+<label>Which part, if any, went past before you finished reading?
+<textarea id="pace"></textarea></label>
+<label>When the club asked for money, which source did you trust and why?
+<textarea id="trust"></textarea></label>
+<label>What did knowing the order number tell you?
+<textarea id="order"></textarea></label>
+<label>What would you do if another group sent a collection link?
+<textarea id="transfer"></textarea></label>
+<button id="save">Save session</button>
+</section>
+<section><h2>Completed phone time</h2>
+<div id="stats"></div>
+<button id="download">Export saved sessions (.json)</button>
+<div id="history"></div></section>
+<script>
+const el = id => document.getElementById(id)
+const key = 'blackglass.observer.p1.v1'
+const fields = ['device','route','evidence','help','reading','bakery','errand','funds','whereabouts','pace','trust','order','transfer']
+const marks = ['Episode menu visible','Phone opened','Voice note arrives','Renz confirmed safe or money sent','Club request arrives','Family returns to pickup','Reflection finished']
+const phases = ['Episode menu','Promise','Crisis','Protection or recovery','Club','Pickup through reflection']
+const fresh = () => ({times:[],pausedAt:null,excluded:0})
+let runs = [], draft = fresh()
+try {
+  const data = JSON.parse(localStorage.getItem(key))
+  if(data) ({runs,draft}=data)
+} catch { el('storage').textContent='Local storage unavailable. Export before closing.' }
+function persist(){
+  try {
+    localStorage.setItem(key,JSON.stringify({runs,draft}))
+    el('storage').textContent='Saved in this browser only. Export saved sessions before moving devices.'
+  } catch { el('storage').textContent='Local save failed. Export before closing this tab.' }
+}
+const stamp = () => (draft.pausedAt ?? Date.now()) - draft.excluded
+function format(ms){
+  const sec=Math.round(ms/1000)
+  return Math.floor(sec/60)+'m '+String(sec%60).padStart(2,'0')+'s'
+}
+function tick(){
+  const t=draft.times
+  const end=t.length===marks.length?t.at(-1):stamp()
+  el('clock').textContent=format(t.length?end-t[0]:0)+(draft.pausedAt?' · paused':'')
+}
+function render(){
+  const t=draft.times, done=t.length===marks.length
+  el('session').textContent='Session '+(runs.length+1)+' · '+(done?'Debrief':phases[Math.max(0,t.length-1)])
+  el('mark').textContent=marks[t.length] ?? 'Timing complete'
+  el('mark').disabled=done || !!draft.pausedAt
+  el('pause').disabled=!t.length || done
+  el('pause').textContent=draft.pausedAt?'Resume':'Pause'
+  el('undo').disabled=!t.length || !!draft.pausedAt
+  el('splits').textContent=t.slice(1).map((end,i)=>phases[i]+' '+format(end-t[i])).join(' · ')
+  el('save').disabled=!(done?['Prevention','Recovery'].includes(draft.route):t.length && draft.route==='Stopped early')
+  el('download').disabled=!runs.length
+  tick()
+}
+function summary(){
+  el('stats').replaceChildren()
+  for(const route of ['Prevention','Recovery']){
+    const values=runs.filter(r=>r.route===route).map(r=>r.phoneMs).sort((a,b)=>a-b)
+    const n=values.length, mid=Math.floor(n/2)
+    const p=document.createElement('p')
+    p.textContent=route+' · '+(n?'n='+n+' · median '+format((values[mid]+values[Math.floor((n-1)/2)])/2)+' · range '+format(values[0])+' – '+format(values.at(-1)):'untested')
+    el('stats').append(p)
+  }
+  el('history').replaceChildren()
+  runs.forEach((r,i)=>{
+    const d=document.createElement('details'), title=document.createElement('summary'), body=document.createElement('pre')
+    title.textContent=[i+1,r.device,r.route].join(' · ')
+    body.textContent=JSON.stringify(r,null,2)
+    d.append(title,body)
+    el('history').append(d)
+  })
+}
+function init(){
+  for(const id of fields){
+    const input=el(id)
+    input.value=draft[id] ?? input.options?.[0].value ?? ''
+    draft[id]=input.value
+    input.oninput=()=>{draft[id]=input.value;persist();render()}
+  }
+  persist();render();summary()
+}
+el('mark').onclick=()=>{draft.times.push(stamp());persist();render()}
+el('undo').onclick=()=>{draft.times.pop();persist();render()}
+el('pause').onclick=()=>{
+  if(draft.pausedAt){
+    draft.excluded+=Date.now()-draft.pausedAt
+    draft.pausedAt=null
+  } else draft.pausedAt=Date.now()
+  persist();render()
+}
+el('save').onclick=()=>{
+  const {times,excluded,pausedAt,...notes}=draft
+  const durationsMs=Object.fromEntries(times.slice(1).map((end,i)=>[phases[i],end-times[i]]))
+  const stop=stamp()
+  const complete=times.length===marks.length
+  const partial=complete ? null : {
+    phase:phases[times.length-1],
+    phaseMs:stop-times.at(-1),
+    phoneMs:times.length>1 ? stop-times[1] : null
+  }
+  runs.push({...notes,durationsMs,partial,phoneMs:complete?times.at(-1)-times[1]:null})
+  draft=fresh()
+  init()
+}
+el('download').onclick=()=>{
+  const link=document.createElement('a')
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(runs,null,2)],{type:'application/json'}))
+  link.download='dead-air-p1.json'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+init()
+setInterval(tick,500)
+</script>
+</html>

@@ -1,44 +1,118 @@
-import { useEffect, useRef, useState } from 'react'
+import { PreviewMode, Typing, useDelivery } from './delivery'
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { DeviceFrame } from '../engine/os/Device'
 import { AppGlyph, AppIcon } from '../engine/os/ios/AppIcon'
 import { Avatar } from '../engine/os/apps/shared'
 import { sfx } from '../engine/os/sound'
 import type { OSState } from '../engine/os/types'
 import { apps, contacts, familyRequest, handset, notification, request, transcripts, warning, type App, type Person } from './phone'
-import { Club, correction } from './Club'
-import { Evidence } from './Evidence'
+import { Club, misdirect, warningText } from './Club'
+import { PostPicker } from './ClubPost'
+import { Wallet, Support } from './Wallet'
+import StoryLog from './StoryLog'
+import { Evidence, transcript } from './Evidence'
 import type { Scene } from './story'
 import './phone.css'
 
 const launch = ['gallery','notes','assistant','contacts','phone','messages','wallet'] as const
 const people = ['renz','lina','merly','joel','coach'] as const
 
+function Earlier({fold,children}:{fold:boolean;children:ReactNode}) {
+  if(!fold) return <>{children}</>
+  return <details className="ph-earlier"><summary>Earlier messages</summary>{children}</details>
+}
+
+type Exchange = {prompt:string; action:string}
+type PhoneCall = NonNullable<OSState['call']> & {exchange?:Exchange}
+
+function CallText({lines,read,exchange}:{lines:readonly string[];read:()=>void;exchange?:Exchange}) {
+  const [count,setCount]=useState(exchange ? 0 : 1)
+  useLayoutEffect(()=>{
+    if(count>=lines.length) read()
+  },[count,lines.length,read])
+  useEffect(()=>{
+    if(!count || count>=lines.length) return
+    const delay=Math.min(3600,900+lines[count-1].length*38)
+    const timer=setTimeout(()=>setCount(n=>n+1),delay)
+    return ()=>clearTimeout(timer)
+  },[count,lines.length,lines[count-1]])
+  if(exchange && !count) return <>
+    <p>{exchange.prompt}</p>
+    <button className="rounded-full bg-[var(--os-chip)] px-4 py-3 font-semibold"
+      onClick={()=>setCount(1)}>{exchange.action}</button>
+  </>
+  return <>
+    <div aria-live="polite" className="ph-transcript">
+      {lines.slice(0,count).map((line,i)=><p key={i}>{line}</p>)}
+    </div>
+    {count<lines.length && <button className="ph-read" onClick={()=>setCount(lines.length)}>Read full call</button>}
+  </>
+}
+
 type Props = {path: Scene[]; step: (...steps: Scene[]) => void; exit: () => void}
 export default function Handset({path, step, exit}: Props) {
   const scene = path[path.length-1]
   const has = (id:Scene) => path.includes(id)
-  const [locked, lock] = useState(true)
-  const [stack, setStack] = useState<App[]>([])
+  const preview = useContext(PreviewMode)
+  const [locked, lock] = useState(!preview)
+  const [stack, setStack] = useState<App[]>(()=>{
+    if(!preview) return []
+    const start:Partial<Record<Scene,App>> = {
+      blocked:'stranger', protected:'stranger', page:'copy', screen:'screenshot',
+      flagged:'reportPage', refund:'stranger', breach:'stranger',
+    }
+    return [start[scene] ?? notification(scene).app]
+  })
   const [shade, showShade] = useState(false)
   const [control, showControl] = useState(false)
   const [brightness, setBrightness] = useState(100)
-  const [call, setCall] = useState<OSState['call']>(null)
+  const [call, setCall] = useState<PhoneCall | null>(null)
   const [seen, setSeen] = useState<Scene>()
   const [cleared, clear] = useState<Scene>()
   const [confirm, setConfirm] = useState(false)
   const [query, setQuery] = useState('')
   const [blocking, setBlocking] = useState(false)
-  const [draft, setDraft] = useState('')
+  const [draft, setDraft] = useState<{text:string;choice?:'echo'|'spoken'|'question'|'relay'} | null>(null)
   const [attach, setAttach] = useState(false)
+  const [codeOpen,setCodeOpen] = useState(false)
+  const codeWarning = useRef<HTMLParagraphElement>(null)
   const [voiced, setVoiced] = useState(false)
   const body = useRef<HTMLDivElement>(null)
   const app = stack.at(-1)
   const alert = notification(scene)
   const pending = has('request') && !has('paid') && !has('joel') && !has('mother') && !has('court') && !has('blocked')
   const paid = has('paid')
+  const inspecting = scene==='draft' || scene==='source' || scene==='missed'
+  const delivery = useDelivery(inspecting && app==='stranger' ? has('photo')?'photo':'request' : scene,app,paid)
+  const follow = useRef(true)
   const risk = scene === 'family' || scene === 'screen' || scene === 'protected'
-  const resolved = scene === 'safe'
-  const unread = cleared !== scene && seen !== scene && !locked && !call && app !== alert.app
+  const resolved = scene === 'safe' || scene === 'warnedByPhone'
+  const warned = has('safe') || has('warnedByPhone')
+  const callProgress = useRef<{steps:Scene[];read:boolean}>({steps:[],read:false})
+  const recovering = paid && !has('family')
+  const [banner,setBanner] = useState<Scene>()
+  const [settled,setSettled] = useState<Scene>()
+  useEffect(()=>{
+    if(delivery.pending || call || locked) {setSettled(undefined);return}
+    const timer=setTimeout(()=>setSettled(scene),650)
+    return ()=>clearTimeout(timer)
+  },[scene,delivery.pending,call,locked])
+  const ready=settled===scene && !delivery.pending
+  const blockedCheck = has('blocked') && !has('court')
+  const blockedFamily = (has('blocked') || has('protected')) && risk
+  const blockedThread = app==='stranger' && (blockedCheck || blockedFamily)
+  const inlineAction = blockedThread || (app==='family' && (scene==='ticket'||scene==='order')) ||
+    (app==='slip' && (scene==='pickup'||scene==='reserved')) ||
+    (app==='reportPage' && (has('filed')||has('flagged'))) ||
+    (app==='squad' && scene==='team')
+  const unread = cleared!==scene && seen!==scene && !locked && !call && app!==alert.app
+  const announce = unread && !inlineAction && !(pending && (app==='wallet'||app==='assistant'||app==='stranger')) && (!recovering || !app) && !delivery.pending && !draft && !confirm && !blocking
+  useEffect(()=>{
+    if(!announce) {setBanner(undefined);return}
+    const timer=setTimeout(()=>setBanner(scene),850)
+    return ()=>clearTimeout(timer)
+  },[scene,announce])
+  const showBanner = announce && banner===scene
   const contact = contacts.stranger
   const {caseDef,os} = handset(scene,call)
   const next = useRef(step)
@@ -47,20 +121,36 @@ export default function Handset({path, step, exit}: Props) {
   function open(target?:App, replace=false) {
     sfx.open()
     setConfirm(false)
+    setAttach(false)
     setBlocking(false)
     setQuery('')
-    setDraft('')
+    setDraft(null)
     lock(false)
     setStack(prev=>!target ? [] : replace ? [target] : prev.at(-1)===target ? prev : [...prev,target])
 
-    if(target==='copy' && scene==='lead') step('page')
-    if(target==='screenshot' && scene==='family') step('screen')
+    if(target==='family' && scene==='report') step('family')
+    if(target==='copy' && has('lead') && !has('page')) step('page')
+    if(target==='screenshot' && (scene==='family'||scene==='protected')) step('screen')
+  }
+  function go(target:App) {
+    showControl(false)
+    showShade(false)
+    if(app!==target) open(target)
+    else {
+      lock(false)
+      follow.current=true
+      const thread=body.current
+      if(thread) {
+        thread.scrollTop=chat ? thread.scrollHeight : 0
+        thread.focus({preventScroll:true})
+      }
+    }
   }
   function back() {
     if (confirm) {setConfirm(false); return}
     if (blocking) {setBlocking(false);return}
     setQuery('')
-    setDraft('')
+    setDraft(null)
     setAttach(false)
     setStack(prev=>prev.slice(0,-1))
   }
@@ -68,19 +158,33 @@ export default function Handset({path, step, exit}: Props) {
     if (!locked && !call && (app==='wallet'||app==='assistant') && (scene==='request'||scene==='photo'||scene==='missed')) next.current('draft')
     if (!locked && !call && app===alert.app) setSeen(scene)
     if (!locked && !call && app==='stranger' && scene==='note') setVoiced(true)
-    if (body.current) {
-      const thread = body.current
-      const last = thread.querySelector<HTMLElement>('[data-new]')
-      if (last) thread.scrollTop += last.getBoundingClientRect().top-thread.getBoundingClientRect().top-12
-      else thread.scrollTop = app==='stranger' || app==='family' || app==='renz' ? thread.scrollHeight : 0
-    }
-  }, [app, scene, locked, call, alert.app, blocking])
+  }, [app, scene, locked, call, alert.app])
+  const chat = app==='stranger'||app==='family'||app==='renz'||app==='squad'
+  // Position a newly opened thread before paint. Only follow later arrivals
+  // while the reader is at the bottom, never while they review earlier texts.
+  useLayoutEffect(()=>{
+    setCodeOpen(false)
+    follow.current=true
+    const thread=body.current
+    if(thread && chat) thread.scrollTop=thread.scrollHeight
+  },[app,chat])
+  // An explicit request to read the alert takes precedence over the
+  // earlier scroll position. Passive arrivals still respect it.
+  useLayoutEffect(()=>{
+    if(!codeOpen || !codeWarning.current || !body.current) return
+    follow.current=true
+    body.current.scrollTop=body.current.scrollHeight
+    codeWarning.current.focus({preventScroll:true})
+  },[codeOpen])
   useEffect(()=>{
-    // The sender keeps typing even when the player changes apps.
-    if (scene==='note' && !voiced) return
-    const follow = scene==='note' ? 'request' : scene==='report' ? 'family' : null
-    if (!follow) return
-    const timer = setTimeout(()=>{sfx.receive();next.current(follow)},scene==='note'?8400:1700)
+    const thread=body.current
+    if(!thread || !chat || !follow.current) return
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    thread.scrollTo({top:thread.scrollHeight,behavior:reduced?'instant':'smooth'})
+  },[chat,scene,delivery.delivered,ready,codeOpen,draft,attach,blocking,showBanner])
+  useEffect(()=>{
+    if(scene!=='note' || !voiced) return
+    const timer=setTimeout(()=>{sfx.receive();next.current('request')},8400)
     return ()=>clearTimeout(timer)
   },[scene,voiced])
   useEffect(()=>{
@@ -91,7 +195,7 @@ export default function Handset({path, step, exit}: Props) {
   },[call?.phase])
   useEffect(()=>{
     function key(e:KeyboardEvent) {
-      if (e.key!=='Escape') return
+      if (e.key!=='Escape' || document.querySelector('.ph-log[open]')) return
       if (control) showControl(false)
       else if (shade) showShade(false)
       else if (call) return
@@ -104,21 +208,19 @@ export default function Handset({path, step, exit}: Props) {
   })
 
   function dial(person:Person, incoming=false) {
+    callProgress.current={steps:[],read:false}
     const c=contacts[person]
-    const early = has('note') && !has('family') && !paid && !has('court')
+    const early = !incoming && has('note') && !has('family') && !paid && !has('court')
     let lines=transcripts[person]
-    if(person==='merly' && !risk) lines=[resolved||has('lead')?'I’ve warned everyone in the group.':'I’m at the sewing machine. Call me back in a minute?']
-    if(person==='renz' && paid) lines=['Tita, I’m fine. I’m at the court.', 'That wasn’t me. Please report the transfer in your wallet.']
-    if(person==='lina' && !early) lines=[has('note')?'Renz called. He’s safe. Have you checked on Merly?':'Renz went to badminton. He left his bike here.']
-    if(person==='coach') {
-      if(has('lead')) {
-        if(!has('coach')) step('coach')
-      } else lines=['Hi, this is Tess. Practice ends at ten. I’ll call you back.']
-    }
-    if(person==='joel' && !early) lines=['At the court. Sorry, can’t talk right now.']
-    if(person==='renz' && has('joel')) lines=['Joel said you were worried. I’m okay.','My bike is at home, Tita. What accident?', 'Merly just texted about money. Can you call her?']
-    if(person==='renz' && !has('note')) lines=['Tita, can you text me? They’re calling us up for doubles.']
-    if(person==='renz' && has('family')) lines=['It’s me, Tita. I’m with Joel. I’ll see you at breakfast.']
+    if(person==='merly' && !risk) lines=[resolved||has('lead')?'I told the family. We’re okay here.':'I can barely hear you over the sewing machine. Call me back?']
+    if(person==='renz' && (incoming || paid)) lines=['Tita, I’m okay. I’m still at practice.', 'I never asked for money. Can you report it in the wallet app?']
+    if(person==='lina' && !early) lines=[has('note')?'I just talked to Renz. Have you told Merly?':'Renz is playing badminton. His bike’s here.']
+    if(person==='coach' && !has('lead')) lines=['We’re still playing. Can I call you after ten?']
+    if(person==='joel' && !early) lines=['Sorry, Tita. I’m up next.']
+    if(person==='renz' && has('joel')) lines=['Joel said you called. What happened?','I’m fine, Tita. I didn’t even take my bike today.', 'Tita Merly just texted me. What’s this about a car?']
+    if(person==='renz' && !has('note')) lines=['Text me, Tita? My game’s starting.']
+    if(person==='renz' && scene==='court') lines=transcripts.renz
+    if(person==='renz' && has('family')) lines=['I’m still here with Joel. See you at the bakery.']
     if(early && (person==='renz'||person==='joel'||person==='lina')) {
       const steps:Scene[]=scene==='note'?['request']:[]
       if(person==='lina' && !has('joel')) steps.push('mother')
@@ -127,55 +229,113 @@ export default function Handset({path, step, exit}: Props) {
         if(has('missed') || has('mother') || has('joel') || has('blocked')) steps.push('court')
         else {
           steps.push('missed')
-          lines=['You’ve reached Renz. If it’s Tuesday, I’m probably on court.', 'Leave a message or try Joel. He keeps his phone on the bench.', '[Beep]']
+          lines=['Hi, it’s Renz. I can’t pick up.', 'If I’m at practice, try Joel. He keeps his phone courtside.', '[Beep]']
         }
       }
-      step(...steps)
+      callProgress.current.steps=steps
     }
-    if(person==='merly' && risk) step('safe')
+    let exchange:Exchange | undefined
+    if(person==='merly' && risk) {
+      exchange = paid
+        ? {prompt:'I’ve got the wallet open. Should I send my half?', action:'Don’t send it. I already paid ₱18,500.'}
+        : {prompt:'I’ve got the wallet open. Did you reach Renz?', action:'Tell Merly that Renz is safe'}
+      if(paid) lines=transcripts.merly.slice(1)
+      callProgress.current.steps=['warnedByPhone']
+    }
+    if(person==='coach' && has('lead') && !has('coach')) {
+      exchange={prompt:transcripts.coach[0],action:'Ask about the collection'}
+      lines=transcripts.coach.slice(1)
+      callProgress.current.steps=['coach']
+    }
     if(!incoming) sfx.callConnect()
-    setCall({callId:person,from:c.name,number:c.number,transcript:lines,direction:incoming?'in':'out',phase:incoming?'incoming':'live'})
+    setCall({exchange,callId:person,from:c.name,number:c.number,transcript:lines,direction:incoming?'in':'out',phase:incoming?'incoming':'live'})
   }
   function endCall() {
     setCall(null)
     sfx.callEnd()
-    if (scene==='mother' || scene==='joel' || scene==='missed') open('contacts',true)
-    if (scene==='coach' && call?.callId==='coach') open('squad',true)
-    if (scene==='court' && call?.callId==='renz') {step('family');sfx.receive()}
-    if (scene==='safe') open('family',true)
-    if (scene==='paid') open('wallet',true)
+    const {read,steps}=callProgress.current
+    callProgress.current={steps:[],read:false}
+    if(scene==='paid' && call?.callId==='renz') step('callback')
+    if(!read) return
+    // A completed warning replaces the unsent text and changes the next reply.
+    if(steps.includes('warnedByPhone')) setDraft(null)
+    if(steps.at(-1)==='court' || (scene==='court' && call?.callId==='renz')) step(...steps,'family')
+    else if(steps.length) step(...steps)
   }
+  const callContent = call?.phase==='live' ? (
+    <div className="mt-6 max-w-xs space-y-3 text-center text-sm" aria-live="polite">
+      <CallText key={call.callId} exchange={call.exchange} lines={call.transcript ?? []}
+        read={()=>{callProgress.current.read=true}}/>
+    </div>
+  ) : undefined
   const replies = {
-    ticket:'Still up. I’ll send Renz the pickup ticket.',
-    note:'Six. And one burnt one, just for me.',
-    photo:'Can you send a photo?', refund:'Please refund the transfer.', breach:'Send login code', safe:warning,
-    lead:'Renz, has anyone else asked you about money tonight?',
-    team:correction,
-    order:'I’ll book him in now. We’ll pay at the counter.',
-    plan:'If any of us asks for money, hang up and call the number already saved. No answer? Try someone with them. Even if we’re embarrassed. Especially then.',
+    ticket:'I’m up. Give me a sec, I’ll send it.',
+    note:'Six pandesal. Ask for one extra for me. You know how I like it, practically burnt 😂',
+    photo:'Can I see the damage? Send a photo.', refund:'That money was for my rent. I need it back.', breach:'Send login code', safe:paid?'Merly, wait. I already sent them ₱18,500. Don’t send anything!':warning,
+    lead:'Renz, did anyone on the team get one too?',
+    team:warningText(path,false),
+    order:'I’ll reserve a slot. Seven works for you, Renz?',
+    plan:'Of course I’ll help. I’ll call you back first. If I can’t reach you, I’ll try someone you’re with.',
   }
-  const sendTarget = app==='family' ? (risk?'safe':scene==='shift'?'ticket':resolved?'lead':scene==='team'?'order':scene==='reserved'?'plan':null)
+  const fallback = 'I’ll call you back, okay? If you’re on court, I’ll try Joel, then the guard.'
+  const personal = 'What if I ask how I like my pandesal? Just us two know that, right?'
+  const sendTarget = app==='family' ? (risk?'safe':scene==='shift'?'ticket':resolved?'lead':scene==='team'?'order':(scene==='reserved'||scene==='question')?'plan':null)
     : app==='renz' && scene==='pickup' ? 'note'
-    : app==='squad' && (scene==='coach'||scene==='filed') ? 'team'
-    : app==='stranger' && scene==='request' ? 'photo' :
-    app==='stranger' && scene==='paid' ? 'refund' : app==='stranger' && scene==='refund' ? 'breach' : null
-  const compose = sendTarget==='team' && !draft ? <div className="ph-attach">
-    {attach ? <>
-      <strong>Attach the original club post</strong>
-      <button onClick={()=>setDraft(correction)}>@bayan.court · June 28<small>We made it! The last ₱9,250…</small></button>
-      <button onClick={()=>open('copy')}>@bayan.courts · Tonight<small>Parents, we’re still short… · Inspect post ›</small></button>
-      <button onClick={()=>setAttach(false)}>Cancel</button>
-    </> : <button onClick={()=>setAttach(true)}>＋ Attach proof for parents</button>}
-  </div> : sendTarget && <div className="da-compose">
-    {draft ? <><button aria-label="Discard reply" onClick={()=>setDraft('')}>×</button>
-      <span>{draft}</span><button aria-label="Send message" onClick={()=>{
-        sfx.send()
-        setDraft('')
-        step(sendTarget)
-        if(sendTarget==='ticket') open('notes')
-        if(sendTarget==='order') open('slip')
-      }}>↑</button></> : <button onClick={()=>setDraft(replies[sendTarget])}>{replies[sendTarget]}</button>}
-  </div>
+    : app==='squad' && (scene==='coach'||scene==='filed'||scene==='echo') ? 'team'
+    : app==='stranger' && (scene==='request' || (inspecting && !has('photo'))) ? 'photo' :
+    app==='stranger' && (scene==='paid'||scene==='callback') ? 'refund' : app==='stranger' && scene==='refund' ? 'breach' : null
+  function send(target:keyof typeof replies) {
+    sfx.send()
+    setDraft(null)
+    setAttach(false)
+    if(draft?.choice==='echo') step('echo')
+    else if(draft?.choice==='spoken') step('spoken','team')
+    else if(draft?.choice==='question') step('question')
+    else if(draft?.choice==='relay') step('relay','plan')
+    else step(target)
+
+  }
+  function composer() {
+    if(blockedThread) return <div className="ph-next">
+      {blockedCheck ? <>
+        <p>Is Renz okay? Try the number you saved for him.</p>
+        <button className="ph-action" onClick={()=>dial('renz')}>Call Renz · {contacts.renz.number}</button>
+      </> : <button className="ph-action" onClick={()=>open('family')}>Santos family · Read Merly’s message</button>}
+    </div>
+    if(!ready) return null
+    if(!draft && !confirm && !blocking && pending && (app==='stranger'||app==='wallet'||app==='assistant')) {
+      return <div className="ph-attach ph-choices">
+        {sendTarget==='photo' && <button onClick={()=>setDraft({text:replies.photo})}>{replies.photo}</button>}
+        <button onClick={()=>open('contacts')}>Check saved contacts <span>→</span></button>
+      </div>
+    }
+    if(!sendTarget) return null
+    const target=sendTarget
+    if(draft) return <div className="da-compose">
+      <button aria-label="Discard reply" onClick={()=>setDraft(null)}>×</button>
+      <span>{draft.text}</span><button aria-label="Send message" onClick={()=>send(target)}>Send</button>
+    </div>
+    if(target==='breach' && !codeOpen) return <div className="da-compose">
+      <button onClick={()=>setCodeOpen(true)}>Read Wallet alert</button>
+    </div>
+    if(target==='breach') return <div className="ph-attach">
+      <button onClick={()=>open('wallet')}>Open Wallet</button>
+      <button onClick={()=>setDraft({text:replies.breach})}>{replies.breach}</button>
+    </div>
+    if(target==='plan') return <div className="ph-attach">
+      {scene==='reserved' && <button onClick={()=>setDraft({text:personal,choice:'question'})}>Ask a question only Renz could answer</button>}
+      <button onClick={()=>setDraft({text:fallback,choice:'relay'})}>Call Joel or the court guard</button>
+      <button onClick={()=>setDraft({text:replies.plan})}>Call someone who’s with you</button>
+    </div>
+    if(target==='team') {
+      if(attach && scene!=='echo') return <PostPicker choose={copy=>setDraft(copy?{text:misdirect,choice:'echo'}:{text:replies.team})} cancel={()=>setAttach(false)}/>
+      return <div className="ph-attach">
+        {scene!=='echo' && <button onClick={()=>setAttach(true)}>＋ Attach proof for parents</button>}
+        <button onClick={()=>setDraft({text:warningText(path,true),choice:'spoken'})}>{scene==='echo'?'Remove link and correct the warning':'Tell them what Tess said · No link'}</button>
+      </div>
+    }
+    return <div className="da-compose"><button onClick={()=>setDraft({text:replies[target]})}><b className="ph-reply-label">Reply</b>{replies[target]}</button></div>
+  }
 
   const screen = () => {
     switch(app) {
@@ -185,90 +345,110 @@ export default function Handset({path, step, exit}: Props) {
           <button key={id} className="ph-row" onClick={()=>open(id)}>
             <Avatar name={apps[id]} hue={id==='family'?15:190}/>
             <span>{apps[id]}<small>{id===alert.app ? alert.text : id==='stranger' ? contact.number :
-              id==='family'?has('safe')?'Merly: I cancelled it.':has('family')?familyRequest:'Merly: Are you still up?':id==='renz'?has('lead')?'Bayan Badminton':'Court tonight. Back by ten.':id==='squad'?'Bea: Is anyone else paying?':'Login alert'}</small></span>›
+              id==='family'?scene==='report'?'Merly: New voice message':warned?'Merly: I cancelled it.':has('family')?familyRequest:'Merly: Still awake? I need a favor.':id==='renz'?has('lead')?'Bayan Badminton':'Practice till ten, Tita.':id==='squad'?'Bea: Is anyone else paying?':'Login alert'}</small></span>›
           </button>)}
       </>
       case 'stranger': return <>
         <button disabled={has('blocked')||has('late')||has('protected')} className="ph-row" onClick={()=>dial('stranger')}><AppGlyph app="phone" className="w-5"/>{contact.number} · Viber</button>
         <time>Today · 9:46 PM</time>
         <Evidence scene="note"/>
-        <details><summary>Transcript · English</summary>“Auntie, it’s Renz. My phone was stolen earlier. I’ve had an accident. I need help, please.”</details>
-        {!has('request') ? <p className="bubble">Typing…</p> : <>
+        <details><summary>Transcript · English</summary>{transcript}</details>
+        {!has('request') ? <button className="bubble ph-skip" aria-label="Show remaining messages" onClick={()=>step('request')}><Typing name="Unknown number"/></button> : <>
           <p className="bubble">{request}</p>
-          <p className="bubble">Please don’t call Mama. Her blood pressure is bad again.</p>
-          {has('photo') && <><p className="bubble mine">{replies.photo}</p><button aria-label="Open accident photo" onClick={()=>open('gallery')}><Evidence scene="photo"/></button><p className="bubble">See? I’m shaking. He’s getting angry.</p></>}
-          {pending && <button className="ph-payment" onClick={()=>open('wallet')}>Payment request · ₱18,500 <small>View in Wallet ›</small></button>}
-          {has('refund') && <><p className="bubble mine">{replies.refund}</p><p className="bubble">I can reverse it. Send the code you just got.</p></>}
+          {delivery.line('request',1,'Unknown number','Please don’t tell Mama yet. She’ll panic.')}
+          {has('photo') && <><p className="bubble mine">{replies.photo}</p>{delivery.item('photo',1,'Unknown number',<button aria-label="Open accident photo" onClick={()=>open('gallery')}><Evidence scene="photo"/></button>)}{delivery.line('photo',2,'Unknown number','That’s the bumper. He’s standing right here.')}</>}
+          {pending && delivery.item('request',2,'Unknown number',<button className="ph-payment" onClick={()=>open('wallet')}>Payment request · ₱18,500 <small>View in Wallet ›</small></button>)}
+          {has('refund') && <><p className="bubble mine">{replies.refund}</p>{delivery.line('refund',1,'Unknown number','Okay. Send me the code that just came in so I can return it.')}</>}
+          {scene==='refund' && codeOpen && <p className="ph-from" ref={codeWarning} tabIndex={-1}><b>Wallet alert</b>Your code is for signing in. Never share it.</p>}
           {has('breach') && <p className="bubble mine">••••••</p>}
-          {(pending || risk) && !has('blocked') && !has('protected') && (blocking
+          {scene==='breach' && <p className="ph-from"><b>Wallet alert</b>A new device signed in to your wallet.</p>}
+          {recovering && scene!=='refund' && <button className="ph-payment" onClick={()=>open('wallet')}>View transfer in Wallet ›</button>}
+          {ready && (pending || risk) && !has('blocked') && !has('protected') && (blocking
             ? <div className="ph-block"><p>Report the last messages to Viber and block {contact.number}?</p>
-                <button className="ph-action" onClick={()=>{setBlocking(false);step(risk?'protected':'blocked');if(risk)open('family')}}>Confirm report</button>
+                <button className="ph-action" onClick={()=>{setBlocking(false);step(risk?'protected':'blocked')}}>Confirm report</button>
                 <button className="ph-row" onClick={()=>setBlocking(false)}>Cancel</button></div>
             : <button className="ph-row" onClick={()=>setBlocking(true)}>Report and block sender</button>)}
           {(has('blocked') || has('late') || has('protected')) && <time>Blocked · Report filed</time>}
         </>}
       </>
       case 'family': return <>
-        <time>Santos family · 6 members</time>
+        <Earlier fold={has('team')}>
+        <Earlier fold={has('family') && !has('team')}>
         <time>Tuesday · 9:32 PM</time>
-        <p className="bubble">Merly · Are you still up? I need a favor.</p>
-        <p className="bubble">Merly · The machine ate the hem on Nico’s jersey. I’ve been picking out stitches for an hour. Renz just offered to do my Divisoria run before class.</p>
-        <p className="bubble">Renz · For the record I was promised breakfast.</p>
-        <p className="bubble">Merly · Can you send him the right ticket from our shared Notes? I only have enough for one roll. The team comes for fittings tomorrow.</p>
+        <p className="bubble"><strong className="ph-author">Merly</strong>Still awake? I need a favor.</p>
+        {delivery.line('shift',1,'Merly','Renz is getting the fabric tomorrow. I can finally start on those jerseys.')}
+        {delivery.line('shift',2,'Renz','So I get breakfast for this, right Tita? 😁')}
+        {delivery.line('shift',3,'Merly','Can you send him the ticket? It’s in our shared notes. The navy one, please.')}
         {has('ticket') && <p className="bubble mine">{replies.ticket}</p>}
-        {scene==='ticket' && <button className="ph-payment" onClick={()=>open('notes')}>Wednesday pickups · Notes ›</button>}
+        {scene==='ticket' && ready && <button className="ph-payment" onClick={()=>open('notes')}>Open Merly’s notes ›</button>}
+        </Earlier>
         {has('family') && <>
-          <time data-new={risk || undefined}>9:55 PM · Forwarded by Merly</time>
+          <time>9:55 PM · Forwarded by Merly</time>
           <Evidence scene="note"/>
-          <p className="bubble">{familyRequest}</p>
-          <button className="ph-payment" onClick={()=>open('screenshot')}>Merly · Wallet screenshot <small>View attachment ›</small></button>
-          {risk && <button className="ph-row" onClick={()=>dial('merly')}><AppGlyph app="phone" className="w-5"/>Call Tita Merly</button>}
-          {has('safe') && <><p data-new={resolved || undefined} className="bubble mine">{warning}</p><p className="bubble">Merly · I cancelled it. My thumb was on Send.</p>
-            <p className="bubble">Merly · When his dad was in the hospital, I made him promise to call me first if he ever got into trouble. I thought he finally did.</p>
-            {paid && <><p className="bubble mine">I sent it, Merly. That was the rent.</p><p className="bubble">Merly · I’ll come with you to talk to the landlord tomorrow. You’re not doing that alone.</p></>}
+          <details><summary>Read voice message</summary>{transcript}</details>
+          <p className="bubble"><strong className="ph-author">Merly</strong>{familyRequest}</p>
+          {delivery.line('family',1,'Merly','I have the parents’ ₱9,250 for fabric. That’s half. I can put it back tomorrow.')}
+          {delivery.item('family',2,'Merly',<button className="ph-payment" onClick={()=>open('screenshot')}>Merly · Wallet screenshot <small>View attachment ›</small></button>)}
+          {risk && ready && <button className="ph-row" onClick={()=>dial('merly')}><AppGlyph app="phone" className="w-5"/>Call Tita Merly</button>}
+          {warned && <><p className="bubble mine">{has('warnedByPhone') ? 'Outgoing call · Tita Merly' : replies.safe}</p>{delivery.line('safe',1,'Merly','I cancelled it. I was about to press Send.')}
+            {delivery.line('safe',2,'Merly','I keep telling him, call me if you’re in trouble. I thought he finally did.')}
+            {paid && delivery.line('safe',3,'Renz','Tita I’m okay! I’m still at practice. That wasn’t me.')}
+            {paid && delivery.line('safe',4,'Merly','Was that your rent money? I’ll come over tomorrow. We’ll talk to the landlord together.')}
           </>}
           {has('late') && <p className="bubble">Merly · I sent my half. I’m on with support now.</p>}
           {has('lead') && <p className="bubble mine">{replies.lead}</p>}
+        </>}
+        </Earlier>
+        {has('family') && <>
           {has('team') && <>
-            <p data-new={scene==='team' || undefined} className="bubble">Merly · Can we still get the fabric? My hands have only just stopped shaking.</p>
-            <p className="bubble">Renz · I’ll pick it up before my 9 AM class. Can you reserve the early slot? I’ll meet you at the bakery.</p>
+            <p className="bubble"><strong className="ph-author">Merly</strong>Can we still pick up the fabric tomorrow? I forgot to book a time.</p>
+            {delivery.line('team',1,'Renz','Seven’s good. Class starts at nine.')}
           </>}
           {has('order') && <p className="bubble mine">{replies.order}</p>}
-          {scene==='order' && <button className="ph-payment" onClick={()=>open('slip')}>Mila Textiles · Reserve ›</button>}
+          {scene==='order' && ready && <button className="ph-payment" onClick={()=>open('slip')}>Book pickup at Mila Textiles ›</button>}
           {has('reserved') && <>
             <p className="bubble mine">MT-482 confirmed · Renz · 7–8 AM</p>
-            <p className="bubble">Renz · Can we agree on something? If I really do get in trouble, I don’t want you thinking it’s another one of these.</p>
-            <p className="bubble">Lina · And if you’re scared I’ll get mad, call anyway. I can get mad when you’re home.</p>
+            {delivery.line('reserved',1,'Renz','Tita, if I really do need help one day… will you believe me?')}
+            {delivery.line('reserved',2,'Lina','And what if we call you back and you leave your phone in your bag again?')}
+          </>}
+          {has('question') && <>
+            <p className="bubble mine">{personal}</p>
+            {delivery.line('question',1,'Renz','Um. Remember that photo of your burnt pandesal I posted last Sunday? Half the team saw it 😅')}
           </>}
           {scene==='late' && <>
-            <p className="bubble">Renz · I’ll come over in the morning. Let’s figure out what to tell the team together.</p>
-            <button className="ph-action" onClick={()=>step('dawn')}>Set alarm · 6:12 AM</button>
+            <p className="bubble">Renz · I’ll come by in the morning. We can tell Coach together.</p>
+            {delivery.ready('plan',1) && <button className="ph-action" onClick={()=>step('dawn')}>Set alarm · 6:12 AM</button>}
           </>}
           {scene==='plan' && <>
-            <p className="bubble mine">{replies.plan}</p><time>Merly pinned your message</time>
-            <p className="bubble">Renz · Deal. Bakery at six fifteen. I’ll get the burnt one.</p>
-            <button className="ph-action" onClick={()=>step('dawn')}>Set alarm · 6:12 AM</button>
+            <p className="bubble mine">{has('relay')?fallback:replies.plan}</p>
+            {delivery.line('plan',1,'Renz','Deal. Bakery at 6:15? I’ll tell them to leave yours in the oven.')}
+            {delivery.item('plan',2,'Merly',<><time>Merly pinned your message</time><button className="ph-action" onClick={()=>step('dawn')}>Set alarm · 6:12 AM</button></>)}
           </>}
         </>}
       </>
-      case 'screenshot': return <><time>Merly · 9:55 PM</time><Evidence scene="screen"/><p className="bubble">It knew his name. Isn’t that proof?</p></>
+      case 'screenshot': return <><time>Merly · 9:55 PM</time><Evidence scene="screen"/><p className="bubble">Merly · Why does the wallet say Renz if the money goes to J. D.?</p></>
       case 'renz': return <>
-        <time>{contacts.renz.number} · Saved contact</time>
-        <p className="bubble">Court tonight. Back by ten.</p>
-        <p className="bubble">They paired me with Joel again. If I don’t answer, his number’s in your Contacts.</p>
+        <button className="ph-row" onClick={()=>dial('renz')}><AppGlyph app="phone" className="w-5"/>Call Renz · {contacts.renz.number}</button>
+        <Earlier fold={has('lead')}>
+        <p className="bubble">Practice till ten, Tita.</p>
+        <p className="bubble">Playing doubles with Joel. Try him if I don’t pick up. He keeps his phone by the net.</p>
         {has('pickup') && <>
           <button className="ph-payment" onClick={()=>open('slip')}>MT-482 · Navy dry-fit ›</button>
-          <p className="bubble">Got it. The lady at the bakery wants to know how many for tomorrow. She still remembers you as the one who likes the bottoms burnt.</p>
+          <p className="bubble">Got the ticket, Tita.</p>
+          {delivery.line('pickup',1,'Renz','How many pandesal tomorrow? I’m buying.')}
           {has('note') && <p className="bubble mine">{replies.note}</p>}
         </>}
-        {paid && <p className="bubble">Tita, someone’s using my voice. I’m fine. Did you send money? Report it through your wallet app right away.</p>}
+        {paid && scene!=='paid' && <p className="bubble">Tita, that wasn’t me. If you sent money, report it in your wallet app now.</p>}
+        {recovering && <button className="ph-payment" onClick={()=>open('wallet')}>View transfer in Wallet ›</button>}
+        </Earlier>
         {has('lead') && <>
           <time>9:58 PM</time>
-          <p className="bubble">Tita, why is the club asking for money again? Joel sent me this. That’s my face. I remember making that video in June.</p>
-          <button className="ph-payment" onClick={()=>open('copy')}>Bayan Badminton · Collection<small>Open forwarded post ›</small></button>
-          <p className="bubble">They even have the amount right. Can you check with Coach Tess? She knows you from fittings.</p>
+          <p className="bubble">Tita, the club is asking for money again. Look. That’s me, but we filmed this in June.</p>
+          {delivery.item('lead',1,'Renz',<button className="ph-payment" onClick={()=>open('copy')}>Bayan Badminton · Collection<small>Open forwarded post ›</small></button>)}
+          {delivery.line('lead',2,'Renz','Bea just messaged me. Nico’s mom. She wants to know if she should pay again.')}
+          {!has('coach') && !delivery.pending && <details><summary>Ask Renz who runs collections</summary><p className="bubble">Coach Tess. You saved her number at the last fitting, remember?</p><button className="ph-row" onClick={()=>open('contacts')}>Open Contacts ›</button></details>}
         </>}
-        <button className="ph-action" onClick={()=>dial('renz')}>Call Renz</button>
+
       </>
       case 'security': return <>
         <Evidence scene="refund"/>
@@ -276,6 +456,7 @@ export default function Handset({path, step, exit}: Props) {
         <button className="ph-action" onClick={()=>open('wallet')}>Open Wallet</button>
       </>
       case 'phone': case 'contacts': return <>
+        {blockedCheck && <p className="ph-from">Call Renz on his saved number. Stay on the call until he answers your question.</p>}
         <input type="search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search contacts" aria-label="Search contacts"/>
         {people.filter(id=>contacts[id].name.toLowerCase().includes(query.toLowerCase())).map(id=>{
           const c=contacts[id]
@@ -285,36 +466,22 @@ export default function Handset({path, step, exit}: Props) {
         })}
         {app==='phone' && <><time>Recent calls</time><button className="ph-row" onClick={()=>dial('renz')}>Renz <small>{has('court')?'Today':has('missed')?'Today · Voicemail':'Yesterday'}</small>↗</button></>}
       </>
-      case 'wallet': return <>
-        <div className="ph-balance">Available balance<strong>{paid?'₱1,246.00':'₱19,746.00'}</strong><small>Simulated wallet</small></div>
-        {(paid || pending) && <Evidence scene={paid?'paid':'draft'}/>}
-        {pending && <>
-          <button className="ph-row" onClick={()=>open('assistant')}>Prepared by Salo · View source ›</button>
-          {confirm ? <><p>Pay J••• D. · {contact.number}? Transfers may be irreversible.</p><button className="ph-action" onClick={()=>{step('paid');setConfirm(false);dial('renz',true)}}>Confirm ₱18,500</button>
-            <button className="ph-row" onClick={()=>setConfirm(false)}>Cancel</button></> :
-            <button className="ph-action" onClick={()=>setConfirm(true)}>Send money</button>}
-        </>}
-        {paid && <button className="ph-row" onClick={()=>open('support')}>{has('report')?'Report received · BG-455':'Help with this transfer'} ›</button>}
-        {!pending && !paid && <p>No pending requests.</p>}
-      </>
-      case 'support': return has('report') ? <p>BG-455 · Wallet locked. We’ve attached your receipt and started a review. Recovery isn’t guaranteed.</p> : <>
-        <p>Report a suspicious transfer</p><Evidence scene="paid"/>
-        <p>This will lock your wallet, sign out other devices and attach the receipt for review.</p>
-        <button className="ph-action" onClick={()=>step('report')}>Lock wallet and report</button>
-      </>
+      case 'wallet': return <Wallet ready={ready} scene={scene} pending={pending} paid={paid} reported={has('report')}
+        confirming={confirm} confirm={setConfirm} open={open} step={step} viewCall={()=>dial('renz',true)}/>
+      case 'support': return <Support ready={ready} scene={scene} reported={has('report')} step={step} open={open}/>
       case 'assistant': return <>
-        <p className="bubble">Salo · Personal assistant</p>
-        {has('request') ? <><p className="bubble">I prepared “Help Renz get home” using a voice note and a payment request.</p>
+        <p className="bubble">Salo · Wallet assistant</p>
+        {has('request') ? <><p className="bubble">I used the name I heard in the recording. The payment goes to J. D. at the number ending in 7012 from the message.</p>
           <details onToggle={e=>{if(e.currentTarget.open && (scene==='draft'||scene==='missed'))step('source')}}><summary>Source details</summary>
             Name · “Renz” from voice transcript<br/>Payee · {contact.number} from Viber request<br/>Contact match · None
           </details></> : <p>No new activity.</p>}
       </>
       case 'gallery': return <>
         {has('photo') && <><Evidence scene="photo"/><time>IMG_2041 · Received via Viber<br/>No location data</time></>}
-        <img className="family-photo" src={import.meta.env.BASE_URL+'manila-bay.webp'} alt="Renz and his aunt laughing beside Manila Bay"/>
+        <img className="family-photo" src={import.meta.env.BASE_URL+'paper-bay.webp'} alt="Renz and his aunt laughing beside Manila Bay"/>
         <time>Manila Bay · May 12</time>
       </>
-      default: return app && <Club app={app} path={path} step={step} open={open} dial={dial}/>
+      default: return app && <Club delivery={delivery} app={app} path={path} step={step} open={open} dial={dial}/>
     }
   }
   const icon = (id:typeof launch[number]) =>
@@ -323,22 +490,30 @@ export default function Handset({path, step, exit}: Props) {
       {apps[id]}
     </button>
   const content = <>
-    {app ? <div className="ph-app os-safe-app">
+    {app ? <div className="ph-app os-safe-app" data-app={app}>
       <header>
-        <button aria-label="Back" onClick={back}>‹</button>
-        <b>{apps[app]}</b>
-        <button aria-label="Home screen" onClick={()=>open()}>⌂</button>
+        <button aria-label="Back" onClick={back}><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+        <div>
+          <b>{apps[app]}</b>
+          {chat && <small>{app==='family'?'Family group':app==='squad'?'38 members':app==='renz'?'Nephew':'Viber · Unsaved'}</small>}
+        </div>
+        <button aria-label="Home screen" onClick={()=>open()}><svg viewBox="0 0 24 24"><path d="m3 10 9-8 9 8v10H15v-7H9v7H3Z"/></svg></button>
       </header>
-      <div key={app} className="ph-content" ref={body}>{screen()}</div>
-      {compose}
+      <div key={app} className="ph-content" ref={body} tabIndex={-1} onScroll={e=>{
+        const el=e.currentTarget
+        follow.current=el.scrollHeight-el.scrollTop-el.clientHeight<64
+      }}>{screen()}</div>
+      <div className="ph-composer" key={'reply-'+(draft?'draft':attach?'attach':scene)}>{composer()}</div>
     </div> : <div className="os-safe-home ph-home">
       <div>{launch.slice(0,4).map(icon)}</div>
       <button className="ph-exit" onClick={exit}>Put the phone down</button>
       <div>{launch.slice(4).map(icon)}</div>
     </div>}
-    {unread && <button className="ph-alert" onClick={()=>open(alert.app)}><b>{apps[alert.app]}</b><small>{alert.text}</small></button>}
+    {showBanner && <button className="ph-alert" onClick={()=>open(alert.app)}><Avatar name={apps[alert.app]} hue={alert.app==='family'?15:190}/><span><b>{apps[alert.app]}</b><small>{alert.text}</small></span>›</button>}
   </>
-  return <div className="episode-phone">
+  return <>
+    <StoryLog path={path} exit={exit} busy={!!call} go={go} active={locked||control||shade ? undefined : app}/>
+    <div className="episode-phone">
     <DeviceFrame caseDef={caseDef} os={os} content={content} locked={locked} returning={path.length>1}
       brightness={brightness} onBrightness={setBrightness}
       onUnlock={()=>{sfx.unlock();lock(false)}} onLock={()=>lock(true)}
@@ -346,11 +521,12 @@ export default function Handset({path, step, exit}: Props) {
       onOpenThread={id=>open(id as App)} onOpenApp={()=>open('assistant')}
       onOpenNotification={()=>open(alert.app,true)}
       onAcceptCall={()=>{sfx.callConnect();setCall(c=>c && {...c,phase:'live'})}}
-      onEndCall={endCall} onDismissMoment={()=>{}}
+      callContent={callContent} onEndCall={endCall} onDismissMoment={()=>{}}
       bannerLog={cleared===scene?[]:[{id:path.length,title:apps[alert.app],app:'Messages',threadId:alert.app,text:alert.text,icon:'●'}]}
       unread={unread?1:0} shadeOpen={shade} onOpenShade={()=>{showShade(true);setSeen(scene)}}
       onCloseShade={()=>showShade(false)} onClearLog={()=>clear(scene)}
       controlCenter={control} onOpenControlCenter={()=>showControl(true)} onCloseControlCenter={()=>showControl(false)}
     />
   </div>
+  </>
 }

@@ -14,7 +14,7 @@ Write down who the player would pick up for, the ordinary thing they promised to
 | 2–5 min | Test an urgent claim across apps | Check the recording, the recipient, the draft or the family’s saved numbers |
 | 5–7 min | Protect someone else or recover from a mistake | Get through to Merly, secure the wallet if needed |
 | 7–11 min | Try the same skill in a different setting | Trace a copied collection post, reach the coach and warn the team |
-| 11–15 min | Finish the original promise and reflect on the consequences | Book pickup, agree on a family callback rule and meet for breakfast |
+| 11–15 min | Finish the original promise and reflect on the consequences | Book pickup, negotiate a missed-call fallback and check a new request at breakfast |
 
 These are writing budgets. Validate them in observed play. If the safe route runs short, give a character a real problem the player can help solve. Cut repeated confirmations, forced waits and text that only explains what the player just did.
 
