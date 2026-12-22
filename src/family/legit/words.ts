@@ -43,7 +43,7 @@ export const slips:Slip[]=[
     ask:[m('merly','Bunso, legit ba ’to?','Bunso, is this legit?'),m('merly','Nasa gate na. Ni hindi nagpakilala.','He’s at the gate already. Won’t even say who he is.')],
     nag:m('merly','Ini-start na niya ’yung motor, Bunso.','He’s starting his motorbike, Bunso.'),
     roads:[
-      road('sender',5,l('I-text siya: “Sino po sila?”','Text him: “Who is this po?”'),l('“rider po mam”','“rider po maam”')),
+      road('sender',5,l('I-text siya: “Sino po sila?”','Text him: “Who is this?”'),l('“rider po mam”','“rider po maam”')),
       road('look',10,l('Ipabukas ang notebook niya ng mga order','Have her open her order notebook'),
         l('“Abad, 2 barong. Lunes, rider nila ang kukuha.” Sulat niya mismo.','“Abad, 2 barongs. Monday, their rider picks up.” In her own handwriting.'),
         {says:'legit',sure:true,why:l('Nasa notebook mo siya.','He’s in your notebook.')}),
@@ -76,7 +76,7 @@ export const slips:Slip[]=[
         l('“naka-receive din ako niyan last year. may typo rin. totoo siya”','“got one last year. it had a typo too. it was real”'),
         {says:'legit',why:l('Naka-receive din si Maya niyan.','Maya got one too.')}),
       road('call',25,l('Tawagan ang number na nasa likod ng card','Call the number on the back of the card'),
-        l('18 minutes na saxophone, tapos si Dennis: “Opo, blinock po namin. May bumibili po ng jet ski.”','18 minutes of saxophone, then Dennis: “Yes po, we blocked it. Someone was buying a jet ski.”'),
+        l('18 minutes na saxophone, tapos si Dennis: “Opo, blinock po namin. May bumibili po ng jet ski.”','18 minutes of saxophone, then Dennis: “Yes, we blocked it. Someone was buying a jet ski.”'),
         {says:'legit',sure:true,why:l('Nakausap ko na ’yung bangko.','I’ve talked to the bank.')}),
     ],
     you:{legit:l('Legit ’yan, Ate. Tawagan mo ’yung nasa likod ng card.','It’s legit, Ate. Call the number on your card.'),scam:l('Scam ’yan, Ate. ’Wag mong pansinin.','It’s a scam, Ate. Ignore it.')},
@@ -95,20 +95,20 @@ export const slips:Slip[]=[
   {
     id:'angel',who:'merly',tag:l('Angel','Angel'),from:'09•• ••• 2790',real:false,at:at(10,30),until:at(11,0),
     text:l('Good morning po, Ma’am Merly! 🌸 Si Angel po ito ng Mayumi Bank. May refund po kayong ₱3,200 sa service fee. Paki-confirm lang po ng account para pumasok today. Ingat po kayo!',
-      'Good morning po, Ma’am Merly! 🌸 This is Angel from Mayumi Bank. You have a ₱3,200 refund on your service fee. Just confirm your account po so it comes in today. Take care po!'),
+      'Good morning, Ma’am Merly! 🌸 This is Angel from Mayumi Bank. You have a ₱3,200 refund on your service fee. Just confirm your account so it comes in today. Take care!'),
     wait:l('Hanggang alas-onse lang daw si Angel.','Angel says she’s only in till eleven.'),
     ask:[m('merly','Ang galang nito, Bunso. Walang mali sa spelling.','This one’s so polite, Bunso. Not one spelling mistake.')],
     nag:m('merly','Kanina pa siya naghihintay. Nakakahiya.','She’s been waiting all this time. It’s embarrassing.'),
     roads:[
       road('sender',5,l('I-text si Angel: “Paano ko malalamang bangko kayo?”','Text Angel: “How do I know you’re the bank?”'),
-        l('“Naiintindihan ko po, Ma’am! Eto po ang company ID ko 😊 Take your time po.”','“I understand po, Ma’am! Here’s my company ID 😊 Take your time po.”')),
+        l('“Naiintindihan ko po, Ma’am! Eto po ang company ID ko 😊 Take your time po.”','“I understand, Ma’am! Here’s my company ID 😊 Take your time.”')),
       road('look',10,l('Ipahanap sa passbook ’yung service fee','Have her find that service fee in her passbook'),
         l('“Wala akong nakikitang service fee. Kahit noong isang taon.”','“I can’t find any service fee. Not even last year.”'),
         {says:'scam',sure:true,why:l('Wala ka namang binayarang service fee.','You never paid a service fee.')}),
       road('search',10,l('I-search si Angel ng Mayumi Bank','Look up Angel of Mayumi Bank online'),
         l('May page siya. May logo, may 2,100 likes. Kagagawa lang noong Huwebes.','She has a page. A logo, 2,100 likes. Made last Thursday.')),
       road('call',25,l('Tawagan ang bangko, ’yung number sa passbook','Call the bank, on the number in her passbook'),
-        l('“Wala po kaming Angel. Sana nga po meron.”','“We don’t have an Angel po. I wish we did.”'),
+        l('“Wala po kaming Angel. Sana nga po meron.”','“We don’t have an Angel. I wish we did.”'),
         {says:'scam',sure:true,why:l('Walang Angel sa bangko.','There’s no Angel at the bank.')}),
     ],
     you:{legit:l('Legit ’yan, Ate. Sagutin mo na.','It’s legit, Ate. Go ahead and answer her.'),scam:l('Scam ’yan, Ate. ’Wag mong sagutin.','It’s a scam, Ate. Don’t answer her.')},
@@ -119,7 +119,7 @@ export const slips:Slip[]=[
     },
     later:{
       legit:{at:at(12,45),lines:[m('merly','Bunso, ba’t zero?','Bunso, why does it say zero?'),m('merly','’Yung pambili ko ng tela. Zero.','My fabric money. Zero.'),m('merly','Nag-thank you pa siya sa ’kin.','She even thanked me.')]},
-      scam:{at:at(14,20),lines:[m('merly','Nag-text ulit si Angel. “Nagtatampo na po ako, Ma’am.”','Angel texted again. “My feelings are hurt po, Ma’am.”')]},
+      scam:{at:at(14,20),lines:[m('merly','Nag-text ulit si Angel. “Nagtatampo na po ako, Ma’am.”','Angel texted again. “My feelings are hurt, Ma’am.”')]},
       late:{at:at(12,45),lines:[m('merly','Bunso, ba’t zero?','Bunso, why does it say zero?'),m('merly','’Yung pambili ko ng tela. Zero.','My fabric money. Zero.'),m('merly','Nag-thank you pa siya sa ’kin.','She even thanked me.')]},
     },
     recap:{legit:l('isang angel ang nagnakaw kay tita merly','tita merly got robbed by an angel'),scam:l('may angel na nagtatampo','there’s an angel with hurt feelings'),late:l('isang angel ang nagnakaw kay tita merly','tita merly got robbed by an angel')},
@@ -131,11 +131,11 @@ export const slips:Slip[]=[
     ask:[m('papa','Libre daw.','It says free.'),m('merly','Nakabihis na siya, Bunso. May dala nang plastic.','He’s already dressed, Bunso. He’s brought a plastic bag.')],
     nag:m('papa','O?','Well?'),
     roads:[
-      road('sender',5,l('I-text: “Totoo po ba ’to?”','Text: “Is this real po?”'),l('“YES PO!!! LIBRE PO!!! DALHIN ANG ID!!!”','“YES PO!!! IT’S FREE PO!!! BRING YOUR ID!!!”')),
+      road('sender',5,l('I-text: “Totoo po ba ’to?”','Text: “Is this real?”'),l('“YES PO!!! LIBRE PO!!! DALHIN ANG ID!!!”','“YES PO!!! IT’S FREE PO!!! BRING YOUR ID!!!”')),
       road('ask',10,l('Tawagan si Mang Tino, kumpare ni Papa','Call Mang Tino, Papa’s old friend'),l('“Nandito na ako. Nasaan na siya?”','“I’m already here. Where is he?”'),
         {says:'legit',sure:true,why:l('Nando’n na si Mang Tino.','Mang Tino’s already there.')}),
       road('call',15,l('Tawagan ang barangay. Nasa kalendaryo ang number.','Call the barangay. The number’s on the calendar.'),
-        l('Si Kap mismo: “Totoo po ’yan! Ako po ang nag-type!”','Kap himself: “It’s real po! I typed it!”'),
+        l('Si Kap mismo: “Totoo po ’yan! Ako po ang nag-type!”','Kap himself: “It’s real! I typed it!”'),
         {says:'legit',sure:true,why:l('Si Kap mismo ang nag-type.','Kap typed it himself.')}),
     ],
     you:{legit:l('Legit po ’yan, Pa. Kain na kayo.','It’s legit, Pa. Go eat.'),scam:l('Scam po ’yan, Pa. Sa bahay na lang po kayo kumain.','It’s a scam, Pa. Just eat at home.')},
@@ -180,13 +180,13 @@ export const slips:Slip[]=[
   {
     id:'nurse',who:'lina',tag:l('Nurse Jo','Nurse Jo'),from:'09•• ••• 3356',real:false,at:at(13,30),until:at(14,0),
     text:l('Hi Mommy! Si Nurse Jo po ito ng Dalisay Clinic 😊 Kumusta na po ang braso ni Renz? May kulang pa po pala sa x-ray niya, ₱650. Kahit today na lang po. Pagaling siya!',
-      'Hi Mommy! This is Nurse Jo from Dalisay Clinic 😊 How’s Renz’s arm? There’s still ₱650 left on his x-ray. Any time today is fine po. Hope he heals fast!'),
+      'Hi Mommy! This is Nurse Jo from Dalisay Clinic 😊 How’s Renz’s arm? There’s still ₱650 left on his x-ray. Any time today is fine. Hope he heals fast!'),
     wait:l('Naka-break si Lina hanggang 2:00.','Lina’s on her break till 2:00.'),
     ask:[m('lina','Ang bait. Kinumusta pa si Renz.','How kind. She even asked about Renz.'),m('lina','650 lang naman. Bayaran ko na?','It’s only 650. Should I pay it?')],
     nag:m('lina','Sampung minuto na lang ’yung break ko.','I’ve got ten minutes of break left.'),
     roads:[
       road('sender',5,l('Itanong kay Nurse Jo kung para saan','Ask Nurse Jo what it’s for'),
-        l('“Sa x-ray po, Mommy! Kanang braso po, ’di ba? Kawawa naman siya 🥺”','“The x-ray po, Mommy! His right arm, yes? Poor thing 🥺”')),
+        l('“Sa x-ray po, Mommy! Kanang braso po, ’di ba? Kawawa naman siya 🥺”','“The x-ray, Mommy! His right arm, yes? Poor thing 🥺”')),
       road('look',10,l('Ipahanap kay Lina ’yung resibo sa bag','Have Lina dig the receipt out of her bag'),
         l('“X-ray, kasama na. May tatak na PAID.”','“X-ray, included. It’s stamped PAID.”'),
         {says:'scam',sure:true,why:l('Bayad na ’yung x-ray. Nasa resibo mo.','The x-ray’s paid. It’s on your receipt.')}),
@@ -217,12 +217,12 @@ export const slips:Slip[]=[
     ask:[m('merly','’Yung sinulid ko! 38 lang, Bunso.','My thread! It’s only 38, Bunso.')],
     nag:m('merly','Bayaran ko na kaya? 38 lang naman.','Should I just pay? It’s only 38.'),
     roads:[
-      road('sender',5,l('I-text: “Aling parcel po?”','Text: “Which parcel po?”'),l('“’Yung sa inyo po mam ☺ 38 pesos lang po.”','“Yours po maam ☺ Only 38 pesos po.”')),
+      road('sender',5,l('I-text: “Aling parcel po?”','Text: “Which parcel?”'),l('“’Yung sa inyo po mam ☺ 38 pesos lang po.”','“Yours po maam ☺ Only 38 pesos po.”')),
       road('look',10,l('Ipabukas sa app ’yung order niya','Have her open the order in her app'),
         l('“Darating Miyerkules. Kumpleto ang address. Bayad na.”','“Arriving Wednesday. Address complete. Paid.”'),
         {says:'scam',sure:true,why:l('Sa Miyerkules pa ’yung sinulid mo, at bayad na.','Your thread’s coming Wednesday, and it’s paid for.')}),
       road('call',30,l('Tawagan ang Takbo Express','Call Takbo Express'),
-        l('“Pang-17 po kayo sa pila.” Tapos: “Wala po kaming singil na ganyan.”','“You are number 17 in line po.” And then: “We don’t charge for that po.”'),
+        l('“Pang-17 po kayo sa pila.” Tapos: “Wala po kaming singil na ganyan.”','“You are number 17 in line.” And then: “We don’t charge for that.”'),
         {says:'scam',sure:true,why:l('Wala silang singil na ganyan.','They don’t charge for that.')}),
     ],
     you:{legit:l('Legit ’yan, Ate. Bayaran mo na.','It’s legit, Ate. Go ahead and pay.'),scam:l('Scam ’yan, Ate. Hayaan mo na.','It’s a scam, Ate. Let it go.')},
@@ -241,12 +241,12 @@ export const slips:Slip[]=[
   {
     id:'order',who:'merly',tag:l('40 barong','40 barongs'),from:'09•• ••• 7745',real:false,at:at(15,45),until:at(16,15),
     text:l('Hi Ma’am Merly! 40 barong po para sa company event 🙂 Nag-deposit na po kami, kaso ₱18,000 ang naipasok, ₱8,000 lang po dapat. Pakibalik na lang po ’yung sobra, kahit bukas pa.',
-      'Hi Ma’am Merly! 40 barongs po for our company event 🙂 We’ve made the deposit, but we put in ₱18,000 instead of ₱8,000. Please just return the extra, even tomorrow is fine.'),
+      'Hi Ma’am Merly! 40 barongs for our company event 🙂 We’ve made the deposit, but we put in ₱18,000 instead of ₱8,000. Please just return the extra, even tomorrow is fine.'),
     wait:l('Magsasara ’yung remittance ng 4:15.','The remittance place closes at 4:15.'),
     ask:[m('merly','KWARENTA, BUNSO. KWARENTANG BARONG.','FORTY, BUNSO. FORTY BARONGS.'),m('merly','Isosoli ko na ’yung sobra bago magsara ’yung remittance.','I’ll return the extra before the remittance place closes.')],
     nag:m('merly','Nasa tricycle na ako, Bunso.','I’m in the tricycle, Bunso.'),
     roads:[
-      road('sender',5,l('I-text: “Patingin po ng deposit slip?”','Text: “Can we see the deposit slip po?”'),l('“Of course po! 😊” May litrato pa. Ang linaw.','“Of course po! 😊” With a photo. Nice and clear.')),
+      road('sender',5,l('I-text: “Patingin po ng deposit slip?”','Text: “Can we see the deposit slip?”'),l('“Of course! 😊” May litrato pa. Ang linaw.','“Of course! 😊” With a photo. Nice and clear.')),
       road('search',10,l('I-search ’yung kumpanya','Look the company up online'),
         l('Totoo ’yung kumpanya. May website, may building, may halaman sa lobby.','The company’s real. A website, a building, plants in the lobby.'),
         {says:'legit',why:l('Totoo ’yung kumpanya.','The company’s real.')}),
@@ -273,11 +273,11 @@ export const slips:Slip[]=[
     ask:[m('lina','GINAGAMIT NILA ’YUNG ANAK KO.','THEY’RE USING MY SON.'),m('lina','J••• na naman, Bunso. ’Di ba sila nagsasawa?','Another J•••, Bunso. Don’t they ever get tired?')],
     nag:m('lina','Nakatutok na ’yung daliri ko sa Report.','My finger’s on Report.'),
     roads:[
-      road('sender',5,l('I-message ’yung page: “Totoo po ba kayo?”','Message the page: “Are you for real po?”'),l('“Opo legit po kami 😭🙏”','“Yes po we’re legit 😭🙏”')),
+      road('sender',5,l('I-message ’yung page: “Totoo po ba kayo?”','Message the page: “Are you for real?”'),l('“Opo legit po kami 😭🙏”','“Yes we’re legit 😭🙏”')),
       road('call',10,l('Tawagan si Renz sa landline','Call Renz on the landline'),l('“Ha? Anong page?”','“Huh? What page?”'),
         {says:'scam',why:l('Walang alam si Renz diyan.','Renz knows nothing about it.')}),
       road('ask',15,l('Tawagan si Joel. Kilala niya lahat sa badminton.','Call Joel. He knows everyone in badminton.'),
-        l('“Ako po ’yung J, Tita. ’Wag n’yo pong sasabihin kay Renz, surprise po.”','“I’m the J po, Tita. Please don’t tell Renz, it’s a surprise.”'),
+        l('“Ako po ’yung J, Tita. ’Wag n’yo pong sasabihin kay Renz, surprise po.”','“I’m the J, Tita. Please don’t tell Renz, it’s a surprise.”'),
         {says:'legit',sure:true,why:l('Si Joel ’yung J.','The J is Joel.')}),
     ],
     you:{legit:l('Legit ’yan, Ate. ’Wag mong i-report.','It’s legit, Ate. Don’t report it.'),scam:l('Scam ’yan, Ate. I-report mo na.','It’s a scam, Ate. Report it.')},
@@ -288,18 +288,18 @@ export const slips:Slip[]=[
     },
     later:{
       legit:{at:at(18,30),lines:[{note:true,en:'Ate Lina added Joel Cruz'},m('joel','Umabot po ng ₱4,150, Tita! Bibili na po kami ng phone niya.','We got to ₱4,150 po, Tita! We’re buying him a phone.')]},
-      scam:{at:at(18,30),lines:[{note:true,en:'Maya added Joel Cruz'},m('joel','Tita, kami po ’yung page. Pambili po sana ng phone ni Renz.','Tita, that page was us po. It was for Renz’s phone.'),m('joel','₱4,150 na po sana. Na-lock na po.','We’d reached ₱4,150 po. It’s locked now.')]},
-      late:{at:at(18,30),lines:[{note:true,en:'Maya added Joel Cruz'},m('joel','Tita, kami po ’yung page. Pambili po sana ng phone ni Renz.','Tita, that page was us po. It was for Renz’s phone.'),m('joel','₱4,150 na po sana. Na-lock na po.','We’d reached ₱4,150 po. It’s locked now.')]},
+      scam:{at:at(18,30),lines:[{note:true,en:'Maya added Joel Cruz'},m('joel','Tita, kami po ’yung page. Pambili po sana ng phone ni Renz.','Tita, that page was us. It was for Renz’s phone.'),m('joel','₱4,150 na po sana. Na-lock na po.','We’d reached ₱4,150 po. It’s locked now.')]},
+      late:{at:at(18,30),lines:[{note:true,en:'Maya added Joel Cruz'},m('joel','Tita, kami po ’yung page. Pambili po sana ng phone ni Renz.','Tita, that page was us. It was for Renz’s phone.'),m('joel','₱4,150 na po sana. Na-lock na po.','We’d reached ₱4,150 po. It’s locked now.')]},
     },
     recap:{legit:l('may bagong phone si renz','renz has a new phone'),scam:l('ni-report natin si joel','we reported joel'),late:l('ni-report natin si joel','we reported joel')},
   },
 ]
 
 /** The bank knows you by now, if you've already held for Dennis. */
-export const dennis:Partial<Road>={min:15,go:l('Tawagan ulit si Dennis ng bangko','Call Dennis at the bank again'),back:l('“Ma’am, kayo po ulit. Wala po kaming Angel. Sana nga po meron.”','“Ma’am, you again po. We don’t have an Angel. I wish we did.”')}
+export const dennis:Partial<Road>={min:15,go:l('Tawagan ulit si Dennis ng bangko','Call Dennis at the bank again'),back:l('“Ma’am, kayo po ulit. Wala po kaming Angel. Sana nga po meron.”','“Ma’am, you again. We don’t have an Angel. I wish we did.”')}
 /** Nothing came in, and there was nothing there to begin with. */
 export const empty:Partial<Road>={back:l('“Zero pa rin, Bunso.”','“Still zero, Bunso.”')}
-export const spoiled=m('joel','Kaso alam na raw po niya. Tumawag daw po kayo 😅','But he says he already knows po. He says you called him 😅')
+export const spoiled=m('joel','Kaso alam na raw po niya. Tumawag daw po kayo 😅','But he says he already knows. He says you called him 😅')
 
 /** Things the family says whether or not they need you. */
 export const chatter:{at:number; lines:Said[]}[]=[
@@ -332,8 +332,8 @@ export const talks={
     {id:'bank',...l('Tatawagan ko ang bangko ngayon din.','I’m calling the bank right now.'),back:[m('merly','Tinawagan ko na. Ni-lock nila ’yung account ko, tapos pinag-report ako.','I already did. They locked my account and had me file a report.'),m('merly','Mas mabilis lang si Angel.','Angel was just quicker.')]},
   ],
   joel:[
-    {id:'sorry',...l('Sorry, Joel. Sa ’kin sila nagtanong.','I’m sorry, Joel. They asked me.'),back:[m('joel','Okay lang po, Tita. Kahit po ako, magre-report.','It’s okay po, Tita. I’d have reported us too.')]},
-    {id:'j',...l('Ikaw pala si J-tuldok-tuldok-tuldok.','So you’re J-dot-dot-dot.'),back:[m('joel','Opo. Cruz po.','Yes po. Cruz po.')]},
+    {id:'sorry',...l('Sorry, Joel. Sa ’kin sila nagtanong.','I’m sorry, Joel. They asked me.'),back:[m('joel','Okay lang po, Tita. Kahit po ako, magre-report.','It’s okay, Tita. I’d have reported us too.')]},
+    {id:'j',...l('Ikaw pala si J-tuldok-tuldok-tuldok.','So you’re J-dot-dot-dot.'),back:[m('joel','Opo. Cruz po.','Yes. Cruz.')]},
   ],
   duster:[
     {id:'comfy',...l('Komportable eh.','It’s comfortable.'),back:[m('lina','Maghapon?!','All day?!')]},

@@ -45,7 +45,8 @@ export default defineConfig({
         importScripts: ['media-ranges.js'],
         // Preserve the default shell patterns and the episode’s display and UI fonts.
         globPatterns: ['**/*.{js,wasm,css,html}', 'assets/*-latin-wght-normal-*.woff2', 'assets/fraunces-latin-wght-italic-*.woff2'],
-        navigateFallback: BASE,
+        // The saved file's own name. With BASE here, every page but the first failed offline.
+        navigateFallback: 'index.html',
         // iframe navigations into legacy apps must load their own HTML
         navigateFallbackDenylist: [/^\/(?:blackglass\/)?legacy\//],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,

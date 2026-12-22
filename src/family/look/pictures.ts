@@ -235,9 +235,9 @@ export const pictures:Picture[]=[
     rest:t('Wala akong makita.','I don’t see anything.'),
     pulls:[
       {ask:t('Bea, saan mo nakuha?','Bea, where’d you get it?'),who:'bea',
-        line:t('sa feed ko po tita!! 2M views. puro “salamat doc” sa comments','my feed po tita!! 2M views. the comments are all “thank you doc”')},
+        line:t('sa feed ko po tita!! 2M views. puro “salamat doc” sa comments','my feed, tita!! 2M views. the comments are all “thank you doc”')},
       {ask:t('Saang ospital siya?','Which hospital is she with?'),who:'bea',
-        line:t('teka hinahanap ko… wala pong nakalagay','wait let me look… it doesn’t say po'),
+        line:t('teka hinahanap ko… wala pong nakalagay','wait let me look… it doesn’t say'),
         say:t('Bea, walang nakalagay na ospital kahit saan.','Bea, there’s no hospital listed anywhere.'),
         back:[from('bea','omg. pero TAMA siya tita','omg. but she’s RIGHT tita'),from('bea','tama pa rin ba ’yon kung walang nagsabi','is it still right if nobody said it')]},
       {ask:t('Nasaan ’yung buo?','Where’s the whole picture?'),who:'MediaLitPH Weekly',shows:'whole',
@@ -358,7 +358,7 @@ export const later:Record<Exclude<Pic,'blazer'>,Record<Kind,Said[]>>={
     [from('lina','Tinanong ko si Renz, van pala. Ang tagal naming nag-usap.','I asked Renz, and it was a van. We talked for a long time.')],
     [from('lina','Nag-usap kami ni Renz hanggang ala-una. Ang dami niyang ’di sinabi sa ’kin.','Renz and I talked until one. There’s so much he hadn’t told me.')]),
   doktora:same(tea,tea,
-    [from('bea','tita ’di ako natulog. 40 sila, iisang puso, sorry po','tita i didn’t sleep. there are forty of them, one heart, sorry po')],
+    [from('bea','tita ’di ako natulog. 40 sila, iisang puso, sorry po','tita i didn’t sleep. there are forty of them, one heart, sorry')],
     tea,
     [from('bea','4k ang nag-share nung mali. 31 ang nag-share nung sorry ko','4k shared the wrong one. 31 shared my sorry')]),
 }

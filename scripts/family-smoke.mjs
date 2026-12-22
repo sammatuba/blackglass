@@ -11,7 +11,8 @@ import axe from 'axe-core'
 const url=process.env.STORY_URL ?? 'http://127.0.0.1:4173/blackglass/'
 const keys=!!process.env.KEYS
 const shots=process.env.SHOTS, seeds=Number(process.env.SEEDS ?? 1), jobs=Number(process.env.JOBS ?? 3)
-const all=['legit','sources','denied','app-says','look','barangay']
+const all=['legit','sources','denied','app-says','look','barangay','feed','ledger']
+const paths={feed:'glassbox/the-feed-dial',ledger:'glassbox/one-in-a-thousand'}
 const asked=process.argv.slice(2)
 const sizes=[{name:'phone',width:360,height:740},{name:'desk',width:1440,height:900}]
 const browser=await chromium.launch()
@@ -43,7 +44,7 @@ async function play(id,size,seed) {
     if(shots) await page.screenshot({path:`${shots}/${id}-${size.name}-${seed}-${String(seen.size).padStart(2,'0')}.png`})
   }
   try {
-    await page.goto(url+id);await page.locator('.fam').first().waitFor({timeout:40000})
+    await page.goto(url+(paths[id] ?? id));await page.locator('.fam').first().waitFor({timeout:40000})
     let empty=0
     for(let step=0;step<500;step++) {
       if(await page.locator('.fam-end').count()) {

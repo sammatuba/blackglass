@@ -1,624 +1,190 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { animate, useReducedMotion } from 'motion/react'
-import { PRESETS, computeScam, matchesPreset, type ScamInputs } from './model'
-import { formatNumber, formatPercent, formatPeso } from './format'
-import { ScrollProgress, ScrollySection } from './scrolly'
-import {
-  DefenseStage,
-  LedgerStage,
-  MachineStage,
-  SampleStage,
-  formatBreakEven,
-  profitLabel,
-} from './stages'
+// One in a Thousand. Their sheet, their list, and then your street.
+// What happens and what it costs is in ledger-story.ts and model.ts.
+import '@fontsource-variable/fraunces/wght-italic.css'
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
+import { scaled } from '../../engine/os/pacing'
+import { Avatar, Chat, Ending, Room, Sheet, Words, type Msg } from '../../family/kit'
+import { people as faces } from '../../family/people'
+import { finish, forget, useKeep, useSaved } from '../../family/store'
+import { News, Pull, still, useLanding, useRest } from './bits'
+import { formatNumber, formatPeso } from './format'
+import { base, gaveUp, list, log, notes, oneIn, order, people, pesos, quits, replies, report, slips, start, step, tally, thread, time, usual, valid, type Action, type Name, type Row, type Said, type State } from './ledger-story'
+import { PRESETS, type ScamInputs } from './model'
+import { Town } from './town-art'
+import './glassbox.css'
 
-/* GLASSBOX 01 — the scam economy, with the lid off.
-
-   The page is a scroll-driven paper dossier: a pinned ledger beside the
-   narrative, then a 1,000-dot sample, a live workbench, and the defense
-   lever. The model, the guardrails, and the tests are unchanged. The
-   scroll is emphasis, not disclosure — every step is readable in order. */
-
-interface RangeControlProps {
-  id: string
-  label: string
-  value: number
-  min: number
-  max: number
-  step: number
-  display: string
-  hint?: string
-  onChange: (value: number) => void
-}
-
-function RangeControl({ id, label, value, min, max, step, display, hint, onChange }: RangeControlProps) {
-  const fill = max > min ? ((value - min) / (max - min)) * 100 : 0
-
-  return (
-    <div>
-      <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-sm font-medium text-[var(--paper-ink)]">
-          {label}
-        </label>
-        <output htmlFor={id} className="font-display text-lg font-semibold tabular-nums text-[var(--paper-ink)]">
-          {display}
-        </output>
-      </div>
-      <input
-        id={id}
-        type="range"
-        min={min}
-        max={max}
-        step={step}
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-        aria-valuetext={display}
-        aria-describedby={hint ? `${id}-hint` : undefined}
-        className="mt-2 h-11 w-full cursor-pointer"
-        style={{ '--range-fill': `${fill}%` } as CSSProperties}
-      />
-      {hint && (
-        <p id={`${id}-hint`} className="text-[11px] leading-relaxed text-[var(--paper-dim)]">
-          {hint}
-        </p>
-      )}
-    </div>
-  )
-}
-
-function PresetButton({
-  active,
-  onClick,
-  children,
-}: {
-  active: boolean
-  onClick: () => void
-  children: string
-}) {
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={`min-h-[44px] rounded-full border px-4 text-sm font-semibold transition-colors ${
-        active
-          ? 'border-[var(--paper-ink)] bg-[var(--paper-ink)] text-[var(--paper-bg)]'
-          : 'border-[var(--paper-line)] text-[var(--paper-ink)] hover:bg-black/5'
-      }`}
-    >
-      {children}
-    </button>
-  )
-}
-
-function SceneHead({
-  index,
-  kicker,
-  title,
-  id,
-  children,
-}: {
-  index: string
-  kicker: string
-  title: string
-  id: string
-  children?: ReactNode
-}) {
-  return (
-    <header className="scene-head">
-      <p className="scene-kicker">
-        <span>{index}</span> · {kicker}
-      </p>
-      <h2 id={id} className="scene-title">
-        {title}
-      </h2>
-      {children && <p className="scene-intro">{children}</p>}
-    </header>
-  )
-}
-
-const WAVE_BARS = [10, 18, 26, 14, 30, 22, 34, 16, 24, 12, 28, 20, 32, 14, 22, 10, 26, 18, 30, 12, 20, 16, 24, 10]
-
-function CallSlip() {
-  return (
-    <div className="paper-slip hero-slip">
-      <div className="call-head">
-        <p>Case file · one evening</p>
-        <span className="paper-stamp paper-stamp-ok">one yes</span>
-      </div>
-      <div className="voice-row">
-        <div className="waveform" aria-hidden="true">
-          {WAVE_BARS.map((height, index) => (
-            <span key={index} className="wave-bar" style={{ height: `${height}px` }} />
-          ))}
-        </div>
-        <span className="voice-time">0:34 voice note</span>
-      </div>
-      <p className="call-quote">“Tita, please. Trust me.”</p>
-      <dl className="call-meta">
-        <div>
-          <dt>Sent</dt>
-          <dd>₱18,500 · 8:21 PM</dd>
-        </div>
-        <div>
-          <dt>The proof</dt>
-          <dd>a voice she had known since he was ten</dd>
-        </div>
-      </dl>
-      <p className="call-note">One yes. How many tries?</p>
-    </div>
-  )
-}
+const id='ledger'
+type Do = (a:Action)=>void
 
 export default function OneInAThousand() {
-  const [inputs, setInputs] = useState<ScamInputs>(() => ({ ...PRESETS.ai }))
-  const reduced = useReducedMotion()
-  const testAnimation = useRef<{ stop: () => void } | null>(null)
-
-  const result = computeScam(inputs)
-  const fullVerify = computeScam({ ...inputs, verifyShare: 1 })
-  const verifyPct = Math.round(inputs.verifyShare * 100)
-  const breakEven = result.breakEvenVerifyShare
-  const breakEvenText = formatBreakEven(breakEven)
-  const fullVerifyProfit = profitLabel(fullVerify.profit)
-
-  const preset: 'ai' | 'human' | 'custom' = matchesPreset(inputs, PRESETS.ai)
-    ? 'ai'
-    : matchesPreset(inputs, PRESETS.human)
-      ? 'human'
-      : 'custom'
-
-  const aiActive = preset === 'ai'
-  const humanActive = preset === 'human'
-
-  const defenseCopy =
-    result.profit <= 0
-      ? 'The line goes dead. Not because everyone got smarter — because the last mile got slower.'
-      : verifyPct === 100
-        ? 'Even universal verification leaves a margin. At this cost per attempt, the defense cannot bite: the machine has to get more expensive, not just the people more careful.'
-        : `At ${verifyPct}% adoption the line still runs. The margin is wide enough to absorb a lot of doubt. That is the uncomfortable part: individual caution is a rounding error at this volume.`
-
-  useEffect(() => {
-    document.title = 'One in a Thousand · Glassbox · BLACKGLASS'
-  }, [])
-
-  useEffect(() => () => testAnimation.current?.stop(), [])
-
-  const update = (patch: Partial<ScamInputs>) => setInputs((current) => ({ ...current, ...patch }))
-
-  const applyPreset = (next: ScamInputs) =>
-    setInputs((current) => ({ ...next, verifyShare: current.verifyShare }))
-
-  const setVerify = (value: number) => {
-    testAnimation.current?.stop()
-    testAnimation.current = null
-    update({ verifyShare: value })
-  }
-
-  const testVerification = () => {
-    testAnimation.current?.stop()
-    if (reduced) {
-      update({ verifyShare: 1 })
-      return
-    }
-    testAnimation.current = animate(inputs.verifyShare, 1, {
-      duration: 1.2,
-      ease: [0.22, 1, 0.36, 1] as const,
-      onUpdate: (value) => update({ verifyShare: Math.round(value * 100) / 100 }),
-    })
-  }
-
-  const openLedger = () => {
-    document.getElementById('ledger')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
-  }
-
-  return (
-    <div className="desk-scene min-h-dvh">
-      <ScrollProgress />
-      <main className="relative z-10">
-        <header className="hero-shell" data-od-id="glassbox-hero">
-          <div className="hero-top">
-            <Link to="/#directory" className="text-sm text-ink-400 transition-colors hover:text-ink-100">
-              ‹ Desk
-            </Link>
-            <p className="text-2xs font-semibold uppercase tracking-[0.25em] text-ink-400">Glassbox · LEARN</p>
-          </div>
-
-          <div className="hero-grid">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-learn">
-                Glassbox 01 · take it apart
-              </p>
-              <h1 className="hero-title mt-4">One in a thousand</h1>
-              <p className="hero-deck">A scam that almost never works — and still pays for itself.</p>
-              <p className="hero-copy">
-                Twenty-two minutes on the phone. A voice that sounded like a nephew. A transfer of ₱18,500.
-                The easy question is why she believed it. The useful question is why the call was worth making
-                at all.
-              </p>
-              <p className="hero-copy">
-                This is the ledger behind the call. The syndicate does not need you to be gullible. It needs
-                the math to work.
-              </p>
-              <ul className="hero-chips">
-                <li>5 minutes</li>
-                <li>No score</li>
-                <li>Illustrative model</li>
-              </ul>
-            </div>
-            <CallSlip />
-          </div>
-
-          <div className="hero-scroll">
-            <button type="button" onClick={openLedger}>
-              Scroll to open the ledger <span aria-hidden="true">↓</span>
-            </button>
-          </div>
-        </header>
-
-        <ScrollySection
-          id="ledger"
-          labelledBy="ledger-title"
-          header={
-            <SceneHead
-              index="01"
-              kicker="The ledger"
-              title="A day at the syndicate."
-              id="ledger-title"
-            >
-              The call was not a lucky guess. It was a volume business. This is the default AI line, before any
-              defense.
-            </SceneHead>
-          }
-          stage={(active) => <LedgerStage active={active} />}
-          steps={[
-            <div key="reach">
-              <h3 className="step-title">Reach</h3>
-              <p className="step-copy">
-                Twenty-five thousand messages a day. A human crew would need a call center; a script needs a
-                budget.
-              </p>
-            </div>,
-            <div key="reply">
-              <h3 className="step-title">Reply</h3>
-              <p className="step-copy">
-                One in a hundred answers. Two hundred and fifty conversations — enough to staff a small office.
-              </p>
-            </div>,
-            <div key="pay">
-              <h3 className="step-title">Pay</h3>
-              <p className="step-copy">
-                One in ten of those pays. Twenty-five people at ₱18,500 each: ₱462,500.
-              </p>
-            </div>,
-            <div key="profit">
-              <h3 className="step-title">Profit</h3>
-              <p className="step-copy">
-                Subtract ₱12,500 for the attempts. ₱450,000 a day, before anyone has to be clever.
-              </p>
-              <p className="step-aside">The call was worth making before it reached Merly.</p>
-            </div>,
-          ]}
-        />
-
-        <ScrollySection
-          id="sample"
-          labelledBy="sample-title"
-          header={
-            <SceneHead
-              index="02"
-              kicker="The sample"
-              title="A thousand messages, to scale."
-              id="sample-title"
-            >
-              At the default line, this is what the day looks like when you shrink it until it fits on a page.
-            </SceneHead>
-          }
-          stage={(active) => <SampleStage active={active} />}
-          steps={[
-            <div key="field">
-              <h3 className="step-title">The field</h3>
-              <p className="step-copy">
-                A thousand messages, drawn to scale. Each dot is a person reached. Nothing about the sample
-                looks like a crime.
-              </p>
-            </div>,
-            <div key="replies">
-              <h3 className="step-title">The replies</h3>
-              <p className="step-copy">
-                Ten replied. Each amber dot is a conversation the syndicate did not have to start.
-              </p>
-            </div>,
-            <div key="payment">
-              <h3 className="step-title">The payment</h3>
-              <p className="step-copy">
-                One paid. The whole sample cost ₱500 to send. The one green square is worth ₱18,500.
-              </p>
-            </div>,
-            <div key="ratio">
-              <h3 className="step-title">The ratio</h3>
-              <p className="step-copy">
-                A thousand nos buy one yes. The unit of a scam is not a victim; it is the attempt.
-              </p>
-            </div>,
-          ]}
-        />
-
-        <section className="interlude" aria-labelledby="interlude-title">
-          <div className="interlude-dots" aria-hidden="true">
-            <span className="interlude-paid" />
-          </div>
-          <div className="interlude-inner scroll-reveal">
-            <p className="scene-kicker">The part nobody sees</p>
-            <h2 id="interlude-title" className="interlude-title">
-              You are not the target. You are the denominator.
-            </h2>
-            <p className="interlude-copy">
-              At 25 million messages, the same one-in-a-thousand rate finds 25,000 payers. The AI did not make
-              people more trusting. It made trying cheap enough to do at a scale where almost everyone can say
-              no and the line still runs.
-            </p>
-            <p className="interlude-copy interlude-copy-short">
-              That is the shift: not smarter lies, cheaper attempts.
-            </p>
-          </div>
-        </section>
-
-        <ScrollySection
-          id="machine"
-          labelledBy="machine-title"
-          header={
-            <SceneHead index="03" kicker="The machine" title="Tune the machine." id="machine-title">
-              The ledger is not fate. Move the inputs and watch the day change. The presets are two ways to run
-              the same con.
-            </SceneHead>
-          }
-          stage={(active) => <MachineStage active={active} inputs={inputs} result={result} preset={preset} />}
-          steps={[
-            <div key="reach-control">
-              <h3 className="step-title">Reach</h3>
-              <p className="step-copy">
-                How many people the line touches in a day. At scale, almost everyone can refuse.
-              </p>
-              <div className="paper-slip control-card">
-                <RangeControl
-                  id="reach"
-                  label="People reached per day"
-                  value={inputs.reach}
-                  min={100}
-                  max={100_000}
-                  step={100}
-                  display={formatNumber(inputs.reach)}
-                  hint="An average day, not a forecast."
-                  onChange={(value) => update({ reach: value })}
-                />
-              </div>
-            </div>,
-            <div key="cost-control">
-              <h3 className="step-title">Cost per attempt</h3>
-              <p className="step-copy">
-                A message, a call, a minute of a human's time. This is the number AI actually changed.
-              </p>
-              <div className="paper-slip control-card">
-                <RangeControl
-                  id="cost"
-                  label="Cost per attempt"
-                  value={inputs.costPerMessage}
-                  min={0.05}
-                  max={10}
-                  step={0.05}
-                  display={formatPeso(inputs.costPerMessage, 2)}
-                  hint="A message, a call attempt, a minute of a human's time."
-                  onChange={(value) => update({ costPerMessage: Math.round(value * 100) / 100 })}
-                />
-              </div>
-            </div>,
-            <div key="reply-control">
-              <h3 className="step-title">Reply rate</h3>
-              <p className="step-copy">
-                The share who answer. It can be tiny and still work — that is the whole point.
-              </p>
-              <div className="paper-slip control-card">
-                <RangeControl
-                  id="reply"
-                  label="Reply rate"
-                  value={inputs.replyRate}
-                  min={0.001}
-                  max={0.05}
-                  step={0.001}
-                  display={formatPercent(inputs.replyRate, 1)}
-                  hint="Share of people who answer."
-                  onChange={(value) => update({ replyRate: Math.round(value * 1000) / 1000 })}
-                />
-              </div>
-            </div>,
-            <div key="take-control">
-              <h3 className="step-title">Average payment</h3>
-              <p className="step-copy">
-                What one yes is worth. In this story it is ₱18,500 of check-up money.
-              </p>
-              <div className="paper-slip control-card">
-                <RangeControl
-                  id="take"
-                  label="Average payment"
-                  value={inputs.averageTake}
-                  min={1000}
-                  max={50_000}
-                  step={500}
-                  display={formatPeso(inputs.averageTake)}
-                  hint="What one payment is worth to the syndicate."
-                  onChange={(value) => update({ averageTake: value })}
-                />
-              </div>
-              <div className="paper-slip preset-card" data-od-id="glassbox-controls">
-                <p className="preset-label">Two ways to run the same con</p>
-                <div role="group" aria-label="Machine presets" className="preset-buttons">
-                  <PresetButton active={aiActive} onClick={() => applyPreset(PRESETS.ai)}>
-                    AI line
-                  </PresetButton>
-                  <PresetButton active={humanActive} onClick={() => applyPreset(PRESETS.human)}>
-                    Human crew
-                  </PresetButton>
-                </div>
-                <p className="preset-note">
-                  Switch to the human crew. Watch what the same con costs when a person has to make each call.
-                </p>
-              </div>
-              <p className="step-aside">
-                The payment rate among replies is fixed at 10% in this model. The defense comes later.
-              </p>
-            </div>,
-          ]}
-        />
-
-        <ScrollySection
-          id="defense"
-          labelledBy="defense-title"
-          header={
-            <SceneHead
-              index="04"
-              kicker="The defense"
-              title="The last mile is the defense."
-              id="defense-title"
-            >
-              The syndicate cannot make you trust less. It can only make paying cheaper than checking. Pull
-              the lever that changes the price.
-            </SceneHead>
-          }
-          stage={() => (
-            <DefenseStage
-              result={result}
-              verifyPct={verifyPct}
-              breakEven={breakEven}
-              defenseCopy={defenseCopy}
-              onVerify={setVerify}
-              onTest={testVerification}
-            />
-          )}
-          steps={[
-            <div key="pause">
-              <h3 className="step-title">The pause</h3>
-              <p className="step-copy">
-                Hang up. Call back on a saved number. The clone cannot answer the number you already know.
-              </p>
-            </div>,
-            <div key="odds">
-              <h3 className="step-title">The odds</h3>
-              <p className="step-copy">
-                Of the people who verify, 99 in 100 do not pay. Set adoption to 0%, then drag the lever in the
-                ledger. The red line is the break-even.
-              </p>
-            </div>,
-            <div key="collapse">
-              <h3 className="step-title">The collapse</h3>
-              <p className="step-copy">
-                At this line, break-even is {breakEvenText}. At 100% adoption, profit is {fullVerifyProfit} per
-                day.
-              </p>
-              <p className="step-aside">Drag the lever to 100% and watch the margin turn.</p>
-            </div>,
-            <div key="limit">
-              <h3 className="step-title">The limit</h3>
-              <p className="step-copy">
-                A callback rule protects the people who trust you. It does not, by itself, protect the{' '}
-                {formatNumber(inputs.reach)} strangers in this ledger. Both are true.
-              </p>
-              <p className="step-aside">The defense is a norm, not a sharper individual eye.</p>
-            </div>,
-          ]}
-        />
-
-        <section className="close-shell" aria-labelledby="close-title" data-od-id="glassbox-debrief">
-          <div className="scroll-reveal">
-            <p className="scene-kicker">What the ledger says</p>
-            <h2 id="close-title" className="scene-title">
-              The unit of a scam is not a victim. It is a thousand attempts.
-            </h2>
-          </div>
-
-          <ul className="mt-6 grid gap-3 sm:grid-cols-3">
-            <li className="scroll-reveal rounded-card border border-ink-700 bg-ink-800/60 p-4">
-              <p className="text-sm font-semibold text-ink-200">
-                The call was worth making before it reached Merly.
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-ink-400">
-                AI changes the cost and reach of deception, not human nature. It made trying cheap enough to
-                repeat.
-              </p>
-            </li>
-            <li className="scroll-reveal rounded-card border border-ink-700 bg-ink-800/60 p-4">
-              <p className="text-sm font-semibold text-ink-200">A thousand nos buy one yes.</p>
-              <p className="mt-1 text-sm leading-relaxed text-ink-400">
-                At 0.1%, the syndicate can afford to be wrong about almost everyone. The unit of a scam is the
-                attempt.
-              </p>
-            </li>
-            <li className="scroll-reveal rounded-card border border-ink-700 bg-ink-800/60 p-4">
-              <p className="text-sm font-semibold text-ink-200">
-                Individual verification protects you. Population-level friction protects everyone.
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-ink-400">
-                A callback rule is a personal defense. A norm is a population defense.
-              </p>
-            </li>
-          </ul>
-
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
-            <Link
-              to="/blackglass"
-              className="scroll-reveal group rounded-card border border-ink-700 bg-ink-800/60 p-4 transition-colors hover:border-play/60"
-            >
-              <p className="text-sm font-semibold text-ink-100">Hear the call from Merly&apos;s phone →</p>
-              <p className="mt-1 text-sm leading-relaxed text-ink-400">
-                Open the anthology and pick IT&apos;S ME / One Evening. The ledger is the part she never sees.
-              </p>
-            </Link>
-            <Link
-              to="/scam-radar"
-              className="scroll-reveal group rounded-card border border-ink-700 bg-ink-800/60 p-4 transition-colors hover:border-train/60"
-            >
-              <p className="text-sm font-semibold text-ink-100">Train the pause →</p>
-              <p className="mt-1 text-sm leading-relaxed text-ink-400">
-                Scam Radar&apos;s case files put you inside the call before the money moves.
-              </p>
-            </Link>
-          </div>
-
-          <details className="mt-8 rounded-card border border-ink-700 bg-ink-800/60 p-5">
-            <summary className="cursor-pointer text-sm font-semibold text-ink-200">Show the model</summary>
-            <div className="mt-4 space-y-3 text-sm leading-relaxed text-ink-400">
-              <p className="font-mono text-[12px] leading-relaxed break-words text-ink-300">
-                profit = reach × (reply rate × payment rate × average payment − cost per attempt)
-              </p>
-              <p>
-                Payment rate among replies is fixed at 10%. Verification blocks 99 of 100 payments among the
-                people who use it.
-              </p>
-              <p>
-                The rates are round, illustrative figures chosen to make the arithmetic legible — not estimates
-                of any real operation.
-              </p>
-              <p>
-                The average payment is not abstract: in this story it is ₱18,500 of check-up money. The ledger
-                counts it; the fiction names who paid it.
-              </p>
-              <p>
-                Not modeled: reporting, takedowns, bank and payment friction, platform enforcement, repeat
-                victims, or the human cost behind the average payment.
-              </p>
-              <p>No real targets, channels, scripts, or tools. This is a defense model.</p>
-            </div>
-          </details>
-
-          <footer className="mt-10 border-t border-ink-800 pt-5 text-2xs leading-relaxed text-ink-400">
-            <p>Glassbox is a model, not a forecast. No real targets, channels, scripts, or tools.</p>
-            <p className="mt-1">
-              <span className="text-ink-300">BLACKGLASS</span> · Glassbox 01 · take it apart
-            </p>
-          </footer>
-        </section>
-      </main>
-    </div>
-  )
+  const [run,setRun]=useState(0)
+  return <Play key={run} again={()=>{forget(id);setRun(r=>r+1)}}/>
 }
+
+function Play({again}:{again:()=>void}) {
+  const saved=useSaved<State>(id,start,valid)
+  const [s,act]=useReducer(step,saved.state)
+  useKeep(id,s,s.at==='end')
+  const reported=s.told.includes('text')
+  useEffect(()=>{if(reported) {const {tl,en}=report(s);finish(id,{tl,en})}},[reported]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const moved=JSON.stringify([s.dials,s.out,s.homes,s.slip])
+  useRest(()=>act({type:'rest'}),moved)
+  // He puts it back while you watch. Then the next page. Then, a night later, the next text.
+  useEffect(()=>{
+    const wait=s.at==='back' ? 2600 : s.at==='last' ? 900 : 0
+    if(!wait) return
+    const timer=setTimeout(()=>act({type:s.at==='back' ? 'settled' : 'text'}),scaled(wait))
+    return ()=>clearTimeout(timer)
+  },[s.at])
+
+  const land=useLanding(s.at,s.focus)
+  const go:Do=a=>{land();act(a)}
+  const dials=useSlide(s.dials,s.at==='back')
+
+  if(s.at==='end') return <div className="gb"><Ending question="When they call again, who do you call first?" again={again}>
+    <figure className="gb-end"><div className="gb-end-town"><Town {...night(s,usual)}/></div>
+      <figcaption><Avatar who="unknown"/><span><b>{faces.unknown.note}</b><Words {...report(s)}/></span></figcaption></figure>
+    <p className="gb-small">The numbers are made up, and round on purpose.</p>
+  </Ending></div>
+
+  const who=thread(s), table=s.at==='street' || s.at==='sheet' || s.at==='back' || s.at==='list'
+  return <div className="gb"><Room who={who} time={time(s)} focus={s.focus} onFocus={s.at==='last' || s.at==='after' ? undefined : to=>go({type:'focus',to})}
+    peek={{en:s.at==='street' ? 'The notes' : s.at==='list' || s.at==='family' ? 'The list' : 'The sheet'}}
+    chat={<Chat key={who} log={log(s).map(message)} group={who==='family'} resumed={s.at==='last' || saved.resumed && who===thread(saved.state)}
+      replies={replies(s)} onReply={r=>go({type:'say',id:r})}>
+      {table && s.at!=='back' && <div className="gb-turn"><button className="fam-button" onClick={()=>go({type:'focus',to:'table'})}>
+        <Words {...(s.at==='sheet' ? {tl:'Buksan',en:'Open it'} : s.at==='list' ? {tl:'Tingnan ang listahan',en:'Look at the list'} : {tl:'Ipamigay na',en:'Give them out'})}/></button></div>}
+      {s.at==='after' && <button className="gb-ping" onClick={()=>go({type:'open'})}><Avatar who="unknown"/><span><b>{faces.unknown.note}</b><Words {...report(s)}/></span></button>}
+      {s.at==='last' && reported && <div className="gb-down"><button className="fam-button" onClick={()=>act({type:'end'})}><Words tl="Ibaba ang phone" en="Put the phone down"/></button></div>}
+    </Chat>}>
+    <div className="gb-scene" data-at={s.at}>
+      <div className="gb-view gb-top" tabIndex={-1}>
+        {/* On a phone the money stays in sight, up in the sky. */}
+        <p className="gb-line gb-sky"><span><Words tl="Uwi nila" en="They take home"/></span><Take s={{...s,dials}}/></p>
+        <Town {...night(s,dials)}/>
+        {s.at==='street' && <Road s={s} act={act}/>}
+        <News log={log(s)} focus={s.focus} what={moved} open={()=>go({type:'focus',to:'chat'})}/>
+      </div>
+      <div className="gb-lay">
+        {(s.at==='sheet' || s.at==='back') && <Plan s={s} dials={dials} act={act} go={go}/>}
+        {(s.at==='list' || s.at==='family') && <List s={s} act={act} go={go}/>}
+        {(s.at==='street' || s.at==='after' || s.at==='last') && <Notes s={s} act={act} go={go}/>}
+      </div>
+    </div>
+  </Room></div>
+}
+
+/** What a day is worth to them, and in pencil, what you've cost them. */
+function Take({s}:{s:State}) {
+  const {profit}=tally(s), short=base.profit-profit
+  return <b className="gb-take" data-bad={profit<0} data-od-id="glassbox-profit">{pesos(profit)}{(s.at==='list' || s.at==='family') && short>0 && <em>−{pesos(short)}</em>}</b>
+}
+
+const night=(s:State,d:ScamInputs)=>({reach:d.reach,replyRate:d.replyRate,
+  ...(s.slip ? {slip:s.slip,noted:s.homes} : {noted:s.out.length})})
+
+/** The tabs go back by themselves. Somebody else has the same sheet open. */
+function useSlide(to:ScamInputs,on:boolean) {
+  const [at,setAt]=useState<ScamInputs|null>(null), left=useRef(to)
+  useLayoutEffect(()=>{
+    if(!on) {left.current=to;setAt(null);return}
+    if(still()) return
+    const from=left.current, began=performance.now(), hold=scaled(650), long=scaled(1400)
+    setAt(from)
+    let frame=requestAnimationFrame(function go(now) {
+      const k=Math.min(1,Math.max(0,(now-began-hold)/long)), e=k*k*(3-2*k), mix=(a:number,b:number)=>a+(b-a)*e
+      setAt({reach:Math.round(mix(from.reach,to.reach)),costPerMessage:mix(from.costPerMessage,to.costPerMessage),replyRate:mix(from.replyRate,to.replyRate),averageTake:Math.round(mix(from.averageTake,to.averageTake)),verifyShare:0})
+      if(k<1) frame=requestAnimationFrame(go)
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[on,to])
+  return on && at ? at : to
+}
+
+/** Made once each, so a message that's still being typed isn't started over. */
+const made=new WeakMap<Said,Msg>()
+function message(m:Said):Msg {
+  if(!m.card) return m
+  if(!made.has(m)) made.set(m,{from:m.from,tl:m.tl,en:m.en,card:m.card==='sheet' ? <SmallSheet/> : <SmallList/>})
+  return made.get(m)!
+}
+const SmallSheet=()=><div className="gb-thumb gb-ruled" aria-hidden="true"><b>Bukas</b>{[62,38,50,70].map((w,i)=><i key={i} style={{width:w+'%'}}/>)}<em>₱450,000</em></div>
+const SmallList=()=><div className="gb-thumb gb-ruled" aria-hidden="true"><b>Tatawagan ulit</b>{list[2].rows.map(r=><span key={r.who.en}>{r.who.en}</span>)}</div>
+
+/* ---- their sheet ---- */
+
+function Plan({s,dials:d,act,go}:{s:State;dials:ScamInputs;act:Do;go:Do}) {
+  const r=tally({...s,dials:d}), off=s.at==='back', rommel=d.reach===PRESETS.human.reach && d.costPerMessage===PRESETS.human.costPerMessage
+  const some=people(r.payments)
+  return <Sheet className="gb-ruled gb-plan" tape>
+    <header><h2><span lang="fil">Bukas</span><small>Tomorrow</small></h2>
+      <div className="gb-shift" role="group" aria-label="Who’s making the calls">
+        <button aria-pressed={!rommel} disabled={off} onClick={()=>act({type:'shift',who:'pandesal'})}><Voice/><span>Pandesal<small>a voice</small></span></button>
+        <button aria-pressed={rommel} disabled={off} onClick={()=>act({type:'shift',who:'rommel'})}><Man/><span>Rommel<small>a person</small></span></button>
+      </div></header>
+    <div className="gb-pulls">
+      <Pull id="reach" label={{tl:'Tawag',en:'Calls'}} value={d.reach} min={100} max={100_000} step={100} off={off} onPull={value=>act({type:'pull',dial:'reach',value})}
+        shown={formatNumber(d.reach)} say={`${formatNumber(d.reach)} calls`}/>
+      <Pull id="cost" label={{tl:'Isang tawag',en:'Each call costs'}} value={d.costPerMessage} min={.05} max={10} step={.05} off={off} onPull={value=>act({type:'pull',dial:'costPerMessage',value})}
+        shown={formatPeso(d.costPerMessage,2)} say={formatPeso(d.costPerMessage,2)} under={`${pesos(r.cost)} in all`}/>
+      <Pull id="reply" label={{tl:'Sumasagot',en:'Pick up'}} value={d.replyRate} min={.001} max={.05} step={.001} off={off} onPull={value=>act({type:'pull',dial:'replyRate',value})}
+        shown={`1 in ${oneIn(d.replyRate)}`} say={`1 in ${oneIn(d.replyRate)}`} under={<><i className="gb-lit" aria-hidden="true"/>{formatNumber(r.replies)} people</>}/>
+      <Pull id="take" label={{tl:'Hinihingi',en:'They ask for'}} value={d.averageTake} min={1000} max={50_000} step={500} off={off} onPull={value=>act({type:'pull',dial:'averageTake',value})}
+        shown={formatPeso(d.averageTake)} say={formatPeso(d.averageTake)}/>
+    </div>
+    <footer>
+      <p className="gb-line"><span><Words tl="Nagbabayad" en="Pay"/></span><b>{some.en}<small>1 in 10 who pick up</small></b></p>
+      <p className="gb-line gb-sum"><span><Words tl="Uwi nila" en="They take home"/></span><Take s={{...s,dials:d}}/></p>
+      <button className="fam-button" disabled={off} onClick={()=>go({type:'save'})}><Words tl="I-save" en="Save"/></button>
+    </footer>
+  </Sheet>
+}
+const Voice=()=><svg viewBox="0 0 30 24" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" d="M3 10v4M9 5v14M15 2v20M21 7v10M27 10v4"/></svg>
+const Man=()=><svg viewBox="0 0 30 24" aria-hidden="true"><path fill="currentColor" d="M9 6a6 6 0 0 1 12 0q0 5-3 7 9 2 10 11H2q1-9 10-11-3-2-3-7z"/></svg>
+
+/* ---- the list ---- */
+
+function List({s,act,go}:{s:State;act:Do;go:Do}) {
+  const shared=s.at==='family'
+  return <Sheet className="gb-ruled gb-list">
+    <h2><span lang="fil">Tatawagan ulit</span><small>Call again</small></h2>
+    {list.map(({voice,rows})=><section key={voice.en} data-yours={rows.some(r=>r.name)}>
+      <h3><Voice/><span><Words {...voice}/></span></h3>
+      <ul>{rows.map(r=><li key={r.who.en}>{r.name ? <button aria-pressed={s.out.includes(r.name)} disabled={shared} onClick={()=>act({type:'cross',name:r.name as Name})}>
+        <span className="sr-only">Cross out </span><Entry {...r}/><Stroke/></button> : <div><Entry {...r}/></div>}</li>)}</ul>
+    </section>)}
+    <footer><p className="gb-line gb-sum"><span><Words tl="Uwi bukas" en="Take-home tomorrow"/></span><Take s={s}/></p>
+      {!shared && <button className="fam-button" onClick={()=>go({type:'show'})}><Words tl="Ipakita sa family" en="Show the family"/></button>}</footer>
+  </Sheet>
+}
+const Entry=({who,when,ask,why}:Row)=><><b><Words {...who}/></b><span className="gb-why"><Words {...why}/></span>{when && <small className="gb-when">{when}<i> · {ask}</i></small>}</>
+const Stroke=()=><svg className="gb-stroke" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12Q60 4 120 11T220 9 297 7M297 8Q200 16 90 13"/></svg>
+
+/* ---- the street ---- */
+
+/** The note travels down the road, one home at a time, starting at your gate. */
+function Road({s,act}:{s:State;act:Do}) {
+  const at=s.homes<=1 ? 0 : Math.round(s.homes/10)
+  return <div className="gb-road">
+    <div className="gb-flags" aria-hidden="true">{quits.map(q=><span key={q.who} data-down={gaveUp(s,q.at)} style={{'--at':q.at} as React.CSSProperties}><b>{q.who}</b></span>)}</div>
+    <label htmlFor="homes" className="sr-only">Homes with the note</label>
+    <input id="homes" type="range" min={0} max={100} value={at} onChange={e=>act({type:'homes',value:Number(e.target.value)*10 || 1})}
+      aria-valuetext={`${s.homes===1 ? '1 home' : s.homes+' homes'}, they take home ${pesos(tally(s).profit)}`}/>
+  </div>
+}
+
+function Notes({s,act,go}:{s:State;act:Do;go:Do}) {
+  return <div className="gb-notes">
+    <div className="gb-sign">
+      <p className="gb-line"><span><Words tl="May papel" en="Have the note"/></span><b>{s.homes===notes ? <Words tl="Lahat" en="Everyone"/> : <>{s.homes}<small>{s.homes===1 ? 'your house' : 'homes'}</small></>}</b></p>
+      <p className="gb-line gb-sum"><span><Words tl="Uwi nila" en="They take home"/></span><Take s={s}/></p>
+    </div>
+    <div className="gb-slips" role="group" aria-label="What the note says">{order.map(slip=><button key={slip} aria-pressed={s.slip===slip} data-slip={slip} onClick={()=>act({type:'say',id:slip})}>
+      <Words {...slips[slip]}/>{slip==='ingat' && <Flower/>}</button>)}</div>
+    <button className="fam-button" onClick={()=>go({type:'done'})}><Words tl="Ito na, Ate" en="This one, Ate"/></button>
+  </div>
+}
+const Flower=()=><svg className="gb-flower" viewBox="0 0 40 46" aria-hidden="true"><path fill="none" stroke="#38743f" strokeWidth="2.5" strokeLinecap="round" d="M20 22q-2 12 1 23M21 36q7-8 12-5"/>
+  <path fill="#c9572f" d="M20 14q-9-15-14-3t12 5q-14 4-6 11t9-10q3 14 10 7t-7-10q13 0 8-9T21 13z"/><circle cx="20" cy="15" r="4" fill="#ffc445"/></svg>
+

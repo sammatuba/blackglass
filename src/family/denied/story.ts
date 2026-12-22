@@ -41,7 +41,7 @@ export function start():State {
   return {
     v:1, at:'hello', focus:'chat', day:0,
     log:[
-      joel('Tita, denied na naman po ako.','Tita, I got denied again po.'),
+      joel('Tita, denied na naman po ako.','Tita, I got denied again.'),
       joel('Pangatlo na po. Two seconds lang, may sagot na agad.','That’s my third. It answers in two seconds.','denied'),
       joel('May mali po yata akong nasagot.','I think I got one of the answers wrong.'),
     ],
