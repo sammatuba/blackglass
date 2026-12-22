@@ -70,6 +70,29 @@ cut second-come   take-real-answers 7.42 10.00 "$g" &
 # A message on its own, not part of a call, so it gets its own level.
 cut second-missed take-real-answers 11.30 18.40 "$(gain -21.3 take-real-answers 11.3 18.4)" &
 cut second-mama   take-mama 0.10 3.12 "$(gain -20.8 take-mama 0 3.1)" &
+
+# Breakfast. He's across the table, half awake.
+g=$(gain -19 take-breakfast 0 14.3)
+cut table-guess   take-breakfast 0.00 3.30 "$g" &
+cut table-sure    take-breakfast 3.78 6.60 "$g" &
+cut table-promise take-breakfast 6.88 8.12 "$(gain -21 take-breakfast 6.88 8.12)" &
+cut table-word    take-breakfast 8.36 10.98 "$g" &
+cut table-duster  take-breakfast 11.27 14.32 "$g" &
+g=$(gain -22 take-question 0.1 12.6)
+cut table-honest  take-question 0.08 3.12 "$(gain -21.5 take-question 0.08 3.12)" &
+cut table-gone    take-question 3.74 6.76 "$g" &
+cut table-next    take-question 7.27 12.70 "$(gain -21.5 take-question 7.27 12.7)" &
+# The barangay hall.
+g=$(gain -20 take-hall 0 4.5)
+cut hall-duster take-hall 0.00 2.52 "$(gain -21 take-hall 0 2.52)" &
+cut hall-home   take-hall 3.09 4.56 "$g" &
+# Voice messages: from the hall, the other recording at breakfast, the last morning.
+cut renz-okay  take-hall 5.09 9.18 "$(gain -19 take-hall 5.1 9.1)" &
+cut renz-again take-hall 9.42 13.84 "$(gain -18 take-hall 9.5 13.8)" &
+g=$(gain -18 take-last 0 16)
+cut renz-bread take-last 0.00 6.92 "$g" &
+cut sure-why   take-last 7.30 11.42 "$(gain -19.6 take-last 7.3 11.4)" &
+cut sure-okay  take-last 11.56 15.92 "$(gain -19.6 take-last 11.6 15.9)" &
 wait
 
 # The greeting, then the beep.

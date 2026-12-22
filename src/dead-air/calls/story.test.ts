@@ -173,7 +173,7 @@ describe('the second call',()=>{
     for(const first of [[],[{type:'block',thread:'borrowed'}],say('tell','doubt')] as Action[][]) {
       const s=run(night(),...first,{type:'sleep'})
       expect(s.clock.time).toBe('2:05')
-      expect(s.msgs.at(-1)?.en).toContain('I wouldn’t have believed it either')
+      expect(s.msgs.at(-1)?.clip).toBe('okay')
       expect(over(s)).toBe(true)
     }
   })

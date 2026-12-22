@@ -18,7 +18,7 @@ export function Words({tl,en}:Line) {
 
 export function Avatar({who}:{who:Person}) {
   return <i className="fam-face" style={{background:people[who].tint}} aria-hidden="true">
-    {who==='unknown' ? '?' : who==='family' ? 'S' : people[who].name.replace(/^(Ate|Kap\.) /,'')[0]}</i>
+    {who==='unknown' ? '?' : who==='family' ? 'S' : people[who].name.replace(/^Ate /,'')[0]}</i>
 }
 
 const still=()=>typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches

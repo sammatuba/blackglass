@@ -5,56 +5,10 @@ export type Line = {at:number; tl:string; en:string}
 export type Voice = {/** none yet means it plays in subtitles */ file?:string; seconds:number; lines:Line[]; bars?:number[]}
 
 export const voices = {
-  real: {file:'renz-real', seconds:21.9, lines:[
-    {at:0, tl:'Tita! Gising ka pa? Naku, ’wag kang magagalit ha.', en:'Tita! Still up? Okay, don’t get mad.'},
-    {at:4.1, tl:'Dumaan ako sa bakery kanina, tapos sabi nung tindera,', en:'I passed by the bakery earlier, and the lady goes,'},
-    {at:7.5, tl:'“Uy, ’di ba ikaw ’yung pamangkin nung laging nagpapasunog ng pandesal?”', en:'“Hey, aren’t you the nephew of the one who always wants her pandesal burnt?”'},
-    {at:11.3, tl:'Haha! Grabe, Tita, sikat ka na pala do’n!', en:'Haha! Wow, Tita, you’re famous over there!'},
-    {at:14.6, tl:'O, ilan ba bukas? Ako na’ng bibili. Basta sagot mo ’yung kape ha.', en:'So how many tomorrow? I’m buying. But coffee’s on you.'},
-    {at:18.8, tl:'Sige na, matulog ka na. ’Wag ka nang mag-Facebook!', en:'Okay, go to sleep. No more Facebook!'},
-  ], bars:[12,23,12,4,7,26,26,3,3,6,6,8,10,23,18,23,3,12,24,15,19,14,13,13,10,13,14,9,13,13,3,3,15,3,14,16,22,21,15,23,27,24,10,16,24,14,7,26,26,10,24,25,14,17,23,23,25,24,16,11,3,19,3,24,20,18,3,26,13,17,7,3,13,13,13,21,24,3,3,5,15,5,10,12,14,3,21,22,21,15,18,3]},
-
-  // Nothing in this one gives it away: same voice, same “naku”, same “ha”.
-  fake: {file:'renz-fake', seconds:17.8, lines:[
-    {at:0, tl:'Tita? Tita, si Renz ’to.', en:'Tita? Tita, it’s Renz.'},
-    {at:3.3, tl:'Naku, Tita, sorry ha, ang gulo kasi… nakabangga ako.', en:'I’m so sorry, Tita, it’s such a mess… I got in a crash.'},
-    {at:7.2, tl:'Okay lang ako, okay lang, pero nawala ’yung phone ko, nakigamit lang ako dito.', en:'I’m okay, I’m okay, but I lost my phone. I’m just borrowing one here.'},
-    {at:11.8, tl:'Tita, ’wag mo munang sabihin kay Mama, please? Mag-aalala lang ’yon eh.', en:'Tita, don’t tell Mama yet, please? She’ll only worry.'},
-    {at:16.2, tl:'Ikaw lang ’yung naisip ko.', en:'You’re the only one I could think of.'},
-  ], bars:[3,6,23,27,3,3,3,15,25,13,3,18,20,22,17,3,3,4,4,10,9,9,16,16,4,7,9,7,7,3,4,8,11,16,18,7,3,25,20,26,14,17,9,16,9,10,7,9,12,8,9,9,9,7,11,13,10,8,5,7,3,6,14,12,9,8,8,8,8,9,12,8,7,7,3,3,6,16,15,13,9,8,6,3,3,8,7,7,5,6,6,3]},
-
-  voicemail: {file:'renz-voicemail', seconds:11.7, lines:[
-    {at:0, tl:'Hi, si Renz ’to! ’Di ko masagot, baka naglalaro ako. Text mo na lang ako.', en:'Hi, it’s Renz! I can’t pick up, I’m probably playing. Just text me.'},
-    {at:5.6, tl:'’Pag importante, si Joel ang tawagan mo, lagi ’yung nakatutok sa phone niya. Bye!', en:'If it’s important, call Joel. He’s always glued to his phone. Bye!'},
-    {at:11.1, tl:'', en:'[Beep]'},
-  ]},
-
-  lina: {file:'lina-call', seconds:16.8, lines:[
-    {at:0, tl:'O, bakit gising ka pa?', en:'Why are you still up?'},
-    {at:1.8, tl:'Nakabangga? Ng ano, eh nandito ’yung bike niya sa kusina! Kanina pa ’ko natitisod dito.', en:'A crash? Into what? His bike’s right here in my kitchen! I keep tripping over it.'},
-    {at:8.1, tl:'Sandali, tatawagan ko ’yung guard sa court. Subukan mo ulit si Renz.', en:'Wait, I’ll call the guard at the court. Try Renz again.'},
-    {at:12.2, tl:'Naku, ’yang batang ’yan. Ilang beses ko nang sinabi, sagutin ang phone!', en:'That boy. How many times have I told him? Answer your phone!'},
-  ]},
-
-  joel: {file:'joel-call', seconds:14.9, lines:[
-    {at:0, tl:'Hello po, Tita! Si Renz po? Nandito po, natatalo.', en:'Hello po, Tita! Renz? He’s right here, losing.'},
-    {at:4.3, tl:'Pre! Tita mo!', en:'Bro! It’s your tita!'},
-    {at:6, tl:'Tita, inabot ko na po sa kanya ’yung phone niya. Tawagan n’yo na lang po ulit.', en:'Tita, I gave him his phone. Just call him again po.'},
-    {at:10.3, tl:'Opo, okay lang po siya. Pagod lang po, tatlong beses na pong natatalo.', en:'Yes po, he’s fine. Just tired. He’s lost three times already.'},
-  ]},
-
-  pickup: {file:'renz-pickup', seconds:17.3, lines:[
-    {at:0, tl:'Hello, Tita? Teka, labas lang ako, ang ingay.', en:'Hello, Tita? Hang on, let me step outside, it’s loud.'},
-    {at:4.5, tl:'Anong nakabangga? Nandito lang ako sa court, kasama ko si Joel.', en:'What crash? I’m just here at the court with Joel.'},
-    {at:8.9, tl:'Tita. Tita, hinga muna. Okay lang ako. Hindi ako ’yon.', en:'Tita. Tita, breathe. I’m okay. That wasn’t me.'},
-    {at:13.8, tl:'Wait, nag-text si Tita Merly.', en:'Wait, Tita Merly just texted.'},
-    {at:16, tl:'Nakabangga raw ako.', en:'She says I was in a crash.'},
-  ]},
-
   // The two calls (#calls). Short, the way people send them.
   bakery: {file:'renz-bakery', seconds:5.1, lines:[
     {at:0, tl:'Tita! Alam mo ba’ng tawag sa ’yo sa bakery?', en:'Tita! Do you know what they call you at the bakery?'},
-    {at:3, tl:'Ma’am Sunog!', en:'Ma’am Burnt!'},
+    {at:3.2, tl:'Ma’am Sunog!', en:'Ma’am Burnt!'},
   ], bars:[3,9,12,3,24,27,23,6,3,5,3,9,14,9,10,22,6,25,27,13,8,20,10,12,14,14,6,11,7,6,3,3,3,5,24,14,11,8,15,16,11,27,25,8,10,3,3,8,3,3]},
   pandesal: {file:'renz-pandesal', seconds:4.6, lines:[
     {at:0, tl:'Eh lagi kang nagpapasunog ng pandesal eh!', en:'Because you always want your pandesal burnt!'},
@@ -76,17 +30,17 @@ export const voices = {
     {at:6.5, tl:'', en:'[Beep]'},
   ]},
   // The last night, and the morning after.
-  again: {file:'', seconds:5, lines:[
+  again: {file:'renz-again', seconds:4.4, lines:[
     {at:0, tl:'Tita! Alam mo ba’ng tawag sa ’yo sa bakery?', en:'Tita! Do you know what they call you at the bakery?'},
-    {at:3, tl:'Ma’am Sunog!', en:'Ma’am Burnt!'},
-  ], bars:[3,8,14,5,22,26,21,8,3,5,4,9,13,10,9,21,8,24,26,14,9,19,11,12,13,14,7,11,8,6,3,3,4,6,23,15,11,9,15,15,12,26,24,9,10,3,4,8,3,3]},
-  okay: {file:'', seconds:4.6, lines:[
+    {at:3.2, tl:'Ma’am Sunog!', en:'Ma’am Burnt!'},
+  ], bars:[3,7,8,3,18,19,19,18,4,3,6,3,11,14,11,12,18,5,19,27,14,3,10,11,8,4,11,6,3,5,3,3,3,3,3,3,10,22,6,6,5,11,14,5,27,27,4,4,3,3]},
+  okay: {file:'renz-okay', seconds:4.1, lines:[
     {at:0, tl:'Okay lang, Tita. Kung ako ’yon, ’di rin ako maniniwala.', en:'It’s okay, Tita. If it were me, I wouldn’t have believed it either.'},
-  ], bars:[3,6,14,18,12,3,3,9,16,14,8,3,11,17,13,9,12,16,18,11,8,6,3,3]},
-  bread: {file:'', seconds:7, lines:[
+  ], bars:[3,18,18,27,24,16,12,16,14,25,12,3,3,3,3,3,3,24,23,21,27,27,23,15,7,3,3,12,14,18,20,13,23,23,21,18,16,15,10,8,6,3,3,3]},
+  bread: {file:'renz-bread', seconds:6.9, lines:[
     {at:0, tl:'Tita! Good news: dalawang pandesal, sunog.', en:'Tita! Good news: two pandesal, burnt.'},
-    {at:4, tl:'Bad news: kinain ko na ’yung isa.', en:'Bad news: I already ate one.'},
-  ], bars:[4,14,22,9,3,12,18,21,13,8,16,24,19,3,3,10,15,20,17,9,22,14,6,3]},
+    {at:4.4, tl:'Bad news: kinain ko na ’yung isa.', en:'Bad news: I already ate one.'},
+  ], bars:[7,21,27,7,3,3,19,7,17,22,10,3,3,20,20,20,13,12,27,16,3,3,14,27,5,3,3,3,3,3,3,3,6,10,3,3,3,3,3,3,3,6,5,3,3,3,3,3,3,3]},
 } satisfies Record<string,Voice>
 
 export const voiceUrl = (voice:Voice) => !voice.file ? undefined : import.meta.env.BASE_URL+'voicenotes/'+voice.file+'.mp3'

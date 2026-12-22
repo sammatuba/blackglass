@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Renz's new lines</title>
+<style>
+  :root {--teal:#075b5e;--paper:#fbf4e3;--ink:#12292d;--rust:#a63a24}
+  body {margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif}
+  main {max-width:660px;margin:auto;padding:44px 20px 70px}
+  h1 {font-size:32px;line-height:1.15;margin:0 0 22px}
+  h2 {font-size:18px;margin:40px 0 12px}
+  .cast {display:grid;gap:12px}
+  .cast button {display:flex;align-items:center;gap:16px;width:100%;min-height:68px;padding:12px 20px;border:1px solid #cfd8cf;border-radius:16px;background:white;color:inherit;font-family:inherit;font-size:19px;font-weight:650;text-align:left;cursor:pointer}
+  .cast button:hover {border-color:var(--teal)}
+  .cast button:focus-visible {outline:3px solid var(--rust);outline-offset:2px}
+  .cast button::before {content:"▶";color:var(--teal);width:20px}
+  .cast button.on {background:var(--teal);color:white}
+  .cast button.on::before {content:"❚❚";color:white}
+  .lines button {min-height:56px;font-size:17px;font-weight:560}
+  .family {grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .family button {min-height:54px;font-size:16px}
+  dl {margin:0} dt {margin-top:12px} dd {margin:0;color:#4d6266;font-size:15px}
+</style>
+<main>
+  <h1>Renz’s new lines</h1>
+  <h2 style="margin-top:0">At breakfast</h2>
+  <div class="cast lines">
+    <button data-src="../../../play/blackglass-phones/voice/table-guess.mp3"><span lang="fil">O, Tita, pikit. Alin dito ’yung ako?</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/renz-bakery.mp3"><span lang="fil">Recording 1 (you know this one)</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/renz-again.mp3"><span lang="fil">Recording 2: the same words, new take</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/table-sure.mp3"><span lang="fil">Sure ka? Eighteen-five ang taya.</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/table-honest.mp3"><span lang="fil">Sa totoo lang, Tita… ’di ko na rin alam.</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/table-gone.mp3"><span lang="fil">Nando’n na ’yon, Tita. Kahit burahin pa natin.</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/table-next.mp3"><span lang="fil">Tita… paano kung totoo na sa susunod? Maniniwala ka pa ba sa ’kin?</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/table-promise.mp3"><span lang="fil">Promise ’yan, ha.</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/table-word.mp3"><span lang="fil">Sunog. ’Yan na ’yung word natin.</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/table-duster.mp3"><span lang="fil">Tita naman! ’Wag naka-duster!</span></button>
+  </div>
+  <h2>At the barangay hall</h2>
+  <div class="cast lines">
+    <button data-src="../../../play/blackglass-phones/voice/hall-duster.mp3"><span lang="fil">Tita… naka-duster ka.</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/hall-home.mp3"><span lang="fil">Uwi na tayo, Tita.</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/renz-okay.mp3"><span lang="fil">Okay lang, Tita. Kung ako ’yon, ’di rin ako maniniwala.</span></button>
+  </div>
+  <h2>The last morning</h2>
+  <div class="cast lines">
+    <button data-src="../../../play/blackglass-phones/voice/renz-bread.mp3"><span lang="fil">Tita! Good news: dalawang pandesal, sunog. Bad news: kinain ko na ’yung isa.</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/sure-why.mp3"><span lang="fil">Tita! Ba’t ka tumawag? Nag-voice message na nga ako eh!</span></button>
+    <button data-src="../../../play/blackglass-phones/voice/sure-okay.mp3"><span lang="fil">Para sure. Oo na, oo na. Ako talaga ’to.</span></button>
+  </div>
+</main>
+<script>
+  const audio=new Audio(); let on
+  const stop=()=>{on?.classList.remove('on');on=undefined}
+  audio.onended=stop
+  document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(on===b) {audio.pause();stop();return}
+    stop();on=b;b.classList.add('on');audio.src=b.dataset.src;audio.play()
+  })
+</script>
+</html>

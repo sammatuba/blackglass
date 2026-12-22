@@ -21,6 +21,8 @@ async function open(entry,{size=phone,sound=true}={}) {
   await page.goto(url+'#calls'+(entry?'/'+entry:''))
   const tap=name=>page.getByRole('button',{name}).first().click()
   const see=text=>page.getByText(text).first().waitFor()
+  // The newest voice message, and the words under it while it plays.
+  const play=async words=>{await page.getByRole('button',{name:'Play voice note'}).last().click();await page.locator('.da-subtitle').filter({hasText:words}).waitFor()}
   const shot=async name=>{if(shots) {await page.waitForTimeout(350);await page.screenshot({path:`${shots}/${name}.png`})}}
   const inReach=async name=>{
     const box=await page.getByRole('button',{name}).first().boundingBox()
@@ -49,7 +51,7 @@ async function open(entry,{size=phone,sound=true}={}) {
     for(const d of dots) assert(Math.abs(d.y-bubble.y)<4 && d.x>=name.r && d.r<=bubble.r,'typing dots are out of place')
     assert(bubble.h<56,'the typing bubble is broken')
   }
-  return {page,tap,see,shot,inReach,readable,clear,speaking,typing}
+  return {page,tap,see,play,shot,inReach,readable,clear,speaking,typing}
 }
 
 const scenes={
@@ -150,7 +152,7 @@ const scenes={
     await tap(/Get your keys/);await page.getByRole('heading',{name:'12:41 AM'}).waitFor();await see(/you’re in your house dress/);await readable();await shot('19-chair')
     await tap(/told you I would/);await see(/Let’s go home/);await see('6:05');await shot('19-monday')
     // One more ordinary morning. Call him first, to be sure.
-    await tap('Swipe up to open');await page.locator('.ph-alert').click();await see(/two pandesal, burnt/);await tap('Call Renz');await see(/It’s really me/);await tap('End call')
+    await tap('Swipe up to open');await page.locator('.ph-alert').click();await page.waitForFunction(()=>document.querySelectorAll('.da-note').length>2);await tap('Call Renz');await see(/It’s really me/);await tap('End call')
     await tap('Put the phone down');await see(/who could go to them/);await readable();await shot('19-credits')
     // Messages remembers it.
     assert.match(await page.evaluate(()=>JSON.parse(localStorage.getItem('cgAI_family_v1'))['dead-air'].en),/pandesal/)
@@ -166,7 +168,7 @@ const scenes={
   },
   // Decline, read what he said, believe the family, go to sleep.
   async alone() {
-    const {page,tap,see,shot,inReach}=await open('second',{size:small})
+    const {page,tap,see,play,shot,inReach}=await open('second',{size:small})
     await tap('Decline');await tap('Swipe up to open');await tap('Open Messages');await tap(/Unknown number/)
     await page.getByRole('button',{name:'Play voice note'}).waitFor();await tap('Block this number')
     await tap('Home screen');await tap('Open Phone');await tap('Call Ate Merly')
@@ -175,8 +177,8 @@ const scenes={
     await page.getByRole('button',{name:/Go to sleep/}).waitFor();await inReach(/Go to sleep/);await inReach(/Call someone else/);await shot('20-small-family')
     await tap('Home screen');await inReach('Put the phone down and sleep');await shot('21-sleep');await tap('Put the phone down and sleep')
     await see('2:05');assert.equal(await page.getByRole('button',{name:'Put the phone down'}).count(),0);await shot('22-two-am');await tap(/Ate Lina/)
-    await see(/wouldn’t have believed it either/);assert.equal(await page.getByRole('button',{name:'Call Ate Lina'}).count(),0);await shot('23-alone');await tap('Put the phone down')
-    await see('6:05');await tap('Swipe up to open');await page.locator('.ph-alert').click();await see(/two pandesal, burnt/);await tap('Put the phone down');await see(/who could go to them/)
+    await play(/wouldn’t have believed it either/);assert.equal(await page.getByRole('button',{name:'Call Ate Lina'}).count(),0);await shot('23-alone');await tap('Put the phone down')
+    await see('6:05');await tap('Swipe up to open');await page.locator('.ph-alert').click();await page.waitForFunction(()=>document.querySelectorAll('.da-note').length>2);await play(/two pandesal, burnt/);await tap('Put the phone down');await see(/who could go to them/)
   },
   // The calls still work with no sound at all.
   async silent() {
