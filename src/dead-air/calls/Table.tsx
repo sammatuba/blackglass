@@ -28,9 +28,9 @@ export function Table({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()
   const over=quiet && (early ? !!s.promise : s.chosen.includes('told'))
   useEffect(()=>{
     if(!over) return
-    const timer=setTimeout(()=>send({type:'finish'}),1900)
+    const timer=setTimeout(()=>send({type:'finish'}),early ? 1900 : 4500)
     return ()=>clearTimeout(timer)
-  },[over,send])
+  },[over,early,send])
   const guessing=early && !s.chosen.includes('one') && !s.chosen.includes('two-guess')
   const options=quiet && !tape && (!guessing || heard.length>1) ? table(s) : []
   const play=(which:'one'|'two')=>{wake();setTape(which)}

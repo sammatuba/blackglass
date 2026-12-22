@@ -128,6 +128,10 @@ describe('the second call',()=>{
     }
     expect(run(night(),{type:'dial',who:'renz'}).call?.kind).toBe('straight')
   })
+  it('tells the family about the promise you made, not another one',()=>{
+    const told={callback:/hung up on me/,word:/wanted the word/,duster:/on her way/}
+    for(const [p,line] of Object.entries(told)) expect(texts(secondCall(p),'family')).toMatch(line)
+  })
   it('holds each promise up against the night',()=>{
     const reply={callback:'at the court again, like the first time',word:'Or maybe it isn’t him',duster:'Where the scammer told you to go?'}
     for(const [promise,line] of Object.entries(reply))

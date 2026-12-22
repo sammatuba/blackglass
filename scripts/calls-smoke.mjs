@@ -153,7 +153,7 @@ const scenes={
     await tap(/told you I would/);await see(/Let’s go home/);await see('6:05');await shot('19-monday')
     // One more ordinary morning. Call him first, to be sure.
     await tap('Swipe up to open');await page.locator('.ph-alert').click();await page.waitForFunction(()=>document.querySelectorAll('.da-note').length>2);await tap('Call Renz');await see(/It’s really me/);await tap('End call')
-    await tap('Put the phone down');await see(/who could go to them/);await readable();await shot('19-credits')
+    await tap('Put the phone down');await see(/who could go to them/);await see(/Including Renz’s/);await readable();await shot('19-credits')
     // Messages remembers it.
     assert.match(await page.evaluate(()=>JSON.parse(localStorage.getItem('cgAI_family_v1'))['dead-air'].en),/pandesal/)
     await tap('Play again');await page.getByRole('button',{name:'Swipe up to open'}).waitFor()
@@ -178,7 +178,7 @@ const scenes={
     await tap('Home screen');await inReach('Put the phone down and sleep');await shot('21-sleep');await tap('Put the phone down and sleep')
     await see('2:05');assert.equal(await page.getByRole('button',{name:'Put the phone down'}).count(),0);await shot('22-two-am');await tap(/Ate Lina/)
     await play(/wouldn’t have believed it either/);assert.equal(await page.getByRole('button',{name:'Call Ate Lina'}).count(),0);await shot('23-alone');await tap('Put the phone down')
-    await see('6:05');await tap('Swipe up to open');await page.locator('.ph-alert').click();await page.waitForFunction(()=>document.querySelectorAll('.da-note').length>2);await play(/two pandesal, burnt/);await tap('Put the phone down');await see(/who could go to them/)
+    await see('6:05');await tap('Swipe up to open');await page.locator('.ph-alert').click();await page.waitForFunction(()=>document.querySelectorAll('.da-note').length>2);await play(/two pandesal, burnt/);await tap('Put the phone down');await see(/who could go to them/);await see(/Including Renz’s/)
   },
   // The calls still work with no sound at all.
   async silent() {

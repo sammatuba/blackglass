@@ -127,9 +127,9 @@ function Credits({again,leave}:{again:()=>void;leave:()=>void}) {
   return <main className="da da-active tc-end">
     <div className="da-art da-home" aria-hidden="true"/>
     <section className="da-scene">
-      <h1 ref={heading} tabIndex={-1}>If someone you love called right now, who could go to them?</h1>
-      <p>Every voice in this story was made with AI. Including Renz’s.</p>
+      <h1 ref={heading} tabIndex={-1}>Every voice in this story was made with AI. Including Renz’s.</h1>
       <p>Both calls used the same AI voice. Only the story made one of them real.</p>
+      <p>If someone you love called right now, who could go to them?</p>
       <div className="da-options">
         <button onClick={leave}>Messages <span>→</span></button>
         <button onClick={again}>Play again <span>↻</span></button>
@@ -138,6 +138,8 @@ function Credits({again,leave}:{again:()=>void;leave:()=>void}) {
     </section>
   </main>
 }
+
+const battery:Record<string,number>={question:92,days:71,alone:12,found:17,last:64}
 
 function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;leave:()=>void}) {
   const [brightness,setBrightness]=useState(100)
@@ -198,7 +200,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
 
   const caseDef:CaseOS={
     id:'dead-air-calls',title:'Dead Air',tagline:'Manila',level:'01',blurb:'',
-    phone:{wallpaper:'manila',time:s.clock.time,meridiem:s.clock.meridiem,day:s.clock.day,battery:s.scene==='alone'?12:38},
+    phone:{wallpaper:s.scene==='days' ? 'manila-day' : s.scene==='last' ? 'manila-dawn' : 'manila',time:s.clock.time,meridiem:s.clock.meridiem,day:s.clock.day,battery:battery[s.scene] ?? 38},
     contacts:people.map(id=>({id,name:names[id],number:numbers[id],relation:relations[id]})),
     threads:s.unread.map(id=>({id,name:titles[id],hue:173,service:'sms'})),
     replies:[],rules:[],opening:[],photos:[],pages:[],notes:[],endFlag:'done',
@@ -217,7 +219,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
   const person=people.find(id=>id===app && lineFor(s,id)!=='busy')
   const typing=!held && next.msg?.who && next.msg.thread===app ? next.msg : undefined
   const payment=canPay(s)
-  const putDown=s.scene==='found' ? <><span lang="fil">Kunin ang susi</span><small>Get your keys</small></> : 'Put the phone down'
+  const putDown=s.scene==='found' ? <><span lang="fil">Kunin ang susi</span><small>Get your keys</small></> : <><span lang="fil">Ibaba ang phone</span><small>Put the phone down</small></>
 
   const content=<>
     {app ? <div className="ph-app os-safe-app" inert={!!call} data-app={app==='borrowed'?'unknown':app}>
@@ -256,7 +258,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
       </div>
     </div> : <div className="os-safe-home ph-home tc-home" inert={!!call} tabIndex={-1}>
       <button className="tc-leave" onClick={leave}>‹ Leave</button>
-      {s.scene==='night' && <button className="ph-exit" onClick={()=>send({type:'sleep'})}>Put the phone down and sleep</button>}
+      {s.scene==='night' && <button className="ph-exit" onClick={()=>send({type:'sleep'})}><span lang="fil">Matulog na</span><small>Put the phone down and sleep</small></button>}
       {over(s) && <button className="ph-exit" onClick={()=>send({type:'finish'})}>{putDown}</button>}
       <div>
         <button aria-label="Open Phone" onClick={()=>open('contacts')}><AppIcon app="phone"/>Phone</button>

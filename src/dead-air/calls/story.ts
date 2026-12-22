@@ -299,7 +299,7 @@ export function canPay(s:State) {
 
 // Leaving breakfast, putting the phone down, going home.
 function finish(s:State):State {
-  if(s.scene==='question') return !s.promise ? s : {...s,scene:'days',app:null,locked:true,queue:days(s.paid)}
+  if(s.scene==='question') return !s.promise ? s : {...s,scene:'days',app:null,locked:true,queue:days(s.paid,s.promise)}
   if(s.scene==='found') return {...s,scene:'arrive',clock:at('12:41',sunday,'AM'),app:null,locked:true,unread:[]}
   if(s.scene==='alone'||s.scene==='arrive') return {...s,scene:'last',clock:at('6:05',monday,'AM'),app:null,locked:true,unread:[],queue:[
     {wait:2600,msg:from('renz','renz','Naka-log in muna ako sa phone ni Mama. Hello ulit 👋','I’m logged in on Mama’s phone for now. Hello again 👋',{day:monday})},
@@ -466,7 +466,7 @@ function choose(s:State,id:string):State {
       else say(3400,'merly','family','Ako ’yung nag-post.','I’m the one who posted it.')
       if(s.paid) steps.push({wait:3200,clock:at('10:15'),msg:from('lina','family','Buti natawagan natin agad ’yung e-wallet. Under review pa raw.','Good thing we called the e-wallet right away. They say it’s still under review.',{day:'10:15 PM'})})
       steps.push({wait:3400,clock:at('10:20'),msg:from('renz','family','Breakfast bukas, Tita. Dala ko ’yung uling mo.','Breakfast tomorrow, Tita. I’ll bring your charcoal.')},
-        {wait:3800,lock:true,scene:'question',clock:at('6:15',wednesday,'AM')})
+        {wait:7000,lock:true,scene:'question',clock:at('6:15',wednesday,'AM')})
       break
     case 'hall':
       say(3400,'hall','hall','Brgy. San Roque po. Sino po sila?','Barangay San Roque po. Who is this?')
@@ -512,12 +512,18 @@ function choose(s:State,id:string):State {
   return n
 }
 
-function days(paid:boolean):Step[] {
+/** What he tells everyone about the first time he called after breakfast. */
+const kept:Record<string,[tl:string,en:string]>={
+  callback:['Tinawagan ko si Tita kanina. Binabaan ako, tapos siya ang tumawag 😭','I called Tita earlier. She hung up on me, then called me back 😭'],
+  word:['Tinawagan ko si Tita kanina. Hiningi muna ’yung word bago nag-hello 😭','I called Tita earlier. She wanted the word before she said hello 😭'],
+  duster:['Sinabi ko lang kay Tita na gagabihin ako. Papunta na raw siya 😭','I only told Tita I’d be late. She said she was on her way 😭'],
+}
+function days(paid:boolean,promise='callback'):Step[] {
   const line=(wait:number,clock:Clock|undefined,...m:Parameters<typeof from>):Step=>({wait,clock,msg:from(...m)})
   return [
     {...line(4200,at('2:14','Thursday, July 18'),'merly','family','May rider sa labas. May package daw ako. SCAM ’YAN.','There’s a rider outside. He says I have a package. THAT’S A SCAM.',{day:'Thursday, July 18'}),scene:'days'},
     {...line(2600,undefined,'lina','family','Ate, sinulid mo ’yon.','Ate, that’s your thread.'),hold:'family'},
-    {...line(3600,at('6:40','Saturday, July 20'),'renz','family','Tinawagan ko si Tita kanina. Binabaan ako, tapos siya ang tumawag 😭','I called Tita earlier. She hung up on me, then called me back 😭',{day:'Saturday, July 20'}),hold:'family'},
+    {...line(3600,at('6:40','Saturday, July 20'),'renz','family',...(kept[promise] ?? kept.callback),{day:'Saturday, July 20'}),hold:'family'},
     {...line(2200,undefined,'lina','family','Dapat lang.','As she should.'),hold:'family'},
     {wait:3400,clock:at('4:20','Monday, July 22'),msg:{...shopPhoto,day:'Monday, July 22'},hold:'family'},
     ...(paid ? [{...line(3200,at('9:05','Tuesday, July 23','AM'),'lina','family','Bunso, wala pa ring balita sa 18,500 mo?','Bunso, still no news about your 18,500?',{day:'Tuesday, July 23'}),hold:'family' as const}] : []),

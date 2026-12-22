@@ -139,6 +139,8 @@
 .lg-last {display:flex;align-items:flex-end;gap:10px;margin-bottom:30px}
 @media(min-width:860px) {.lg-phone {display:none}}
 @media(max-width:1239px) {
+  /* Nothing you scroll or tab to may stop underneath the tray. */
+  .fam-table:has(.lg-tray) {scroll-padding-bottom:132px}
   .lg-tray {padding-top:32px}
   .lg-tray::before {inset-block-start:16px}
   .lg-handle {width:54px}

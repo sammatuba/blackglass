@@ -95,9 +95,10 @@ const scripts:Partial<Record<Kind,(a:About)=>Turn[]>> = {
     you('Pakisabi, sagutin niya. Tatawagan ko siya.','Tell him to pick up. I’m going to call him.'),
     them('joel-3',4.2,['Tita, inabot ko na po sa kanya ’yung phone niya. Tawagan n’yo na lang po ulit.','Tita, I gave him his phone. Just call him again po.']),
   ],
-  pickup:({paid})=>[
+  pickup:({paid,joel})=>[
     them('pickup-1',3.8,['Hello, Tita? Teka, labas lang ako, ang ingay.','Hello, Tita? Hang on, let me step outside, it’s loud.']),
-    you('Renz! Nakabangga ka raw?!','Renz! You were in a crash?!'),
+    // Joel has already told her where he is.
+    joel ? you('Renz! May tumawag sa ’kin, nakabangga ka raw!','Renz! Someone called me and said you’d crashed!') : you('Renz! Nakabangga ka raw?!','Renz! You were in a crash?!'),
     them('pickup-2',4,['Anong nakabangga? Nandito lang ako sa court, kasama ko si Joel.','What crash? I’m just here at the court with Joel.']),
     paid ? you('Tumawag ka sa ’kin! Nagpadala pa ako ng pera!','You called me! I even sent money!')
       : you('Tumawag ka sa ’kin! Boses mo ’yon!','You called me! That was your voice!'),
@@ -141,7 +142,8 @@ export function breakfast({chosen,promise}:Morning):Turn[] {
   if(did('down')) said.push(them('table-gone',3,['Nando’n na ’yon, Tita. Kahit burahin pa natin.','It’s out there, Tita. Even if we delete it.']))
   said.push(them('table-next',5.4,['Tita… paano kung totoo na sa susunod?','Tita… what if it’s real next time?'],['Maniniwala ka pa ba sa ’kin?','Will you still believe me?',3.7]))
   if(promise==='callback') said.push(you('Ibababa ko, tapos tatawagan kita.','I’ll hang up, then I’ll call you back.'),them('table-promise',1.2,['Promise ’yan, ha.','That’s a promise, okay?']))
-  if(promise==='word') said.push(you('Bigyan mo ’ko ng word na tayo lang ang nakakaalam.','Give me a word only the two of us know.'),them('table-word',2.6,['Sunog. ’Yan na ’yung word natin.','Burnt. That’s our word now.']))
+  if(promise==='word') said.push(you('Bigyan mo ’ko ng word na tayo lang ang nakakaalam.','Give me a word only the two of us know.'),them('table-word',2.6,['Sunog. ’Yan na ’yung word natin.','Burnt. That’s our word now.']),
+    you('Eh 2,300 na ang nakakaalam niyan.','2,300 people already know that one.'))
   if(promise==='duster') said.push(you('Pupuntahan kita. Kahit naka-duster ako.','I’ll come and get you. Even in my house dress.'),them('table-duster',3,['Tita naman! ’Wag naka-duster!','Tita! Not in the house dress!']))
   return said
 }

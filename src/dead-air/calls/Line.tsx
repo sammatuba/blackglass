@@ -52,6 +52,15 @@ export function Spoken({voice,done}:{voice:Voice;done:()=>void}) {
     el.onpause=()=>later(600,resume)
     later(120,()=>{takeFloor(el);el.play().catch(e=>{if(e.name!=='AbortError') timed()})})
     later(4000,()=>{if(!el.currentTime) timed()})
+    // A clip can also stall partway on a bad connection. Don't leave anyone waiting on it.
+    let last=-1
+    const stalled=()=>{
+      if(silent) return
+      if(!el.paused && el.currentTime>0 && el.currentTime===last) return end()
+      last=el.currentTime
+      later(4000,stalled)
+    }
+    later(4000,stalled)
     return ()=>{
       over=true
       timers.forEach(clearTimeout)

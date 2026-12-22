@@ -44,7 +44,7 @@
 .tc-stage .episode-phone .os-safe-call,.tc-stage .os-safe-call {overflow:hidden}
 .tc-stage .episode-phone .os-safe-call>.tc-call {flex:1 1 0;min-height:0}
 .tc-call {width:100%;max-width:340px;margin-block:14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
-.tc-transcript {flex:0 1 auto;min-height:64px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:start;scrollbar-width:thin}
+.tc-transcript {flex:0 1 auto;min-height:64px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:start;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
 .tc-transcript .tc-mine {background:#1d5f5c;margin-left:15%}
 .tc-state {text-align:center;color:#d4e6e2;margin-top:14px}
 .tc-asks {display:grid;gap:8px;margin-top:auto;flex:none}
@@ -123,7 +123,7 @@
 /* ---- Merly's photo ---- */
 .tc-post {display:block;width:min(100%,250px);border-radius:14px;overflow:hidden;margin-bottom:6px}
 .tc-photo {position:relative;display:block;aspect-ratio:1;overflow:hidden;background:#173c46}
-.tc-photo>i {position:absolute;inset:0;background:url('/paper-merly.webp') 0 92%/176% auto}
+.tc-photo>i {position:absolute;inset:0;background:url('/paper-merly.webp') 0 50%/auto 100% no-repeat}
 .tc-photo .tc-calendar {position:absolute;right:5%;top:9%;width:31%;rotate:1.4deg;filter:drop-shadow(1px 3px 3px #0008)}
 .tc-view {margin:auto;padding:0;border:0;background:none;width:min(94vw,86dvh,620px);max-height:100dvh;overflow:visible}
 .tc-view::backdrop {background:#061418e0}

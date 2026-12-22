@@ -1627,7 +1627,7 @@ function CallOverlay({
                 live ? 'bg-[var(--os-danger)]' : 'bg-[var(--os-chip)]'
               }`}
             >
-              {live ? '✕' : '↺'}
+              {live ? '✕' : '✓'}
             </span>
             <span className="text-2xs text-[var(--os-dim)]">{live ? 'End call' : 'Close'}</span>
           </button>

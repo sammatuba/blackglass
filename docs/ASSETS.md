@@ -37,6 +37,7 @@ The requested paper style for Dead Air uses a limited exception to the catalog r
 | `paper-street.webp` | Original text prompt for the aunt in Manila at night. Establishes the character and palette. The cover. |
 | `paper-merly.webp` | The bottom scene of a second generation using the street illustration as reference. The background of the photo Merly sends from her shop. |
 | `paper-morning.webp` | Breakfast, from a third generation using the first two outputs as references. Always cropped so Renz and Tita aren't side by side: they're nephew and aunt, and the whole picture makes them look like a couple. |
+| `paper-pandesal-day.webp`, `paper-pandesal-dawn.webp` | The same window by day and at dawn, made from the picture below with `scripts/light-pictures.mjs`. The same script burnt the pandesal in `paper-morning.webp`. No credits spent. |
 | `paper-pandesal.webp` | The aunt's wallpaper: burnt pandesal and coffee on a windowsill. Made with `gpt-image-2.5-sunburst` through ElevenLabs on 2026-12-22, with `paper-morning.webp` as the style reference. |
 | `paper-fiber.svg`, `cut-*.svg` | Original SVG paper texture, silhouettes and masks authored in the project. |
 

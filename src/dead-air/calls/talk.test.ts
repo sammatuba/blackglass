@@ -73,6 +73,14 @@ describe('the first call',()=>{
   })
 })
 
+describe('calling Renz back',()=>{
+  const opens=(joel:boolean)=>play('pickup',undefined,{joel,dir:'out'}).said.find(t=>!('voice' in t))
+  it('doesn’t ask what Joel has already answered',()=>{
+    expect(opens(false)).toMatchObject({en:'Renz! You were in a crash?!'})
+    expect(opens(true)).toMatchObject({en:'Renz! Someone called me and said you’d crashed!'})
+  })
+})
+
 describe('the second call',()=>{
   it('always tells you where he is before the line drops',()=>{
     for(const pick of [()=>undefined,first,last,(ids:string[])=>ids.find(id=>id!=='where')])

@@ -198,6 +198,7 @@ button.dn-strip:hover {background-color:#ffdf8b}
   .dn-wall ol {gap:9px;padding-inline:82px 18px;height:calc(var(--top) + var(--range) + var(--slip) + 18px)}
   .dn-wall li button {width:112px;padding:8px 9px 6px}
   .dn-form {padding:16px 16px 6px}
+  .fam-table:has(.dn-app) {scroll-padding-bottom:176px}
   .dn-app {position:sticky;top:auto;bottom:calc(-24px - env(safe-area-inset-bottom));z-index:3;margin:16px -14px calc(-24px - env(safe-area-inset-bottom));padding:9px 9px calc(9px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -4px 16px #44322244}
   .dn-glass {display:grid;grid-template:auto auto/104px minmax(0,1fr);gap:4px 12px;min-height:0;padding:9px 12px 12px;border-radius:13px;text-align:left}
   .dn-brand {display:none}
