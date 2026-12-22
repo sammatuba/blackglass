@@ -20,9 +20,15 @@ export type State = {
   look:'chat'|'table'
   over:boolean
 }
-export type Action = {type:'turn'} | {type:'say';way:string} | {type:'type';id:string} | {type:'look';to:'chat'|'table'}
+export type Action = {type:'turn'} | {type:'say';way:string} | {type:'type';id:string} | {type:'look';to:'chat'|'table'} | {type:'down'}
 
 export const begin=():State=>({at:0,back:false,seen:false,said:{},shown:[],typed:{},look:'chat',over:false})
+
+/** If the careful answer always sat in the middle, you'd stop reading them. */
+const order:Record<Exclude<Day,'eve'>,Way[]>={
+  tue:['follow','check','own'], wed:['own','follow','check'], thu:['check','own','follow'],
+  fri:['follow','own','check'], sat:['own','check','follow'], sun:['check','follow','own'],
+}
 
 /** One line in the chat. `face` is one of Kasama's cards, `banner` is a text from someone else landing on your phone. */
 export type M = Said & {from?:Person; note?:true; face?:{day:Day; side:'front'|'back'|'turns'}; banner?:Person}
@@ -76,7 +82,7 @@ export function now(s:State):Now {
     pic=d.pic
     const way=s.said[day] as Way|undefined
     if(!way) {
-      ask=(['follow','check','own'] as const).map(w=>({way:w,line:s.seen ? d.ways[w].shown : d.ways[w].say}))
+      ask=order[day].map(w=>({way:w,line:s.seen ? d.ways[w].shown : d.ways[w].say}))
       break
     }
     const a=d.ways[way], shown=s.shown.includes(day)
@@ -159,8 +165,9 @@ export function step(s:State,a:Action):State {
     case 'type': {
       if(!n.replies.some(r=>r.id===a.id)) return s
       const next:State={...s,typed:{...s.typed,[n.day]:[...s.typed[n.day] ?? [],a.id]},look:'chat'}
-      return n.day==='eve' ? {...next,over:now(next).end} : tomorrow(next)
+      return n.day==='eve' ? next : tomorrow(next)
     }
+    case 'down': return n.end ? {...s,over:true} : s
   }
 }
 
@@ -177,6 +184,6 @@ export function valid(s:State) {
     if(s.over || !(s.at>=0 && s.at<days.length) || !Array.isArray(s.shown)) return false
     if(days.slice(0,s.at).some(d=>!s.said[d] || !s.typed[d]?.length)) return false
     const n=now(s)
-    return n.day===days[s.at] && n.replies.length+n.ask.length>0
+    return n.day===days[s.at] && (n.end || n.replies.length+n.ask.length>0)
   } catch {return false}
 }

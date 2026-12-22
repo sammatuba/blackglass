@@ -151,7 +151,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
         ],
         small:[
           small('baunan','’Di alam ng app ’yung tungkol sa baunan.','The app doesn’t know about the lunchbox.'),
-          small('since','Ate, 2027 pa ’yon!','Ate, that was 2027!',l('KAYA NGA.','EXACTLY.')),
+          small('since','Ate, tatlong taon na ’yon!','Ate, that was three years ago!',l('KAYA NGA.','EXACTLY.')),
         ],
       },
       check:{
@@ -322,7 +322,7 @@ export const week:Record<Exclude<Day,'eve'>,Today> = {
       },
       own:{
         say:l('Hawak mo naman, Ate. Kumain ka muna.','You’re holding it, Ate. Eat something first.'),
-        shown:l('Binibili mo lang ang nakikita niya. Hawak mo naman ’yung card, Ate.','All it sees is what you buy. You’ve got the card right there, Ate.'),
+        shown:l('’Yung mga binibili mo lang ang nakikita niya. Hawak mo naman ’yung card, Ate.','All it sees is what you buy. You’ve got the card right there, Ate.'),
         ack:l('Burado na.','Swiped.'),
         cost:'31,500',later:'9:40 PM',after:[
           l('Bunso. Anim na beses.','Bunso. Six times.'),

@@ -38,7 +38,6 @@ export default function Inbox() {
             {last.tl && <span lang="fil">{last.tl}</span>}<small>{last.en}</small></span>
           <time>{day}{unread>0 && <i>{unread}<span className="sr-only"> unread</span></i>}</time>
         </Link></li>)}</ul>
-      <footer><Link to="/groups">For groups and classrooms</Link></footer>
     </section>
   </main>
 }

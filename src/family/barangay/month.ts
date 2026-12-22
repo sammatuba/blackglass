@@ -176,7 +176,7 @@ const scenes:Record<Scene,(a:About)=>Omit<Saturday,'scene'>> = {
 
   // One Jenny, two last names, two packs.
   jenny:({has,week})=>{
-    const heard=week===1 ? [v('joel','Kwarentang bahay lang po, wala pang alas-otso!','Forty houses, and it’s not even eight!'),v('baby','Tapos kami, listahan pa rin?','And the rest of us still get the list?')]
+    const heard=week===1 ? [v('joel','Kwarentang bahay lang po, wala pang alas-otso!','Forty houses, and it’s not even eight!'),v('ote','TAPOS KAMI, LISTAHAN PA RIN?!','AND THE REST OF US STILL GET THE LIST?!')]
       : [v('kap','Tatlong Sabado na, wala pang nagrereklamo!','Three Saturdays and nobody’s complained!'),v('luz','Hmm.','Hmm.')]
     const table=has('table')
     return {heard:table ? [week===1 ? heard[0] : v('kap','Sunod na po sa mesa!','Next at the table!'),v('ote','PANG-ILAN NA ’KO?','WHAT NUMBER AM I NOW?')] : heard,
@@ -311,7 +311,7 @@ const scenes:Record<Scene,(a:About)=>Omit<Saturday,'scene'>> = {
         kap('Wala pong lumapit. Bago magtanghali, malinis na po ’yung pader.','Nobody came. By noon the wall was clean.'))),
       way('whisper-wipe','Burahin n’yo bago niya makita.','Wipe it off before she sees it.','rag',['luz-hurt'],
         kap('Nakita na po niya, Ma’am. Siya po ang nagbura.','She already saw it, Ma’am. She’s the one who wiped it off.')),
-      way('whisper-back','Pabalikin muna ’yung pack ng pamangkin.','Have the niece give hers back for now.','none',['luz-hurt','short-one'],
+      way('whisper-back','Ipabalik muna ’yung pack ng pamangkin.','Have the niece give hers back for now.','none',['luz-hurt','short-one'],
         kap('Si Luz po mismo ang nagbuhat pabalik. ’Di na po niya ’ko kinakausap.','Luz carried it back here herself. She’s not speaking to me anymore.')),
     ]}),
 
@@ -370,7 +370,7 @@ export function beforeMeeting(on:SlipId[]):Say[] {
   return on.includes('photos') ? [
     kap('Ma’am, hinihingi po ng City Hall ’yung mga litrato. Eh, binura natin.','Ma’am, City Hall wants the photos. But we deleted them.'),
     kap('Nag-pose na lang po kami ulit. Wala nang laman ’yung mga supot.','So we all posed again. The bags were empty.'),
-  ] : [kap('May surprise po si Migs sa meeting. May takip pa, bawal silipin!','Migs has a surprise for the meeting. It’s covered up, no peeking!')]
+  ] : [kap('May surprise po si Migs sa meeting. Bawal silipin!','Migs has a surprise for the meeting. No peeking!')]
 }
 
 /** Joel's Saturdays, by the end of the third week. */

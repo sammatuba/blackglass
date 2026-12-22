@@ -245,6 +245,12 @@ function everywhere() {
 const all=everywhere()
 
 describe('everywhere it can go',()=>{
+  it('doesn’t mention her name before you could have seen it',()=>{
+    const s=run(start(),say('see'))
+    expect(replies(s).map(r=>r.id)).toEqual(['borrow'])
+    expect(run(s,{type:'write'}).at).toBe('ask')
+    expect(replies(run(s,...only('essay','blank'))).map(r=>r.id)).toContain('write')
+  })
   it('always leaves something to touch',()=>{
     expect(all.length).toBeGreaterThan(100)
     const stuck=all.filter(s=>!replies(s).length && !['letter','together','last'].includes(s.at) && !(s.at==='list' && !s.open))

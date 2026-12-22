@@ -34,7 +34,7 @@ const angatPage = (): OSPage => ({
   badge: 'Register now · min ₱5,000',
   headline: '30% in 30 days. Guaranteed.',
   body: ['“Nabayaran ko na ang hospital bill ni Nanay. Salamat, AngatPinas.”', 'Limited slots.'],
-  tells: [{ label: 'The small print', detail: 'A registration number. It belongs to a trading company that closed in 2027.' }],
+  tells: [{ label: 'The small print', detail: 'A registration number. It belongs to a trading company that closed three years ago.' }],
   evidence: 'ev-angat',
 })
 
@@ -383,7 +383,7 @@ const BEA_DF: CaseOS = {
       ],
     },
   ],
-  evidenceLabels: { 'ev-mike': 'TITO MIKE. bibig, mata, seal', 'ev-angat': 'reg. no. = trading company, closed 2027' },
+  evidenceLabels: { 'ev-mike': 'TITO MIKE. bibig, mata, seal', 'ev-angat': 'reg. no. = trading company, 3 yrs nang sarado' },
   endFlag: 'bdf_3',
 }
 

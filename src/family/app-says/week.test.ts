@@ -19,6 +19,7 @@ const all=(way:Way,turn=false)=>live(days.slice(0,6).map(()=>({way,turn})))
 /** Answer whatever's asked until it's over. */
 function finish(s:State,pick=0) {
   for(let i=0;i<6 && !s.over;i++) {
+    if(now(s).end) {s=act(s,{type:'down'});break}
     const n=now(s)
     s=n.ask.length ? act(s,{type:'say',way:n.ask[pick].way}) : act(s,{type:'type',id:n.replies[pick].id})
   }
@@ -32,6 +33,24 @@ describe('the week', ()=>{
     const n=now(begin())
     expect(n.log.find(m=>m.from)).toMatchObject(threads.find(t=>t.id==='app-says')!.first)
     expect(n.ask).toHaveLength(3)
+  })
+
+  it('doesn’t keep the careful answer in the same place',()=>{
+    let s=begin()
+    const places=new Set<number>()
+    for(let i=0;i<30 && !now(s).end;i++) {
+      const n=now(s)
+      if(n.ask.some(a=>a.way==='check')) places.add(n.ask.findIndex(a=>a.way==='check'))
+      s=n.ask.length ? act(s,{type:'say',way:n.ask[0].way}) : act(s,{type:'type',id:n.replies[0].id})
+    }
+    expect(places.size).toBe(3)
+  })
+
+  it('shows what you wrote last before you put the phone down',()=>{
+    const s=finish(all('own')), before=act(s.over ? {...s,over:false} : s)
+    expect(now(before).end).toBe(true)
+    expect(now(before).log.at(-1)?.from).toBeUndefined()
+    expect(valid(before)).toBe(true)
   })
 
   it('always gives you something to do, and always ends',()=>{
@@ -61,6 +80,7 @@ describe('the week', ()=>{
   it('only ever adds to the conversation',()=>{
     let s=begin(), before=now(s).log
     for(let i=0;i<30 && !s.over;i++) {
+      if(now(s).end) {s=act(s,{type:'down'});break}
       const n=now(s)
       if(i%3===0 && n.card) s=act(s,{type:'turn'})
       s=n.ask.length ? act(s,{type:'say',way:n.ask[i%n.ask.length].way}) : act(s,{type:'type',id:n.replies[0].id})
@@ -76,6 +96,7 @@ describe('the week', ()=>{
     let s=begin()
     const pages:number[]=[now(s).date[1]]
     for(let i=0;i<30 && !s.over;i++) {
+      if(now(s).end) {s=act(s,{type:'down'});break}
       const n=now(s), {torn}=n
       if(torn) expect(torn[1]).not.toBe(n.date[1])
       if(pages.at(-1)!==n.date[1]) pages.push(n.date[1])
@@ -87,6 +108,7 @@ describe('the week', ()=>{
   it('comes back from a saved place exactly as it was',()=>{
     let s=begin()
     for(let i=0;i<30 && !s.over;i++) {
+      if(now(s).end) {s=act(s,{type:'down'});break}
       const back=JSON.parse(JSON.stringify(s)) as State
       expect(valid(back)).toBe(true)
       expect(now(back)).toEqual(now(s))

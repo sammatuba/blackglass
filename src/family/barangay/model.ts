@@ -4,7 +4,7 @@ import type { Line } from '../people'
 import { threads } from '../threads'
 import { beforeMeeting, cost, note, saturdayOf, tired, type Fact, type Mark, type Saturday, type Say } from './month'
 import { empty, secondMeeting, type Moment } from './second'
-import { eight, eightAgain, forJenny, hours, noHours, opening, slip, slips, type SlipId, type Voice } from './room'
+import { eight, eightAgain, forJenny, hours, letHerSit, noHours, opening, slip, slips, type SlipId, type Voice } from './room'
 
 export type Stage = 'text'|'court'|'vote'|'month'|'second'|'again'|'last'|'end'
 export type State = {
@@ -74,7 +74,7 @@ export function voices(s:State):Voice[] {
     case 'court': return s.now ? slip(s.now).turn : opening
     case 'vote': case 'again': {
       const t=s.touched
-      if(!t) return [s.at==='vote' ? eight : eightAgain]
+      if(!t) return [s.at==='vote' ? eight : signed(s).includes('list') ? letHerSit : eightAgain]
       if(t.did==='full') return [noHours]
       return [(t.id==='photos' && chair(s)==='jenny' ? forJenny : slip(t.id))[t.did]]
     }

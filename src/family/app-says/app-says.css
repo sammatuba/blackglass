@@ -131,6 +131,10 @@
 .ksm-banner span {display:block;line-height:1.35}
 .ksm-banner small {font-size:13px;margin-top:2px;color:#cfe0dc}
 .ksm-handed {display:none}
+.ksm-down {flex:none;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card)}
+.ksm-down .fam-button {width:100%;padding:7px 24px;line-height:1.2}
+.ksm-down span {display:block}
+.ksm-down small {color:#d3e9e4;font-size:12.5px}
 
 /* ---- the end ---- */
 .ksm-last {display:flex;align-items:center;gap:18px;margin:0 0 34px}

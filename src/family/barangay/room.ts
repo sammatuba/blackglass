@@ -124,7 +124,7 @@ export const slip=(id:SlipId)=>slips.find(s=>s.id===id)!
 export const seats:Neighbor[]=['ote','cora','merly','trixie','papa','baby','joel','jenny']
 
 export const opening:Voice[]=[
-  v('kap','200 relief packs, 300 pamilya!','200 relief packs, 300 families!'),
+  v('kap','200 relief packs, 300 pamilya! Singkwenta kada Sabado!','200 relief packs, 300 families! Fifty every Saturday!'),
   v('luz','At isang notebook.','And one notebook.'),
   v('migs','Si Pantay na po ang pipili. Libre po!','Pantay will do the choosing. It’s free!'),
   v('kap','Kayo po ang tatawag, Madam Sec.','You call on people, Madam Sec.'),
@@ -135,5 +135,7 @@ export const noHours=v('luz','Sino’ng gagawa niyan? Ako na naman?','And who’
 export const eight=v('luz','Walong oras lang kami kada linggo.','We’ve only got eight hours a week.')
 /** The second vote. */
 export const eightAgain=v('luz','Walong oras pa rin. Ano’ng babaguhin?','Still eight hours. What are we changing?')
+/** Luz only came to sit. */
+export const letHerSit=v('cora',eightAgain.tl!,eightAgain.en)
 /** Jenny isn't here to see it. */
 export const forJenny={on:v('joel','Sasabihan ko po siya.','I’ll let her know.'),off:v('luz','Sige. Itatabi ko muna.','All right. I’ll hold on to it.')}

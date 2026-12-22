@@ -127,7 +127,7 @@ function Court({s,go,phone}:Part) {
     <div className="bm-foot">
       <Bowl left={up} eggs={s.hi==='itlog' ? 2 : 1}/>
       {cue && <Talk lines={[cue]} after={lines.length-1}/>}
-      {s.heard.length>0 && <button className="fam-button" onClick={()=>go({type:'vote'})}><Words tl="Botohan na" en="Time to vote"/></button>}
+      {s.heard.length>0 && <button className="fam-button" onClick={()=>go({type:'vote'})}><Words tl="Isulat na natin" en="Let’s write it down"/></button>}
     </div>
   </>
 }
@@ -171,7 +171,7 @@ function Resolution({s,go}:Part) {
     </div>
     <div className="bm-paper">
       <h2 tabIndex={-1}>Resolution No. 14</h2>
-      <p>{again ? 'For September, ' : ''}Barangay San Roque {list ? <><s>will use</s> <em>will not use</em></> : 'will use'} PANTAY to choose who gets relief packs{again ? '' : ', starting tomorrow'}{list ? '.' : ', on these conditions:'}</p>
+      <p>{again ? 'For September, ' : ''}Barangay San Roque {list ? <><s>will use</s> <em>will not use</em></> : 'will use'} PANTAY to choose who gets relief packs{again ? '' : ', starting Saturday'}{list ? '.' : ', on these conditions:'}</p>
       <ul>{inHand(s).map(x=><li key={x.id}><Tape x={x} s={s} go={go}/></li>)}</ul>
       {!again && waiting>0 && <button className="bm-more" onClick={()=>go({type:'listen'})}><Hands n={Math.min(4,waiting)}/><Words tl="May nakataas pang kamay" en={waiting===1 ? 'One hand is still up' : 'Some hands are still up'}/></button>}
       <div className="bm-sign"><span>{neighbors.kap.name}. Boy Dimaano<small>Punong Barangay</small></span></div>

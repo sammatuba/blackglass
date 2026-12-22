@@ -69,7 +69,7 @@ export default function AppSays() {
   // The same messages, not new ones that look the same, or she'd start typing again.
   const log=useMemo(()=>n.log.map((m,i)=>chat(m,!run && i<old)),[n.log,run,old])
 
-  if(over) return <div className="ksm"><Ending question="The last time an app told you what to do, what had it looked at?"
+  if(over) return <div className="ksm"><Ending question="What did your phone tell you to do today?"
     again={()=>{forget(id); setHeard(undefined); setRun(r=>r+1); setS(begin())}}>
     <figure className="ksm-last"><Picture pic={pic}/><figcaption><Words {...last!}/></figcaption></figure>
   </Ending></div>
@@ -78,6 +78,7 @@ export default function AppSays() {
     <Room who="lina" time={n.time} focus={s.look} onFocus={to=>go({type:'look',to})} peek={{en:n.card ? 'The card' : 'Her place'}}
       chat={<Chat key={run} log={log} resumed={resumed} replies={n.replies} onReply={r=>go({type:'type',id:r})}>
         <Quiet on={quiet}/>
+        {n.end && <div className="ksm-down"><button className="fam-button" onClick={()=>go({type:'down'})}><Words tl="Ibaba ang phone" en="Put the phone down"/></button></div>}
         {!!n.ask.length && <button className="ksm-handed" onClick={()=>go({type:'look',to:'table'})}>
           <Mark/><span lang="fil">{cardOf(n.day).front.tl}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>}
       </Chat>}>

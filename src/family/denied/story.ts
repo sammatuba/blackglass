@@ -237,6 +237,8 @@ export function grace(s:State):Line {
 export type Choice = Line & {id:string}
 const pick=(id:string,tl:string,en:string):Choice=>({id,tl,en})
 
+const toGrace=pick('write','May pangalan ng tao sa ibaba ng form. Sulatan natin.','There’s a person’s name at the bottom of the form. Let’s write to her.')
+
 export function replies(s:State):Choice[] {
   switch(s.at) {
     case 'hello': return [
@@ -245,7 +247,8 @@ export function replies(s:State):Choice[] {
     case 'form': return [
       ...(yes(s) ? [pick('address','Gamitin na natin ’yung address nina Renz.','Let’s just use Renz’s address.')] : []),
       ...(s.pile.includes('dodong') ? [] : [pick('borrow','May iba pa bang nag-apply diyan sa inyo?','Did anyone else over there apply?')]),
-      pick('write','May pangalan ng tao sa ibaba ng form. Sulatan natin.','There’s a person’s name at the bottom of the form. Let’s write to her.')]
+      // You have to have seen the form to know there's a name on it.
+      ...(s.tries.length>1 || s.writes || s.pile.length>1 ? [toGrace] : [])]
     case 'ask': return [
       pick('alone','’Yung sa ’yo muna. Mas mabilis.','Just yours for now. It’s faster.'),
       pick('all','Isama natin sila, kung payag sila.','Let’s bring them in, if they’re okay with it.'),
@@ -298,7 +301,8 @@ const paper=puts('list',joel('May inilabas po siyang papel. Dito raw po natuto �
 const unfold=(s:State):State=>({...s,at:'list',open:false})
 
 function choose(s:State,id:string):State {
-  const c=replies(s).find(c=>c.id===id)
+  // The form has its own way to her, whether or not it's come up yet.
+  const c=replies(s).find(c=>c.id===id) ?? (id==='write' && s.at==='form' ? toGrace : undefined)
   if(!c) return s
   let n=say({...s,focus:'chat'},{tl:c.tl,en:c.en})
   switch(id) {

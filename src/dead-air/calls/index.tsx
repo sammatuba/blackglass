@@ -134,6 +134,7 @@ function Credits({again,leave}:{again:()=>void;leave:()=>void}) {
         <button onClick={leave}>Messages <span>→</span></button>
         <button onClick={again}>Play again <span>↻</span></button>
       </div>
+      <Link className="tc-groups" to="/groups">For groups and classrooms</Link>
     </section>
   </main>
 }

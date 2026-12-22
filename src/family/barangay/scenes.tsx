@@ -127,7 +127,7 @@ export function Calendar({month,marks,week,next,onNext,doodled}:{month:8|9;marks
       {Array.from({length:days},(_,i)=>{
         const d=i+1, n=month===8 ? saturdays.indexOf(d)+1 : 0, mark=n ? marks[n-1] : undefined
         const live=n>0 && n===next
-        return <span key={d} className={[month===8&&(d===2||d===30)||month===9&&d===7?'marked':'',n&&n===week?'today':'',n&&n<=week&&mark?'gone':'',live?'next':''].join(' ')} onClick={live ? onNext : undefined}>{d}{mark && <Doodle mark={mark}/>}</span>
+        return <span key={d} className={[month===8&&d===30||month===9&&d===7?'marked':'',n&&n===week?'today':'',n&&n<=week&&mark?'gone':'',live?'next':''].join(' ')} onClick={live ? onNext : undefined}>{d}{mark && <Doodle mark={mark}/>}</span>
       })}
     </div>
   </div>

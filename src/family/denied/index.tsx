@@ -187,6 +187,14 @@ function Paper({s,act,go}:{s:State;act:Do;go:Do}) {
   const open=at?.who===s.who ? at.field : null, setOpen=(field:Field|null)=>setAt(field && {who:s.who,field})
   const form=formOf(s), mine=people[s.who], changed=differ(mine.form,form), first=mine.name.split(' ')[0]
   const cell=(f:Field)=>document.querySelector<HTMLElement>(`[data-cell=${f}]`)
+  // On a phone the app sits over the bottom of the form, and the answers would open underneath it.
+  useEffect(()=>{
+    const el=open && document.querySelector('.dn-options'), box=el && el.closest('.fam-table'), app=document.querySelector('.dn-app')
+    if(!el || !box || !app) return
+    const e=el.getBoundingClientRect(), a=app.getBoundingClientRect()
+    const floor=a.left<e.right && a.right>e.left && a.top>box.getBoundingClientRect().top+80 ? a.top : box.getBoundingClientRect().bottom
+    if(e.bottom+8>floor) box.scrollBy({top:e.bottom+8-floor,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'})
+  },[open])
   return <div className="dn-paper">
     {s.pile.length>1 && <div className="dn-tabs" role="group" aria-label="Whose form">{s.pile.map(who=>
       <button key={who} aria-pressed={who===s.who} onClick={()=>act({type:'take',who})}>{people[who].name.split(' ')[0]}</button>)}</div>}
@@ -280,9 +288,9 @@ function Neighbor({who,s,act}:{who:Neighbour;s:State;act:Do}) {
 const height=22
 function List({s,act,go,wet}:{s:State;act:Do;go:Do;wet:boolean}) {
   if(!s.open) return <div className="dn-alone dn-top" tabIndex={-1}><button className="dn-folded" onClick={()=>{sfx.open();act({type:'open'})}}>
-    <span>Takbo Express</span><b>Riders, 2029</b><i><Words tl="Buksan" en="Open it"/></i></button></div>
+    <span>Takbo Express</span><b>Riders, last year</b><i><Words tl="Buksan" en="Open it"/></i></button></div>
   return <div className="dn-alone dn-top" tabIndex={-1}><Sheet className="dn-list">
-    <h2>Riders, 2029</h2><p>One mark for every week worked</p>
+    <h2>Riders, last year</h2><p>One mark for every week worked</p>
     <table>
       <thead><tr><th scope="col">No.</th><th scope="col">Barangay</th><th scope="col" className="dn-months"><span>Jun</span><span>Aug</span><span>Nov</span></th><th scope="col">Stayed?</th></tr></thead>
       <tbody>{riders.map((r,i)=>{

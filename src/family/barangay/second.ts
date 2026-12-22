@@ -33,12 +33,12 @@ function machine({slips,heard,facts,said}:Past):Moment[] {
     show:{kind:'number',big:'41',tl:'REKLAMO',en:'complaints'},
     lines:[v('kap','Forty-one po ang nagreklamo.','Forty-one people complained.'),v('ote','AKIN ’YUNG TRENTA!','THIRTY OF THOSE ARE MINE!'),
       v('merly','’Yung akin, isa lang. Pero mahaba.','Mine was only one. But it was long.'),...favor],
-    ask:{tl:'Migs, ano ’yang nakatakip?',en:'Migs, what’s under the cloth?'},
+    ask:{tl:'Migs, ano ’yang hawak mo?',en:'Migs, what’s that you’re holding?'},
   } : has('read') ? {
     show:{kind:'number',big:'17',tl:'MALING “HINDI”',en:'“no”s that were wrong'},
     lines:[v('cora','Labimpito ang mali. Sa mga nabasa ko.','Seventeen were wrong. Of the ones I read.'),v('kap','Eh ’yung ’di n’yo pa po nababasa?','And the ones you haven’t read?'),
       v('cora','Ewan ko, Boy.','I don’t know, Boy.'),...favor],
-    ask:{tl:'Migs, ano ’yang nakatakip?',en:'Migs, what’s under the cloth?'},
+    ask:{tl:'Migs, ano ’yang hawak mo?',en:'Migs, what’s that you’re holding?'},
   } : {
     show:{kind:'number',big:'0',tl:'REKLAMO',en:'complaints'},
     lines:[v('kap','Zero! Walang nagreklamo!','Zero! Not one complaint!'),
@@ -47,7 +47,7 @@ function machine({slips,heard,facts,said}:Past):Moment[] {
       v('merly','Saan ba puwedeng magreklamo?','Where were we supposed to complain?'),
       heard.includes('table') ? v('merly','Sinulat ko ’yan, Bunso. Nasa mesa mo pa.','I wrote that down, Bunso. It’s still on your table.')
         : v('merly','Nakataas ’yung kamay ko no’n.','I had my hand up.'),...favor],
-    ask:{tl:'Migs, ano ’yang nakatakip?',en:'Migs, what’s under the cloth?'},
+    ask:{tl:'Migs, ano ’yang hawak mo?',en:'Migs, what’s that you’re holding?'},
   }
   const shaved=f('shaved')
   if(has('photos')) return [first,
