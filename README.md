@@ -19,10 +19,10 @@ With a build running (`npm run preview`), the browser checks play everything the
 
 ```bash
 STORY_URL=http://127.0.0.1:4173/blackglass/ node scripts/calls-smoke.mjs     # Dead Air, every scene
-STORY_URL=http://127.0.0.1:4173/blackglass/ node scripts/family-smoke.mjs    # every exercise, to its end
+STORY_URL=http://127.0.0.1:4173/blackglass/ node scripts/family-smoke.mjs    # everything in Messages, to its end
 ```
 
-On a busy computer add `JOBS=2`. `SHOTS=<folder>` keeps a picture of each screen.
+On a busy computer add `JOBS=2`. `KEYS=1` plays by keyboard only, `LEAVE=1` keeps closing the page and coming back, and `SHOTS=<folder>` keeps a picture of each screen. `bash scripts/smoke-suite.sh` serves the build and runs both.
 
 The site is a PWA (it works offline after the first visit) and goes to GitHub Pages with `bash scripts/deploy.sh`. Actions is a manual check only.
 

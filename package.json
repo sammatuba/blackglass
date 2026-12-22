@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Blackglass — gamified AI-safety and scam-readiness learning suite. Platform hub, shared engine, and new games.",
+  "description": "Blackglass — gamified AI-safety and scam-readiness learning suite. One family, one inbox.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -13,7 +13,6 @@
     "icons": "node scripts/make-icons.mjs",
     "assets:sync": "node scripts/sync-artifacts.mjs",
     "assets:budget": "node scripts/asset-budget.mjs",
-    "shots:diff": "node scripts/shot-diff.mjs",
     "check:story": "node scripts/calls-smoke.mjs",
     "check:family": "node scripts/family-smoke.mjs"
   },

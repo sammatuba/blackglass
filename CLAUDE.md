@@ -24,7 +24,7 @@ Project names are provisional. Describe by essence, not title.
 **Working on it:**
 - Dead Air's plot is a pure reducer (`src/dead-air/calls/story.ts`) and every conversation is data (`talk.ts`). `ways.test.ts` walks thousands of nights and fails if anyone is ever left with nothing to do.
 - A line without a recording plays in timed subtitles, so the story always works. Recordings: `play/blackglass-phones/voice/PROVENANCE.md`, cut with `scripts/cut-voices.sh`, copied with `npm run assets:sync`.
-- Browser checks against a running build: `scripts/calls-smoke.mjs` (Dead Air), `scripts/family-smoke.mjs` (every exercise, played to its end). `JOBS=2` on a busy computer. A crashed browser or a timeout proves nothing either way.
+- Browser checks against a running build: `scripts/calls-smoke.mjs` (Dead Air), `scripts/family-smoke.mjs` (every exercise, both explorables and the ten phones, played to their ends). `KEYS=1` plays by keyboard, `LEAVE=1` keeps closing the page and coming back, `JOBS=2` is for a busy computer. A crashed browser or a timeout proves nothing either way.
 - Deploy with `bash scripts/deploy.sh`, only when the user asks.
 
 ---
@@ -48,7 +48,7 @@ Pipeline flows down: research → world → craft → play. Each layer expands w
 **docs/**
 - `work/one-family.md` — the current plan, canon and rules. Start here
 - `VISION.md` — why it exists and the principles
-- `GLASSBOX.md` — the explorable format (LEARN pillar) and the One in a Thousand design record
+- `GLASSBOX.md` — the two explorables: what you do, what you find out, the models
 - `GAMES.md` — what's playable, how to add one, and the idea backlog
 - `ASSETS.md` — asset sources (Kitbitz CC0 catalog, Gemini diegetic pipeline) and rules
 

@@ -24,6 +24,5 @@ by the project owner. The clips were made on a paid plan that includes a commerc
 - The uncut clips from the first voiced version (`renz-real`, `renz-fake`, `renz-voicemail`, `renz-pickup`,
   `lina-call`, `joel-call`) were removed on 2026-12-23. Their takes are still in `craft/dead-air/auditions/`.
 - `renz-clone.mp3` and `joy-note.mp3` were deleted on 2026-12-22 for sounding robotic (Tagalog read
-  by an American English voice). `_reference/_renz-base.wav`, `scripts/tts/gen-renz.py` and
-  `scripts/tts/gen-joy.py` made them and are no longer used. Joy's message shows its caption
+  by an American English voice), and the scripts that made them on 2026-12-23. Joy's message shows its caption
   until a new voice is approved.

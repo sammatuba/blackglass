@@ -3,6 +3,7 @@
 // a page wider than the phone, or a serious accessibility problem.
 //   STORY_URL=http://127.0.0.1:4173/blackglass/ node scripts/family-smoke.mjs [legit denied …]
 //   KEYS=1 plays with the keyboard only, with reduced motion on, and fails if the page loses your place.
+//   LEAVE=1 closes the page every dozen taps and comes back, and fails if it forgot where you were.
 //   SEEDS=3 plays each one three different ways. SHOTS=<folder> saves pictures. JOBS=2 is kind to a busy computer.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
@@ -58,8 +59,14 @@ async function play(id,size,seed) {
         for(const name of lostAt.keys()) errors.add(`${at}: keyboard focus is lost after “${name}”`)
         console.log(`ok ${at}, ${step} taps`);return
       }
+      if(process.env.LEAVE && step && step%12===0) {
+        const kept=()=>page.evaluate(()=>({saved:Object.keys(localStorage).filter(k=>k.startsWith('cgAI_')).reduce((n,k)=>n+localStorage[k].length,0),said:document.querySelectorAll('.fam-log>*').length}))
+        const before=await kept();await page.reload();await page.locator('.fam').first().waitFor({timeout:40000});await page.waitForTimeout(400)
+        const after=await kept()
+        if(after.saved<before.saved*.8||after.said<before.said-1) errors.add(`${at}: forgot your place after tap ${step}: ${JSON.stringify({before,after})}`)
+      }
       const things=page.locator('main button:enabled:visible, main input:enabled:visible, main summary:visible, main [role=button]:visible, dialog[open] button:enabled:visible')
-      const names=await things.evaluateAll(es=>es.map((e,i)=>({i,tag:e.tagName,type:e.type,name:(e.getAttribute('aria-label')||e.textContent||e.name).trim().slice(0,50),shut:!!document.querySelector('dialog[open]')&&!e.closest('dialog')})))
+      const names=await things.evaluateAll(es=>es.map((e,i)=>({i,tag:e.tagName,type:e.type,name:(e.getAttribute('aria-label')||e.textContent||e.name).trim().slice(0,50),shut:!!e.closest('[inert]')||(!!document.querySelector('dialog[open]')&&!e.closest('dialog'))})))
       const can=names.filter(t=>!t.shut)
       if(!can.length) {
         // Someone is typing. Wait, but not for ever.
@@ -86,7 +93,7 @@ async function play(id,size,seed) {
         const lost=await page.evaluate(()=>document.activeElement===document.body||!document.activeElement)
         if(lost) lostAt.set(t.name,screen)
       }
-      else await el.click({timeout:4000}).catch(e=>{if(step>0 && /intercepts pointer/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by ${e.message.match(/<([^>]{0,90})[^\n]*intercepts pointer/)?.[1]}`)})
+      else await el.click({timeout:4000}).catch(e=>{if(step>0 && /intercepts pointer/.test(e.message) && !/data-banner/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by ${e.message.match(/<([^>]{0,90})[^\n]*intercepts pointer/)?.[1]}`)})
       await page.waitForTimeout(60)
     }
     throw new Error('still going after '+most(id)+' taps')

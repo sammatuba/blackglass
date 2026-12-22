@@ -34,11 +34,13 @@ The nephew's call was told five ways. This is the only one now.
 
 Facts the exercises added, so the next one agrees with them:
 
-- **San Roque:** Merly, Papa and Joel live there. Kap's covered court, the barangay hall and the riverbank are there. Lina, Renz and Maya's family home is across the bridge in **Esmeralda**. It flooded in 2016 and again in **August 2029**, up to the shoulder line on the hall's wall.
+- **San Roque:** Merly, Papa and Joel live there. Kap's covered court, the barangay hall and the riverbank are there. The PANTAY meeting is on **Wednesday, July 31**. Lina, Renz and Maya's family home is across the bridge in **Esmeralda**. It flooded in 2016 and again in **August 2029**, up to the shoulder line on the hall's wall.
 - **Unang Hango** is the bakery that calls you Ma'am Sunog. Aling Nena Robles works there, Ka Andoy Salonga owned it. The tanod at the hall lent Renz the phone on July 27.
 - **The accident:** a white van hit Renz on his bike.
 - **Renz's phone:** smashed on Saturday. Monday 6 AM he's logged in on Lina's phone. She takes it to work, so he's on the landline all day. That evening he gets his own phone and a new number.
 - **Merly** sews barongs, and once a blazer with one covered button, for Ma'am Cora. **Baby** is a cousin who owes her ₱2,000, Tiya Puring's daughter.
+- **Around them:** Mareng Vicky passes forwards to Merly. Aling Chit lives by Lina in Esmeralda. Kuya Nonoy packs relief in San Roque. Grace Mercado is the person at Takbo Express's Rider Desk who reads Joel's letter.
+- **What they call him:** the crew files Renz's voice under "Pandesal". Their human caller was Rommel.
 - **Companies:** Mayumi Bank, Takbo Express, Dalisay Clinic, Kasama (Lina's app), Sagot (Renz's app), Pantay (Kap's machine). All made up.
 
 Maya says "Mama" for Lina, "Tita" for you and Merly. Renz calls Papa "Lolo".
@@ -81,7 +83,7 @@ Maya says "Mama" for Lina, "Tita" for you and Merly. Renz calls Papa "Lolo".
 - [ ] No screen explains itself before you can touch something
 - [ ] Unit tests on every model, a browser run of every surface, accessibility scan with nothing serious
 - [ ] First load within budget, every exercise loaded only when opened
-- [ ] Registry, GAMES.md, GAME-PLAN.md, ASSETS.md and CLAUDE.md match what ships
+- [ ] GAMES.md, GLASSBOX.md, ASSETS.md and CLAUDE.md match what ships
 - [ ] Reviewed by people who didn't write it (AI reviewers count for bugs, not for whether it's good)
 
 Left for the user: listen to every new recording, play on a real phone, and watch one person who has never seen it.

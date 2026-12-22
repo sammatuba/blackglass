@@ -90,7 +90,7 @@ export const ARTIFACT_FORMATS: Record<string, string[]> = ${JSON.stringify(forma
   console.log(`synced ${count} artifact(s) to public/artifacts/:`)
   for (const [id, fmts] of Object.entries(formats)) console.log(`  ${id}: ${fmts.join(', ')}`)
   console.log(`webp encoding saved ≈ ${(webpSaved / 1e6).toFixed(1)} MB`)
-  console.log(`voice notes: ${voiceFiles.length ? voiceFiles.join(', ') : '(none yet — see GENERATE-VOICE.md)'}`)
+  console.log(`voice notes: ${voiceFiles.length ? voiceFiles.join(', ') : '(none yet — see voice/PROVENANCE.md)'}`)
 }
 
 main().catch((e) => {
