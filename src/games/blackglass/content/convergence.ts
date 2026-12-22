@@ -23,7 +23,7 @@ export const LEAVES: Leaf[] = [
     }),
   ] },
   // Dead Air's night. The pages around it are the ones on this table.
-  { weekday: 'Tuesday', date: '16', month: 'July', lines: [{ text: '9:46 PM. Renz called everybody. Renz was playing badminton.' }] },
+  { weekday: 'Tuesday', date: '16', month: 'July', lines: [{ text: '9:46 PM. Renz called me, then Merly. Renz was playing badminton.' }] },
   { weekday: 'Sunday', date: '21', month: 'July', lines: [
     by('df_tita_act', 'Merly believed the face she’d had dinner with for thirty years.', {
       register: 'Merly started signing up, with the name that’s on her ID.',
@@ -33,7 +33,7 @@ export const LEAVES: Leaf[] = [
   { weekday: 'Tuesday', date: '30', month: 'July', lines: [
     by('avt_act', 'Merly’s phone said yes in four seconds.', {
       follow: 'Papa asked what the doctor said. Nobody had asked the doctor.',
-      clinic: 'The only one who told Merly to wait was a recording.',
+      clinic: 'The first one who told Merly to wait was a recording.',
       gc: 'Merly told us about the old bottle. I saw it, and went to bed.',
     }),
     by('avm_act', 'Maya’s study didn’t exist.', {

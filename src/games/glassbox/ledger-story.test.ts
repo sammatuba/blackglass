@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PRESETS, computeScam } from './model'
-import { base, gaveUp, log, names, order, people, pesos, quits, replies, report, start, step, tally, thread, usual, valid, type Action, type Dial, type State } from './ledger-story'
+import { base, gaveUp, homesWith, log, names, order, people, pesos, quits, replies, report, start, step, tally, thread, usual, valid, type Action, type Dial, type State } from './ledger-story'
 import { homes, real, town, unheard } from './town'
 
 const play=(...moves:Action[])=>moves.reduce(step,start())
@@ -63,6 +63,12 @@ describe('the list', () => {
 describe('the note in the window', () => {
   it('offers three, all of them something a family would really write', () => {
     expect(replies(play(...upTo)).map(r=>r.id)).toEqual(order)
+  })
+  it('one careful home costs them the same ₱18 on the street as it did on the list', () => {
+    const one=base.profit-tally(street('tawag',1)).profit
+    expect(one).toBeCloseTo(base.profit-tally(play(...upTo.slice(0,-1),{type:'cross',name:names[0]})).profit,5)
+    expect(Math.round(one)).toBe(18)
+    expect(homesWith({homes:1})).toBe(1);expect(homesWith({homes:1000})).toBe(usual.reach)
   })
   it('being careful, in every single house, changes almost nothing', () => {
     const s=street('ingat',1000)

@@ -22,9 +22,9 @@ export const names: Record<Owner, string> = { merly: 'Merly', maya: 'Maya', bea:
 export const lit: Record<string, { from: string; text: string }> = {
   'kangkong/maya': { from: 'Santos Family GC', text: 'Tita Merly sent a link.' },
   'kangkong/tita': { from: 'Ofel', text: 'Merly, basahin mo ’to.' },
-  'kangkong/bea': { from: 'Maya', text: 'bes. totoo ba ’to.' },
+  'kangkong/bea': { from: 'Maya', text: 'bes. eto na naman.' },
   'deepfake/tita': { from: 'Linda', text: 'MARE PANOORIN MO ’TO!!' },
-  'deepfake/maya': { from: 'Santos Family GC', text: 'Mama: SI TITO MIKE OH!!' },
+  'deepfake/maya': { from: 'Santos Family GC', text: 'Mama: SI TITO ADOR OH!!' },
   'deepfake/bea': { from: 'the council', text: 'Janine: ito na ’yung malaki' },
   'assistant/tita': { from: 'Santos Family GC', text: 'Lina: Wala rito, Ate.' },
   'assistant/maya': { from: 'Marga (client)', text: 'final deck by 8am pls 🙏' },

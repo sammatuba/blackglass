@@ -22,7 +22,7 @@ const BEA_5W: CaseOS = {
   ambient: [
     them('council', 'Ivo: kumusta talk mo kanina\nhow was your talk this morning'),
     them('council', 'Japs: ivo please, linggo ngayon\nivo please, it’s sunday'),
-    them('council', 'Kat: may nakausap na ba kay janine lately\nhas anyone talked to janine lately'),
+    them('council', 'Kat: may kumausap na ba kay janine lately\nhas anyone talked to janine lately'),
   ],
   photos: [],
   pages: [],
@@ -111,7 +111,7 @@ const BEA_5W: CaseOS = {
       id: 'w-echo-kk',
       when: { allFlags: ['w2_done', 'done_kangkong'], notFlag: 'w_echo_kk' },
       set: { w_echo_kk: true },
-      push: [narr('feed', 'People still tag her in the kangkong one. “Cleanest explainer out there.” She screenshots that. She hasn’t watched it again.')],
+      push: [narr('feed', 'People were still tagging her in the kangkong one. “Cleanest explainer out there.” She took a screenshot of that.')],
     },
     {
       id: 'w3-satout-r',
@@ -146,13 +146,13 @@ const BEA_5W: CaseOS = {
       id: 'w-echo-df',
       when: { allFlags: ['w3_done', 'done_deepfake'], notFlag: 'w_echo_df' },
       set: { w_echo_df: true },
-      push: [narr('feed', 'The Tito Mike thread’s at 1,900. Maya’s mom still hasn’t read it.')],
+      push: [narr('feed', 'The Tito Ador thread’s at 1,900. Maya’s mom still hasn’t read it.')],
     },
     {
       id: 'w4-unmute-r',
       when: { replySent: 'w4-unmute' },
       set: { w4_done: true },
-      push: [narr('feed', 'Forty-one messages, all at once. The oldest one’s from week two. It’s a link, and “basahin mo muna ’to.” Read this first.')],
+      push: [narr('feed', 'Forty-one messages, all at once. The first one’s from Thursday, ten minutes after. It’s a link, and “basahin mo muna ’to.” Read this first.')],
     },
     {
       id: 'w4-keep-r',

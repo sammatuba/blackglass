@@ -9,7 +9,7 @@ type Row = {to:string; name:string; who:string; time:string; before:string; watc
 
 const rows:Row[]=[
   {to:'/',name:'Dead Air',who:'Renz',time:'12 min',
-    before:'Whose voice would you know anywhere? How would you prove it was them?',
+    before:'Who would you pick up for at ten at night, no matter what?',
     watch:'How long they stay on the line before they hang up on him. What they do when Merly says she blocked him.',
     after:'Who could go and see him? Who would that be for you?'},
   {to:'/legit',name:'Legit Ba ’To?',who:'Ate Merly',time:'6 min',
@@ -42,8 +42,8 @@ const rows:Row[]=[
     after:'So what does it mean when they call you?'},
   {to:'/glassbox/the-feed-dial',name:'The Feed Dial',who:'Bea',time:'5 min',
     before:'What does your feed think you want?',
-    watch:'Which way they turn the dial first.',
-    after:'What would you turn down tonight?'},
+    watch:'Which knob they turn first.',
+    after:'Who turns the knobs on your real feed?'},
 ]
 
 export default function Groups() {
@@ -55,8 +55,9 @@ export default function Groups() {
       <h1>For groups and classrooms</h1>
       <p>One phone for every two or three people, sound on. Let them get it wrong. Then talk.</p>
       <ol className="gr-how">
+        <li><b>Play it yourself first.</b> Dead Air has a frightened voice on the phone. In Barangay Meeting, a mother is found by someone she moved away from.</li>
         <li><b>Ask the first question</b> before anyone touches a phone. Write the answers where everyone can see them.</li>
-        <li><b>Say only “Someone in the family needs you.”</b> If you say it’s about scams or AI, they’ll play to pass.</li>
+        <li><b>Say only “Someone in the family needs you. You can put the phone down any time, and nobody will ask why.”</b> If you say it’s about scams or AI, they’ll play to pass.</li>
         <li><b>Stay quiet</b> and watch for the one thing listed.</li>
         <li><b>Ask the second question.</b> Go back to what’s on the board.</li>
         <li><b>Ask it again next week.</b> What they still say then is what they learned.</li>
@@ -72,13 +73,14 @@ export default function Groups() {
           <td data-label="Ask before">{r.before}</td><td data-label="Watch for">{r.watch}</td><td data-label="Ask after">{r.after}</td>
         </tr>)}</tbody>
       </table>
+      <p className="gr-small">The numbers in One in a Thousand and The Feed Dial are made up. The first one leaves out reporting and bank holds, and both of those cost the callers money.</p>
     </section>
 
     <section className="fam-sheet gr-care">
       <h2>If it has happened to someone in the room</h2>
       <p>It probably has. Nobody has to tell their story, and nobody gets asked why they fell for it. People lose money to these calls because they answered for someone they love.</p>
-      <p>If it was today: call the bank or e-wallet first, using the number on the card or inside the app. Then report it. Then tell the family, before the caller tries them too.</p>
-      <p>Play it yourself first. Dead Air has a frightened voice on the phone, and in Barangay Meeting a mother is found by someone she moved away from. Tell everyone at the start: you can put the phone down any time, and nobody will ask why.</p>
+      <p><b>If money was sent, even days ago:</b> call the bank or e-wallet now, using the number on the card or inside the app, and ask if they can hold it. Keep the messages, the number and the receipt. Then report it to the police. If you don’t know where to start, start at the barangay hall. Tell the family, before the caller tries them too.</p>
+      <p>If somebody offers to get the money back for a fee, that’s another scam. Don’t let anyone make these calls alone.</p>
     </section>
 
     <section className="fam-sheet gr-plan" aria-label="Family plan, to fill in by hand">

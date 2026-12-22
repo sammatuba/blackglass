@@ -56,7 +56,7 @@ export function Town({reach,replyRate,noted,slip}:Night) {
   const count=(k:Kind)=>kinds.filter(x=>x===k).length
   const lit=count('answered')+count('paid'), up=noted ?? 0, rings=unheard({noted,slip})
   const label=`A town with a thousand windows. ${lit} pick up, ${count('paid')} ${count('paid')===1 ? 'pays' : 'pay'}.`
-    +(slip && up ? ` The note is up in ${up===1 ? 'one home' : up+' homes'}.` : '')+(rings.length ? ` ${rings.length} ${rings.length===1 ? 'phone is' : 'phones are'} still ringing.` : '')
+    +(slip && up ? ` The note is up in ${up===1 ? 'one window' : up+' windows'}.` : '')+(rings.length ? ` ${rings.length} ${rings.length===1 ? 'phone is' : 'phones are'} still ringing.` : '')
   return <svg className="gb-town" viewBox={`0 0 ${wide} ${tall}`} role="img" aria-label={label}>
     <Behind/><Street/>
     <path fill="#06181f" d={all(kinds,'quiet')}/>

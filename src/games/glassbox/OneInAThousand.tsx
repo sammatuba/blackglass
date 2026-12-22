@@ -8,7 +8,7 @@ import { people as faces } from '../../family/people'
 import { finish, forget, useKeep, useSaved } from '../../family/store'
 import { News, Pull, still, useLanding, useRest } from './bits'
 import { formatNumber, formatPeso } from './format'
-import { base, gaveUp, list, log, notes, oneIn, order, people, pesos, quits, replies, report, slips, start, step, tally, thread, time, usual, valid, type Action, type Name, type Row, type Said, type State } from './ledger-story'
+import { base, gaveUp, homesWith, list, log, notes, oneIn, order, people, pesos, quits, replies, report, slips, start, step, tally, thread, time, usual, valid, type Action, type Name, type Row, type Said, type State } from './ledger-story'
 import { PRESETS, type ScamInputs } from './model'
 import { Town } from './town-art'
 import './glassbox.css'
@@ -170,14 +170,14 @@ function Road({s,act}:{s:State;act:Do}) {
     <div className="gb-flags" aria-hidden="true">{quits.map(q=><span key={q.who} data-down={gaveUp(s,q.at)} style={{'--at':q.at} as React.CSSProperties}><b>{q.who}</b></span>)}</div>
     <label htmlFor="homes" className="sr-only">Homes with the note</label>
     <input id="homes" type="range" min={0} max={100} value={at} onChange={e=>act({type:'homes',value:Number(e.target.value)*10 || 1})}
-      aria-valuetext={`${s.homes===1 ? '1 home' : s.homes+' homes'}, they take home ${pesos(tally(s).profit)}`}/>
+      aria-valuetext={`${s.homes===1 ? '1 home' : formatNumber(homesWith(s))+' homes'}, they take home ${pesos(tally(s).profit)}`}/>
   </div>
 }
 
 function Notes({s,act,go}:{s:State;act:Do;go:Do}) {
   return <div className="gb-notes">
     <div className="gb-sign">
-      <p className="gb-line"><span><Words tl="May papel" en="Have the note"/></span><b>{s.homes===notes ? <Words tl="Lahat" en="Everyone"/> : <>{s.homes}<small>{s.homes===1 ? 'your house' : 'homes'}</small></>}</b></p>
+      <p className="gb-line"><span><Words tl="May papel" en="Have the note"/></span><b>{s.homes===notes ? <Words tl="Lahat" en="Everyone"/> : <>{formatNumber(homesWith(s))}<small>{s.homes===1 ? 'your house' : 'homes'}</small></>}</b></p>
       <p className="gb-line gb-sum"><span><Words tl="Uwi nila" en="They take home"/></span><Take s={s}/></p>
     </div>
     <div className="gb-slips" role="group" aria-label="What the note says">{order.map(slip=><button key={slip} aria-pressed={s.slip===slip} data-slip={slip} onClick={()=>act({type:'say',id:slip})}>

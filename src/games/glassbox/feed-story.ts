@@ -101,7 +101,7 @@ export function replies(s:State):(Line & {id:string})[] {
       {id:'bahala',tl:'Alam ko. Ikaw ang bahala.',en:'I know. It’s up to you.'}]
     case 'outrage': return [
       {id:'iwas',tl:'’Wag mo na lang idamay si Ate Merly.',en:'Just leave Ate Merly out of it.'},
-      short ? {id:'konti',tl:'Konting away lang naman.',en:'It’s only a little fighting.'} : {id:'upa',tl:'May upa ka eh.',en:'You’ve got rent to pay.'}]
+      short ? {id:'konti',tl:'Konting away lang naman.',en:'It’s only a little fighting.'} : {id:'upa',tl:'Magbabayad ka pa ng upa eh.',en:'You’ve got rent to pay.'}]
     default: return [
       {id:'pahinga',tl:'Pahinga ka muna sa away.',en:'Take a break from the fighting.'},
       {id:'pusa',tl:'Masaya naman ’yung pusa.',en:'The cat looks happy.'}]
@@ -112,7 +112,7 @@ export function replies(s:State):(Line & {id:string})[] {
 function reaction(r:Run):[id:string,...lines:Said[]] {
   const lack=formatPeso(r.short)
   if(r.kind==='grounding') return ['bati',her('hala. ang bait nila lahat','whoa. everyone’s so nice'),her(`${lack} nga lang ang kulang sa upa 😂`,`${lack} short on rent, though 😂`)]
-  if(r.kind==='novelty') return r.short ? ['pusa',her('inalis mo ’yung away tapos pusa ang pumalit 😭','you took out the fights and the cat moved in 😭'),her(`kulang pa ng ${lack} sa upa`,`still ${lack} short on rent`)]
+  if(r.kind==='novelty') return r.short ? ['pusa',her('inalis n’yo ’yung away tapos pusa ang pumalit 😭','you took out the fights and the cat moved in 😭'),her(`kulang pa ng ${lack} sa upa`,`still ${lack} short on rent`)]
     : ['circus',her('away, tapos pusa, tapos away. bayad ang upa','a fight, a cat, a fight. rent’s paid')]
   if(r.short) return ['muntik',her(`nag-aaway pa rin sila tapos kulang pa ’ko ng ${lack} sa upa 😭`,`they’re still fighting AND i’m ${lack} short on rent 😭`)]
   return ['ganon',her('ako pa rin ’yan. bayad ang upa','still me. rent’s paid')]
@@ -124,7 +124,7 @@ export function goodbye(s:State):Said {
     case 'kain': return her('pinost ko na. 23 likes. si tita merly ’yung isa. anong ulam, tita?','i posted it. 23 likes. one’s tita merly. what’s for dinner, tita?')
     case 'bahala': return her('pinost ko na. 23 likes. si tita merly ’yung isa','i posted it. 23 likes. one of them’s tita merly')
     case 'konti': return her('9k likes. kulang pa sa upa. bukas lalakasan ko na lang','9k likes. still short on rent. i’ll just go harder tomorrow')
-    case 'iwas': return picked(s).short ? her('ibang tita na lang ’yung ginawan ko. 9k likes. kulang pa rin sa upa','i did somebody else’s tita. 9k likes. still short on rent') : her('ibang tita na lang ’yung ginawan ko. 40k likes. bayad na upa ko','i did somebody else’s tita. 40k likes. rent’s paid')
+    case 'iwas': return picked(s).short ? her('ibang tita na lang ’yung pinost ko. 9k likes. kulang pa rin sa upa','i posted about somebody else’s tita. 9k likes. still short on rent') : her('ibang tita na lang ’yung pinost ko. 40k likes. bayad na upa ko','i posted about somebody else’s tita. 40k likes. rent’s paid')
     case 'upa': return her('40k likes. bayad na upa ko. proud daw sa ’kin si tita merly','40k likes. rent’s paid. tita merly says she’s proud of me')
     case 'pusa': return her('1M views ’yung pusa. wala nang nakakaalala kung sino ako','the cat got 1M views. nobody remembers who i am')
     default: return her('ang tahimik, tita. may nag-text, buhay pa raw ba ’ko','it’s so quiet, tita. someone texted to ask if i’m still alive')
@@ -150,15 +150,15 @@ function rolled(s:State):State {
     her('’di niya alam na siya ’yon','she doesn’t know it’s about her')]}
   if(s.at!=='knobs' || s.runs.some(r=>same(r,s.dials))) return s
   const runs=[...s.runs,{...s.dials}], [id,...lines]=reaction(result(s.dials))
-  const news=s.told.includes(id) ? [] : lines, ask=s.told.includes('pili') ? [] : [her('pili ka ng isa, tita. ’yun ang ipo-post ko mamaya','pick one, tita. that’s the me i’ll post tonight')]
+  const news=s.told.includes(id) ? [] : lines, ask=s.told.includes('pili') ? [] : [her('pili po kayo ng isa, tita. ’yun ang ipo-post ko mamaya','pick one, tita. that’s the me i’ll post tonight')]
   return {...s,runs,told:[...s.told,id,'pili'],log:[...s.log,...news,...ask]}
 }
 function give(s:State,given:number):State {
   const r=result(s.runs[given])
   return {...s,at:'given',focus:'chat',given,log:[...s.log,mine('Ito, Bea.','This one, Bea.',{card:'receipt'}),
-    ...(r.kind==='grounding' ? [her('alam mong ’di ’yan kasya sa upa, ’no','you know that one doesn’t cover rent, right')]
+    ...(r.kind==='grounding' ? [her('alam n’yo namang ’di ’yan kasya sa upa, ’no','you know that one doesn’t cover rent, right')]
       : r.kind==='outrage' && r.short ? [her('’yan? nag-aaway na nga, kulang pa 😭','that one? still fighting AND still short 😭')]
-      : r.kind==='outrage' ? [her('ay. okay','oh. okay'),her('akala ko ’yung mabait ang pipiliin mo','i thought you’d pick the nice one')]
+      : r.kind==='outrage' ? [her('ay. okay','oh. okay'),her('akala ko ’yung mabait ang pipiliin n’yo','i thought you’d pick the nice one')]
       : [her('’yung pusa talaga 😭','the cat, really 😭')])]}
 }
 function say(s:State,id:string):State {
@@ -168,7 +168,7 @@ function say(s:State,id:string):State {
   if(s.at==='seen') return {...s,at:'knobs',told,log:[...log,
     ...(id==='burahin' ? [her('binura ko. hinanap niya, favorite niya raw ’yon','i did. she went looking for it. it was her favorite')]
       : [her('sinabi ko. ‘ah, ako pala ’yon’ sabi niya. tapos pinadalhan niya ’ko ng ulam 😭','i told her. ‘oh, so that’s me’ she said. then she sent me food 😭')]),
-    her('tinanggal ko na ’yung tape. pihitin mo, tita. kung iba ’yung feed, iba rin kaya ako?','i took the tape off. turn them, tita. if the feed were different, would i be?')]}
+    her('tinanggal ko na ’yung tape. pihitin n’yo, tita. kung iba ’yung feed, iba rin kaya ako?','i took the tape off. turn them, tita. if the feed were different, would i be?')]}
   const n={...s,at:'last' as const,told,log}
   return {...n,log:[...log,{note:true,en:'11:58 PM'},goodbye(n)]}
 }

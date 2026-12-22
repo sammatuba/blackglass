@@ -8,10 +8,10 @@ import { link, narr, no, plain, sys, them, you } from './lines'
 
 const mikeVideo = (): OSPage => ({
   id: 'mike-video',
-  url: 'angatpinas-invest.app/announcement',
-  title: 'Tito Mike Velasco: “30% in 30 days. Guaranteed.”',
+  url: 'bukangginto-invest.app/announcement',
+  title: 'Tito Ador Velasco: “30% in 30 days. Guaranteed.”',
   kind: 'video',
-  creator: 'AngatPinas Invest ✓',
+  creator: 'BukangGinto Invest ✓',
   creatorSub: 'Government-partnered',
   views: '480K',
   tag: 'GUARANTEED',
@@ -27,18 +27,18 @@ const mikeVideo = (): OSPage => ({
 })
 
 const angatPage = (): OSPage => ({
-  id: 'angatpinas',
-  url: 'angatpinas-invest.app/register',
-  title: 'AngatPinas Invest',
+  id: 'bukangginto',
+  url: 'bukangginto-invest.app/register',
+  title: 'BukangGinto Invest',
   kind: 'news',
   badge: 'Register now · min ₱5,000',
   headline: '30% in 30 days. Guaranteed.',
-  body: ['“Nabayaran ko na ang hospital bill ni Nanay. Salamat, AngatPinas.”', 'Limited slots.'],
+  body: ['“Nabayaran ko na ang hospital bill ni Nanay. Salamat, BukangGinto.”', 'Limited slots.'],
   tells: [{ label: 'The small print', detail: 'A registration number. It belongs to a trading company that closed three years ago.' }],
   evidence: 'ev-angat',
 })
 
-/* ---- Merly, 2:14. Mass, lunch, dishes, Tito Mike. ---- */
+/* ---- Merly, 2:14. Mass, lunch, dishes, Tito Ador. ---- */
 
 const TITA_DF: CaseOS = {
   ...plain,
@@ -56,11 +56,11 @@ const TITA_DF: CaseOS = {
   ],
   cadence: { linda: 'burst', gc: 'burst' },
   opening: [
-    them('linda', 'MARE PANOORIN MO ’TO!! Si Tito Mike Velasco 🙏 May bagong programa raw para sa mga senior\nMARE, WATCH THIS!! It’s Tito Mike Velasco 🙏 There’s a new program for seniors', '2:13 PM'),
+    them('linda', 'MARE PANOORIN MO ’TO!! Si Tito Ador Velasco 🙏 May bagong programa raw para sa mga senior\nMARE, WATCH THIS!! It’s Tito Ador Velasco 🙏 There’s a new program for seniors', '2:13 PM'),
     link('linda', 'mike-video', '2:13 PM'),
   ],
   ambient: [
-    them('gc', 'Lina: Ang galing ni Tito Mike kagabi, ’no? ’Di tumatanda.\nTito Mike was so good last night, no? He never ages.', '2:18 PM'),
+    them('gc', 'Lina: Ang galing ni Tito Ador kagabi, ’no? ’Di tumatanda.\nTito Ador was so good last night, no? He never ages.', '2:18 PM'),
     them('linda', 'Sinend ko na rin sa prayer group.\nI sent it to the prayer group too.'),
   ],
   photos: [],
@@ -69,7 +69,7 @@ const TITA_DF: CaseOS = {
   replies: [
     { id: 'df-fwd', threadId: 'linda', label: '(send it to the family)', hideWhen: 'df_1', set: { df_tita: 'forward' } },
     { id: 'df-ask', threadId: 'linda', label: '(ask Bunso about it first)', hideWhen: 'df_1', set: { df_tita: 'asked' } },
-    { id: 'df-open', threadId: 'linda', label: '(open the AngatPinas page)', hideWhen: 'df_1', set: { df_tita: 'opened' } },
+    { id: 'df-open', threadId: 'linda', label: '(open the BukangGinto page)', hideWhen: 'df_1', set: { df_tita: 'opened' } },
     { id: 'df-reg', requires: 'df_1', threadId: 'linda', label: '(register, ₱5,000)', hideWhen: 'df_act', set: { df_tita_act: 'register' } },
     { id: 'df-pool', requires: 'df_1', threadId: 'linda', label: '(ask everybody to put in)', hideWhen: 'df_act', set: { df_tita_act: 'pool' } },
   ],
@@ -86,7 +86,7 @@ const TITA_DF: CaseOS = {
     {
       id: 'df-tita-end',
       label: 'Lock the phone',
-      text: ['Papa’s awake. He wants to know who that was.', 'Si Tito Mike, Pa.', 'He looks at the little screen for a while. “Pumayat siya,” says Papa. He’s lost weight.'],
+      text: ['Papa’s awake. He wants to know who that was.', 'Si Tito Ador, Pa.', 'He looks at the little screen for a while. “Pumayat siya,” says Papa. He’s lost weight.'],
     },
   ],
   rules: [
@@ -96,8 +96,8 @@ const TITA_DF: CaseOS = {
       when: { flag: 'dismissed:df-tita-sunday' },
       set: { df_read: true },
       push: [
-        narr('linda', 'Tito Mike. The six o’clock news, every night, for thirty years.'),
-        narr('linda', 'In 2016 he told San Roque to get out, two hours before the water came. They got out.'),
+        narr('linda', 'Tito Ador. The six o’clock news, every night, for thirty years.'),
+        narr('linda', 'In 2016 he told San Roque to go up to the school, two hours before the water came. They went.'),
         narr('linda', 'He says “gamot.” She plays it again.'),
         them('linda', 'Legit ’yan mare. Para sa gamot ng Papa mo 🙏\nIt’s legit, mare. For your Papa’s medicine 🙏', '2:17 PM'),
       ],
@@ -107,14 +107,14 @@ const TITA_DF: CaseOS = {
       id: 'dt-echo-vc',
       when: { allFlags: ['df_read', 'done_voiceclone'], notFlag: 'dft_vc_echo' },
       set: { dft_vc_echo: true },
-      push: [narr('linda', 'Since Tuesday she hangs up and calls back, every time, on the number she has saved. She doesn’t have a number saved for Tito Mike.')],
+      push: [narr('linda', 'Since Tuesday she hangs up and calls back, every time, on the number she has saved. She doesn’t have a number saved for Tito Ador.')],
     },
     {
       id: 'dt-fwd',
       when: { replySent: 'df-fwd' },
       set: { df_1: true },
       push: [
-        you('gc', 'Tingnan n’yo ’to. Si Tito Mike mismo. Para sa gamot ni Papa 🙏\nLook at this. It’s Tito Mike himself. For Papa’s medicine 🙏', '2:30 PM'),
+        you('gc', 'Tingnan n’yo ’to. Si Tito Ador mismo. Para sa gamot ni Papa 🙏\nLook at this. It’s Tito Ador himself. For Papa’s medicine 🙏', '2:30 PM'),
         narr('linda', 'Lina hearts it before the phone’s back in her apron.'),
       ],
     },
@@ -139,7 +139,7 @@ const TITA_DF: CaseOS = {
       when: { replySent: 'df-open' },
       set: { df_1: true },
       push: [
-        link('linda', 'angatpinas', '2:31 PM'),
+        link('linda', 'bukangginto', '2:31 PM'),
         narr('linda', 'Blue, white and gold. A lady crying and smiling next to a hospital bed.'),
       ],
     },
@@ -160,14 +160,14 @@ const TITA_DF: CaseOS = {
       when: { replySent: 'df-pool' },
       set: { df_act: true },
       push: [
-        you('gc', 'Sama-sama tayo? Tig-₱5,000. Si Tito Mike na ’yan 🙏\nShall we all put in? ₱5,000 each. It’s Tito Mike 🙏', '2:34 PM'),
+        you('gc', 'Sama-sama tayo? Tig-₱5,000. Si Tito Ador na ’yan 🙏\nShall we all put in? ₱5,000 each. It’s Tito Ador 🙏', '2:34 PM'),
         narr('linda', 'He’s everybody’s Papa. It should come from everybody.'),
       ],
     },
     { id: 'dt-coda', when: { flag: 'df_act' }, moment: 'df-tita-end' },
     { id: 'dt-done', when: { flag: 'dismissed:df-tita-end' }, set: { dft_done: true } },
   ],
-  evidenceLabels: { 'ev-mike': 'Tito Mike!! Para kay Papa', 'ev-angat': 'AngatPinas, ₱5,000' },
+  evidenceLabels: { 'ev-mike': 'Tito Ador!! Para kay Papa', 'ev-angat': 'BukangGinto, ₱5,000' },
   endFlag: 'dft_done',
 }
 
@@ -189,7 +189,7 @@ const MAYA_DF: CaseOS = {
   cadence: { gc: 'burst', bea: 'responsive' },
   opening: [
     them('bea', 'pumasok na ba ’yung bayad nila?\ndid they pay you yet?', '2:02 PM'),
-    them('gc', 'Mama: SI TITO MIKE OH!! Nakita n’yo na? Galing kay Ate Merly 🙏\nLOOK, IT’S TITO MIKE!! Have you all seen it? From Ate Merly 🙏', '3:18 PM'),
+    them('gc', 'Mama: SI TITO ADOR OH!! Nakita n’yo na? Galing kay Ate Merly 🙏\nLOOK, IT’S TITO ADOR!! Have you all seen it? From Ate Merly 🙏', '3:18 PM'),
     link('gc', 'mike-video', '3:18 PM'),
     them('gc', 'Mama: Siya talaga ’yan, ’di ba? Mukha niya eh.\nThat’s really him, right? That’s his face.', '3:19 PM'),
   ],
@@ -197,7 +197,7 @@ const MAYA_DF: CaseOS = {
   pages: [mikeVideo()],
   notes: [{ title: 'july', body: 'kuryente 1,500 · tubig 340 · singilin ang client (friday daw)' }],
   replies: [
-    { id: 'dm-call', threadId: 'gc', label: 'hindi po si tito mike ’yan. AI lang. please ’wag kayong magpadala 🙏', sub: 'that’s not tito mike. it’s AI. please don’t send anything 🙏', hideWhen: 'df_2', set: { df_maya: 'called' } },
+    { id: 'dm-call', threadId: 'gc', label: 'hindi po si tito ador ’yan. AI lang. please ’wag kayong magpadala 🙏', sub: 'that’s not tito ador. it’s AI. please don’t send anything 🙏', hideWhen: 'df_2', set: { df_maya: 'called' } },
     { id: 'dm-bea', threadId: 'gc', label: '(ask Bea first)', hideWhen: 'df_2', set: { df_maya: 'bea' } },
     { id: 'dm-click', threadId: 'gc', label: '(open the form)', hideWhen: 'df_2', set: { df_maya: 'clicked' } },
   ],
@@ -247,7 +247,7 @@ const MAYA_DF: CaseOS = {
       when: { replySent: 'dm-bea' },
       set: { df_2: true },
       push: [
-        you('bea', 'bes. legit ba ’tong si tito mike. nagtatanong na si mama kung pa’no sumali\nbes. is this tito mike legit. mama’s already asking how to join', '3:24 PM'),
+        you('bea', 'bes. legit ba ’tong si tito ador. nagtatanong na si mama kung pa’no sumali\nbes. is this tito ador legit. mama’s already asking how to join', '3:24 PM'),
         narr('gc', 'If Bea says it, then it isn’t Maya being nega again.'),
       ],
     },
@@ -262,14 +262,14 @@ const MAYA_DF: CaseOS = {
       when: { flag: 'df_2' },
       set: { df_3: true },
       push: [
-        them('bea', 'bes PEKE si tito mike. walang registration. tunaw ’yung seal. bawal ang “guaranteed.” panoorin mo bibig niya\nbes tito mike is FAKE. no registration. melted seal. “guaranteed” is illegal. watch his mouth', '3:41 PM'),
+        them('bea', 'bes PEKE si tito ador. walang registration. tunaw ’yung seal. bawal ang “guaranteed.” panoorin mo bibig niya\nbes tito ador is FAKE. no registration. melted seal. “guaranteed” is illegal. watch his mouth', '3:41 PM'),
         narr('gc', 'Bea’s sure too. So now somebody has to tell Mama.'),
       ],
     },
     { id: 'dm-coda', when: { flag: 'df_3' }, moment: 'df-maya-end' },
     { id: 'dm-done', when: { flag: 'dismissed:df-maya-end' }, set: { dfm_done: true } },
   ],
-  evidenceLabels: { 'ev-mike': 'tito mike (0:04, “gobyerno”)' },
+  evidenceLabels: { 'ev-mike': 'tito ador (0:04, “gobyerno”)' },
   endFlag: 'dfm_done',
 }
 
@@ -297,7 +297,7 @@ const BEA_DF: CaseOS = {
   ],
   photos: [],
   pages: [mikeVideo(), angatPage()],
-  notes: [{ title: 'TITO MIKE (open since 2:47)', body: 'registry screenshot ✓ · seal side by side ✓ · gif ng bibig ✓ · kumain' }],
+  notes: [{ title: 'TITO ADOR (open since 2:47)', body: 'registry screenshot ✓ · seal side by side ✓ · gif ng bibig ✓ · kumain' }],
   replies: [
     { id: 'bf-receipts', threadId: 'threadspost', label: '(send Maya the gif of his mouth)', hideWhen: 'bdf_1', set: { df_bea: 'receipts' } },
     { id: 'bf-reach', threadId: 'threadspost', label: '(check how far it’s gone)', hideWhen: 'bdf_1', set: { df_bea: 'reach' } },
@@ -315,8 +315,8 @@ const BEA_DF: CaseOS = {
       when: { flag: 'dismissed:df-bea-doc' },
       set: { bdf_read: true },
       push: [
-        you('maya4ever', 'bes PEKE si tito mike. walang registration. tunaw ’yung seal. bawal ang “guaranteed.” panoorin mo bibig niya\nbes tito mike is FAKE. no registration. melted seal. “guaranteed” is illegal. watch his mouth', '3:41 PM'),
-        sys('maya4ever', '📎 Company registry. “AngatPinas Invest”: 0 results'),
+        you('maya4ever', 'bes PEKE si tito ador. walang registration. tunaw ’yung seal. bawal ang “guaranteed.” panoorin mo bibig niya\nbes tito ador is FAKE. no registration. melted seal. “guaranteed” is illegal. watch his mouth', '3:41 PM'),
+        sys('maya4ever', '📎 Company registry. “BukangGinto Invest”: 0 results'),
         them('maya4ever', 'alam ko. nakita ko na rin. si mama ang problema\ni know. i saw it too. the problem’s mama', '3:43 PM'),
       ],
     },
@@ -332,7 +332,7 @@ const BEA_DF: CaseOS = {
       set: { bdf_posted: true },
       moment: 'df-bea-post',
       push: [
-        you('threadspost', '1/9 ’yung video ni Tito Mike Velasco para sa AngatPinas: hindi siya ’yan 🧵\nthe Tito Mike Velasco video for AngatPinas: that isn’t him 🧵', '3:58 PM'),
+        you('threadspost', '1/9 ’yung video ni Tito Ador Velasco para sa BukangGinto: hindi siya ’yan 🧵\nthe Tito Ador Velasco video for BukangGinto: that isn’t him 🧵', '3:58 PM'),
         sys('threadspost', '23 likes · 4 reposts'),
         narr('threadspost', 'It’s moving. She has a banana.'),
       ],
@@ -379,11 +379,10 @@ const BEA_DF: CaseOS = {
         narr('maya4ever', 'Maya’s Lolo has never posted anything.'),
         them('maya4ever', '“Basahin.” tapos ’yung advisory. ’yung totoo, galing mismo sa registry\n“Read this.” and then the advisory. the real one, from the actual registry', '4:38 PM'),
         them('maya4ever', 'si tita merly: “Pa, baka deepfake din ’yan 😅”\ntita merly: “Pa, that might be a deepfake too 😅”', '4:39 PM'),
-        narr('maya4ever', 'It’s the only real thing anybody’s sent all day.'),
       ],
     },
   ],
-  evidenceLabels: { 'ev-mike': 'TITO MIKE. bibig, mata, seal', 'ev-angat': 'reg. no. = trading company, 3 yrs nang sarado' },
+  evidenceLabels: { 'ev-mike': 'TITO ADOR. bibig, mata, seal', 'ev-angat': 'reg. no. = trading company, 3 yrs nang sarado' },
   endFlag: 'bdf_3',
 }
 
@@ -429,6 +428,6 @@ export const DEEPFAKE: AnthologyAnchor = {
       { time: '3:58', who: 'bea', label: 'Bea', text: 'posts nine reasons. Eight thousand people see them. The video has half a million.' },
       { time: '4:38', who: 'papa', label: 'Papa', text: 'sends the real warning, from the real office. Merly says it might be a deepfake too.' },
     ],
-    close: ['Papa said Tito Mike had lost weight. Nobody asked him what he meant.'],
+    close: ['Papa said Tito Ador had lost weight. Nobody asked him what he meant.'],
   },
 }

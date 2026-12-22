@@ -66,7 +66,7 @@ const TITA_AV: CaseOS = {
       label: 'Ask Ask',
       text: [
         'The clinic closed at five. Papa’s asleep. There’s an old bottle behind the sugar, half full.',
-        'Renz put Ask on her phone for recipes. It’s never once said it doesn’t know.',
+        'Maya put Ask on her phone for recipes. It’s never once said it doesn’t know.',
       ],
     },
     { id: 'av-tita-gc', openThread: 'gc', label: 'Open the family GC', text: ['11:52 PM. The phone lights up the whole kitchen.'] },
@@ -261,9 +261,9 @@ const MAYA_AV: CaseOS = {
       when: { allFlags: ['avm_1', 'done_deepfake'], notFlag: 'avm_df' },
       typingIn: 'ask',
       push: [
-        you('ask', 'btw peke ’yung video ni tito mike velasco diba\nbtw the tito mike velasco video’s fake right'),
+        you('ask', 'btw peke ’yung video ni tito ador velasco diba\nbtw the tito ador velasco video’s fake right'),
         ask('Yes, that’s a deepfake! You can tell your family with full confidence. ✨'),
-        narr('ask', 'It’s right. It doesn’t say how it knows. It sounds exactly like it did about the journal.'),
+        narr('ask', 'It’s right. It doesn’t say how it knows.'),
       ],
       set: { avm_df: true },
     },

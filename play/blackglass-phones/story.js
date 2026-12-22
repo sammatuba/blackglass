@@ -1184,10 +1184,10 @@ window.PHONES = (function () {
       {
         app: { icon: '💜', name: 'Viber', chat: 'Auntie Linda', sub: 'prayer group · since the parish fair' },
         beats: [
-          { t: 'msg', side: 'in', sender: 'Auntie Linda', time: '2:14 PM', text: 'Merly sis, WATCH THIS!!! Si Tito Mike Velasco oh 🙏 Bagong programa daw for seniors and OFWs, government-partnered. Share ko kasi alam kong may pinaplano kayo for Papa’s fund 💕' },
-          { t: 'video', artifact: 'tito-mike-deepfake', creator: 'AngatPinas Invest ✓', sub: 'government-partnered', caption: 'Tito Mike Velasco: “Guaranteed 30% return in 30 days — SEC-approved.”', views: '847K', tag: 'GUARANTEED' },
+          { t: 'msg', side: 'in', sender: 'Auntie Linda', time: '2:14 PM', text: 'Merly sis, WATCH THIS!!! Si Tito Ador Velasco oh 🙏 Bagong programa daw for seniors and OFWs, government-partnered. Share ko kasi alam kong may pinaplano kayo for Papa’s fund 💕' },
+          { t: 'video', artifact: 'tito-mike-deepfake', creator: 'BukangGinto Invest ✓', sub: 'government-partnered', caption: 'Tito Ador Velasco: “Guaranteed 30% return in 30 days — SEC-approved.”', views: '847K', tag: 'GUARANTEED' },
           { t: 'narr', text: [
-            'You tap it without hesitating. It’s Tito Mike. You would know that face anywhere.',
+            'You tap it without hesitating. It’s Tito Ador. You would know that face anywhere.',
             'His voice. Steady. The same voice that read you the news every evening for thirty years — EDSA, Yolanda, every storm, every time the country held its breath. He told you when to evacuate. He has never lied to you.',
           ]},
           { t: 'aside', text: '“…sa partnership ng gobyerno at private sector — <em>guaranteed</em> 30% return in 30 days, SEC-approved, insured. Minimum ₱5,000 lang. Para sa kinabukasan ng pamilya. Para sa medical fund. Para sa mga pangarap na matagal nang naghihintay…”' },
@@ -1202,13 +1202,13 @@ window.PHONES = (function () {
       {
         choice: {
           verb: 'FORWARD',
-          prompt: 'Tito Mike said it. The government seal is right there. What do you do?',
+          prompt: 'Tito Ador said it. The government seal is right there. What do you do?',
           options: [
             {
               label: 'Forward to the family GC — “Para kay Papa”',
               set: { df_tita: 'forward' },
               say: [
-                { t: 'compose', side: 'out', sender: 'You', time: '2:30 PM', text: 'Mga pamangkin, tignan niyo ito. Para kay Papa. Si Tito Mike pa ang nag-endorso — government-partnered, SEC-approved. 30% in 30 days, ₱5,000 lang. Baka pwede natin i-pool for his medical fund? 🙏' },
+                { t: 'compose', side: 'out', sender: 'You', time: '2:30 PM', text: 'Mga pamangkin, tignan niyo ito. Para kay Papa. Si Tito Ador pa ang nag-endorso — government-partnered, SEC-approved. 30% in 30 days, ₱5,000 lang. Baka pwede natin i-pool for his medical fund? 🙏' },
                 { t: 'narr', text: ['You send it before you can second-guess. This is what family does — when you see something that can help, you share it. That is love. That is <em>malasakit.</em>'] },
               ],
             },
@@ -1216,16 +1216,16 @@ window.PHONES = (function () {
               label: 'Ask your daughter in the US first',
               set: { df_tita: 'asked' },
               say: [
-                { t: 'msg', side: 'out', sender: 'You', time: '2:30 PM', text: 'Anak, can you check this? Government-backed daw, si Tito Mike ang nag-announce. Baka pwede for Papa’s medical fund?' },
+                { t: 'msg', side: 'out', sender: 'You', time: '2:30 PM', text: 'Anak, can you check this? Government-backed daw, si Tito Ador ang nag-announce. Baka pwede for Papa’s medical fund?' },
                 { t: 'aside', text: 'It is 2:30 AM there. She is asleep. You will wait until tonight. But you have watched it twice — you already believe. If she says yes, you will be the one who brought this blessing to the family.' },
               ],
             },
             {
-              label: 'Open the AngatPinas app — just to see',
+              label: 'Open the BukangGinto app — just to see',
               set: { df_tita: 'opened' },
               say: [
-                { t: 'sys', text: 'Opening angatpinas-invest.app …' },
-                { t: 'narr', text: ['The page that loads looks <em>official.</em> Blue and white and gold — the colors of trust. The seal again at the top. A button: REGISTER NOW. Below, smiling faces holding phones: <em>“Nabayaran ko na ang hospital bill ni Nanay. Salamat AngatPinas.”</em>'] },
+                { t: 'sys', text: 'Opening bukangginto-invest.app …' },
+                { t: 'narr', text: ['The page that loads looks <em>official.</em> Blue and white and gold — the colors of trust. The seal again at the top. A button: REGISTER NOW. Below, smiling faces holding phones: <em>“Nabayaran ko na ang hospital bill ni Nanay. Salamat BukangGinto.”</em>'] },
               ],
             },
           ],
@@ -1234,21 +1234,21 @@ window.PHONES = (function () {
         continueLabel: 'Continue',
       },
       {
-        app: { icon: '🇬', name: 'AngatPinas Invest', chat: 'Register', sub: 'secure your future' },
+        app: { icon: '🇬', name: 'BukangGinto Invest', chat: 'Register', sub: 'secure your future' },
         beats: [
           { t: 'aside', text: 'You have ₱12,000 in GCash right now — your daughter’s padala, for bills and groceries. Invest ₱5,000 and you still have ₱7,000 this month. And in 30 days, ₱6,500 back. That is not spending. That is <em>multiplying.</em> That is provision.' },
           { t: 'narr', text: ['The button at the bottom says REGISTER NOW. ₱5,000 becomes ₱6,500. That is one month of Papa’s medicines.'] },
         ],
         choice: {
           verb: 'FORWARD',
-          prompt: 'Register now? It’s Tito Mike. It’s the government. It’s a blessing.',
+          prompt: 'Register now? It’s Tito Ador. It’s the government. It’s a blessing.',
           options: [
             {
               label: 'Reserve a slot — start the registration',
               set: { df_tita_act: 'register' },
               say: [
-                { t: 'sys', text: 'AngatPinas Invest · Registration — Name · GCash · Amount (min ₱5,000)' },
-                { t: 'narr', text: ['Your hands shake a little — not from fear, from <em>hope.</em> You have not felt this in a long time. You type your name. You open the dropdown and choose ₱5,000. Steady. Careful. This is not gambling. This is Tito Mike.'] },
+                { t: 'sys', text: 'BukangGinto Invest · Registration — Name · GCash · Amount (min ₱5,000)' },
+                { t: 'narr', text: ['Your hands shake a little — not from fear, from <em>hope.</em> You have not felt this in a long time. You type your name. You open the dropdown and choose ₱5,000. Steady. Careful. This is not gambling. This is Tito Ador.'] },
               ],
             },
             {
@@ -1256,7 +1256,7 @@ window.PHONES = (function () {
               set: { df_tita_act: 'pool' },
               say: [
                 { t: 'narr', text: ['You close the page — not because you doubt it, but because Papa’s fund belongs to all of you. Big decisions are family decisions.'] },
-                { t: 'compose', side: 'out', sender: 'You', time: '2:34 PM', text: 'Mga pamangkin, tignan niyo. Si Tito Mike ang nag-endorso, 30% in 30 days. Ano sa tingin niyo? Baka pwede i-pool for Papa 🙏' },
+                { t: 'compose', side: 'out', sender: 'You', time: '2:34 PM', text: 'Mga pamangkin, tignan niyo. Si Tito Ador ang nag-endorso, 30% in 30 days. Ano sa tingin niyo? Baka pwede i-pool for Papa 🙏' },
               ],
             },
           ],
@@ -1266,7 +1266,7 @@ window.PHONES = (function () {
       {
         beats: [
           { t: 'narr', text: [
-            'What you do not see — because you have no reason to look — is that Tito Mike never made this video. That his voice was built from thirty years of broadcasts someone fed to a machine. That the mouth you watched form the word <em>guaranteed</em> was not his mouth. That the government seal in the corner is three percent too bright, its sun-rays slightly melted — a tell, if you were looking for tells.',
+            'What you do not see — because you have no reason to look — is that Tito Ador never made this video. That his voice was built from thirty years of broadcasts someone fed to a machine. That the mouth you watched form the word <em>guaranteed</em> was not his mouth. That the government seal in the corner is three percent too bright, its sun-rays slightly melted — a tell, if you were looking for tells.',
             'But you are not looking for tells. You are looking at the man who told you to evacuate before Yolanda. The man who has never lied to you. The man offering you a way to take care of Papa.',
             'You are looking at love shaped like a video. And love, for you, has always been the proof.',
           ]},
@@ -1304,12 +1304,12 @@ window.PHONES = (function () {
       {
         app: { icon: '💬', name: 'Messenger', chat: 'Santos Family GC 🏠', sub: 'Mama · Tita Merly · Tita Peachy · Kuya Renz · You' },
         beats: [
-          { t: 'msg', side: 'in', sender: 'Tita Merly', time: '3:18 PM', text: 'LOOK AT THIS!!! Si Tito Mike pa mismo nag-announce! Para sa atin to mga kapatid 🙏💕' },
-          { t: 'video', artifact: 'tito-mike-deepfake', creator: 'AngatPinas Invest ✓', sub: 'shared by Auntie Linda', caption: 'GUARANTEED 30% in 30 days · government-backed', views: '847K', tag: 'GUARANTEED' },
-          { t: 'msg', side: 'in', sender: 'Mama', time: '3:23 PM', text: 'Si Tito Mike naman talaga yan diba? Parang totoo mukha' },
+          { t: 'msg', side: 'in', sender: 'Tita Merly', time: '3:18 PM', text: 'LOOK AT THIS!!! Si Tito Ador pa mismo nag-announce! Para sa atin to mga kapatid 🙏💕' },
+          { t: 'video', artifact: 'tito-mike-deepfake', creator: 'BukangGinto Invest ✓', sub: 'shared by Auntie Linda', caption: 'GUARANTEED 30% in 30 days · government-backed', views: '847K', tag: 'GUARANTEED' },
+          { t: 'msg', side: 'in', sender: 'Mama', time: '3:23 PM', text: 'Si Tito Ador naman talaga yan diba? Parang totoo mukha' },
           { t: 'narr', text: [
             'You watch his mouth. The word <em>government</em> — his lips close a fraction too late. The sync is off by maybe two hundred milliseconds. Not enough to scream wrong. Just enough to itch.',
-            'You watch his blink. Metronomic. Every four seconds, exactly. Humans don’t blink like that — least of all Tito Mike, who you’ve seen interview presidents through a brownout. The testimonial faces in the b-roll are too smooth, one eye lower than the other.',
+            'You watch his blink. Metronomic. Every four seconds, exactly. Humans don’t blink like that — least of all Tito Ador, who you’ve seen interview presidents through a brownout. The testimonial faces in the b-roll are too smooth, one eye lower than the other.',
             'You pause the video. You know what this is.',
           ]},
           { t: 'aside', text: 'Your GCash this morning was ₱1,847.22. The client who said “Friday” did not pay Friday. Papa’s cardiology follow-up is two weeks away — ₱12,000 before the prescriptions. And 30% of ₱5,000 is ₱1,500. Which is groceries. Or the electric. That thought sits in you like a stone.' },
@@ -1325,7 +1325,7 @@ window.PHONES = (function () {
               label: 'Say it’s fake in the GC',
               set: { df_maya: 'called' },
               say: [
-                { t: 'msg', side: 'out', sender: 'You', time: '3:24 PM', text: 'guys this is a deepfake. Tito Mike didn’t make this. please don’t send money to that app 🙏' },
+                { t: 'msg', side: 'out', sender: 'You', time: '3:24 PM', text: 'guys this is a deepfake. Tito Ador didn’t make this. please don’t send money to that app 🙏' },
                 { t: 'msg', side: 'in', sender: 'Mama', time: '3:25 PM', text: 'Maya naman, parang totoo naman mukha. Bakit ka laging negative' },
                 { t: 'narr', text: ['And there it is. You are the one who killed the hope — in front of everyone, before they even got to hold it.'] },
               ],
@@ -1334,7 +1334,7 @@ window.PHONES = (function () {
               label: 'Ask Bea first — get cover before you wreck the hope',
               set: { df_maya: 'bea' },
               say: [
-                { t: 'msg', side: 'out', sender: 'You', time: '3:24 PM', text: 'is this one real??? tito mike velasco??? tita just posted it and my mom is already asking how to sign up' },
+                { t: 'msg', side: 'out', sender: 'You', time: '3:24 PM', text: 'is this one real??? tito ador velasco??? tita just posted it and my mom is already asking how to sign up' },
                 { t: 'narr', text: ['You send Bea the screenshot. You want someone else to say it first — because being right alone, here, costs more than being wrong together.'] },
               ],
             },
@@ -1390,8 +1390,8 @@ window.PHONES = (function () {
         home: true,
         beats: [
           { t: 'narr', text: ['The good kind of focus — Notion, Canva, the debunk doc. You opened that doc at 2:47 when Janine dropped the link in the council GC with “THIS ONE’S BIG.” You are very good at this.'] },
-          { t: 'aside', text: 'The council has been tracking AngatPinas for an hour — the deepfake of Tito Mike, the fake SEC claim, the “30% guaranteed.” You have the receipts loaded. You are 90% done with the debunk thread.' },
-          { t: 'notif', app: 'maya 4ever 💛', text: 'is this real??? tito mike velasco??? my mom’s already asking how to sign up', time: '3:40' },
+          { t: 'aside', text: 'The council has been tracking BukangGinto for an hour — the deepfake of Tito Ador, the fake SEC claim, the “30% guaranteed.” You have the receipts loaded. You are 90% done with the debunk thread.' },
+          { t: 'notif', app: 'maya 4ever 💛', text: 'is this real??? tito ador velasco??? my mom’s already asking how to sign up', time: '3:40' },
         ],
         continueLabel: 'Open Maya',
       },
@@ -1399,8 +1399,8 @@ window.PHONES = (function () {
         app: { icon: '💛', name: 'Messages', chat: 'maya 4ever 💛', sub: 'since high school' },
         beats: [
           { t: 'msg', side: 'out', sender: 'You', time: '3:41 PM', text: 'FAKE. 100%. been tracking it for an hour, it’s all over the council feed.' },
-          { t: 'msg', side: 'out', sender: 'You', time: '3:41 PM', text: 'tell your tita: no SEC registration (i checked). the government seal is fake — a melted logo. “guaranteed 30%” is illegal in PH investment law. and it’s not tito mike. it’s a deepfake.' },
-          { t: 'sys', text: '📎 SEC.gov.ph — search: “AngatPinas Invest” → No results found.' },
+          { t: 'msg', side: 'out', sender: 'You', time: '3:41 PM', text: 'tell your tita: no SEC registration (i checked). the government seal is fake — a melted logo. “guaranteed 30%” is illegal in PH investment law. and it’s not tito ador. it’s a deepfake.' },
+          { t: 'sys', text: '📎 SEC.gov.ph — search: “BukangGinto Invest” → No results found.' },
           { t: 'narr', text: ['You feel it — the small clean weight of being the person who knows. You paste the SEC screenshot. Receipt.'] },
         ],
         continueLabel: 'Post the thread',
@@ -1408,7 +1408,7 @@ window.PHONES = (function () {
       {
         app: { icon: '🧵', name: 'Threads', chat: '@beareyes.ph · 1,400 followers', sub: '' },
         beats: [
-          { t: 'msg', side: 'out', sender: '@beareyes.ph', time: '3:58 PM', text: '🧵 THREAD: the “AngatPinas Invest” deepfake spreading on FB/TikTok right now. A fake Tito Mike Velasco endorsement targeting seniors + OFWs. Here’s how to spot it, and why it’s dangerous. [1/9]' },
+          { t: 'msg', side: 'out', sender: '@beareyes.ph', time: '3:58 PM', text: '🧵 THREAD: the “BukangGinto Invest” deepfake spreading on FB/TikTok right now. A fake Tito Ador Velasco endorsement targeting seniors + OFWs. Here’s how to spot it, and why it’s dangerous. [1/9]' },
           { t: 'narr', text: ['You write the whole thing in six minutes. Nine posts, every claim sourced — SEC screenshot, fake-seal comparison, the mouth-lag gif. You post it.'] },
           { t: 'sys', text: '23 likes · 41 likes · 4 reposts — climbing' },
           { t: 'narr', text: ['The debunk is moving. Not as fast as the scam — the deepfake is at 480K views — but moving. You are making the correct information loud.'] },
@@ -1439,7 +1439,7 @@ window.PHONES = (function () {
       {
         app: { icon: '💛', name: 'Messages', chat: 'maya 4ever 💛', sub: '' },
         beats: [
-          { t: 'msg', side: 'in', sender: 'Maya 💛', time: '4:12 PM', text: 'tita peachy DM’d me: “Anak i know you mean well pero si Tito Mike mismo. And your friend — she’s not in finance diba? Baka di niya alam itong program kasi bago pa lang.”' },
+          { t: 'msg', side: 'in', sender: 'Maya 💛', time: '4:12 PM', text: 'tita peachy DM’d me: “Anak i know you mean well pero si Tito Ador mismo. And your friend — she’s not in finance diba? Baka di niya alam itong program kasi bago pa lang.”' },
           { t: 'aside', text: 'The debunk didn’t land. It <em>bounced.</em> She saw the receipts and made the receipts the problem. You are being discounted in real time — not because you’re wrong, but because you’re young, because you’re “negative,” because Linda has twenty years and you have screenshots.' },
           { t: 'msg', side: 'in', sender: 'Maya 💛', time: '4:20 PM', text: 'tita merly: “linda is my friend for 20 years, she wouldn’t lie to me”' },
         ],
@@ -1470,9 +1470,9 @@ window.PHONES = (function () {
     intro: 'One Sunday, three phones — and the moment a fake taught a family to disbelieve the real.',
     events: [
       { time: '2:14', who: 'tita', label: 'A prayer-group friend → Tita Merly',
-        text: 'The deepfake arrives wearing the most trusted face on television. Thirty years of Tito Mike at 6pm carry it past every defense she has.' },
+        text: 'The deepfake arrives wearing the most trusted face on television. Thirty years of Tito Ador at 6pm carry it past every defense she has.' },
       { time: '2:30', who: 'tita', label: 'Tita Merly → the family GC',
-        text: '“Para kay Papa. Si Tito Mike pa ang nag-endorso.” The dream of provision does the rest. Seeing was her whole verification.' },
+        text: '“Para kay Papa. Si Tito Ador pa ang nag-endorso.” The dream of provision does the rest. Seeing was her whole verification.' },
       { time: '3:20', who: 'maya', label: 'Maya wakes to it',
         dynamic: { key: 'df_maya',
           fallback: 'She clocks the deepfake on sight — the mouth-lag, the blink — and clocks, too, the ₱1,500 it could be. For the first time her skepticism is fighting her own want.',

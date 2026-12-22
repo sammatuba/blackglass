@@ -57,7 +57,7 @@ Everything else in Dead Air and the six exercises is drawn in code as SVG: Merly
 
 **The synthetic media in BLACKGLASS is synthetic, and that is the lesson.** All
 diegetic artifacts (the clickbait thumbnails, the "Dr. Anita" presenter, the accident
-"proof photo", the Tito Mike deepfake, the voice notes) were generated with AI at
+"proof photo", the Tito Ador deepfake (its file is still `tito-mike-deepfake`), the voice notes) were generated with AI at
 authoring time. Every depicted person, voice, journal, agency, and URL is fictional;
 every artifact carries deliberately planted flaws (`tells[]`) that the games reveal.
 The Dead Air voices are the exception: they carry no planted flaw, because a good clone

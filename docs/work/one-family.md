@@ -42,6 +42,7 @@ Facts the exercises added, so the next one agrees with them:
 - **At Kap's court:** Aling Luz and Mang Ote (who shouts), Aling Baby, Ma'am Cora (a retired Grade 4 teacher), and Migs, who works for Pantay. Kap has 200 relief packs for 300 families, fifty a Saturday. Jenny and her child leave San Roque because someone is looking for them.
 - **Around them:** Mareng Vicky passes forwards to Merly. Aling Chit lives by Lina in Esmeralda. Kuya Nonoy packs relief in San Roque. Grace Mercado is the person at Takbo Express's Rider Desk who reads Joel's letter.
 - **What they call him:** the crew files Renz's voice under "Pandesal". Their human caller was Rommel.
+- **The July 21 video:** newscaster Tito Ador Velasco, faked for BukangGinto Invest. They were "Tito Mike" and "AngatPinas" until December 23, 2026. Angat Pinas, Inc. is a real charity, and the first name was close to a real newscaster's.
 - **Companies:** Mayumi Bank, Takbo Express, Dalisay Clinic, Kasama (Lina's app), Sagot (Renz's app), Pantay (Kap's machine). All made up.
 
 Maya says "Mama" for Lina, "Tita" for you and Merly. Renz calls Papa "Lolo".

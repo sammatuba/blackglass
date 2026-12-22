@@ -51,7 +51,7 @@ export const posts:Record<FeedGenre,Post[]>={
 }
 
 type Three = Record<FeedGenre,Post>
-const b=(likes:number,tl:string,en:string,merly?:Post['merly']):Post=>({by:'beareyes.ph',likes,tl,en,merly})
+const b=(likes:number,tl:string,en:string,merly?:Post['merly']):Post=>({by:'bea.reyes',likes,tl,en,merly})
 const herself=b(23,'nagluto ako ng dalawang menudo, may pasas at wala. thread ’to. may footnotes','i cooked two menudos, with raisins and without. it’s a thread. there are footnotes')
 /** The same Bea, five weeks running. The call to Ate Merly was in the third. */
 export const bea:Three[]=[

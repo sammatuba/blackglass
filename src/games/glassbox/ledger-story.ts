@@ -52,11 +52,13 @@ export const log=(s:State)=>thread(s)==='family' ? s.family : s.crew
 /** What a note in the window changes. Being careful is what everyone already was. */
 const works:Record<Slip,number>={ingat:.02,huwag:1,tawag:1}
 export const notes=1000
+/** A thousand windows, twenty-five thousand calls. Each window is 25 homes, except yours. */
+export const homesWith=(s:Pick<State,'homes'>)=>s.homes===1 ? 1 : s.homes*usual.reach/notes
 
 export function tally(s:State):ScamResult {
   if(s.at==='sheet' || s.at==='back') return computeScam(s.dials)
   if(s.at==='list' || s.at==='family') return computeScam({...usual,verifyShare:s.out.length/usual.reach})
-  return computeScam({...usual,verifyShare:s.homes/notes*works[s.slip!]})
+  return computeScam({...usual,verifyShare:homesWith(s)/usual.reach*works[s.slip!]})
 }
 /** Where each of them would have to give up. */
 export const quits=[
@@ -79,10 +81,10 @@ export const list:{voice:Line; rows:Row[]}[]=[
     {who:{tl:'Kuya sa barko',en:'Kuya, at sea'},when:'Jul 30',ask:'₱18,500',why:{tl:'Nagbayad na. Uulitin.',en:'Already paid. Go again.'}},
   ]},
   {voice:{en:'Videoke'},rows:[
-    {who:{en:'Ninang'},when:'Aug 2',ask:'₱18,500',why:{tl:'Sa sweldo raw. Tawagan ng 15.',en:'Says on payday. Call on the 15th.'}},
+    {who:{en:'Ninang'},when:'Aug 2',ask:'₱18,500',why:{tl:'Sa sweldo raw. Tawagan sa 15.',en:'Says on payday. Call on the 15th.'}},
   ]},
   {voice:{en:'Pandesal'},rows:[
-    {name:'tita',who:{en:'Tita'},when:'Jul 16, 9:46 PM',ask:'₱18,500',why:{tl:'Mahal si Pandesal.',en:'Loves Pandesal.'}},
+    {name:'tita',who:{en:'Tita'},when:'Jul 16, 9:46 PM',ask:'₱18,500',why:{tl:'Mahal niya si Pandesal.',en:'Loves Pandesal.'}},
     {name:'merly',who:{en:'Tita Merly'},when:'Jul 16, 9:50 PM',ask:'₱9,250',why:{tl:'Muntik na. Mabait.',en:'Almost. Kind.'}},
     {name:'mama',who:{en:'Mama'},when:'',ask:'',why:{tl:'’Di pa natatawagan.',en:'Not called yet.'}},
     {name:'lolo',who:{en:'Lolo'},when:'',ask:'',why:{tl:'79. Laging nasa bahay.',en:'79. Always home.'}},
@@ -123,7 +125,7 @@ function onSheet(d:ScamInputs):Rule[] {
     ['dagdag',d.reach>=40_000,crew('Kaya po ni Pandesal ’yan. ’Di naman ’yan natutulog.','Pandesal can take it. He doesn’t sleep.')],
     ['awa',d.averageTake<=10_000,crew(`${formatPeso(d.averageTake)} na lang po? May awa pala kayo, Ma’am 😂`,`Only ${formatPeso(d.averageTake)}? So you do have a heart, Ma’am 😂`)],
     ['grabe',d.averageTake>=28_000,crew(`${formatPeso(d.averageTake)} po? Grabe kayo, Ma’am 😂`,`${formatPeso(d.averageTake)}? You’re brutal, Ma’am 😂`)],
-    ['sana',d.replyRate>=.03,crew('Sana nga po sumagot nang gano’n karami, Ma’am.','We wish that many picked up, Ma’am.')],
+    ['sana',d.replyRate>=.03,crew('Sana nga po gano’n karami ang sumasagot, Ma’am.','We wish that many picked up, Ma’am.')],
   ]
 }
 function onList(s:State):Rule[] {
@@ -164,7 +166,7 @@ const evening:Record<Slip,Said[]>={
   huwag:[
     says('papa','May tawag nang tawag. ’Di ko sinagot.','Somebody kept calling. I didn’t answer.'),
     says('renz','Lolo ako ’yon 😭 Lowbat ako, nakitawag lang ako kay Joel','Lolo that was me 😭 my battery died, I was on Joel’s phone'),
-    says('merly','Nandito na siya. Naglakad sa ulan.','He’s here now. He walked home in the rain.')],
+    says('lina','Nandito na siya. Naglakad sa ulan.','He’s home. He walked in the rain.')],
   ingat:[
     says('papa','Maingat ako. Kausap ko si Renz ngayon.','I’m careful. I’m on the phone with Renz now.'),
     says('renz','lolo hindi ako ’yan','lolo that’s not me'),

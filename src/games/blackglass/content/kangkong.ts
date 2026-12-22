@@ -128,7 +128,7 @@ const MAYA: CaseOS = {
       set: { maya_seen: true },
       push: [
         narr('gc', 'EXPOSED, all caps. A red circle. Last month Maya charged a client ₱4,000 for one just like it.'),
-        them('gc', 'Mama: Salamat Ate 🙏 Ise-share ko sa bible study. Lalo na si Papa, may altapresyon.\nThank you, Ate 🙏 I’ll share it with bible study. Papa especially, with his blood pressure.', '6:21 AM'),
+        them('gc', 'Mama: Salamat Ate 🙏 Ise-share ko sa bible study. Si Papa pa naman, may altapresyon.\nThank you, Ate 🙏 I’ll share it with bible study. And Papa has high blood pressure.', '6:21 AM'),
         them('gc', 'Tita Bunso: Nag-sinigang ako kagabi, may kangkong. Buhay pa ako.\nI had sinigang last night, with kangkong. Still alive.', '6:24 AM'),
         them('gc', 'Mama: Bunso, seryoso ’to.\nBunso, this is serious.', '6:24 AM'),
         narr('gc', 'Lolo has kangkong for breakfast. Lolo has always had kangkong for breakfast.'),
@@ -333,12 +333,12 @@ const BEA: CaseOS = {
   opening: [
     them('girlswork', 'Camille: guys totoo ba ’to?? ’yung ampalaya?? 😭\nguys is this true?? the ampalaya one??', '7:09 AM'),
     link('girlswork', 'ampalaya', '7:09 AM'),
-    photo('maya4ever', 'kk-shot', 'bes. totoo ba ’to. nasa fam gc na (is this real. it’s in the fam gc now)', '7:12 AM'),
+    photo('maya4ever', 'kk-shot', 'bes. eto na naman. nasa fam gc na (bes. here we go again. it’s in the fam gc now)', '7:12 AM'),
     sys('foryou', '@tama.ba.ito liked your comment'),
   ],
   ambient: [
     sys('foryou', '“One habit that changed my mornings” · 2.1M views'),
-    them('girlswork', 'Priya: NADS APPROVED NA ’YUNG REBRAND 🎉 drinks friday bawal umayaw\nNADS THEY APPROVED THE REBRAND 🎉 drinks friday, no excuses'),
+    them('girlswork', 'Priya: GUYS APPROVED NA ’YUNG REBRAND 🎉 drinks friday bawal umayaw\nGUYS THEY APPROVED THE REBRAND 🎉 drinks friday, no excuses'),
     them('council', 'Japs: can someone stop Ivo from sending 40-page pdfs at 7am. i’m begging'),
     them('maya4ever', 'ano na nangyari sa tinapa. sabihin mo na ngayon\nwhat happened with the fish. tell me now'),
   ],

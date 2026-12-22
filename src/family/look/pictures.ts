@@ -213,7 +213,7 @@ export const pictures:Picture[]=[
     // gone over at full size: nothing in it is wrong.
     id:'doktora',who:'bea',file:'dr-anita-outro.webp',size:[941,1672],crop:[140,10,801,850],zoom:3,
     alt:'A woman in a blue blazer, talking to the camera. Behind her, shelves with books, plants, a globe and a model heart.',
-    caption:t('sa wakas, DOKTOR na ang nagsabi. safe ang kangkong!!','finally, an actual DOCTOR said it. kangkong is safe!!'),
+    caption:t('may bago si dok. safe pa rin ang kangkong!!','new one from the doctor. kangkong’s still safe!!'),
     before:[from('maya','kay bea ’to. oo, in-add siya ni renz sa gc','this one’s bea’s. yes, renz added her to the family chat'),
       from('maya','never pa ’yang nagkamali, tita. nakakainis','she’s never been wrong, tita. it’s annoying')],
     answer:t('Sagutin si Bea','Answer Bea'),share:t('Ipasa','Pass it on'),
