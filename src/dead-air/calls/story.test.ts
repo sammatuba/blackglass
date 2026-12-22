@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { begin, canBlock, canPay, choices, over, step, type Action, type State, type Thread, type Who } from './story'
 import { voices } from '../voices'
+import { clips } from './talk'
 
 /** Let everything that arrives by itself arrive, reading whatever needs reading. */
 function settle(s:State):State {
@@ -41,7 +42,7 @@ describe('the first call',()=>{
     expect(once.call?.kind).toBe('fake')
     const twice=run(once,{type:'end'})
     expect(twice.scene).toBe('checking')
-    expect(twice.msgs.some(m=>m.clip==='fake')).toBe(true)
+    expect(twice.msgs.some(m=>m.clip==='missed')).toBe(true)
   })
   it('reaches the real Renz only through someone who can see him',()=>{
     const s=run(ringing(),{type:'answer'},{type:'end'},...call('renz'),...call('renz'))
@@ -87,8 +88,13 @@ describe('the second call',()=>{
   })
   it('leaves the whole message if you decline or hang up early',()=>{
     for(const actions of [[{type:'end'}],[{type:'answer'},{type:'end'}]] as Action[][])
-      expect(run(secondCall(),...actions).msgs.some(m=>m.clip==='second')).toBe(true)
-    expect(night().msgs.some(m=>m.clip==='second')).toBe(false)
+      expect(run(secondCall(),...actions).msgs.some(m=>m.clip==='barangay')).toBe(true)
+    expect(night().msgs.some(m=>m.clip==='barangay')).toBe(false)
+  })
+  it('remembers if you asked for the word and he couldn’t say it',()=>{
+    const asked=run(secondCall('word'),{type:'answer'},{type:'asked',id:'word'},{type:'end',dropped:true})
+    expect(texts(run(asked,...say('tell','doubt')),'family')).toContain('He couldn’t remember')
+    expect(texts(run(night('word'),...say('tell','doubt')),'family')).toContain('He didn’t say our word')
   })
   it('can’t be settled by calling back',()=>{
     for(const who of ['renz','borrowed','lina','merly'] as const) {
@@ -162,8 +168,8 @@ describe('the script',()=>{
       for(const m of s.msgs) expect(m.en && (m.tl || m.clip || m.note || m.en.startsWith('Forwarded')),m.en).toBeTruthy()
   })
   it('never puts the demand for money in a recording',()=>{
-    for(const clip of ['fake','where','stay','scared','second'] as const)
-      expect(voices[clip].lines.map(l=>l.tl+l.en).join(' ')).not.toMatch(/₱|\d{3}|pera|money|send|padala|wallet/i)
+    for(const voice of [...clips('fake'),...clips('second'),voices.missed,voices.barangay])
+      expect(voice.lines.map(l=>l.tl+l.en).join(' ')).not.toMatch(/₱|\d{3}|pera|money|send|padala|wallet/i)
   })
   it('starts from every preview link',()=>{
     expect(settle(begin('first')).call?.kind).toBe('fake')

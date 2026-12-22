@@ -4,7 +4,7 @@ import type { Scene } from './story'
 
 const base = import.meta.env.BASE_URL
 
-export type Clip = 'real'|'fake'|'second'
+export type Clip = 'real'|'fake'|'bakery'|'pandesal'|'missed'|'barangay'
 export function Transcript({clip}:{clip:Clip}) {
   return <div className="da-transcript">{voices[clip].lines.map(({tl,en})=>
     <p key={en}><span lang="fil">{tl}</span><small>{en}</small></p>)}</div>

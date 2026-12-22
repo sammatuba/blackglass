@@ -112,7 +112,6 @@ function Episode({preview}:{preview?:Scene[]}) {
       <p>It’s a Tuesday night in Manila. Renz is at badminton practice. Open the family message on your phone to get started.</p>
       <ol>
         <li>Choose a reply, then tap <b>Send</b>. You can change your mind before sending.</li>
-        <li>Turn your sound on. The family speaks Taglish, and every call and voice note has English text.</li>
         <li>Use the house icon to explore the phone.</li>
         <li>Open <b>Story so far</b> to find your place or take a break.</li>
       </ol>

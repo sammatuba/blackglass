@@ -1,6 +1,6 @@
 # Dead Air · new treatment
 
-22 December 2026. The two calls are playable at `#calls` (`src/dead-air/calls/`), with short text scenes between them. The rest isn't built, and the current game still runs the old story.
+22 December 2026. The two calls are playable at `#calls` (`src/dead-air/calls/`), with short text scenes between them. Every call is a conversation: your lines are text, theirs are voices, and nobody talks for more than nine seconds at a time. The rest isn't built, and the current game still runs the old story.
 
 ## The premise
 

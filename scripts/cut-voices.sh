@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Cuts the approved recordings into the short turns the two calls are played in
+# (src/dead-air/calls/talk.ts). Each source gets one gain, so a voice keeps its
+# own louds and quiets. The few turns too soft for a phone speaker are lifted to -22.
+# Cut points sit in the silences between sentences.
+# Usage: bash scripts/cut-voices.sh && npm run assets:sync
+set -euo pipefail
+cd "$(dirname "$0")/.."
+from=craft/dead-air/auditions
+to=play/blackglass-phones/voice
+
+cut() { # name source start end gain(dB)
+  local len; len=$(awk "BEGIN{print $4-$3}")
+  ffmpeg -v error -y -ss "$3" -t "$len" -i "$from/$2.mp3" -ac 1 -ar 44100 \
+    -af "volume=$5dB,alimiter=limit=0.84:level=false,afade=t=in:d=0.012,afade=t=out:st=$(awk "BEGIN{print $len-0.05}"):d=0.05" \
+    -b:a 80k "$to/$1.mp3"
+}
+loud() { # source start end -> LUFS
+  ffmpeg -hide_banner -nostats -ss "$2" -t "$(awk "BEGIN{print $3-$2}")" -i "$from/$1.mp3" -af ebur128 -f null - 2>&1 | awk '/^ +I:/{v=$2} END{print v}'
+}
+gain() { awk "BEGIN{print $1-($(loud "$2" "$3" "$4"))}"; } # target source start end
+
+g=$(gain -18 take-short-notes 0.7 11.25)
+cut renz-bakery   take-short-notes 0.70 5.78 "$g" &
+cut renz-pandesal take-short-notes 6.62 11.25 "$g" &
+cut _greeting     take-short-notes 12.72 18.90 "$g" &
+
+# The first call. The caller is lying.
+g=$(gain -20.8 renz 21.95 39.7)
+cut fake-hello renz 22.20 24.98 "$g" &
+cut fake-crash renz 25.18 29.05 "$g" &
+cut fake-okay  renz 29.08 33.70 "$g" &
+cut fake-mama  renz 33.72 39.70 "$(gain -22 renz 33.72 39.7)" &
+g=$(gain -20.8 take-fake-answers 0 10)
+cut fake-early  take-fake-answers 0.02 3.40 "$g" &
+cut fake-missed take-fake-answers 5.22 10.00 "$g" &
+
+cut lina-1 lina 0.00 1.75 "$(gain -18.6 lina 0 16.7)" &
+cut lina-2 lina 1.80 8.15 "$(gain -18.6 lina 0 16.7)" &
+cut lina-3 lina 8.14 12.10 "$(gain -18.6 lina 0 16.7)" &
+cut lina-4 lina 12.14 16.77 "$(gain -18.6 lina 0 16.7)" &
+g=$(gain -18.6 joel 0 14.9)
+cut joel-1 joel 0.00 1.26 "$g" &
+cut joel-2 joel 1.28 5.86 "$g" &
+cut joel-3 joel 5.94 10.18 "$g" &
+cut joel-4 joel 10.22 14.91 "$g" &
+g=$(gain -19.6 pickup 0 17.2)
+cut pickup-1 pickup 0.00 3.80 "$g" &
+cut pickup-2 pickup 4.38 8.40 "$g" &
+cut pickup-3 pickup 8.76 13.40 "$(gain -22 pickup 8.76 13.4)" &
+cut pickup-4 pickup 13.70 17.28 "$(gain -22 pickup 13.7 17.28)" &
+g=$(gain -20 merly 0 20.9)
+cut merly-1 merly 0.00 2.18 "$g" &
+cut merly-2 merly 2.24 7.10 "$g" &
+cut merly-3 merly 7.18 9.66 "$g" &
+cut merly-4 merly 9.94 14.23 "$g" &
+cut merly-5 merly 14.23 20.92 "$g" &
+
+# The second call. He's telling the truth.
+g=$(gain -20.8 second-call 0 21.2)
+cut second-hello    second-call 0.10 2.90 "$g" &
+cut second-hit      second-call 3.06 8.20 "$g" &
+cut second-barangay second-call 8.36 12.40 "$g" &
+cut second-know     second-call 12.52 15.80 "$(gain -22 second-call 12.52 15.8)" &
+cut second-really   second-call 15.94 21.20 "$g" &
+g=$(gain -20.8 take-real-answers 0 18.4)
+cut second-phone  take-real-answers 0.06 2.05 "$g" &
+cut second-word   take-real-answers 3.00 6.32 "$g" &
+cut second-come   take-real-answers 7.42 10.00 "$g" &
+# A message on its own, not part of a call, so it gets its own level.
+cut second-missed take-real-answers 11.30 18.40 "$(gain -21.3 take-real-answers 11.3 18.4)" &
+cut second-mama   take-mama 0.10 3.12 "$(gain -20.8 take-mama 0 3.1)" &
+wait
+
+# The greeting, then the beep.
+ffmpeg -v error -y -i "$to/_greeting.mp3" -f lavfi -i "sine=frequency=1000:duration=0.45:sample_rate=44100" \
+  -filter_complex "[0]apad=pad_dur=0.35[a];[1]volume=0.9,afade=t=in:d=0.01,afade=t=out:st=0.43:d=0.02[b];[a][b]concat=n=2:v=0:a=1" -ac 1 -b:a 80k "$to/renz-greeting.mp3"
+rm "$to/_greeting.mp3"
+
+# Crickets and a far-off tricycle. It dips at both ends so the loop has no seam.
+ffmpeg -v error -y -i "$from/take-night-street.mp3" -ac 1 -ar 32000 -af "volume=4dB,afade=t=in:d=1.6,afade=t=out:st=28.4:d=1.6" -b:a 48k "$to/night-street.mp3"

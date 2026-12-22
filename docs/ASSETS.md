@@ -28,13 +28,14 @@ Where visual assets come from, what each source is good for, and the rules for u
 
 ## 4. Dead Air paper illustrations
 
-The requested paper style for Dead Air uses a limited exception to the catalog rule below, under the project owner's grant of creative freedom. The five illustrations were generated for this episode with OpenAI image generation. They carry no claim of CC0 licensing. The family snapshot and the court image in the club post share the same visual language as the rest of the fiction. Neither is a test of whether a player can spot synthetic imagery. The existing synthetic voice, evidence and teaching materials retain their own provenance.
+The requested paper style for Dead Air uses a limited exception to the catalog rule below, under the project owner's grant of creative freedom. The illustrations were generated for this episode with OpenAI image generation. They carry no claim of CC0 licensing. The family snapshot and the court image in the club post share the same visual language as the rest of the fiction. Neither is a test of whether a player can spot synthetic imagery. The existing synthetic voice, evidence and teaching materials retain their own provenance.
 
 | File in `public/` | Subject and source |
 | --- | --- |
 | `paper-street.webp` | Original text prompt for the aunt in Manila at night. Establishes the character and palette. |
 | `paper-court.webp`, `paper-merly.webp` | Top and bottom scenes of a second generation using the street illustration as reference. |
 | `paper-morning.webp`, `paper-bay.webp` | Left and right scenes of a third generation using the first two outputs as references. |
+| `paper-pandesal.webp` | The aunt's wallpaper: burnt pandesal and coffee on a windowsill. Made with `gpt-image-2.5-sunburst` through ElevenLabs on 2026-12-22, with `paper-morning.webp` as the style reference. It replaced `paper-bay.webp` as the wallpaper, where she and Renz looked like a couple. That picture is still the family photo and a storyboard chapter in the current episode. |
 | `paper-fiber.svg`, `cut-*.svg` | Original SVG paper texture, silhouettes and masks authored in the project. |
 
 The WebP assets are local exports at quality 87. No outside reference photos were supplied. The image tool did not expose a model version or seed. See [desktop](work/dead-air-papercut/cover.webp), [mobile](work/dead-air-papercut/mobile.webp), [phone](work/dead-air-papercut/phone.webp) and [breakfast](work/dead-air-papercut/breakfast.webp) previews.

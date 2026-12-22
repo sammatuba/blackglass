@@ -1,6 +1,13 @@
 /* The two calls. Shares the phone with phone.css. */
 .tc-cover p {max-width:32em}
-.da-feature .da-cover>p.tc-sound {margin-top:14px;font-weight:650}
+.da-feature .tc-sound {display:grid;place-items:center;width:52px;height:52px;padding:0;flex:none;border-radius:50%;border:1.5px solid #17494b66;color:#17494b;background:#fffaf0b8}
+.tc-sound svg {width:25px;height:25px}
+.tc-sound[aria-pressed=false] {color:#5b6f6c}
+@media(prefers-reduced-motion:no-preference) {
+  .tc-sound[data-heard=true] path+path {animation:tc-wave 1.5s ease-in-out infinite}
+  .tc-sound[data-heard=true] path+path+path {animation-delay:.22s}
+}
+@keyframes tc-wave {50% {opacity:.25}}
 .da-feature .da-cover>p.tc-small {margin-top:20px;font-size:14px;color:#405854}
 .tc-end .da-scene h1 {text-wrap:balance}
 @media(max-aspect-ratio:11/10),(max-width:760px) and (min-height:521px) {
@@ -12,11 +19,16 @@
 .tc-home {justify-content:flex-end;gap:22px}
 .tc-home .ph-exit {margin:0 auto}
 .tc-dot {width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none}
-.tc-stage .bubble span,.tc-stage .bubble small {display:block}
+.tc-stage .bubble>span[lang],.tc-stage .bubble small {display:block}
 .tc-stage .bubble small {margin-top:3px;font-size:13px}
 .tc-stage .bubble.mine small {color:#cfeae4}
-.tc-stage .ph-content .tc-typing span {display:inline}
 .tc-stage .ph-content .tc-block {color:#9c2f1c;border:0;font-size:14px}
+.tc-stage .ph-app header {grid-template-columns:96px 1fr 96px}
+.tc-stage .ph-app header>button {justify-self:start;width:48px}
+.tc-stage .ph-app header>span {display:flex;justify-content:flex-end}
+.tc-stage .ph-app header>span button {width:46px;display:grid;place-items:center}
+.tc-stage .ph-composer .tc-ways button {display:flex;align-items:center;gap:12px}
+.tc-ways b {font-weight:inherit}
 .tc-clip>*+* {margin-top:6px}
 .tc-stage .ph-composer .tc-choices {max-height:min(52dvh,380px)}
 .tc-choices span,.tc-choices small {display:block}

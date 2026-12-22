@@ -9,7 +9,7 @@
 @keyframes pick-up {from{opacity:.3;transform:translateY(24px) rotate(-2deg)}}
 .episode-phone .device-frame {box-shadow:0 22px 65px #50391338,0 0 0 2px #8e9693,0 0 0 5px #263a3c}
 .episode-phone .os-skin {height:calc(100dvh - 86px);max-height:842px;min-height:550px;--os-bg:#0e151b;--os-panel:#172429;--os-accent:#8ae8d6}
-.wall-manila {background:linear-gradient(#0006,transparent,#0008),url('/paper-bay.webp') center center/cover}
+.wall-manila {background:linear-gradient(#0005,transparent 34%,transparent 74%,#1b1716 83%),url('/paper-pandesal.webp') top/100% auto no-repeat,#1b1716}
 .episode-phone button,.ph-desk,.episode-phone summary {cursor:pointer}
 .episode-phone button:active {filter:brightness(.8)}
 .episode-phone button:focus-visible {outline-offset:-2px}

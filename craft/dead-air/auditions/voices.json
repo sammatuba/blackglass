@@ -6,6 +6,6 @@
     "joel": "vWIFGCnKgTUgLddLNVqi"
   },
   "proposed": {
-    "second-call.mp3": "Renz, night two. Used in the two calls (#calls)."
+    "second-call.mp3": "Renz, night two. Cut into turns for the two calls (#calls) by scripts/cut-voices.sh."
   }
 }

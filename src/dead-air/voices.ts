@@ -50,39 +50,31 @@ export const voices = {
     {at:13.8, tl:'Wait, nag-text si Tita Merly.', en:'Wait, Tita Merly just texted.'},
     {at:16, tl:'Nakabangga raw ako.', en:'She says I was in a crash.'},
   ]},
-  // The caller's answers when he's questioned. None of them mentions money.
-  where: {file:'renz-fake-where', seconds:6.6, lines:[
-    {at:0, tl:'Dito lang, sa tabi ng kalsada… ang daming tao, Tita.', en:'Just here, by the side of the road… there are so many people, Tita.'},
-    {at:4.6, tl:'’Di ko nga alam kung nasaan ako eh.', en:'I don’t even know where I am.'},
-  ]},
-  stay: {file:'renz-fake-stay', seconds:6.2, lines:[
-    {at:0, tl:'Tita? Nandiyan ka pa ba?', en:'Tita? Are you still there?'},
-    {at:2.9, tl:'’Wag mong ibababa, please. Please, Tita.', en:'Don’t hang up, please. Please, Tita.'},
-  ]},
-  scared: {file:'renz-fake-scared', seconds:8.2, lines:[
-    {at:0, tl:'Hindi, hindi… wala na nga sa ’kin ’yung phone ko, ’di ba?', en:'No, no… I don’t have my phone anymore, remember?'},
-    {at:4.3, tl:'Tita, natatakot ako. Dito ka lang, please.', en:'Tita, I’m scared. Stay with me, please.'},
-  ]},
 
-  merly: {file:'merly-call', seconds:20.9, lines:[
-    {at:0, tl:'Nakausap mo? Siya mismo?', en:'You talked to him? Him, himself?'},
-    {at:2.3, tl:'Diyos ko. Sandali, ika-cancel ko. Ang liit naman nung pindutan.', en:'Oh my God. Wait, I’m cancelling it. Why is this button so small.'},
-    {at:7.2, tl:'Ayan, wala na. Hindi ko na-send.', en:'There, it’s gone. I didn’t send it.'},
-    {at:10, tl:'Boses niya ’yon eh. Narinig mo rin, ’di ba? Boses niya talaga ’yon.', en:'That was his voice. You heard it too, right? That was really his voice.'},
-    {at:14.2, tl:'Lagi ko kasing sinasabi sa kanya, ’pag may problema ka, tumawag ka lang.', en:'I’m always telling him, if you’re ever in trouble, just call.'},
-    {at:18.6, tl:'Akala ko, ayan, tumawag na.', en:'I thought, there, he finally called.'},
+  // The two calls (#calls). Short, the way people send them.
+  bakery: {file:'renz-bakery', seconds:5.1, lines:[
+    {at:0, tl:'Tita! Alam mo ba’ng tawag sa ’yo sa bakery?', en:'Tita! Do you know what they call you at the bakery?'},
+    {at:3, tl:'Ma’am Sunog!', en:'Ma’am Burnt!'},
+  ], bars:[3,9,12,3,24,27,23,6,3,5,3,9,14,9,10,22,6,25,27,13,8,20,10,12,14,14,6,11,7,6,3,3,3,5,24,14,11,8,15,16,11,27,25,8,10,3,3,8,3,3]},
+  pandesal: {file:'renz-pandesal', seconds:4.6, lines:[
+    {at:0, tl:'Eh lagi kang nagpapasunog ng pandesal eh!', en:'Because you always want your pandesal burnt!'},
+    {at:2.5, tl:'O, ilan bukas? Ako na’ng bibili.', en:'So how many tomorrow? I’m buying.'},
+  ], bars:[3,6,10,12,11,12,12,14,4,21,14,13,7,16,18,11,18,12,26,14,17,5,18,26,25,9,3,3,3,3,3,27,23,4,3,4,27,16,22,26,27,20,4,3,3,3,13,20,18,15,13,26,23,16,3,3]},
+  // Left by each caller if you don't pick up.
+  missed: {file:'fake-missed', seconds:4.8, lines:[
+    {at:0, tl:'Tita, si Renz ’to. Nakabangga ako.', en:'Tita, it’s Renz. I got in a crash.'},
+    {at:3.2, tl:'Sagutin mo naman, please.', en:'Pick up, please.'},
+  ], bars:[3,3,3,6,8,20,17,8,3,3,3,3,9,18,16,6,3,18,15,5,3,3,3,3,12,20,14,27,15,27,27,8,15,10,4,3,3,3,3,14,10,11,11,14,17,15,22,17,7,11,14,15,6,3,3,3]},
+  barangay: {file:'second-missed', seconds:7.1, lines:[
+    {at:0, tl:'Tita, si Renz ’to. Nabangga ako.', en:'Tita, it’s Renz. I got hit.'},
+    {at:3.4, tl:'Nandito ako sa barangay, sa San Roque.', en:'I’m at the barangay hall, in San Roque.'},
+    {at:6, tl:'Ako talaga ’to.', en:'It’s really me.'},
+  ], bars:[8,9,17,9,3,3,3,16,16,9,9,13,8,3,3,3,3,17,21,21,23,10,14,9,3,3,3,8,24,23,27,20,26,22,18,26,20,5,10,17,19,26,17,18,3,3,3,3,16,26,27,27,16,24,10,3]},
+  greeting: {file:'renz-greeting', seconds:7, lines:[
+    {at:0, tl:'Hi, si Renz ’to! Naglalaro ako ngayon.', en:'Hi, it’s Renz! I’m playing right now.'},
+    {at:3, tl:'’Pag importante, si Joel ang tawagan mo. Bye!', en:'If it’s important, call Joel. Bye!'},
+    {at:6.5, tl:'', en:'[Beep]'},
   ]},
-
-  // Eleven days later. Same first words, same voice. This one is really him.
-  second: {file:'renz-second-call', seconds:21.2, lines:[
-    {at:0, tl:'Tita? Tita, si Renz ’to.', en:'Tita? Tita, it’s Renz.'},
-    {at:3.1, tl:'Nabangga ako. Naka-bike ako, pauwi na.', en:'I got hit. I was on my bike, heading home.'},
-    {at:6.3, tl:'Okay lang ako, ’yung braso ko lang.', en:'I’m okay, it’s just my arm.'},
-    {at:8.4, tl:'Basag ’yung phone ko, nakihiram lang ako dito sa barangay, sa San Roque.', en:'My phone’s smashed. I borrowed one here at the barangay hall, in San Roque.'},
-    {at:12.6, tl:'Alam ko, Tita. Alam ko kung ano’ng iniisip mo.', en:'I know, Tita. I know what you’re thinking.'},
-    {at:16.1, tl:'Ako talaga ’to. Paano ko ba…', en:'It’s really me. How do I even…'},
-    {at:19.5, tl:'Tita? Nandiyan ka pa ba?', en:'Tita? Are you still there?'},
-  ], bars:[5,15,14,3,3,6,16,4,19,11,18,3,3,12,26,27,17,3,7,22,22,21,17,13,11,3,18,27,25,27,14,17,19,9,3,7,15,18,15,20,7,17,22,15,10,16,16,9,7,11,5,3,3,6,9,13,12,7,3,6,10,16,12,8,4,7,3,3,8,19,23,23,4,3,3,3,3,4,9,6,3,3,3,19,10,3,8,11,20,4]},
 } satisfies Record<string,Voice>
 
 export const voiceUrl = (voice:Voice) => import.meta.env.BASE_URL+'voicenotes/'+voice.file+'.mp3'
@@ -90,6 +82,9 @@ export const voiceUrl = (voice:Voice) => import.meta.env.BASE_URL+'voicenotes/'+
 export function lineAt(lines:readonly Line[], seconds:number) {
   return Math.max(0,lines.findLastIndex(line=>line.at<=seconds))
 }
+
+/** How long a clip is, the way a phone shows it. */
+export const lasts = (voice:Voice) => '0:'+String(Math.floor(voice.seconds)).padStart(2,'0')
 
 // One person talks at a time. A call interrupts a voice note.
 let speaking:HTMLAudioElement | null = null
