@@ -246,7 +246,7 @@ export const slips:Slip[]=[
     ask:[m('merly','KWARENTA, BUNSO. KWARENTANG BARONG.','FORTY, BUNSO. FORTY BARONGS.'),m('merly','Isosoli ko na ’yung sobra bago magsara ’yung remittance.','I’ll return the extra before the remittance place closes.')],
     nag:m('merly','Nasa tricycle na ako, Bunso.','I’m in the tricycle, Bunso.'),
     roads:[
-      road('sender',5,l('I-text: “Patingin po ng deposit slip?”','Text: “Can we see the deposit slip?”'),l('“Of course! 😊” May litrato pa. Ang linaw.','“Of course! 😊” With a photo. Nice and clear.')),
+      road('sender',5,l('I-text: “Patingin po ng deposit slip?”','Text: “Can we see the deposit slip?”'),l('“Of course po! 😊” May litrato pa. Ang linaw.','“Of course! 😊” With a photo. Nice and clear.')),
       road('search',10,l('I-search ’yung kumpanya','Look the company up online'),
         l('Totoo ’yung kumpanya. May website, may building, may halaman sa lobby.','The company’s real. A website, a building, plants in the lobby.'),
         {says:'legit',why:l('Totoo ’yung kumpanya.','The company’s real.')}),

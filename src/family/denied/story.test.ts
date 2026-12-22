@@ -27,7 +27,7 @@ function finish(s:State,...choose:string[]) {
 describe('trying things',()=>{
   it('starts with the form he already sent, and what the inbox said',()=>{
     const s=start()
-    expect(s.log[0].en).toBe('Tita, I got denied again po.')
+    expect(s.log[0].en).toBe('Tita, I got denied again.')
     expect(s.log.length).toBe(3)
     expect(s.tries).toEqual([{who:'joel',form:people.joel.form}])
     expect(passes(result(s)!.form)).toBe(false)
