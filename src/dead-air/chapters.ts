@@ -20,7 +20,7 @@ export function chapters(path: Scene[]) {
     : has('joel') ? 'Joel saw Renz at practice and handed him his phone.'
     : has('mother') ? 'Lina is looking at Renz’s bike at home. She asked you to try his number again.'
     : has('blocked') ? 'You blocked the unknown number. Call Renz using his saved number to check on him.'
-    : has('missed') ? 'You got Renz’s voicemail. He said Joel keeps his phone by the court.'
+    : has('missed') ? 'You got Renz’s voicemail. It says to call Joel if it’s important.'
     : has('request') ? 'Someone using an unknown number says Renz hit a car. The driver wants ₱18,500.'
     : 'A voice message came in from a number you don’t recognize.')
   add('family','Merly’s share','paper-merly',

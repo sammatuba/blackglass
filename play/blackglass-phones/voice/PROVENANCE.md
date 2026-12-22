@@ -1,17 +1,23 @@
-# Voice-note provenance
+# Voice provenance
 
 Every depicted person is fictional. No real person's voice was recorded or cloned.
+Each voice was invented with ElevenLabs voice design on 2026-12-22 and chosen by ear
+by the project owner. The clips were made on a paid plan that includes a commercial licence.
 
-| file | who (fictional) | engine | chain |
+| file | who (fictional) | model | notes |
 |---|---|---|---|
-| `renz-clone.mp3` | "Renz" (cloned distress voice) | Chatterbox 0.5B (`ResembleAI/chatterbox`), 24 kHz, MIT | zero-shot clone of a **synthetic** reference |
-| `_reference/_renz-base.wav` | the synthetic "Renz" base | Kokoro 82M v0.9.4, voice `am_michael` | the reference Chatterbox cloned — imitation of an imitation |
+| `renz-real.mp3` | Renz, the voice note you hear first | `eleven_ttv_v4` | first half of the approved audition |
+| `renz-fake.mp3` | "Renz", the scam voice note | `eleven_ttv_v4` | second half of the same take, so the two voices match |
+| `renz-fake-short.mp3` | "Renz" in Scam Radar's voice case | `eleven_ttv_v4` | first seven seconds of `renz-fake.mp3` |
+| `renz-voicemail.mp3` | Renz's voicemail | `eleven_v4` | the beep is a synthesized tone |
+| `renz-pickup.mp3` | Renz, answering his own phone | `eleven_v4` | |
+| `lina-call.mp3` | Ate Lina, his mother | `eleven_ttv_v4` | approved audition |
+| `joel-call.mp3` | Joel, his doubles partner | `eleven_ttv_v4` | approved audition |
 
-- Chatterbox params: `exaggeration=0.4, cfg_weight=0.3` (flat, strained, bad-line register).
-- **Chatterbox's inaudible watermark is embedded in `renz-clone.mp3` and must stay.**
-  That watermark is a real detection fact used in the debrief.
-- Regenerate with `scripts/tts/gen-renz.py`
-  (env: `.venv-tts/` — see `GENERATE-VOICE.md`; pin notes in the commit message).
-- Generated 2026-11-03.
-- `joy-note.mp3` was deleted on 2026-12-22 for sounding robotic (Tagalog read by an
-  American English voice). Joy's message shows its caption until a new voice is approved.
+- Voice ids and spare takes: `craft/dead-air/auditions/`. Script and subtitles: `src/dead-air/voices.ts`.
+- Clips are mono 64 kbps MP3 with matched loudness. After changing one, run `npm run assets:sync`
+  and check the line timings in `voices.ts`.
+- `renz-clone.mp3` and `joy-note.mp3` were deleted on 2026-12-22 for sounding robotic (Tagalog read
+  by an American English voice). `_reference/_renz-base.wav`, `scripts/tts/gen-renz.py` and
+  `scripts/tts/gen-joy.py` made them and are no longer used. Joy's message shows its caption
+  until a new voice is approved.

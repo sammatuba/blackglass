@@ -54,6 +54,8 @@ diegetic artifacts (the clickbait thumbnails, the "Dr. Anita" presenter, the acc
 "proof photo", the Tito Mike deepfake, the voice notes) were generated with AI at
 authoring time. Every depicted person, voice, journal, agency, and URL is fictional;
 every artifact carries deliberately planted flaws (`tells[]`) that the games reveal.
+The Dead Air voices are the exception: they carry no planted flaw, because a good clone
+doesn't have one. Calling back is what catches it.
 No real person's likeness or voice is used or imitated; cloned voices in the fiction
 are synthesized from synthetic references only. This disclosure ships with the game —
 mirroring the 2026 AI-disclosure norm — because a media-literacy game that hid its own

@@ -19,12 +19,12 @@ export default defineConfig({
     // legacy iframe reads it via window.ARTIFACT_BASE (dedupe, 2026-10-04).
     viteStaticCopy({
       targets: [
-        { src: ['play/**/*', '!play/blackglass-phones/assets/*.{png,webm,mp4}'], dest: 'legacy' },
+        { src: ['play/**/*', '!play/blackglass-phones/assets/*.{png,webm,mp4}', '!play/blackglass-phones/voice/**'], dest: 'legacy' },
       ],
     }),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['legacy/**/*', 'paper-*.webp', 'paper-fiber.svg', 'cut-*.svg', 'voicenotes/renz-clone.mp3'],
+      includeAssets: ['legacy/**/*', 'paper-*.webp', 'paper-fiber.svg', 'cut-*.svg', 'voicenotes/*.mp3'],
       manifest: {
         name: 'BLACKGLASS — Seeing Clearly in a World Shaped by AI',
         short_name: 'BLACKGLASS',

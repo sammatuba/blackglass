@@ -347,3 +347,11 @@
   .ph-tools {gap:12px;flex-wrap:wrap}
   .ph-tools button {font-size:14px}
 }
+.ph-transcript span,.da-transcript span {display:block}
+.ph-transcript small {display:block;margin-top:2px;font-size:12.5px;color:#b9d6d1}
+.da-transcript {display:grid;gap:10px;padding-top:8px}
+.da-transcript small {display:block;color:#406560}
+.ph-content .da-subtitle {width:98%;margin-top:0;padding:10px 14px;border-radius:12px;font-size:14px}
+.episode-phone .os-safe-call>* {flex-shrink:0}
+.ph-voiced {max-height:min(38dvh,330px);overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;border-radius:15px}
+@media(max-height:720px) {.ph-voiced {max-height:34dvh}}

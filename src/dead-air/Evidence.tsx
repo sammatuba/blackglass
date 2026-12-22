@@ -1,41 +1,56 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { lineAt, takeFloor, voices, voiceUrl } from './voices'
 import type { Scene } from './story'
 
 const base = import.meta.env.BASE_URL
 
-export const transcript = '“Auntie, it’s Renz. My phone was stolen earlier. I’ve had an accident. I need help, please.”'
-// Peak amplitudes sampled from the episode recording.
-const bars = [3,4,13,20,17,21,9,5,3,3,4,12,18,17,21,20,16,11,21,16,11,16,8,6,3,3,4,19,23,24,21,24,22,14,19,18,13,14,24,27,20,11,15,23,19,15,10,7,4,5,20,22,19,12,18,24,16,20,18,14,22,21,23,22,14,16,8,4,3,9,29,26,22,21,17,23,20,11,15,15,15,16,21,18,11,10,18,17,10,11,9,4]
+export function Transcript({clip}:{clip:'real'|'fake'}) {
+  return <div className="da-transcript">{voices[clip].lines.map(({tl,en})=>
+    <p key={en}><span lang="fil">{tl}</span><small>{en}</small></p>)}</div>
+}
 
-export function VoiceNote({preview=false}:{preview?:boolean}) {
+type NoteState = 'idle'|'playing'|'heard'
+export function VoiceNote({clip='fake',preview=false,onState}:{clip?:'real'|'fake';preview?:boolean;onState?:(state:NoteState)=>void}) {
+  const voice = voices[clip]
   const audio = useRef<HTMLAudioElement>(null)
   const [playing, setPlaying] = useState(false)
   const [seconds, setSeconds] = useState(0)
   const [failed, setFailed] = useState(false)
+  const report = useRef(onState)
+  report.current = onState
+  const live = useRef(false)
+  function status(state:NoteState) {
+    live.current = state==='playing'
+    setPlaying(live.current)
+    report.current?.(state)
+  }
+  // Leaving the thread stops the note. Tell the story it's no longer playing.
+  useEffect(()=>()=>{if(live.current) report.current?.('idle')},[])
   function toggle() {
     const el = audio.current
     if (!el) return
-    if (el.paused) void el.play().catch(() => setFailed(true))
+    if (el.paused) void el.play().catch(e => {if(e.name!=='AbortError') setFailed(true)})
     else el.pause()
   }
   const label = preview ? "voice preview" : "voice note"
+  const shown = Math.floor(seconds || voice.seconds)
   return <>
-    <audio ref={audio} preload="metadata" src={base+'voicenotes/renz-clone.mp3'}
-      onEnded={() => setSeconds(0)} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
-      onTimeUpdate={e => setSeconds(e.currentTarget.currentTime)}
+    <audio ref={audio} preload="metadata" src={voiceUrl(voice)}
+      onEnded={() => {setSeconds(0);status('heard')}} onPlay={e => {takeFloor(e.currentTarget);status('playing')}} onPause={() => status('idle')}
+      onTimeUpdate={e => {if(!e.currentTarget.ended) setSeconds(e.currentTarget.currentTime)}}
       onError={() => setFailed(true)}/>
-    {failed ? <p>Audio unavailable. {preview ? transcript : 'Transcript below.'}</p> :
+    {failed ? <p>Audio unavailable. {preview ? voice.lines.map(line=>line.en).join(' ') : 'Transcript below.'}</p> :
       <button className="da-note" onClick={toggle} aria-label={(playing ? 'Pause ' : 'Play ')+label}>
         <strong aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d={playing?'M3 2h4v12H3zM9 2h4v12H9z':'M4 1l11 7L4 15z'}/></svg></strong>
-        {preview && <b>{playing?'Playing':'Voice preview'}</b>}
+        {preview && <b>{playing?'Playing':'From Renz'}</b>}
         <span aria-hidden="true">
-          {bars.map((height,i)=><i key={i} style={{
-            height, opacity: seconds / (audio.current?.duration || 8.6) > i/bars.length ? 1 : .48,
+          {voice.bars.map((height,i)=><i key={i} style={{
+            height, opacity: seconds / voice.seconds > i/voice.bars.length ? 1 : .48,
           }}/>)}
         </span>
-        <time>0:0{Math.floor(seconds || audio.current?.duration || 8.6)}</time>
+        <time>0:{String(shown).padStart(2,'0')}</time>
       </button>}
-    {preview && playing && <p className="da-subtitle">{transcript}</p>}
+    {!failed && (playing || seconds>0) && <p className="da-subtitle">{voice.lines[lineAt(voice.lines,seconds)].en}</p>}
   </>
 }
 

@@ -1,5 +1,8 @@
 # Generating the voice notes (Kokoro + Chatterbox) — unblocked, runs on this machine
 
+> **Superseded on 2026-12-22.** Both clips made this way were deleted for sounding robotic.
+> New voices are designed with ElevenLabs and picked by ear. See `voice/PROVENANCE.md`.
+
 The engine plays real audio behind the voice-message chrome the moment files exist
 (`OSMessage.audio` → `voicenoteUrl`). Two notes are wired and waiting:
 

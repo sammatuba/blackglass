@@ -93,7 +93,7 @@ function Episode({preview}:{preview?:Scene[]}) {
   const cover = <section className="da-cover">
     <div className="da-label"><Wave/> Interactive story <span>·</span> 10–15 min</div>
     <h1>Dead <em>Air</em></h1>
-    <p>A voice message says your nephew Renz has been in a crash. It sounds just like him. <strong>What do you do?</strong></p>
+    <p>Your nephew Renz sends you long voice messages about nothing much. <strong>Tonight, one of them is different.</strong></p>
     <div className="da-actions">
       <button className="da-primary" onClick={start}>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -109,7 +109,8 @@ function Episode({preview}:{preview?:Scene[]}) {
       <p>It’s a Tuesday night in Manila. Renz is at badminton practice. Open the family message on your phone to get started.</p>
       <ol>
         <li>Choose a reply, then tap <b>Send</b>. You can change your mind before sending.</li>
-        <li>Use the house icon to explore the phone. Calls and voice notes have transcripts.</li>
+        <li>Turn your sound on. The family speaks Taglish, and every call and voice note has English text.</li>
+        <li>Use the house icon to explore the phone.</li>
         <li>Open <b>Story so far</b> to find your place or take a break.</li>
       </ol>
       <p>All calls, messages and payments are simulated. Your progress stays in this browser.</p>
@@ -122,7 +123,7 @@ function Episode({preview}:{preview?:Scene[]}) {
       <div className="da-art" aria-hidden="true"/>
       {header}
       {cover}
-      <div className="da-preview"><VoiceNote preview/></div>
+      <div className="da-preview"><VoiceNote clip="real" preview/></div>
       <footer>
         <span className="da-place">Manila, 2030 <b/> {times[scene]}</span>
         <Link to="/#storyboard"><Icon name="clipboard"/>Storyboard <small>Contains spoilers</small></Link>

@@ -22,11 +22,9 @@ export type App = keyof typeof apps
 export const request = 'Tita I hit a car on my bike. I borrowed the driver’s phone. He wants ₱18,500 before he’ll let me go.'
 export const familyRequest = 'Did anyone else get this from Renz? The driver says he’ll take half for now.'
 export const warning = 'Merly, stop! I just spoke to Renz. He’s at practice. No accident.'
+// Calls without a recording yet. The rest are in voices.ts.
 export const transcripts = {
-  renz: ['Tita? Hang on, let me step outside.', 'What crash? I’m still at the court with Joel.', 'Wait, Tita Merly’s texting me about a car too.'],
-  lina: ['His bike? It’s here in my kitchen. I just tripped over it.', 'Try Renz again. I’ll call the guard at the court.'],
   merly: ['You heard him? He’s okay?', 'Wait, let me cancel this.', 'Okay. I didn’t send it. Thanks for calling.'],
-  joel: ['Tita? Sorry, say that again?', 'He’s right here. Renz! Your tita’s on the phone!', 'There, I gave him his phone. Try him now.'],
   coach: ['Hi! Is this about the jerseys?', 'Again? No, everyone paid in June. We have the whole amount.', 'Can you tell the group? I’ll get the other coaches on the phone.'],
   stranger: ['This number is currently unavailable.'],
 }
@@ -47,7 +45,7 @@ export function notification(scene: Scene): { app: App; text: string } {
     case 'order': return {app:'slip', text:'Mila Textiles · Confirm morning pickup'}
     case 'reserved': return {app:'family', text:'Renz: What if I really need help next time?'}
     case 'plan': return {app:'family', text:'Merly pinned your message.'}
-    case 'note': return {app:'stranger', text:'Voice message · 0:08'}
+    case 'note': return {app:'stranger', text:'Voice message · 0:17'}
     case 'request': return {app:'stranger', text:'Please don’t tell Mama.'}
     case 'photo': return {app:'stranger', text:'Sent a photo.'}
     case 'draft': case 'source': return {app:'wallet', text:'Salo prepared a ₱18,500 payment'}

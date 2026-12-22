@@ -51,7 +51,7 @@ export default function StoryLog({path,exit,busy,go,active}:Props) {
         <div role="progressbar" aria-label="Story chapter" aria-valuenow={entries.length} aria-valuemin={1} aria-valuemax={6}>{Array.from({length:6},(_,i)=><i key={i} data-lit={i<entries.length}/>)}</div>
       </div>
       <h1><span>{preview?'Test run · ':''}</span>{current.title}</h1>
-      <p>{busy?'Follow the call on your phone. End the call when you’ve finished reading.':prompt}</p>
+      <p>{busy?'Follow the call on your phone. End it when you’re done.':prompt}</p>
       <div className="ph-tools">
         {shortcut}
         <button onClick={show} disabled={busy} aria-label="Story so far" aria-haspopup="dialog">

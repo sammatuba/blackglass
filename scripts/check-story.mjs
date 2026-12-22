@@ -136,7 +136,7 @@ try {
     await page.getByRole('dialog').getByText(/simulated/).waitFor()
     await click('Got it')
     await click('Play voice preview')
-    await page.getByText(/Auntie, it’s Renz/).waitFor()
+    await page.getByText(/Tita! Still up/).waitFor()
     await click('Pause voice preview')
     await page.getByRole('link',{name:'Radio desk'}).click()
     await page.waitForSelector('.desk-room')

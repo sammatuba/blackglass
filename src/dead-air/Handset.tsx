@@ -10,7 +10,8 @@ import { Club, misdirect, warningText } from './Club'
 import { PostPicker } from './ClubPost'
 import { Wallet, Support } from './Wallet'
 import StoryLog from './StoryLog'
-import { Evidence, transcript } from './Evidence'
+import { Evidence, Transcript, VoiceNote } from './Evidence'
+import { hush, lineAt, takeFloor, voices, voiceUrl, type Voice } from './voices'
 import type { Scene } from './story'
 import './phone.css'
 
@@ -23,7 +24,7 @@ function Earlier({fold,children}:{fold:boolean;children:ReactNode}) {
 }
 
 type Exchange = {prompt:string; action:string}
-type PhoneCall = NonNullable<OSState['call']> & {exchange?:Exchange}
+type PhoneCall = NonNullable<OSState['call']> & {exchange?:Exchange; voice?:Voice}
 
 function CallText({lines,read,exchange}:{lines:readonly string[];read:()=>void;exchange?:Exchange}) {
   const [count,setCount]=useState(exchange ? 0 : 1)
@@ -46,6 +47,44 @@ function CallText({lines,read,exchange}:{lines:readonly string[];read:()=>void;e
       {lines.slice(0,count).map((line,i)=><p key={i}>{line}</p>)}
     </div>
     {count<lines.length && <button className="ph-read" onClick={()=>setCount(lines.length)}>Read full call</button>}
+  </>
+}
+
+// The recording sets the pace. If it can't play, the lines arrive on a timer
+// so the call never depends on sound.
+function VoiceCall({voice,read}:{voice:Voice;read:()=>void}) {
+  const {lines}=voice
+  const audio=useRef<HTMLAudioElement>(null)
+  const [count,setCount]=useState(1)
+  const [silent,setSilent]=useState(false)
+  const list=useRef<HTMLDivElement>(null)
+  const follow=useRef(true)
+  // Keep the line being spoken in view, unless the player asked for all of it.
+  useLayoutEffect(()=>{
+    if(follow.current && list.current) list.current.scrollTop=list.current.scrollHeight
+  },[count])
+  useEffect(()=>{
+    const el=audio.current!
+    // Let the connecting tone finish first.
+    const start=setTimeout(()=>void el.play().catch(e=>{if(e.name!=='AbortError') setSilent(true)}),350)
+    const stuck=setTimeout(()=>{if(!el.currentTime) setSilent(true)},4000)
+    return ()=>{clearTimeout(start);clearTimeout(stuck);el.pause()}
+  },[])
+  useLayoutEffect(()=>{
+    if(count>=lines.length) read()
+  },[count,lines.length,read])
+  useEffect(()=>{
+    if(!silent || count>=lines.length) return
+    const timer=setTimeout(()=>setCount(n=>n+1),(lines[count].at-lines[count-1].at)*1000)
+    return ()=>clearTimeout(timer)
+  },[silent,count,lines])
+  return <>
+    <audio ref={audio} preload="auto" src={voiceUrl(voice)} onPlay={e=>takeFloor(e.currentTarget)} onError={()=>setSilent(true)}
+      onTimeUpdate={e=>{const heard=lineAt(lines,e.currentTarget.currentTime)+1;setCount(n=>Math.max(n,heard))}}/>
+    <div ref={list} role="log" aria-label="Call transcript" tabIndex={0} className="ph-transcript ph-voiced">
+      {lines.slice(0,count).map(({tl,en})=><p key={en}>{tl && <span lang="fil">{tl}</span>}<small>{en}</small></p>)}
+    </div>
+    {count<lines.length && <button className="ph-read" onClick={()=>{follow.current=false;setCount(lines.length)}}>Read full call</button>}
   </>
 }
 
@@ -77,6 +116,7 @@ export default function Handset({path, step, exit}: Props) {
   const [codeOpen,setCodeOpen] = useState(false)
   const codeWarning = useRef<HTMLParagraphElement>(null)
   const [voiced, setVoiced] = useState(false)
+  const [note, setNote] = useState<'idle'|'playing'|'heard'>('idle')
   const body = useRef<HTMLDivElement>(null)
   const app = stack.at(-1)
   const alert = notification(scene)
@@ -183,10 +223,12 @@ export default function Handset({path, step, exit}: Props) {
     thread.scrollTo({top:thread.scrollHeight,behavior:reduced?'instant':'smooth'})
   },[chat,scene,delivery.delivered,ready,codeOpen,draft,attach,blocking,showBanner])
   useEffect(()=>{
-    if(scene!=='note' || !voiced) return
-    const timer=setTimeout(()=>{sfx.receive();next.current('request')},8400)
+    // Don't talk over the recording. If it's never played, the text still comes.
+    if(scene!=='note' || !voiced || note==='playing') return
+    const timer=setTimeout(()=>{sfx.receive();next.current('request')},note==='heard'?700:8400)
     return ()=>clearTimeout(timer)
-  },[scene,voiced])
+  },[scene,voiced,note])
+  useEffect(()=>{if(locked && !call) hush()},[locked,call])
   useEffect(()=>{
     if (call?.phase!=='incoming') return
     sfx.callIncoming()
@@ -209,27 +251,29 @@ export default function Handset({path, step, exit}: Props) {
 
   function dial(person:Person, incoming=false) {
     callProgress.current={steps:[],read:false}
+    hush()
     const c=contacts[person]
     const early = !incoming && has('note') && !has('family') && !paid && !has('court')
-    let lines=transcripts[person]
+    let voice:Voice | undefined
+    let lines:string[]=person==='renz'||person==='lina'||person==='joel' ? [] : transcripts[person]
     if(person==='merly' && !risk) lines=[resolved||has('lead')?'I told the family. We’re okay here.':'I can barely hear you over the sewing machine. Call me back?']
     if(person==='renz' && (incoming || paid)) lines=['Tita, I’m okay. I’m still at practice.', 'I never asked for money. Can you report it in the wallet app?']
     if(person==='lina' && !early) lines=[has('note')?'I just talked to Renz. Have you told Merly?':'Renz is playing badminton. His bike’s here.']
     if(person==='coach' && !has('lead')) lines=['We’re still playing. Can I call you after ten?']
     if(person==='joel' && !early) lines=['Sorry, Tita. I’m up next.']
-    if(person==='renz' && has('joel')) lines=['Joel said you called. What happened?','I’m fine, Tita. I didn’t even take my bike today.', 'Tita Merly just texted me. What’s this about a car?']
     if(person==='renz' && !has('note')) lines=['Text me, Tita? My game’s starting.']
-    if(person==='renz' && scene==='court') lines=transcripts.renz
+    if(person==='renz' && scene==='court') voice=voices.pickup
     if(person==='renz' && has('family')) lines=['I’m still here with Joel. See you at the bakery.']
     if(early && (person==='renz'||person==='joel'||person==='lina')) {
       const steps:Scene[]=scene==='note'?['request']:[]
+      voice=person==='renz' ? voices.pickup : voices[person]
       if(person==='lina' && !has('joel')) steps.push('mother')
       if(person==='joel' && !has('mother')) steps.push('joel')
       if(person==='renz') {
         if(has('missed') || has('mother') || has('joel') || has('blocked')) steps.push('court')
         else {
           steps.push('missed')
-          lines=['Hi, it’s Renz. I can’t pick up.', 'If I’m at practice, try Joel. He keeps his phone courtside.', '[Beep]']
+          voice=voices.voicemail
         }
       }
       callProgress.current.steps=steps
@@ -248,7 +292,7 @@ export default function Handset({path, step, exit}: Props) {
       callProgress.current.steps=['coach']
     }
     if(!incoming) sfx.callConnect()
-    setCall({exchange,callId:person,from:c.name,number:c.number,transcript:lines,direction:incoming?'in':'out',phase:incoming?'incoming':'live'})
+    setCall({exchange,voice,callId:person,from:c.name,number:c.number,transcript:lines,direction:incoming?'in':'out',phase:incoming?'incoming':'live'})
   }
   function endCall() {
     setCall(null)
@@ -264,8 +308,9 @@ export default function Handset({path, step, exit}: Props) {
   }
   const callContent = call?.phase==='live' ? (
     <div className="mt-6 max-w-xs space-y-3 text-center text-sm" aria-live="polite">
-      <CallText key={call.callId} exchange={call.exchange} lines={call.transcript ?? []}
-        read={()=>{callProgress.current.read=true}}/>
+      {call.voice ? <VoiceCall key={call.callId} voice={call.voice} read={()=>{callProgress.current.read=true}}/>
+        : <CallText key={call.callId} exchange={call.exchange} lines={call.transcript ?? []}
+        read={()=>{callProgress.current.read=true}}/>}
     </div>
   ) : undefined
   const replies = {
@@ -351,8 +396,8 @@ export default function Handset({path, step, exit}: Props) {
       case 'stranger': return <>
         <button disabled={has('blocked')||has('late')||has('protected')} className="ph-row" onClick={()=>dial('stranger')}><AppGlyph app="phone" className="w-5"/>{contact.number} · Viber</button>
         <time>Today · 9:46 PM</time>
-        <Evidence scene="note"/>
-        <details><summary>Transcript · English</summary>{transcript}</details>
+        <VoiceNote onState={setNote}/>
+        <details><summary>Transcript</summary><Transcript clip="fake"/></details>
         {!has('request') ? <button className="bubble ph-skip" aria-label="Show remaining messages" onClick={()=>step('request')}><Typing name="Unknown number"/></button> : <>
           <p className="bubble">{request}</p>
           {delivery.line('request',1,'Unknown number','Please don’t tell Mama yet. She’ll panic.')}
@@ -385,7 +430,7 @@ export default function Handset({path, step, exit}: Props) {
         {has('family') && <>
           <time>9:55 PM · Forwarded by Merly</time>
           <Evidence scene="note"/>
-          <details><summary>Read voice message</summary>{transcript}</details>
+          <details><summary>Read voice message</summary><Transcript clip="fake"/></details>
           <p className="bubble"><strong className="ph-author">Merly</strong>{familyRequest}</p>
           {delivery.line('family',1,'Merly','I have the parents’ ₱9,250 for fabric. That’s half. I can put it back tomorrow.')}
           {delivery.item('family',2,'Merly',<button className="ph-payment" onClick={()=>open('screenshot')}>Merly · Wallet screenshot <small>View attachment ›</small></button>)}
@@ -435,7 +480,7 @@ export default function Handset({path, step, exit}: Props) {
         {has('pickup') && <>
           <button className="ph-payment" onClick={()=>open('slip')}>MT-482 · Navy dry-fit ›</button>
           <p className="bubble">Got the ticket, Tita.</p>
-          {delivery.line('pickup',1,'Renz','How many pandesal tomorrow? I’m buying.')}
+          {delivery.item('pickup',1,'Renz',<><VoiceNote clip="real"/><details><summary>Transcript</summary><Transcript clip="real"/></details></>)}
           {has('note') && <p className="bubble mine">{replies.note}</p>}
         </>}
         {paid && scene!=='paid' && <p className="bubble">Tita, that wasn’t me. If you sent money, report it in your wallet app now.</p>}
