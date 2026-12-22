@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { asked, chair, clock, facts, final, inHand, left, log, marks, moments, ok, replies, start, step, voices, week, withSlip, type Move, type State } from './model'
 import { cost, trouble, type Fact, type Say } from './month'
-import { hours, opening, eight, eightAgain, forJenny, noHours, slip, slips, type SlipId } from './room'
+import { hours, letHerSit, opening, eight, eightAgain, forJenny, noHours, slip, slips, type SlipId } from './room'
 import type { Line } from '../people'
 
 const run=(s:State,...moves:Move[])=>moves.reduce(step,s)
@@ -197,7 +197,7 @@ describe('the words',()=>{
   const lines=new Map<string,[string,Line]>()
   const add=(who:string,l:Line)=>lines.set(who+l.tl+l.en,[who,l])
   for(const x of slips) {add('paper',x); for(const t of [...x.turn,x.on,x.off]) add(t.who+', out loud',t); add('kap',x.text)}
-  for(const t of [...opening,eight,eightAgain,forJenny.on,forJenny.off,noHours]) add(t.who+', out loud',t)
+  for(const t of [...opening,eight,eightAgain,letHerSit.eight,letHerSit.full,forJenny.on,forJenny.off,noHours]) add(t.who+', out loud',t)
   for(const {s} of every) {
     for(const m of log(s)) if(!m.note) {add(m.from ?? 'you',m); if(m.paper) add('paper',m.paper)}
     for(const n of [1,2,3,4]) for(const t of week(s,n).heard) add(t.who+', out loud',t)

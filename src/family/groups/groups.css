@@ -19,6 +19,7 @@
 .gr-first {margin:14px 0 20px;font-size:21px;font-weight:650}
 .gr-plan th {font-size:15px;font-weight:660;padding:0 12px 8px 0;vertical-align:bottom}
 .gr-plan td {height:50px;border:1px solid #15394266}
+.gr-plan th:first-child {width:28%}
 .gr-line {display:block;margin-top:20px}
 .gr-line i {display:inline-block;width:min(260px,60%);border-bottom:1px solid var(--ink);height:1em;margin-left:6px}
 @media(max-width:699px) {
@@ -36,7 +37,8 @@
   .fam-groups nav {display:none}
   .fam-groups .fam-sheet {background:none;box-shadow:none;padding:0;margin-bottom:9mm}
   .fam-groups h1 {font-size:25pt}
-  .gr-table tbody th,.gr-table tbody td {font-size:9.5pt;padding-block:5pt}
+  .gr-table tbody th,.gr-table tbody td {font-size:9pt;line-height:1.35;padding-block:3.5pt}
+  .gr-how {gap:5px;margin-top:12px;font-size:10.5pt}
   .gr-table tr,.gr-care {break-inside:avoid}
   .fam-groups .gr-plan {break-before:page;padding:9mm;margin:0}
   .gr-plan td {height:15mm}

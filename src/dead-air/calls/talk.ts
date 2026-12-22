@@ -100,7 +100,8 @@ const scripts:Partial<Record<Kind,(a:About)=>Turn[]>> = {
     // Joel has already told her where he is.
     joel ? you('Renz! May tumawag sa ’kin, nakabangga ka raw!','Renz! Someone called me and said you’d crashed!') : you('Renz! Nakabangga ka raw?!','Renz! You were in a crash?!'),
     them('pickup-2',4,['Anong nakabangga? Nandito lang ako sa court, kasama ko si Joel.','What crash? I’m just here at the court with Joel.']),
-    paid ? you('Tumawag ka sa ’kin! Nagpadala pa ako ng pera!','You called me! I even sent money!')
+    joel ? paid ? you('Boses mo ’yon! Nagpadala pa ako ng pera!','It was your voice! I even sent money!') : you('Boses mo ’yon!','It was your voice!')
+      : paid ? you('Tumawag ka sa ’kin! Nagpadala pa ako ng pera!','You called me! I even sent money!')
       : you('Tumawag ka sa ’kin! Boses mo ’yon!','You called me! That was your voice!'),
     them('pickup-3',4.6,['Tita. Tita, hinga muna. Okay lang ako. Hindi ako ’yon.','Tita. Tita, breathe. I’m okay. That wasn’t me.']),
     you('Eh sino ’yon?','Then who was it?'),

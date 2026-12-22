@@ -74,7 +74,7 @@ export function Table({s,act,quiet,news,chat}:{s:State; act:Act; quiet:boolean; 
       {night.way && <p className="lg-hand"><Words {...night.way}/><b>{night.stamp}</b></p>}
       {quiet && <button className="fam-button lg-phone lg-reply" onClick={chat}>{options(s).length ? <Words tl="Sagutin si Ate" en="Answer Ate"/> : <Words tl="Balik sa chat" en="Back to the chat"/>}</button>}
     </Sheet><Breakfast now={s.now}/></div>
-      : <Mine s={s}>{quiet && !s.rest && !s.talk && !s.done && <button className="lg-chore" onClick={()=>act({t:'rest'})}><Words {...chore(s)}/></button>}</Mine>}
+      : <Mine s={s}>{quiet && s.talk && !s.done && options(s).length>0 && <button className="fam-button lg-phone" onClick={chat}><Words tl="Sagutin si Ate" en="Answer Ate"/></button>}{quiet && !s.rest && !s.talk && !s.done && <button className="lg-chore" onClick={()=>act({t:'rest'})}><Words {...chore(s)}/></button>}</Mine>}
   </div>
 }
 

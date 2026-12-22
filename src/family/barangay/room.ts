@@ -136,6 +136,6 @@ export const eight=v('luz','Walong oras lang kami kada linggo.','We’ve only go
 /** The second vote. */
 export const eightAgain=v('luz','Walong oras pa rin. Ano’ng babaguhin?','Still eight hours. What are we changing?')
 /** Luz only came to sit. */
-export const letHerSit=v('cora',eightAgain.tl!,eightAgain.en)
+export const letHerSit={eight:v('cora',eightAgain.tl!,eightAgain.en),full:v('cora','Sino’ng gagawa niyan?','And who’s doing that one?')}
 /** Jenny isn't here to see it. */
 export const forJenny={on:v('joel','Sasabihan ko po siya.','I’ll let her know.'),off:v('luz','Sige. Itatabi ko muna.','All right. I’ll hold on to it.')}

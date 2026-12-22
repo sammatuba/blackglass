@@ -73,9 +73,9 @@ export function voices(s:State):Voice[] {
   switch(s.at) {
     case 'court': return s.now ? slip(s.now).turn : opening
     case 'vote': case 'again': {
-      const t=s.touched
-      if(!t) return [s.at==='vote' ? eight : signed(s).includes('list') ? letHerSit : eightAgain]
-      if(t.did==='full') return [noHours]
+      const t=s.touched, sitting=s.at==='again' && signed(s).includes('list')
+      if(!t) return [s.at==='vote' ? eight : sitting ? letHerSit.eight : eightAgain]
+      if(t.did==='full') return [sitting ? letHerSit.full : noHours]
       return [(t.id==='photos' && chair(s)==='jenny' ? forJenny : slip(t.id))[t.did]]
     }
     case 'month': return s.week ? week(s).heard : []

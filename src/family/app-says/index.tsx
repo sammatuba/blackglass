@@ -69,7 +69,7 @@ export default function AppSays() {
   // The same messages, not new ones that look the same, or she'd start typing again.
   const log=useMemo(()=>n.log.map((m,i)=>chat(m,!run && i<old)),[n.log,run,old])
 
-  if(over) return <div className="ksm"><Ending question="What did your phone tell you to do today?"
+  if(over) return <div className="ksm"><Ending question="The last thing an app told you to do. What was it looking at?"
     again={()=>{forget(id); setHeard(undefined); setRun(r=>r+1); setS(begin())}}>
     <figure className="ksm-last"><Picture pic={pic}/><figcaption><Words {...last!}/></figcaption></figure>
   </Ending></div>

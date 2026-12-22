@@ -362,4 +362,4 @@ export const last={
   up:l('Tita, pinapapunta ako ni Aling Nena ng ala-una. Magmamasa raw ako, kaliwa 😂','Tita, Aling Nena wants me there at one in the morning. She says I’m kneading, left-handed 😂'),
   mine:l('Ako na ang magsusulat ng susunod, Tita. Kahit kaliwa.','I’m writing the next one myself, Tita. Even left-handed.'),
 }
-export const question='What did you pass on this week without opening it?'
+export const question='Something you’ve always known. Who told you?'
