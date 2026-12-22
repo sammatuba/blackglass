@@ -17,6 +17,12 @@
 /* The lock screen's own exit reads like a story choice. The story has its own. */
 .tc-stage .os-safe-lock .pov-only {display:none}
 .tc-home {justify-content:flex-end;gap:22px}
+.ph-home .tc-leave {position:absolute;top:calc(58px + env(safe-area-inset-top));left:12px;min-height:44px;padding:0 12px;font-size:15px;font-weight:600}
+@media(min-width:900px) {.ph-home .tc-leave {display:none}}
+/* Room for a banner opens at once, so the newest message is never left behind it. */
+.tc-stage .ph-app {transition:none}
+.tc-more {display:flex;gap:22px;margin-top:10px}
+.tc-more button {min-height:44px;color:#17494b;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .tc-home .ph-exit {margin:0 auto}
 .tc-dot {width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none}
 .tc-stage .bubble>span[lang],.tc-stage .bubble small {display:block}

@@ -1,6 +1,7 @@
-// Nobody should ever be left holding the phone with nothing to do.
+// Nobody should ever be left holding the phone with nothing to do. This checks
+// every chat and call. Home, Messages and Phone always offer something to open.
 import { describe, expect, it } from 'vitest'
-import { begin, canPay, choices, leads, lineFor, over, step, type Action, type Entry, type State, type Thread } from './story'
+import { begin, canPay, choices, holding, leads, lineFor, over, step, type Action, type Entry, type State, type Thread } from './story'
 
 const chats:Thread[]=['renz','family','lina','joel','unknown','borrowed']
 const reading=(s:State)=>chats.find(t=>t===s.app)
@@ -10,7 +11,7 @@ const talking=(s:State)=>!!s.call && s.call.phase!=='ended'
 function wait(s:State):State {
   for(let i=0;i<80;i++) {
     const next=s.queue[0]
-    if(!next || talking(s) || (next.hold && (s.locked || s.app!==next.hold))) return s
+    if(!next || talking(s) || holding(s)) return s
     s=step(s,{type:'tick'})
   }
   throw new Error('the queue never empties')
@@ -75,7 +76,13 @@ describe('there is always a way on',()=>{
     let s=wait(begin('first'))
     for(const a of [{type:'answer'},{type:'end'},{type:'open',app:'unknown'}] as Action[]) s=act(s,a)
     expect(canPay(s)).toBe(true)
-    expect(leads(s,'unknown').map(l=>l.en)).toContain('Call Renz')
+    // A way out, without saying who to ask.
+    expect(leads(s,'unknown').map(l=>l.en)).toEqual(['Call someone'])
+    for(const a of [{type:'dial',who:'renz'},{type:'connected'},{type:'open',app:'unknown'}] as Action[]) s=act(s,a)
+    expect(leads(s,'unknown').map(l=>l.en)).toEqual(['Call someone'])
+    // Joel says to try Renz again, so now it can.
+    for(const a of [{type:'dial',who:'joel'},{type:'connected'},{type:'open',app:'unknown'}] as Action[]) s=act(s,a)
+    expect(leads(s,'unknown').map(l=>l.en)).toEqual(['Call Renz'])
   })
   it('after you pay and the real Renz texts you',()=>{
     let s=wait({...begin('first')})
@@ -89,5 +96,60 @@ describe('there is always a way on',()=>{
     const missed=act(act(rang,{type:'end'}),{type:'open',app:'renz'})
     expect(leads(missed,'renz').map(l=>l.act)).toEqual([{type:'dial',who:'renz'}])
     expect(act(missed,{type:'dial',who:'renz'}).call?.kind).toBe('pickup')
+  })
+})
+
+describe('nothing contradicts what you just did',()=>{
+  const play=(s:State,...acts:Action[])=>acts.reduce(act,s)
+  const say=(app:Thread,id:string):Action[]=>[{type:'open',app},{type:'choose',id}]
+  const ring=(who:'renz'|'lina'|'joel'):Action[]=>[{type:'dial',who},{type:'connected'}]
+  const hungUp=()=>play(wait(begin('first')),{type:'answer'},{type:'end'})
+
+  it('only the scammer’s own call and chat ask for money',()=>{
+    let s=hungUp()
+    expect(canPay(s)).toBe(true)
+    for(const who of ['lina','joel','renz'] as const) {
+      const call=step(step(s,{type:'dial',who}),{type:'connected'})
+      expect(canPay(call),who).toBe(false)
+      expect(step(call,{type:'pay'}).paid,who).toBe(false)
+      s=act(s,{type:'dial',who}); s=act(s,{type:'connected'})
+    }
+    expect(s.scene).toBe('merly')
+  })
+  it('Renz doesn’t text as if nothing happened once you’ve talked to him',()=>{
+    let s=play(hungUp(),{type:'open',app:'unknown'})
+    s=step(s,{type:'pay'})
+    for(const a of [...ring('lina'),...ring('renz')]) {s=step(s,a); if(a.type==='connected') s=step(s,{type:'end'}); if(s.call?.phase==='ended') s=step(s,{type:'end'})}
+    expect(s.scene).toBe('merly')
+    expect(s.queue.filter(q=>q.msg?.thread==='renz')).toEqual([])
+    expect(s.clock.time).toBe('9:55')
+  })
+  it('the first night’s texts don’t follow you into the second',()=>{
+    const s=play(hungUp(),...ring('joel'),...ring('renz'),...say('family','stop'),{type:'answer'},{type:'connected'},...say('renz','callback'),...say('family','comfy'))
+    expect(s.call?.kind).toBe('second')
+    expect(s.unread).not.toContain('unknown')
+    expect(s.msgs.filter(m=>m.day==='Tuesday, July 16')).toHaveLength(1)
+  })
+  it('you never name a place you haven’t heard',()=>{
+    const line=(s:State,app:Thread)=>choices(act(s,{type:'open',app}),app).map(c=>c.en).join(' ')
+    let s=play(wait(begin('second')),{type:'end'},{type:'dial',who:'joel'},{type:'end'},{type:'end'})
+    expect(s.unread).toContain('borrowed')
+    for(const app of ['family','joel'] as const) expect(line(s,app)).not.toContain('San Roque')
+    const sent=act(act(s,{type:'open',app:'joel'}),{type:'choose',id:'ask'})
+    expect(sent.msgs.some(m=>m.thread==='joel' && m.en.startsWith('Forwarded'))).toBe(true)
+    expect(sent.scene).toBe('found')
+    s=act(s,{type:'open',app:'borrowed'})
+    for(const app of ['family','joel'] as const) expect(line(s,app)).toContain('San Roque')
+  })
+  it('messages reach you on the home screen, but not while the phone’s asleep',()=>{
+    const s=step(step(begin(),{type:'open',app:'renz'}),{type:'home'})
+    expect(holding(s)).toBe(false)
+    expect(holding({...s,locked:true})).toBe(true)
+    expect(holding({...s,app:'lina'})).toBe(true)
+  })
+  it('someone who has texted you back doesn’t leave you ringing',()=>{
+    const s=play(wait(begin('second')),{type:'end'},{type:'dial',who:'joel'},{type:'end'},{type:'end'})
+    expect(s.msgs.at(-1)?.en).toContain('I was asleep')
+    expect(lineFor(s,'joel')).toBe('busy')
   })
 })

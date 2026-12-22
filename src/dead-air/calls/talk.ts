@@ -9,7 +9,7 @@ export type Mine = {tl:string; en:string; ask?:string}
 export type Theirs = {voice:Voice; id?:string}
 export type Turn = Mine|Theirs
 type Ask = {id:string; tl:string; en:string; reply:Voice; after?:string}
-export type About = {paid?:boolean; promise?:string; dir?:'in'|'out'}
+export type About = {paid?:boolean; promise?:string; dir?:'in'|'out'; joel?:boolean}
 
 const you=(tl:string,en:string):Mine=>({tl,en})
 const clip=(file:string,seconds:number,...lines:[tl:string,en:string,at?:number][]):Voice =>
@@ -75,9 +75,11 @@ const kept:Record<string,string>={callback:'back',word:'word',duster:'come'}
 const scripts:Partial<Record<Kind,(a:About)=>Turn[]>> = {
   voicemail:()=>[{voice:voices.greeting}],
   straight:()=>[{voice:voices.greeting}],
-  lina:()=>[
+  lina:({joel})=>[
     them('lina-1',1.8,['O, bakit gising ka pa?','Why are you still up?']),
-    you('Ate, nakabangga raw si Renz! Tinawagan niya ’ko.','Ate, Renz says he crashed! He just called me.'),
+    // Once Joel has seen him, you know it can't have been him.
+    joel ? you('Ate, may tumawag sa ’kin, boses ni Renz. Nakabangga raw siya!','Ate, someone called me in Renz’s voice. He said he crashed!')
+      : you('Ate, nakabangga raw si Renz! Tinawagan niya ’ko.','Ate, Renz says he crashed! He just called me.'),
     them('lina-2',6.4,['Nakabangga? Ng ano, eh nandito ’yung bike niya sa kusina! Kanina pa ’ko natitisod dito.','A crash? Into what? His bike’s right here in my kitchen! I keep tripping over it.']),
     you('Ha? Eh sino ’yung tumawag sa ’kin?','What? Then who just called me?'),
     them('lina-3',4,['Sandali, tatawagan ko ’yung guard sa court. Subukan mo ulit si Renz.','Wait, I’ll call the guard at the court. Try Renz again.']),
@@ -90,7 +92,7 @@ const scripts:Partial<Record<Kind,(a:About)=>Turn[]>> = {
     them('joel-2',4.6,['Si Renz po? Nandito po, natatalo.','Renz? He’s right here, losing.'],['Pre! Tita mo!','Bro! It’s your tita!',3]),
     you('Sigurado ka? Okay lang siya?','Are you sure? He’s okay?'),
     them('joel-4',4.7,['Opo, okay lang po siya. Pagod lang po, tatlong beses na pong natatalo.','Yes po, he’s fine. Just tired. He’s lost three times already.']),
-    you('Pakausap naman sa kanya.','Let me talk to him.'),
+    you('Pakisabi, sagutin niya. Tatawagan ko siya.','Tell him to pick up. I’m going to call him.'),
     them('joel-3',4.2,['Tita, inabot ko na po sa kanya ’yung phone niya. Tawagan n’yo na lang po ulit.','Tita, I gave him his phone. Just call him again po.']),
   ],
   pickup:({paid})=>[

@@ -11,7 +11,7 @@ import { Transcript, VoiceNote } from '../Evidence'
 import { hush } from '../voices'
 import { LiveCall, prime, Speaker } from './Line'
 import { night, Street, useNight } from './Night'
-import { begin, canBlock, canPay, choices, leads, lineFor, names, over, step, type Action, type App, type Entry, type Msg, type State, type Thread, type Who } from './story'
+import { begin, canBlock, canPay, choices, demand, holding, leads, lineFor, names, over, step, type Action, type App, type Entry, type Msg, type State, type Thread, type Who } from './story'
 import '../phone.css'
 import './calls.css'
 
@@ -49,16 +49,32 @@ export default function Calls({entry='start'}:{entry?:string}) {
   useEffect(()=>{document.title='Dead Air — BLACKGLASS'},[])
   return <>
     <Speaker/><Street/>
-    <Story key={run} entry={run ? 'start' : from} open={run>0 || from!=='start'} again={()=>setRun(n=>n+1)} leave={()=>navigate('/')}
+    <Story key={run} entry={run ? 'start' : from} saves={run>0 || from==='start'} open={run>0 || from!=='start'} again={()=>{forget();setRun(n=>n+1)}} leave={()=>navigate('/')}
       wake={wake} heard={awake} sound={!muted}/>
   </>
 }
 
+const saveKey='cgAI_dead_air_calls_v1'
+const forget=()=>{try {localStorage.removeItem(saveKey)} catch {/* private mode */}}
+function saved():State|undefined {
+  try {
+    const s=JSON.parse(localStorage.getItem(saveKey) ?? 'null') as State|null
+    return s && Array.isArray(s.msgs) && Array.isArray(s.queue) && s.scene!=='end' ? {...s,call:null} : undefined
+  } catch {return undefined}
+}
+
 // The story lives here, not in the phone, so putting the phone down is only a pause.
-function Story({entry,open,again,leave,wake,heard,sound}:{entry:Entry;open:boolean;again:()=>void;leave:()=>void;wake:()=>void;heard:boolean;sound:boolean}) {
-  const [s,send]=useReducer(step,entry,begin)
-  const [playing,setPlaying]=useState(open)
-  const [started,setStarted]=useState(open)
+function Story({entry,saves,open,again,leave,wake,heard,sound}:{entry:Entry;saves:boolean;open:boolean;again:()=>void;leave:()=>void;wake:()=>void;heard:boolean;sound:boolean}) {
+  const [kept]=useState(()=>saves ? saved() : undefined)
+  const [s,send]=useReducer(step,entry,e=>kept ?? begin(e))
+  const [playing,setPlaying]=useState(open && !kept)
+  const [started,setStarted]=useState(open || !!kept)
+  // Kept between calls, so closing the page mid-call brings you back to just before it.
+  useEffect(()=>{
+    if(!saves || !started || s.call) return
+    if(s.scene==='end') return forget()
+    try {localStorage.setItem(saveKey,JSON.stringify(s))} catch {/* private mode */}
+  },[s,saves,started])
   useNight(heard && sound && s.scene!=='end' && place(s)!=='morning')
   if(s.scene==='end') return <Credits again={again} leave={leave}/>
   return playing ? <Phone s={s} send={send} wake={wake} leave={()=>setPlaying(false)}/>
@@ -69,6 +85,7 @@ function Story({entry,open,again,leave,wake,heard,sound}:{entry:Entry;open:boole
           <h1>Dead <em>Air</em></h1>
           <p>Tuesday night in Manila. Your nephew Renz just sent you a voice message.</p>
           <div className="da-actions"><button className="da-primary" onClick={()=>{wake();setStarted(true);setPlaying(true)}}>{started?'Back to the phone':'Pick up the phone'}</button><SoundButton on={sound} heard={heard} wake={wake}/></div>
+          {started && <p className="tc-more"><button onClick={again}>Start over</button><button onClick={leave}>Back to Blackglass</button></p>}
           <p className="tc-small">Nothing here calls, texts or pays anyone real.</p>
         </section>
       </main>
@@ -115,7 +132,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
 
   // One thing arrives at a time, and nothing arrives while you're on a call.
   const next=s.queue[0]
-  const held=!next || (!!call && call.phase!=='ended') || (!!next.hold && (locked || app!==next.hold))
+  const held=!next || (!!call && call.phase!=='ended') || holding(s)
   useEffect(()=>{
     if(held) return
     const timer=setTimeout(()=>send({type:'tick'}),next.wait)
@@ -132,11 +149,18 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
     if(call?.phase!=='incoming') return
     hush()
     sfx.callIncoming()
-    const timer=setInterval(()=>sfx.callIncoming(),2700)
+    // Leave it and it rings out, unless you've stepped away from the page.
+    let rang=1
+    const timer=setInterval(()=>{
+      if(document.hidden) return
+      if(++rang>11) send({type:'end'})
+      else sfx.callIncoming()
+    },2700)
     return ()=>clearInterval(timer)
-  },[call?.phase])
+  },[call?.phase,send])
   useEffect(()=>{if(call?.phase==='ended' && !call.dropped) sfx.callEnd()},[call?.phase,call?.dropped])
-  useEffect(()=>{if(locked) hush()},[locked])
+  useEffect(()=>{if(locked && !call) hush()},[locked,call])
+  useEffect(()=>{if(locked) {setShade(false);setControl(false)}},[locked])
   useLayoutEffect(()=>{
     const el=body.current
     if(!el) return
@@ -157,15 +181,15 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
     id:'dead-air-calls',title:'Dead Air',tagline:'Manila',level:'01',blurb:'',
     phone:{wallpaper:'manila',time:s.clock.time,meridiem:s.clock.meridiem,day:s.clock.day,battery:s.scene==='alone'?12:38},
     contacts:people.map(id=>({id,name:names[id],number:numbers[id],relation:relations[id]})),
-    threads:s.unread.map(id=>({id,name:titles[id],hue:173,service:strangers.includes(id)?'viber':'sms'})),
+    threads:s.unread.map(id=>({id,name:titles[id],hue:173,service:'sms'})),
     replies:[],rules:[],opening:[],photos:[],pages:[],notes:[],endFlag:'done',
   }
   const os=initialOSState(caseDef)
-  for(const [id,m] of threads) os.inbox[id]=[{id:String(m.id),from:'them',text:m.en}]
+  for(const [id,m] of threads) os.inbox[id]=[{id:String(m.id),from:'them',text:m.tl ?? m.en}]
   // The phone says "Calling" until they pick up, then "Connected".
   const calling=call?.dir==='out' && call.phase==='live' && !call.connected
   os.call=call && {callId:call.who,from:names[call.who],number:numbers[call.who],direction:calling?'out':'in',phase:call.phase,
-    sub:call.dropped ? 'Call dropped' : undefined}
+    sub:call.dropped ? 'Call dropped' : call.kind==='fake' && s.paid ? '₱18,500 sent to J••• D.' : undefined}
 
   const options=app && app!=='messages' && app!=='contacts' ? choices(s,app) : []
   const ways=app && app!=='messages' && app!=='contacts' ? leads(s,app) : []
@@ -187,7 +211,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
         {app==='messages' ? threads.map(([id,m])=>
           <button key={id} className="ph-row" onClick={()=>open(id)}>
             <Avatar name={titles[id]} hue={id==='family'?15:190}/>
-            <span>{titles[id]}<small>{strangers.includes(id)?numbers[id as Who]+' · ':''}{m.en}</small></span>
+            <span>{titles[id]}<small>{strangers.includes(id)?numbers[id as Who]+' · ':''}{m.tl ?? m.en}</small></span>
             {s.unread.includes(id) && <i className="tc-dot" role="img" aria-label="Unread"/>}
           </button>)
         : app==='contacts' ? people.map(id=>
@@ -211,6 +235,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
         {!options.length && over(s) && <div className="ph-attach tc-choices"><button onClick={()=>send({type:'finish'})}>Put the phone down</button></div>}
       </div>
     </div> : <div className="os-safe-home ph-home tc-home">
+      <button className="tc-leave" onClick={leave}>‹ Leave</button>
       {s.scene==='night' && <button className="ph-exit" onClick={()=>send({type:'sleep'})}>Put the phone down and sleep</button>}
       {over(s) && <button className="ph-exit" onClick={()=>send({type:'finish'})}>Put the phone down</button>}
       <div>
@@ -225,7 +250,8 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
 
   return <main className="da-handset tc-stage">
     <div className={'da-art da-'+place(s)} aria-hidden="true"/>
-    <button className="ph-desk" onClick={leave}>‹ Leave</button>
+    {call?.phase!=='live' && <button className="ph-desk" onClick={leave}>‹ Leave</button>}
+    <p className="sr-only" role="alert">{call?.phase==='incoming' ? 'Incoming call, '+names[call.who] : ''}</p>
     <div className="episode-phone"><DeviceFrame
       caseDef={caseDef} os={os} content={content} locked={locked} returning={false}
       brightness={brightness} onBrightness={setBrightness}
@@ -233,11 +259,11 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
       onExitRequest={leave} onGoHome={()=>send({type:'home'})}
       onOpenThread={id=>open(id as Thread)} onOpenApp={()=>open('messages')} onOpenNotification={id=>{wake();open(id as Thread)}}
       onAcceptCall={()=>{wake();sfx.callConnect();send({type:'answer'})}} onEndCall={()=>send({type:'end'})}
-      callContent={call?.phase==='live' ? <div className="tc-call"><LiveCall key={call.who+call.kind} call={call} about={{paid:s.paid,promise:s.promise,dir:call.dir}} send={send}>
+      callContent={call?.phase==='live' ? <div className="tc-call"><LiveCall key={call.who+call.kind} call={call} about={{paid:s.paid,promise:s.promise,dir:call.dir,joel:s.tried.includes('joel')}} send={send}>
         {payment && <Payment pay={()=>{sfx.send();send({type:'pay'})}} message/>}
       </LiveCall></div> : undefined}
       onDismissMoment={()=>{}}
-      bannerLog={s.unread.map((id,i)=>({id:i,title:titles[id],app:'Messages',threadId:id,text:threads.find(([t])=>t===id)?.[1].en ?? '',icon:'●'}))}
+      bannerLog={s.unread.map((id,i)=>({id:i,title:titles[id],app:'Messages',threadId:id,text:(m=>m?.tl ?? m?.en ?? '')(threads.find(([t])=>t===id)?.[1]),icon:'●'}))}
       unread={s.unread.length} shadeOpen={shade} onOpenShade={()=>setShade(true)} onCloseShade={()=>setShade(false)} onClearLog={()=>setShade(false)}
       controlCenter={control} onOpenControlCenter={()=>setControl(true)} onCloseControlCenter={()=>setControl(false)}
     /></div>
@@ -260,7 +286,7 @@ function Bubble({msg:m,group}:{msg:Msg;group:boolean}) {
 function Payment({pay,message}:{pay:()=>void;message?:boolean}) {
   const [sure,setSure]=useState(false)
   return <div className="tc-pay" role="group" aria-label="Payment request">
-    {message && <p><span lang="fil">Ayaw niya akong paalisin, Tita. 18,500 daw.</span><small>He won’t let me leave, Tita. He’s asking for 18,500.</small></p>}
+    {message && <p><span lang="fil">{demand[0]}</span><small>{demand[1]}</small></p>}
     {sure ? <div><b>Send ₱18,500 to J••• D.?</b><span><button onClick={()=>setSure(false)}>Not now</button><button className="tc-send" onClick={pay}>Send it</button></span></div>
       : <button onClick={()=>setSure(true)}>₱18,500 to J••• D. <span>Pay ›</span></button>}
   </div>

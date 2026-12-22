@@ -34,19 +34,26 @@ export function Spoken({voice,done}:{voice:Voice;done:()=>void}) {
     const timed=()=>{
       if(silent || over) return
       silent=true
-      lines.slice(1).forEach((line,i)=>later(line.at*1000,()=>setCount(i+2)))
+      lines.slice(1).forEach((line,i)=>later(line.at*1000,()=>setCount(n=>Math.max(n,i+2))))
       later(seconds*1000,end)
     }
     el.src=voiceUrl(voice)
     el.ontimeupdate=()=>setCount(n=>Math.max(n,lineAt(lines,el.currentTime)+1))
     el.onended=end
     el.onerror=timed
+    // A real call or another app can stop the sound. Pick it up again when they're back.
+    const resume=()=>{
+      if(!el.paused || el.ended) return
+      if(document.hidden) later(1000,resume)
+      else el.play().catch(timed)
+    }
+    el.onpause=()=>later(600,resume)
     later(120,()=>{takeFloor(el);el.play().catch(e=>{if(e.name!=='AbortError') timed()})})
     later(4000,()=>{if(!el.currentTime) timed()})
     return ()=>{
       over=true
       timers.forEach(clearTimeout)
-      el.ontimeupdate=el.onended=el.onerror=null
+      el.ontimeupdate=el.onended=el.onerror=el.onpause=null
       el.pause()
     }
   },[voice])

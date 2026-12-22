@@ -1571,7 +1571,7 @@ function CallOverlay({
       }}
     >
       <div className="text-2xs tracking-[0.25em] text-[var(--os-dim)] uppercase">
-        {call.phase === 'incoming' ? 'Incoming Viber call' : outgoing ? `Calling ${saved ? 'saved contact' : 'number'}` : call.phase === 'live' ? 'Connected' : 'Call ended'}
+        {call.phase === 'incoming' ? 'Incoming call' : outgoing ? `Calling ${saved ? 'saved contact' : 'number'}` : call.phase === 'live' ? 'Connected' : 'Call ended'}
       </div>
       <div className="font-display mt-6 grid h-24 w-24 place-items-center rounded-full bg-[var(--os-chip)] text-4xl font-semibold">
         {call.from.trim().charAt(0)}

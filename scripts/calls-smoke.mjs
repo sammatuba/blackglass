@@ -40,10 +40,11 @@ async function open(entry,{size=phone,sound=true}={}) {
   const speaking=()=>page.evaluate(()=>[...document.querySelectorAll('audio')].filter(a=>!a.paused&&!a.ended&&!('street' in a.dataset)).length)
   // The three typing dots sit on one line, inside their bubble.
   const typing=async()=>{
-    await page.locator('.ph-typing').waitFor()
-    const [bubble,name,...dots]=await page.evaluate(()=>{
-      const t=document.querySelector('.ph-typing'); return [t.parentElement,...t.children].map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y+b.height/2,r:b.right,h:b.height}})
-    })
+    // Measured the moment they appear, because they don't stay long.
+    const [bubble,name,...dots]=await (await page.waitForFunction(()=>{
+      const t=document.querySelector('.ph-typing')
+      return t && [t.parentElement,...t.children].map(e=>{const b=e.getBoundingClientRect();return {x:b.x,y:b.y+b.height/2,r:b.right,h:b.height}})
+    })).jsonValue()
     assert.equal(dots.length,3)
     for(const d of dots) assert(Math.abs(d.y-bubble.y)<4 && d.x>=name.r && d.r<=bubble.r,'typing dots are out of place')
     assert(bubble.h<56,'the typing bubble is broken')
@@ -57,8 +58,8 @@ const scenes={
     const {page,tap,see,shot,readable,typing}=await open('')
     await page.getByRole('button',{name:'Pick up the phone'}).waitFor();await readable();await shot('01-cover');await tap('Pick up the phone');await shot('02-lock')
     await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/)
-    await tap('Play voice note');await page.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>a.currentTime>1))
-    await shot('03-renz');await typing();await tap(/The burnt ones/);await typing()
+    await typing();await tap('Play voice note');await page.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>a.currentTime>1))
+    await shot('03-renz');await tap(/The burnt ones/);await typing()
     await page.locator('.ph-alert').filter({hasText:'Santos'}).click();await see(/I’ll post it/);await readable();await shot('04-family')
     await tap(/Forward Renz/);await typing();await shot('04-typing');await see(/Posted!/);await tap('Accept')
     await page.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>a.src.includes('fake-hello')&&a.currentTime>.5))
@@ -78,8 +79,13 @@ const scenes={
   async checked() {
     const {page,tap,see,shot}=await open('first')
     await tap('Accept');await see(/it’s Renz/);await tap('End call')
-    await page.locator('.ph-alert').filter({hasText:'binaba'}).waitFor();await tap('Call Joel Cruz');await see('Ringing…');await see(/is Renz with you/);await see(/He’s right here, losing/);await shot('08-joel')
-    await tap('End call');await tap('Call Renz');await see(/it’s loud/);await see(/That was your voice/);await see(/That wasn’t me/);await shot('09-renz')
+    await page.locator('.ph-alert').filter({hasText:'18,500'}).waitFor();await tap('Call Joel Cruz');await see('Ringing…');await see(/is Renz with you/)
+    // Only the scammer asks for money, never the person you called to check.
+    const asked=()=>page.locator('.tc-call .tc-pay').count()
+    assert.equal(await asked(),0);await see(/He’s right here, losing/);await shot('08-joel')
+    await tap('End call');await tap('Call Renz');await see(/it’s loud/);await see(/That was your voice/);await see(/That wasn’t me/);assert.equal(await asked(),0);await shot('09-renz')
+    await page.locator('.ph-alert').filter({hasText:'Santos'}).waitFor({timeout:40000})
+    assert.equal(await page.locator('.ph-alert').filter({hasText:'18,500'}).count(),0)
   },
   // Stop Merly before she pays.
   async merly() {
@@ -95,7 +101,7 @@ const scenes={
     const {page,tap,see,shot,inReach,clear}=await open('first',{size:small})
     await tap('Accept');await tap(/Are you hurt/);await tap(/practice/);await see(/He’s asking for 18,500/);await page.getByRole('button',{name:/call you back/}).waitFor()
     await inReach('End call');await inReach(/Pay ›/);await clear(/call you back/,'End call');await shot('10-small-money')
-    await tap(/Pay ›/);await inReach('Send it');await tap('Send it')
+    await tap(/Pay ›/);await inReach('Send it');await tap('Send it');await see('₱18,500 sent to J••• D.')
     await see(/My battery’s dying|Lowbat/);await see(/we lost again|talo na naman/);await shot('11-paid')
     // He has no idea. Answer him, and he calls you.
     await page.locator('.ph-alert').filter({hasText:'Renz'}).click();await page.getByRole('button',{name:/Did you get the money/}).waitFor()
@@ -109,7 +115,7 @@ const scenes={
     await tap('Swipe up to open');await page.locator('.ph-alert').click()
     await page.getByRole('button',{name:'Play voice note'}).waitFor();await page.getByRole('button',{name:/Pay ›/}).waitFor()
     // Paying is never the only thing to do.
-    await page.locator('.tc-ways').getByRole('button',{name:/Call Renz/}).waitFor();await inReach(/Pay ›/);await shot('09-ask')
+    await page.locator('.tc-ways').getByRole('button',{name:/Call someone/}).waitFor();assert.equal(await page.locator('.tc-ways button').count(),1);await inReach(/Pay ›/);await shot('09-ask')
     await tap('Home screen');await page.getByRole('button',{name:'Open Messages'}).waitFor();await shot('09-home')
   },
   // His question, your promise, eleven days, and the phone rings again.
@@ -182,6 +188,36 @@ const scenes={
     const {page,tap,see,speaking}=await open('second')
     await tap('Accept');await see(/Whose number is this/);await tap('End call');assert.equal(await speaking(),0)
     await page.locator('.ph-alert').filter({hasText:'Unknown number'}).click();await tap('Play voice note');await see(/San Roque/)
+  },
+  // Go home, close the page, come back, start again.
+  async away() {
+    const {page,tap,see,shot,inReach}=await open('')
+    await tap('Pick up the phone');await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/);await tap('Home screen')
+    await page.locator('.ph-alert').filter({hasText:'Renz'}).waitFor();await inReach(/Leave/);await shot('27-home')
+    await page.reload();await tap('Back to the phone');await tap('Swipe up to open').catch(()=>{})
+    await page.locator('.ph-alert').filter({hasText:'Renz'}).click();await tap(/The burnt ones/)
+    await tap('Home screen');await tap(/Leave/);await see('Start over');await shot('28-cover-again');await tap('Start over')
+    await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/);await see(/call Joel/)
+    assert.equal(await page.getByText(/The burnt ones/).count(),0)
+  },
+  // His answer stays in view when the next message arrives.
+  async word() {
+    const {page,tap,see,shot}=await open('question')
+    await tap(/Give me a word/);await see('“Burnt.” 😂');await page.locator('.ph-alert').filter({hasText:'Santos'}).waitFor();await page.waitForTimeout(700)
+    const [answer,banner]=await Promise.all([page.locator('.bubble').last(),page.locator('.ph-alert')].map(l=>l.boundingBox()))
+    assert(answer.y+answer.height<=banner.y,'the word is behind the banner');await shot('29-word')
+  },
+  // Something else stops the sound. The call carries on when it's free again.
+  async stopped() {
+    const {page,tap,see}=await open('second')
+    await tap('Accept');await see(/I got hit/);await page.evaluate(()=>{for(const a of document.querySelectorAll('audio:not([data-street])')) a.pause()})
+    await page.getByRole('button',{name:/Where are you/}).waitFor({timeout:12000})
+  },
+  // Let it ring. It gives up by itself.
+  async ignored() {
+    const {page}=await open('second')
+    await page.getByRole('button',{name:'Accept'}).waitFor();await page.getByRole('alert').filter({hasText:'Incoming call, Unknown number'}).waitFor({state:'attached'})
+    await page.getByRole('button',{name:'Accept'}).waitFor({state:'detached',timeout:42000});await page.getByText('11:48').first().waitFor()
   },
   // A big screen. End call works in the first second, and leaving is only a pause.
   async early() {

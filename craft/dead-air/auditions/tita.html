@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Tita's voice</title>
+<style>
+  :root {--teal:#075b5e;--paper:#fbf4e3;--ink:#12292d;--rust:#a63a24}
+  body {margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif}
+  main {max-width:660px;margin:auto;padding:44px 20px 70px}
+  h1 {font-size:32px;line-height:1.15;margin:0 0 22px}
+  h2 {font-size:18px;margin:40px 0 12px}
+  .cast {display:grid;gap:12px}
+  .cast button {display:flex;align-items:center;gap:16px;width:100%;min-height:68px;padding:12px 20px;border:1px solid #cfd8cf;border-radius:16px;background:white;color:inherit;font-family:inherit;font-size:19px;font-weight:650;text-align:left;cursor:pointer}
+  .cast button:hover {border-color:var(--teal)}
+  .cast button:focus-visible {outline:3px solid var(--rust);outline-offset:2px}
+  .cast button::before {content:"▶";color:var(--teal);width:20px}
+  .cast button.on {background:var(--teal);color:white}
+  .cast button.on::before {content:"❚❚";color:white}
+  .family {grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+  .family button {min-height:54px;font-size:16px}
+  dl {margin:0} dt {margin-top:12px} dd {margin:0;color:#4d6266;font-size:15px}
+</style>
+<main>
+  <h1>Which one is Tita?</h1>
+  <div class="cast">
+    <button data-src="tita-1.mp3">Tita 1</button>
+    <button data-src="tita-2.mp3">Tita 2</button>
+    <button data-src="tita-3.mp3">Tita 3</button>
+  </div>
+  <h2>Beside her family</h2>
+  <div class="cast family">
+    <button data-src="lina.mp3">Ate Lina</button>
+    <button data-src="merly.mp3">Ate Merly</button>
+    <button data-src="renz.mp3">Renz</button>
+  </div>
+  <h2>What she says</h2>
+  <dl>
+    <dt lang="fil">Renz? Kaninong number ’to? Teka, teka, nasaan ka? Nasaktan ka ba?</dt><dd>Renz? Whose number is this? Wait, wait, where are you? Are you hurt?</dd>
+    <dt lang="fil">Hoy, ’wag mo ’kong tinatawanan, ha. Pupuntahan kita. Kahit naka-duster ako.</dt><dd>Hey, don’t you laugh at me. I’ll come and get you. Even in my house dress.</dd>
+    <dt lang="fil">Ate, nakabangga raw si Renz! Tinawagan niya ’ko. Ate, ’wag! Kausap ko si Renz. Siya mismo.</dt><dd>Ate, Renz says he crashed! He called me. Ate, don’t! I just talked to Renz. Him, himself.</dd>
+  </dl>
+</main>
+<script>
+  const audio=new Audio(); let on
+  const stop=()=>{on?.classList.remove('on');on=undefined}
+  audio.onended=stop
+  document.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    if(on===b) {audio.pause();stop();return}
+    stop();on=b;b.classList.add('on');audio.src=b.dataset.src;audio.play()
+  })
+</script>
+</html>
