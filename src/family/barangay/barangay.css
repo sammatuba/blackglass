@@ -80,6 +80,8 @@ button.bm-seat .bm-arm {transform-origin:96px 100px;animation:bm-wave 2.4s ease-
 }
 
 /* ---- what to do next, always in reach ---- */
+.fam-table:has(>.bm) {scroll-padding-block:16px 92px}
+.fam-table:has(.bm-hours) {scroll-padding-top:120px}
 .bm-foot {position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:8px 18px;margin-top:auto;padding:9px clamp(14px,3vw,34px) calc(11px + env(safe-area-inset-bottom));background:var(--wood);box-shadow:0 -1px #8d5434,0 -8px 18px #0003;color:#fff2dc}
 .bm-foot .fam-button {min-height:54px;text-align:left;line-height:1.25}
 .bm-foot .fam-button span,.bm-next span {display:block}

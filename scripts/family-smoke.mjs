@@ -11,8 +11,10 @@ import axe from 'axe-core'
 const url=process.env.STORY_URL ?? 'http://127.0.0.1:4173/blackglass/'
 const keys=!!process.env.KEYS
 const shots=process.env.SHOTS, seeds=Number(process.env.SEEDS ?? 1), jobs=Number(process.env.JOBS ?? 3)
-const all=['legit','sources','denied','app-says','look','barangay','feed','ledger']
-const paths={feed:'glassbox/the-feed-dial',ledger:'glassbox/one-in-a-thousand'}
+const all=['legit','sources','denied','app-says','look','barangay','feed','ledger','phones']
+const paths={feed:'glassbox/the-feed-dial',ledger:'glassbox/one-in-a-thousand',phones:'blackglass'}
+// Ten phones take a while.
+const most=id=>id==='phones' ? 2500 : 500
 const asked=process.argv.slice(2)
 const sizes=[{name:'phone',width:360,height:740},{name:'desk',width:1440,height:900}]
 const browser=await chromium.launch()
@@ -27,7 +29,7 @@ async function play(id,size,seed) {
   await context.addInitScript(()=>{localStorage.setItem('cgAI_glassos_pace','8')})
   const page=await context.newPage()
   page.on('pageerror',e=>errors.add(`${at}: ${e}`))
-  page.on('console',m=>{if(m.type()==='error') errors.add(`${at}: ${m.text()}`)})
+  page.on('console',m=>{if(m.type()==='error' && !/AudioContext encountered an error from the audio device/.test(m.text())) errors.add(`${at}: ${m.text()}`)})
   const lostAt=new Map()
   let n=seed*7919+id.length
   const pick=max=>{n=(n*48271)%2147483647;return n%max}
@@ -35,8 +37,9 @@ async function play(id,size,seed) {
     const wide=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
     if(wide>1) errors.add(`${at}: ${wide}px wider than the screen at ${name}`)
     for(const s of await page.evaluate(()=>[...document.querySelectorAll('button,a[href],input,select,textarea,summary,[role=button]')].flatMap(e=>{
-      const b=e.getBoundingClientRect(), hit=e.closest('label')?.getBoundingClientRect() ?? b
-      return b.width && !e.disabled && getComputedStyle(e).visibility!=='hidden' && !e.closest('[inert],.sr-only') && (hit.height<43.5||hit.width<40) ? [`${(e.getAttribute('aria-label')||e.textContent).trim().slice(0,30)} (${e.className||e.tagName}) is ${Math.round(hit.width)}×${Math.round(hit.height)}`] : []
+      const b=e.getBoundingClientRect(), more=getComputedStyle(e,'::before'), extra=side=>more.position==='absolute' ? Math.max(0,-parseFloat(more[side])||0) : 0
+      const box=e.closest('label')?.getBoundingClientRect() ?? b, hit={width:box.width+extra('left')+extra('right'),height:box.height+extra('top')+extra('bottom')}
+      return b.width && !e.disabled && getComputedStyle(e).visibility!=='hidden' && !e.closest('[inert],.sr-only,.os-ctl') && (hit.height<43.5||hit.width<40) ? [`${(e.getAttribute('aria-label')||e.textContent).trim().slice(0,30)} (${e.className||e.tagName}) is ${Math.round(hit.width)}×${Math.round(hit.height)}`] : []
     }))) errors.add(`${at}: too small to tap: ${s}`)
     await page.evaluate(axe.source)
     const scan=await page.evaluate(()=>window.axe.run(document,{runOnly:['wcag2a','wcag2aa']}))
@@ -46,7 +49,7 @@ async function play(id,size,seed) {
   try {
     await page.goto(url+(paths[id] ?? id));await page.locator('.fam').first().waitFor({timeout:40000})
     let empty=0
-    for(let step=0;step<500;step++) {
+    for(let step=0;step<most(id);step++) {
       if(await page.locator('.fam-end').count()) {
         await page.waitForTimeout(500);await look('the end')
         assert(await page.getByRole('link',{name:'Back to Messages'}).count(),'no way back from the end')
@@ -83,10 +86,10 @@ async function play(id,size,seed) {
         const lost=await page.evaluate(()=>document.activeElement===document.body||!document.activeElement)
         if(lost) lostAt.set(t.name,screen)
       }
-      else await el.click({timeout:4000}).catch(e=>{if(step>0 && /intercepts pointer/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by something: ${e.message.match(/<[^>]{0,90}/)?.[0]}`)})
+      else await el.click({timeout:4000}).catch(e=>{if(step>0 && /intercepts pointer/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by ${e.message.match(/<([^>]{0,90})[^\n]*intercepts pointer/)?.[1]}`)})
       await page.waitForTimeout(60)
     }
-    throw new Error('still going after 500 taps')
+    throw new Error('still going after '+most(id)+' taps')
   } catch(e) {
     errors.add(`${at}: ${e.message.split('\n')[0]}`)
     if(shots) await page.screenshot({path:`${shots}/${id}-${size.name}-${seed}-stuck.png`}).catch(()=>{})

@@ -58,7 +58,7 @@ export function Held({ day, date, phone, onHeld, onDown }: {
   const latest = useRef({ onHeld, onDown })
   latest.current = { onHeld, onDown }
   const who = names[owners[phone]]
-  const hand = useRef<HTMLDivElement>(null)
+  const hand = useRef<HTMLElement>(null)
   const head = useRef<HTMLHeadingElement>(null)
   useQuietEnglish(hand)
   useEffect(() => {
@@ -89,7 +89,7 @@ export function Held({ day, date, phone, onHeld, onDown }: {
     return () => clearTimeout(t)
   }, [down])
 
-  return <div className="fam ph ph-hand" data-down={down} data-over={over} ref={hand}>
+  return <main className="fam ph ph-hand" data-down={down} data-over={over} ref={hand}>
     <header className="ph-top">
       <button onClick={putDown} disabled={down}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Put it down</button>
       <h1 ref={head} tabIndex={-1}>{who}’s phone</h1>
@@ -97,5 +97,5 @@ export function Held({ day, date, phone, onHeld, onDown }: {
     </header>
     <GlassOS caseDef={caseDef} initialState={left} onStateChange={keep} onExit={putDown} onComplete={ended}/>
     {over && !down && <button className="fam-button ph-done" onClick={putDown}>Put it down</button>}
-  </div>
+  </main>
 }

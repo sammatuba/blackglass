@@ -32,6 +32,7 @@
   .fam-side {border:0}
 }
 .fam-table:focus {outline:0}
+.fam-table:focus-visible {outline:3px solid #f0b429;outline-offset:-3px;border-radius:0}
 @media(max-width:400px) {.fam-room>header .fam-face {display:none}.fam-room>header h1 {font-size:16px}}
 
 /* ---- talk ---- */

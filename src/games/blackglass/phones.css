@@ -185,3 +185,7 @@ button.ph-phone:hover {transform:translateY(-6px)}
   .ph-hand .os-app-body .border-t.px-3 {padding-bottom:36px}
 }
 @media(prefers-reduced-motion:reduce) {.ph-hand .stage-root,.ph-sun {transition:none;animation:none}}
+/* the engine's smaller buttons, made big enough for a thumb */
+.ph-hand button[aria-label="Back to conversations"] {width:44px;height:44px}
+.ph-hand .os-app-body button.font-medium {display:inline-flex;align-items:center;min-height:44px}
+.ph-hand [role=dialog][aria-label^="Photo:"] button {min-height:44px}

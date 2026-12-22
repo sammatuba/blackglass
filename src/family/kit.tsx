@@ -102,7 +102,7 @@ export function Room({who,time,chat,children,focus='chat',onFocus,peek}:{
         {focus==='chat' ? peek?.en ?? 'Look' : 'Messages'}</button>}
     </header>
     <section className="fam-side" aria-label="Conversation">{chat}</section>
-    {children && <section className="fam-table" tabIndex={-1} aria-label={peek?.en}>{children}</section>}
+    {children && <section className="fam-table" tabIndex={0} aria-label={peek?.en}>{children}</section>}
   </main>
 }
 

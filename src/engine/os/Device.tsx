@@ -709,6 +709,8 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
 })) {
 
   const { caseDef, locked, os } = props
+  // Something is covering the screen, so nothing under it can be reached, by hand or by keyboard.
+  const covered = !!os.call || !!os.moment || props.shadeOpen || props.controlCenter
   const shadeStart = useRef<number | null>(null)
   const lastHome = useRef(0)
 
@@ -759,7 +761,7 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
               lock screen and off it */}
           <DynamicIsland call={os.call} moment={os.moment} />
 
-          {locked ? (
+          <div className="contents" inert={covered}>{locked ? (
             <LockScreen
               caseDef={caseDef}
               os={os}
@@ -772,7 +774,7 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
             <AppSurface {...props} app={props.app} />
           ) : (
             <HomeScreen caseDef={caseDef} os={os} onOpenApp={props.onOpenApp} />
-          )}
+          )}</div>
           {/* incoming / live call overlay */}
           {os.call && (
             <CallOverlay
@@ -805,7 +807,7 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
                   <button
                     type="button"
                     onClick={props.onClearLog}
-                    className="rounded-full border border-[var(--os-hairline)] px-3 py-1 text-[11px] text-[var(--os-dim)]"
+                    className="min-h-11 rounded-full border border-[var(--os-hairline)] px-4 text-[12px] text-[var(--os-dim)]"
                   >
                     Clear
                   </button>
@@ -813,7 +815,7 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
                     type="button"
                     onClick={props.onCloseShade}
                     aria-label="Close notifications"
-                    className="rounded-full bg-[var(--os-chip)] px-3 py-1 text-[11px] font-semibold text-[var(--os-ink)]"
+                    className="min-h-11 rounded-full bg-[var(--os-chip)] px-4 text-[12px] font-semibold text-[var(--os-ink)]"
                   >
                     Done
                   </button>
@@ -960,13 +962,13 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
                   ccStart.current = null
                 }}
               />
-              <StatusBar
+              <div className="contents" inert={covered}><StatusBar
                 time={caseDef.phone.time}
                 battery={caseDef.phone.battery}
                 unread={props.unread}
                 onOpenShade={props.onOpenShade}
                 onLock={props.onLock}
-              />
+              /></div>
             </>
           )}
         </div>
@@ -975,6 +977,7 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
           <button
             type="button"
             aria-label="Home"
+            inert={covered}
             onClick={goHomeOnce}
             onPointerUp={goHomeOnce}
             className="os-gesturebar os-safe-gesturebar absolute left-1/2 z-40 h-5 w-28 -translate-x-1/2 touch-none rounded-full transition-colors before:absolute before:-inset-x-8 before:-inset-y-3 before:content-['']"
