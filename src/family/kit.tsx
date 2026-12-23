@@ -36,14 +36,18 @@ export function Chat({log,replies,onReply,resumed,children,group}:{
   const count=Math.min(shown,log.length)
   const next=log[count]
   const settled=useRef(!resumed)
+  // The log is often made again on every tap. Whoever's typing doesn't start over because of it.
+  const coming=useRef(next), waiting=!!next
+  useEffect(()=>{coming.current=next})
   useEffect(()=>{
-    if(!next) return
+    const m=coming.current
+    if(!waiting || !m) return
     const timer=setTimeout(()=>{
-      if(next.from) sfx.receive()
+      if(m.from) sfx.receive()
       setShown(count+1)
-    },next.from||next.note ? beat(next) : 60)
+    },m.from||m.note ? beat(m) : 60)
     return ()=>clearTimeout(timer)
-  },[next,count])
+  },[waiting,count])
   useLayoutEffect(()=>{
     const el=box.current
     // Coming back opens at the newest message. Only what's new after that slides in.

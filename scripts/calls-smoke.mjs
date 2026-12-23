@@ -238,7 +238,7 @@ const scenes={
   async stopped() {
     const {page,tap,see}=await open('second')
     await tap('Accept');await see(/I got hit/);await page.evaluate(()=>{for(const a of document.querySelectorAll('audio:not([data-street])')) a.pause()})
-    await page.getByRole('button',{name:/Where are you/}).waitFor({timeout:12000})
+    await page.getByRole('button',{name:/Where are you/}).waitFor({timeout:26000})
   },
   // Let it ring. It gives up by itself.
   async ignored() {

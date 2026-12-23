@@ -47,8 +47,15 @@ async function play(id,size,seed) {
       return b.width && !e.disabled && getComputedStyle(e).visibility!=='hidden' && !e.closest('[inert],.sr-only,.os-ctl') && (hit.height<43.5||hit.width<40) ? [`${(e.getAttribute('aria-label')||e.textContent).trim().slice(0,30)} (${e.className||e.tagName}) is ${Math.round(hit.width)}×${Math.round(hit.height)}`] : []
     }))) errors.add(`${at}: too small to tap: ${s}`)
     await page.evaluate(axe.source)
-    const scan=await page.evaluate(()=>window.axe.run(document,{runOnly:['wcag2a','wcag2aa']}))
-    for(const v of scan.violations) if(['serious','critical'].includes(v.impact)) errors.add(`${at}: ${v.id} at ${name}: ${v.nodes.slice(0,2).map(n=>n.target.join(' ')+' '+(n.any[0]?.message??'')).join(' | ').slice(0,260)}`)
+    const scan=async()=>(await page.evaluate(()=>window.axe.run(document,{runOnly:['wcag2a','wcag2aa']}))).violations.filter(v=>['serious','critical'].includes(v.impact))
+    let bad=await scan()
+    if(bad.length) {
+      // A message that was still fading in looks too pale. Whatever's really wrong is wrong twice.
+      const first=new Set(bad.flatMap(v=>v.nodes.map(n=>v.id+n.target)))
+      await page.waitForTimeout(1500)
+      bad=(await scan()).map(v=>({...v,nodes:v.nodes.filter(n=>first.has(v.id+n.target))})).filter(v=>v.nodes.length)
+    }
+    for(const v of bad) errors.add(`${at}: ${v.id} at ${name}: ${v.nodes.slice(0,2).map(n=>n.target.join(' ')+' '+(n.any[0]?.message??'')).join(' | ').slice(0,260)}`)
     if(shots) await page.screenshot({path:`${shots}/${id}-${size.name}-${seed}-${String(seen.size).padStart(2,'0')}.png`})
   }
   try {

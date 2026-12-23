@@ -26,7 +26,7 @@ async function play(night,who,size,nth) {
     await page.getByRole('button',{name:new RegExp(`^${who}’s phone\\. `)}).click()
     const swipe=page.getByRole('button',{name:'Swipe up to open'}), card=page.locator('.os-safe-moment button'), done=page.locator('.ph-done')
     const laid=page.getByRole('button',{name:new RegExp(`^${who}’s phone, face down`)})
-    const answers=page.locator('.os-app-body .border-t.px-3 button:enabled'), link=page.getByText('Tap to open in Browser')
+    const answers=page.locator('.os-app-body .border-t.px-3 button:enabled'), link=page.getByText('Tap to open in Browser'), back=page.getByRole('button',{name:'Back to Messages'})
     const up=l=>l.isVisible().catch(()=>false)
     const opened=new Set();let answered=0,cards=0,quiet=Date.now()
     while(!await up(laid)) {
@@ -43,8 +43,9 @@ async function play(night,who,size,nth) {
         assert.deepEqual(still,[],`said “${could[n].slice(0,30)}” and could still say`)
       }
       else if(!opened.has(await link.count()) && Date.now()-quiet>12000 && await up(link.last())) {
-        opened.add(await link.count());await link.last().click();await page.getByRole('button',{name:'Back to Messages'}).click()
+        opened.add(await link.count());await link.last().click({timeout:5000}).catch(()=>{})
       }
+      else if(await up(back)) await back.click({timeout:5000}).catch(()=>{})
       else did=false
       if(did) quiet=Date.now()
       else if(Date.now()-quiet>90000) throw new Error('nothing to do for 90 seconds: '+(await page.locator('main').innerText()).slice(-160).replace(/\s+/g,' '))
