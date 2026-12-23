@@ -53,7 +53,7 @@ export default function Sources() {
     if(line) {
       line.focus({preventScroll:true})
       bring(line,'center')
-    } else if(old.scene!==s.scene && s.focus==='chat') document.querySelector<HTMLElement>('.fam-log')?.focus({preventScroll:true})
+    } else if((old.scene!==s.scene||old.focus!==s.focus) && s.focus==='chat') document.querySelector<HTMLElement>('.fam-log')?.focus({preventScroll:true})
     else if((old.scene!==s.scene||old.focus!==s.focus) && s.focus==='table') {
       const head=document.querySelector<HTMLElement>(s.open ? '.src-desk h2' : '.src-page h2,.src-gate .fam-button')
       head?.focus({preventScroll:true})
@@ -94,7 +94,7 @@ export default function Sources() {
         <Sheet tape className="src-envelope" role="group" aria-label="An envelope taped to the gate"><Hand>Joel,</Hand><Hand>para kay Ma’am Arcilla.</Hand><small>Joel, for Ma’am Arcilla.</small></Sheet>
         <button className="fam-button" onClick={()=>send({type:'sleep'})}>Turn off the light</button></>}
         {s.scene==='thursday' && <i className="src-torn" aria-hidden="true"/>}</div>}
-      {(s.scene==='red'||s.scene==='bag'||s.scene==='last') && <div className="src-again">
+      {(s.scene==='red'||s.scene==='bag'||s.scene==='last') && <div className="src-again" role="region" aria-label="The report" tabIndex={0}>
         <Report s={s}/>
         {s.scene==='red' ? <div className="src-leave"><button className="fam-button" onClick={()=>send({type:'read'})}>Tell Renz you’ve read it</button></div>
           : <div className="src-leave src-to-chat"><button className="fam-button" onClick={()=>send({type:'focus',to:'chat'})}>Back to Renz</button></div>}

@@ -8,7 +8,7 @@ import type { Line } from '../../family/people'
 import { finish, forget, useKeep, useSaved } from '../../family/store'
 import { News, still, useLanding } from './bits'
 import type { FeedDialInputs, FeedGenre } from './feed-model'
-import { dates, deal, goodbye, likes, perWeek, rent, replies, result, same, spoken, start, step, time, valid, weekPays, type Action, type Knob, type Said, type Slip, type State } from './feed-story'
+import { dates, deal, goodbye, likes, perWeek, rent, replies, result, same, spoken, start, step, time, valid, weekPays, weeks, type Action, type Knob, type Said, type Slip, type State } from './feed-story'
 import { formatPeso } from './format'
 import './glassbox.css'
 
@@ -153,7 +153,8 @@ function Box({s,act,go}:{s:State;act:Do;go:Do}) {
     </div>
     <div className="fd-front">
       <p className="fd-meter"><span><Words tl="Kita ni Bea" en="Bea earns"/></span><b>{formatPeso(pay)}</b>
-        <em data-short={pay<rent}>{pay<rent ? <Words tl={`kulang ng ${formatPeso(rent-pay)} sa upa`} en={`${formatPeso(rent-pay)} short on rent`}/> : <Words tl="bayad ang upa" en="rent’s paid"/>}</em></p>
+        {/* Week one is always short. Nobody knows about the rent until the roll runs out. */}
+        <em data-short={pay<rent} data-wait={s.at==='knobs' && week<weeks-1}>{pay<rent ? <Words tl={`kulang ng ${formatPeso(rent-pay)} sa upa`} en={`${formatPeso(rent-pay)} short on rent`}/> : <Words tl="bayad ang upa" en="rent’s paid"/>}</em></p>
       {s.at==='seen' ? <button className="fam-button fd-answer" onClick={()=>go({type:'focus',to:'chat'})}><Words tl="Sagutin si Bea" en="Answer Bea"/></button>
         : <button className="fam-button fd-crank" data-fresh={fresh || s.at==='first'} onClick={crankIt}><Crank turn={crank}/><span><Words tl="Ikutin" en="Turn the crank"/></span></button>}
     </div>

@@ -85,7 +85,7 @@ const scenes={
     // Only the scammer asks for money, never the person you called to check.
     const asked=()=>page.locator('.tc-call .tc-pay').count()
     assert.equal(await asked(),0);await see(/He’s right here, losing/);await shot('08-joel')
-    await tap('End call');await tap('Call Renz');await see(/it’s loud/);await see(/That was your voice/);await see(/That wasn’t me/);assert.equal(await asked(),0);await shot('09-renz')
+    await tap('End call');await tap('Call Renz');await see(/it’s loud/);await see(/It was your voice/);await see(/That wasn’t me/);assert.equal(await asked(),0);await shot('09-renz')
     await page.locator('.ph-alert').filter({hasText:'Santos'}).waitFor({timeout:40000})
     assert.equal(await page.locator('.ph-alert').filter({hasText:'18,500'}).count(),0)
   },

@@ -79,6 +79,11 @@ describe('talking to Bea', () => {
     expect(go(turned(),{type:'give',run:0}).at).toBe('knobs')
     expect(go(kind(turned()),{type:'give',run:7}).at).toBe('knobs')
   })
+  it('only misses the nice one if you ever made a nice one', () => {
+    const meaner=go(turned(),{type:'turn',knob:'outrageWeight',value:3},{type:'rolled'},{type:'give',run:0})
+    expect(words(meaner)).not.toContain('nice one')
+    expect(words(go(kind(turned()),{type:'give',run:0}))).toContain('nice one')
+  })
   it('ends six ways, and the kind one doesn’t pay', () => {
     const cat=(s:State)=>go(s,{type:'turn',knob:'outrageWeight',value:0},{type:'rolled'}), ends=new Set<string>()
     for(const made of [kind(turned()),cat(turned('burahin'))]) for(const run of [0,1]) {

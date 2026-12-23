@@ -407,7 +407,8 @@ function pay(s:State):State {
   const n=deliver({...s,paid:true,scene:'checking',clock:s.scene==='evening'?at('9:49'):s.clock,unread:s.unread.filter(t=>t!=='unknown'),
     call:s.call && {...s.call,phase:'ended'},app:live?'contacts':s.app},
     {thread:'unknown',note:true,en:'You sent ₱18,500 to J••• D.'})
-  n.queue=[...(live ? [{wait:2200,close:true as const}] : []),...n.queue.filter(q=>q.msg?.thread!=='unknown'),
+  // The amount stays up long enough to be read twice.
+  n.queue=[...(live ? [{wait:3800,close:true as const}] : []),...n.queue.filter(q=>q.msg?.thread!=='unknown'),
     {wait:1600,msg:from('unknown','unknown','Salamat, Tita. Lowbat na ’ko, ’wag ka nang tumawag.','Thank you, Tita. My battery’s dying, don’t call.')},
     // From his own number, with no idea.
     {wait:6500,msg:from('renz','renz','Tita, talo na naman kami 😂 Gising ka pa?','Tita, we lost again 😂 Still up?')}]
