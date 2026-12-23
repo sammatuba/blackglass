@@ -260,8 +260,8 @@ const scenes={
       }
       throw new Error('Tab never reaches '+name)
     }
-    // It comes back two screen refreshes later, which on a busy computer can be seconds.
-    const placed=after=>page.waitForFunction(()=>document.activeElement!==document.body,undefined,{timeout:15000}).catch(()=>{throw new Error('lost the keyboard after '+after)})
+    // It comes back two screen refreshes later. Count refreshes, not time: a busy computer draws slowly.
+    const placed=async after=>assert(await page.evaluate(async()=>{for(let i=0;i<4;i++) await new Promise(requestAnimationFrame);return document.activeElement!==document.body}),'lost the keyboard after '+after)
     await press(/Accept/);await see(/Whose number is this/);await placed('answering')
     await press(/Where are you/);await placed('asking');await press(/End call/);await placed('hanging up')
     await press(/Home screen|Open Messages/);await placed('going home')

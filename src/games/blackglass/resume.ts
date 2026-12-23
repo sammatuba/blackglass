@@ -33,7 +33,7 @@ export function rebuild(phone: CaseOS, saved: OSState): OSState {
   const moment = phone.moments?.some((m) => m.id === saved.moment) ? saved.moment : null
   return {
     ...s,
-    flags: { ...s.flags, ...saved.flags },
+    flags: Object.assign({ ...s.flags }, ...phone.replies.filter((r) => saved.sentReplies?.includes(r.id)).map((r) => r.set), saved.flags),
     applied: (saved.applied ?? []).filter((id) => rules.has(id)),
     sentReplies: saved.sentReplies ?? [],
     inspected: saved.inspected ?? [],

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Every browser check as one command: Dead Air (calls), then every exercise, both
-# explorables and the ten phones, each played to its end (family).
+# Every browser check as one command: Dead Air (calls), the ten phones read straight
+# through (phones), then every exercise, both explorables and the phones again,
+# wandering this time (family).
 #
 #   npm run build && bash scripts/smoke-suite.sh
 #   bash scripts/smoke-suite.sh calls                      only one of them
@@ -10,7 +11,7 @@
 # Serves dist/ itself on a port of its own and stops only that.
 set -uo pipefail
 cd "$(dirname "$0")/.."
-checks=("$@"); [ ${#checks[@]} -eq 0 ] && checks=(calls family)
+checks=("$@"); [ ${#checks[@]} -eq 0 ] && checks=(calls phones family)
 server=""
 stop() { [ -n "$server" ] && kill "$server" 2>/dev/null; server=""; }
 trap stop EXIT; trap 'exit 130' INT; trap 'exit 143' TERM

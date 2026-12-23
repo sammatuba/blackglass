@@ -21,7 +21,7 @@ const sizes=[{name:'phone',width:360,height:740},{name:'desk',width:1440,height:
 const browser=await chromium.launch()
 const found=new Set(), waiting=new Set()
 // In the phones' Messages app, which is being redesigned. Take these out when that lands.
-const known=/^phones .*(aria-prohibited-attr at .*\.gap-1|scrollable-region-focusable at .*space-y-2|is covered by .*(aria-label="Close photo"|aria-label="Pick an artifact to compare"))/
+const known=/^phones .*(aria-prohibited-attr at .*\.gap-1|scrollable-region-focusable at .*space-y-2|is covered by .*(aria-label="(Close photo|Exit compare)"|aria-label="Pick an artifact to compare"))/
 // Said as it happens, so a run that's cut short still tells you something.
 const errors={add:e=>{if(!found.has(e)) {if(known.test(e)) {if(!waiting.has(e)) {waiting.add(e);console.log('known: '+e)}} else {found.add(e);console.log('✗ '+e)}}}}
 
@@ -53,7 +53,7 @@ async function play(id,size,seed) {
   }
   try {
     await page.goto(url+(paths[id] ?? id));await page.locator('.fam').first().waitFor({timeout:40000})
-    let empty=0
+    let empty=0, again=0
     for(let step=0;step<most(id);step++) {
       if(await page.locator('.fam-end').count()) {
         await page.waitForTimeout(500);await look('the end')
@@ -71,7 +71,12 @@ async function play(id,size,seed) {
       }
       const things=page.locator('main button:enabled:visible, main input:enabled:visible, main summary:visible, main [role=button]:visible, dialog[open] button:enabled:visible')
       const names=await things.evaluateAll(es=>es.map((e,i)=>({i,tag:e.tagName,type:e.type,name:(e.getAttribute('aria-label')||e.textContent||e.name).trim().slice(0,50),shut:!!e.closest('[inert]')||['dialog[open]','main [aria-modal=true]'].some(d=>[...document.querySelectorAll(d)].some(m=>!m.closest('[inert]')&&!m.contains(e)))})))
-      const can=names.filter(t=>!t.shut)
+      let can=names.filter(t=>!t.shut)
+      // A finished phone can be read again for ever. Look back once at each, and not for long.
+      const news=can.filter(t=>!(/Pick it up again/.test(t.name) && taps.get(t.name)))
+      if(news.length) can=news
+      const down=can.find(t=>t.name==='Put it down')
+      if(again && down && ++again>10) {can=[down];again=0}
       if(!can.length) {
         // Someone is typing. Wait, but not for ever.
         if(++empty>45) throw new Error('nothing to tap after 13 seconds: '+(await page.locator('main').innerText()).slice(-160).replace(/\s+/g,' '))
@@ -84,6 +89,7 @@ async function play(id,size,seed) {
       const fewest=Math.min(...can.map(t=>taps.get(t.name)??0)), fresh=can.filter(t=>(taps.get(t.name)??0)===fewest)
       const from=pick(5) ? fresh : can, t=from[pick(from.length)]
       taps.set(t.name,(taps.get(t.name)??0)+1)
+      if(/Pick it up again/.test(t.name)) again=1
       if(process.env.LOUD) console.log(`${step} ${t.name.replace(/\s+/g,' ')}  (${can.length})`)
       // Hold on to this very button: the list can change before the click lands.
       const el=await things.nth(t.i).elementHandle({timeout:2000}).catch(()=>null)

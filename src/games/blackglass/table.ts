@@ -4,7 +4,7 @@ import { MAYA_IN_THE_GC } from './content/kangkong'
 import { allHeld, dayHeld, held } from './progress'
 import { anchorProgress, type AnchorProgress } from './state'
 import type { AnthologyAnchor } from './types'
-import type { CaseOS, FlagValue, OSRule, OSState } from '../../engine/os/types'
+import type { CaseOS, FlagValue, OSReply, OSRule, OSState } from '../../engine/os/types'
 import type { Line } from '../../family/people'
 
 export type Progress = Record<string, AnchorProgress>
@@ -100,6 +100,14 @@ export const move = (anchors: AnthologyAnchor[], progress: Progress) => (p: Plac
 }
 
 /** The phone as it was that day, knowing what everybody else had already done. */
+/** One question, one answer. The story marks it answered a beat later, when its own lines
+    have landed, and until then you could have said every one of them. */
+const oneAnswer = (r: OSReply): OSReply => {
+  const choice = r.hideWhen ?? Object.keys(r.set ?? {})[0]
+  if (!choice || (r.hideWhen && r.set && r.hideWhen in r.set)) return r
+  return { ...r, hideWhen: `said:${choice}`, set: { ...r.set, [`said:${choice}`]: true } }
+}
+
 export function caseFor(anchor: AnthologyAnchor, phone: string, progress: Progress): CaseOS {
   const base = anchor.phones[phone]
   // Everyone here already had the 9:46 call. That night is Dead Air’s to tell.
@@ -112,7 +120,7 @@ export function caseFor(anchor: AnthologyAnchor, phone: string, progress: Progre
   // Merly only ever sees Maya’s side of it from the outside.
   const saw = phone === 'tita' && MAYA_IN_THE_GC[String(initialFlags.maya_choice)]
   const rules = saw ? base.rules.map((r) => (r.id === 'tit-recog' ? { ...r, push: saw } : r)) : base.rules
-  return { ...base, initialFlags, rules: breathe(rules) }
+  return { ...base, initialFlags, replies: base.replies.map(oneAnswer), rules: breathe(rules) }
 }
 
 /** The phone waits before a message, not after it, so words that cover the screen would

@@ -46,7 +46,12 @@ const everyWay = (c: CaseOS, visit: (s: OSState) => void = () => {}) => {
     }
     const replies = offered(c, s)
     if (replies.length) {
-      for (const r of replies) go(pump(c, markReplied(s, r.threadId, r.id, r.label, r.set)), [...picks, r.id])
+      for (const r of replies) {
+        const said = markReplied(s, r.threadId, r.id, r.label, r.set)
+        // Before anybody’s had time to react, the other answers are already gone.
+        expect(offered(c, said).map((x) => x.id), `${c.id}: said ${r.id} and could still say`).toEqual([])
+        go(pump(c, said), [...picks, r.id])
+      }
       return
     }
     const [link] = links(c, s)

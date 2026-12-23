@@ -18,7 +18,7 @@ Where visual assets come from, what each source is good for, and the rules for u
 
 ## 2. Gemini image pipeline — diegetic artifacts (authoring-time only)
 
-- **What:** the "convincing-but-flawed" AI images characters are fooled by (clickbait thumbnails, AI "proof" photos, deepfake stills), each with planted `tells[]` that the examine layer reveals.
+- **What:** the "convincing-but-flawed" AI images characters are fooled by (clickbait thumbnails, AI "proof" photos, deepfake stills), each with planted flaws a careful player can find.
 - **Where:** `play/blackglass-phones/gen-images.mjs` + `assets/manifest.json`. Prompts can be run two keyless ways: through the ChatGPT UI from the worksheet (`play/blackglass-phones/GENERATE-VIA-CHATGPT.md` — how the 7 were made) or locally with open models (`research/ai-visual-workflows-2026.md` §6). After files land in `assets/`: `node gen-images.mjs --emit` then `node scripts/sync-artifacts.mjs`. The runtime keeps CSS fallbacks either way.
 - **Status:** all 7 anthology artifacts generated 2026-09-06 via the ChatGPT worksheet, tells verified, committed. Next register upgrade when wanted: AI-video artifacts (research note §2.1).
 
