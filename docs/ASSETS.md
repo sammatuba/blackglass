@@ -59,7 +59,8 @@ Everything else in Dead Air and the six exercises is drawn in code as SVG: Merly
 diegetic artifacts (the clickbait thumbnails, the "Dr. Anita" presenter, the accident
 "proof photo", the Tito Ador deepfake (its file is still `tito-mike-deepfake`), the voice notes) were generated with AI at
 authoring time. Every depicted person, voice, journal, agency, and URL is fictional;
-every artifact carries deliberately planted flaws (`tells[]`) that the games reveal.
+every artifact carries deliberately planted flaws. The game never lists them on
+screen: a player finds them by looking, or somebody in the story mentions one.
 The Dead Air voices are the exception: they carry no planted flaw, because a good clone
 doesn't have one. Calling back is what catches it.
 No real person's likeness or voice is used or imitated; cloned voices in the fiction

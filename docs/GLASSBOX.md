@@ -10,7 +10,7 @@ What we kept from *The Evolution of Trust* and explorabl.es: you play with the m
 
 **Who needs you.** Nobody. The crew that called you sends tomorrow's sheet to the wrong number. He thinks you're Ma'am.
 
-**What you do.** Pull their sliders, and he politely puts them back. Swap the voice (Pandesal) for a person (Rommel). Cross your family off the list, one name at a time, and watch the total fall by ₱18. Then pick what Merly's note says, and spread it window by window through a thousand homes.
+**What you do.** Pull their sliders, and he politely puts them back. Swap the voice (Pandesal) for a person (Rommel). Cross your family off the list, one name at a time, and watch the total fall by ₱18. Then pick what Merly's note says, and slide it down the road, from your gate to the whole town. There are a thousand windows, and each one stands for 25 homes, so one careful home costs them the same ₱18 as one name off the list.
 
 **What you find out.** A call that fails 999 times in 1,000 still pays ₱450,000 a day when calls cost fifty centavos. Being careful one at a time costs them nothing. Rommel quits when about 14% of homes hang up and call back. Pandesal needs about 98%.
 
@@ -27,6 +27,8 @@ What we kept from *The Evolution of Trust* and explorabl.es: you play with the m
 **What you do.** Crank five weeks of her feed out of a cardboard box. Then turn its three knobs (fighting, new, explaining), crank again, and hand her one of the receipts.
 
 **What you find out.** Nobody told her to be cruel. The feed paid for it and she slid. Turn the knobs and a different Bea comes out, usually short on rent.
+
+**What it holds back.** While you turn the knobs, the paper shows what week one pays, never whether it covers the rent, because week one is always short. The rent shows when the roll runs out.
 
 **The model.** Three kinds of post with fixed click rates (22%, 13%, 6%). Every day what people post moves 12% of the way toward what paid best. Thirty-five days.
 

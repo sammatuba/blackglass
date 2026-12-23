@@ -70,7 +70,7 @@ async function play(id,size,seed) {
         if(after.saved<before.saved*.8||after.said<before.said-1) errors.add(`${at}: forgot your place after tap ${step}: ${JSON.stringify({before,after})}`)
       }
       const things=page.locator('main button:enabled:visible, main input:enabled:visible, main summary:visible, main [role=button]:visible, dialog[open] button:enabled:visible')
-      const names=await things.evaluateAll(es=>es.map((e,i)=>({i,tag:e.tagName,type:e.type,name:(e.getAttribute('aria-label')||e.textContent||e.name).trim().slice(0,50),shut:!!e.closest('[inert]')||['dialog[open]','main [aria-modal=true]'].some(d=>document.querySelector(d)&&!e.closest(d))})))
+      const names=await things.evaluateAll(es=>es.map((e,i)=>({i,tag:e.tagName,type:e.type,name:(e.getAttribute('aria-label')||e.textContent||e.name).trim().slice(0,50),shut:!!e.closest('[inert]')||['dialog[open]','main [aria-modal=true]'].some(d=>[...document.querySelectorAll(d)].some(m=>!m.closest('[inert]')&&!m.contains(e)))})))
       const can=names.filter(t=>!t.shut)
       if(!can.length) {
         // Someone is typing. Wait, but not for ever.
@@ -100,7 +100,7 @@ async function play(id,size,seed) {
       else await el.click({timeout:4000}).catch(async e=>{
         // Something may have slid over it since we looked, and put it out of reach on purpose.
         const away=await el.evaluate(b=>!!b.closest('[inert]'),undefined,{timeout:1000}).catch(()=>true)
-        if(step>0 && !away && /intercepts pointer/.test(e.message) && !/data-banner/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by ${e.message.match(/<([^>]{0,90})[^\n]*intercepts pointer/)?.[1]}`)})
+        if(step>0 && !away && /intercepts pointer/.test(e.message) && !/data-banner|os-safe-banners/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by ${e.message.match(/<([^>]{0,90})[^\n]*intercepts pointer/)?.[1]}`)})
       await page.waitForTimeout(60)
     }
     throw new Error('still going after '+most(id)+' taps')
