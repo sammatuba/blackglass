@@ -105,7 +105,9 @@ const scenes={
     const {page,tap,see,shot,inReach,clear}=await open('first',{size:small})
     await tap('Accept');await tap(/Are you hurt/);await tap(/practice/);await see(/He’s asking for 18,500/);await page.getByRole('button',{name:/Hang up. I’ll call you/}).waitFor()
     await inReach('End call');await inReach(/Pay ›/);await clear(/Hang up. I’ll call you/,'End call');await shot('10-small-money')
-    await tap(/Pay ›/);await inReach('Send it');await tap('Send it');await see('₱18,500 sent to J••• D.')
+    // A double tap only asks if you're sure.
+    await page.getByRole('button',{name:/Pay ›/}).first().dblclick();await inReach('Send it')
+    await page.waitForTimeout(700);await tap('Send it');await see('₱18,500 sent to J••• D.')
     await see(/My battery’s dying|Lowbat/);await see(/we lost again|talo na naman/);await shot('11-paid')
     // He has no idea. Answer him, and he calls you.
     await page.locator('.ph-alert').filter({hasText:'Renz'}).click();await page.getByRole('button',{name:/Did you get the money/}).waitFor()
@@ -258,7 +260,8 @@ const scenes={
       }
       throw new Error('Tab never reaches '+name)
     }
-    const placed=async after=>assert(await page.evaluate(()=>document.activeElement!==document.body),'lost the keyboard after '+after)
+    // It comes back two screen refreshes later, which on a busy computer can be seconds.
+    const placed=after=>page.waitForFunction(()=>document.activeElement!==document.body,undefined,{timeout:15000}).catch(()=>{throw new Error('lost the keyboard after '+after)})
     await press(/Accept/);await see(/Whose number is this/);await placed('answering')
     await press(/Where are you/);await placed('asking');await press(/End call/);await placed('hanging up')
     await press(/Home screen|Open Messages/);await placed('going home')
