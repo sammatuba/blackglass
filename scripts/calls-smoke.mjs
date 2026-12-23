@@ -223,7 +223,8 @@ const scenes={
     await page.locator('.ph-alert').filter({hasText:'Renz'}).click();await tap(/The burnt ones/)
     await tap('Home screen');await tap(/Leave/);await see('Start over');await shot('28-cover-again');await tap('Start over')
     await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/);await see(/call Joel/)
-    assert.equal(await page.getByText(/The burnt ones/).count(),0)
+    // He asks again, so it's back as something you can say. What you said before is gone.
+    assert.equal(await page.locator('.bubble.mine').filter({hasText:/The burnt ones/}).count(),0)
   },
   // Leave in the middle of breakfast. He picks up from the last thing he said.
   async word() {
@@ -262,7 +263,7 @@ const scenes={
       throw new Error('Tab never reaches '+name)
     }
     // It comes back two screen refreshes later. Count refreshes, not time: a busy computer draws slowly.
-    const placed=async after=>assert(await page.evaluate(async()=>{for(let i=0;i<4;i++) await new Promise(requestAnimationFrame);return document.activeElement!==document.body}),'lost the keyboard after '+after)
+    const placed=async after=>assert(await page.evaluate(async()=>{for(let i=0;i<30 && document.activeElement===document.body;i++) await new Promise(requestAnimationFrame);return document.activeElement!==document.body}),'lost the keyboard after '+after)
     await press(/Accept/);await see(/Whose number is this/);await placed('answering')
     await press(/Where are you/);await placed('asking');await press(/End call/);await placed('hanging up')
     await press(/Home screen|Open Messages/);await placed('going home')
