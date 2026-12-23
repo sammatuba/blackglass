@@ -93,6 +93,64 @@ g=$(gain -18 take-last 0 16)
 cut renz-bread take-last 0.00 6.92 "$g" &
 cut sure-why   take-last 7.30 11.42 "$(gain -19.6 take-last 7.3 11.4)" &
 cut sure-okay  take-last 11.56 15.92 "$(gain -19.6 take-last 11.6 15.9)" &
+
+# Tita. The first six are from the audition she was cast on. She goes from a shout
+# to an admission in one take, so each turn is kept between -22 and -17.5.
+say() { # name source start end gain(dB)
+  cut "tita-$1" "$2" "$3" "$4" "$(awk "BEGIN{l=$(loud "$2" "$3" "$4"); t=l+$5; if(t<-22) t=-22; if(t>-17.5) t=-17.5; print t-l}")"
+}
+g=$(gain -19.5 tita-2 0 17.8)
+say whose      tita-2  0.00  2.06 "$g" &
+say where      tita-2  3.19  3.97 "$g" &
+say hurt       tita-2  4.29  5.24 "$g" &
+say duster     tita-2  7.85 10.34 "$g" &
+say lina-crash tita-2 10.65 14.12 "$g" &
+say merly-stop tita-2 14.29 16.76 "$g" &
+g=$(gain -19.5 take-tita-first 0 25.4)
+say practice   take-tita-first  0.08  1.85 "$g" &
+say mama       take-tita-first  2.60  3.90 "$g" &
+say back       take-tita-first  4.62  7.02 "$g" &
+say lina-who   take-tita-first  7.46  9.72 "$g" &
+say lina-voice take-tita-first 10.25 14.72 "$g" &
+say lina-bye   take-tita-first 15.14 17.68 "$g" &
+say joel-with  take-tita-first 18.30 20.15 "$g" &
+say joel-sure  take-tita-first 20.52 22.55 "$g" &
+say joel-tell  take-tita-first 22.86 25.40 "$g" &
+wait
+g=$(gain -19 take-tita-family 0 36.5)
+say renz-crash   take-tita-family  0.00  2.12 "$g" &
+say renz-paid-a  take-tita-family  3.17  6.32 "$g" &
+say renz-voice-b take-tita-family  7.43  8.60 "$g" &
+say renz-called  take-tita-family  9.60 12.66 "$g" &
+say renz-paid-b  take-tita-family 13.48 16.38 "$g" &
+say renz-voice-a take-tita-family 17.20 19.70 "$g" &
+say renz-who     take-tita-family 20.70 21.65 "$g" &
+say merly-sent   take-tita-family 22.80 24.64 "$g" &
+say merly-paid   take-tita-family 25.66 28.65 "$g" &
+say merly-yes    take-tita-family 29.74 32.77 "$g" &
+say merly-heard  take-tita-family 33.86 36.45 "$g" &
+wait
+g=$(gain -20 take-tita-table 0 28)
+say one       take-tita-table  0.08  0.92 "$g" &
+say sure      take-tita-table  2.15  2.80 "$g" &
+say down      take-tita-table  3.73  5.32 "$g" &
+say callback  take-tita-table  6.11  8.53 "$g" &
+say two       take-tita-table  9.25 10.20 "$g" &
+say switch    take-tita-table 11.21 12.74 "$g" &
+say leave     take-tita-table 13.45 15.55 "$g" &
+say give-word take-tita-table 16.32 19.24 "$g" &
+say hearts    take-tita-table 19.90 22.66 "$g" &
+say told      take-tita-table 23.40 24.60 "$g" &
+say up        take-tita-table 25.33 26.37 "$g" &
+say para-sure take-tita-table 27.11 27.97 "$g" &
+g=$(gain -20 take-tita-second 0 16.8)
+say whose-2  take-tita-second  0.10  2.55 "$g" &
+say real     take-tita-second  3.90  5.06 "$g" &
+say where-2  take-tita-second  6.03  6.90 "$g" &
+say mama-2   take-tita-second  7.85  9.40 "$g" &
+say our-word take-tita-second 10.33 11.40 "$g" &
+say come     take-tita-second 12.26 13.45 "$g" &
+say back-2   take-tita-second 14.27 16.76 "$g" &
 wait
 
 # The greeting, then the beep.

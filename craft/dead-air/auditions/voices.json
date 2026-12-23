@@ -1,11 +1,13 @@
 {
   "chosen": {
+    "tita": "AcJYABSq2RJsnUIz6wSY",
     "renz": "MedNTsGb02Z9Q5ua10xE",
     "merly": "9g0mMKfVvbfx1ZqUs8tX",
     "lina": "WuWUCsN4YBVPCBNlu38f",
     "joel": "vWIFGCnKgTUgLddLNVqi"
   },
   "proposed": {
-    "second-call.mp3": "Renz, night two. Cut into turns for the two calls (#calls) by scripts/cut-voices.sh."
+    "second-call.mp3": "Renz, night two. Cut into turns for the two calls (#calls) by scripts/cut-voices.sh.",
+    "take-tita-*.mp3": "Tita's lines, one take per scene. Cut into turns by scripts/cut-voices.sh."
   }
 }

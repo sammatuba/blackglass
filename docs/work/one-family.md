@@ -94,6 +94,6 @@ Left for the user: listen to every new recording, play on a real phone, and watc
 
 ## Defaults I chose, all easy to change
 
-- Your own lines stay text. No Tita voice has been picked.
+- You're heard too. Tita says her lines out loud on calls, at breakfast and at the hall. What she types stays text.
 - The credits offer no hotline number yet.
 - Nothing is pushed or deployed.

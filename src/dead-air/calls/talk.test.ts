@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answers, clips, next, type About, type Turn } from './talk'
+import { answers, arrival, breakfast, clips, next, type About, type Turn } from './talk'
 import type { Kind } from './story'
 import { VOICE_FILES } from '../../games/blackglass/voice-list'
 
@@ -12,7 +12,7 @@ function play(kind:Kind,pick:(ids:string[])=>string|undefined=()=>undefined,abou
     if(n.asks.length) offered.push(n.asks.map(a=>a.id))
     const id=n.asks.length ? pick(n.asks.map(a=>a.id)) : undefined
     const ask=n.asks.find(a=>a.id===id)
-    if(ask) said.push({tl:ask.tl,en:ask.en,ask:ask.id})
+    if(ask) said.push({tl:ask.tl,en:ask.en,aloud:ask.aloud,ask:ask.id})
     else if(n.turn) said.push(n.turn)
     else return {said,offered,over:false}
   }
@@ -34,9 +34,24 @@ describe('a call is a conversation',()=>{
       expect(said.filter(t=>'tl' in t).length,kind).toBeGreaterThanOrEqual(3)
     }
   })
-  it('has a recording for every line they say',()=>{
+  it('has a recording for every line, yours included',()=>{
     for(const kind of [...talks,'voicemail','fake','second'] as Kind[])
       for(const v of clips(kind)) expect(VOICE_FILES).toContain(v.file+'.mp3')
+  })
+  it('has you say each line aloud, in the words on the screen',()=>{
+    const abouts:About[]=[{},{paid:true},{joel:true},{paid:true,joel:true},{dir:'out'},{dir:'out',paid:true}]
+    const calls=([...talks,'sure','fake','second'] as Kind[]).flatMap(kind=>abouts.flatMap(about=>
+      (['callback','word','duster'].flatMap(promise=>[first,last].flatMap(pick=>play(kind,pick,{...about,promise}).said)))))
+    const table=['one','two-guess'].flatMap(a=>['sure','switch'].flatMap(b=>['down','leave'].flatMap(c=>['callback','word','duster'].flatMap(promise=>
+      [...breakfast({chosen:[a,b,c],promise}),...arrival({chosen:['told'],promise})]))))
+    const files=new Set<string>()
+    for(const t of [...calls,...table]) if('aloud' in t) {
+      files.add(t.aloud.file!)
+      expect(t.aloud.lines).toEqual([{at:0,tl:t.tl,en:t.en}])
+      expect(t.aloud.seconds,t.aloud.file).toBeGreaterThan(.5)
+    }
+    // Every recording of her is used, and none is missing.
+    expect([...files].map(f=>f+'.mp3').sort()).toEqual(VOICE_FILES.filter(f=>f.startsWith('tita-')).sort())
   })
   it('keeps the subtitles inside the recording and in order',()=>{
     for(const kind of [...talks,'voicemail','fake','second'] as Kind[])

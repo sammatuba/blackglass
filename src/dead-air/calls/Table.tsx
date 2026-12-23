@@ -1,18 +1,21 @@
 // Sitting across from him. No phone between you, except the one on the table.
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { voices } from '../voices'
 import { sfx } from '../../engine/os/sound'
 import { useKeepPlace } from '../../ui/keepPlace'
 import { Hall } from './Hall'
 import { Spoken, Transcript } from './Line'
 import { table, type Action, type State } from './story'
-import { arrival, breakfast, type Turn } from './talk'
+import { arrival, breakfast, sound, type Buzz, type Turn } from './talk'
 
 export function Table({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;leave:()=>void}) {
   const early=s.scene==='question'
-  const turns:Turn[]=early ? breakfast(s) : arrival(s)
+  const {chosen,promise}=s
+  // Kept, so a redraw never starts a line over.
+  const turns:(Turn|Buzz)[]=useMemo(()=>early ? breakfast({chosen,promise}) : arrival({chosen,promise}),[early,chosen,promise])
   // Coming back later picks up from the last thing he said.
   const [at,setAt]=useState(()=>Math.max(0,turns.length-1))
+  const [done,setDone]=useState(-1)
   const [tape,setTape]=useState<'one'|'two'>()
   const [heard,setHeard]=useState<string[]>([])
   const head=useRef<HTMLHeadingElement>(null), main=useRef<HTMLElement>(null)
@@ -20,11 +23,17 @@ export function Table({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()
   useEffect(()=>{head.current?.focus({preventScroll:true});window.scrollTo(0,0)},[])
   const now=turns[at], quiet=at>=turns.length
   useEffect(()=>{
-    if(!now || 'voice' in now) return
-    if(now.by) sfx.receive()
-    const timer=setTimeout(()=>setAt(n=>n+1),now.by ? 2200 : 700+now.tl.length*30)
+    if(!now || !('by' in now)) return
+    sfx.receive()
+    const timer=setTimeout(()=>setAt(n=>n+1),2200)
     return ()=>clearTimeout(timer)
   },[now])
+  useEffect(()=>{
+    if(done!==at) return
+    const then=turns[at+1]
+    const timer=setTimeout(()=>setAt(n=>n+1),(then && 'hush' in then && then.hush) || 280)
+    return ()=>clearTimeout(timer)
+  },[done,at,turns])
   const over=quiet && (early ? !!s.promise : s.chosen.includes('told'))
   useEffect(()=>{
     if(!over) return
@@ -39,9 +48,12 @@ export function Table({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()
     <section>
       <h1 ref={head} tabIndex={-1}><time>{s.clock.time} {s.clock.meridiem}</time></h1>
       <Transcript follow={at}>
-        {turns.slice(0,at+1).map((t,i)=>'voice' in t ? i===at ? <Spoken key={i} voice={t.voice} done={()=>setAt(n=>n+1)}/>
-            : t.voice.lines.map(l=><p key={i+l.en}><span lang="fil">{l.tl}</span><small>{l.en}</small></p>)
-          : <p key={i} className={t.by?'tc-buzz':'tc-mine'}>{t.by && <b>Ate Merly</b>}<span lang="fil">{t.tl}</span><small>{t.en}</small></p>)}
+        {turns.slice(0,at+1).map((t,i)=>{
+          if('by' in t) return <p key={i} className="tc-buzz"><b>Ate Merly</b><span lang="fil">{t.tl}</span><small>{t.en}</small></p>
+          const voice=sound(t), mine=!('voice' in t)
+          return i===at ? <Spoken key={i} voice={voice} mine={mine} done={()=>setDone(i)}/>
+            : voice.lines.map(l=><p key={i+l.en} className={mine?'tc-mine':undefined}><span lang="fil">{l.tl}</span><small>{l.en}</small></p>)
+        })}
         {tape && <Spoken key={tape+heard.length} voice={tape==='one'?voices.bakery:voices.again.file?voices.again:voices.pandesal} done={()=>{setHeard(h=>h.includes(tape)?h:[...h,tape]);setTape(undefined)}}/>}
       </Transcript>
       {guessing && quiet && <div className="tc-tapes">{(['one','two'] as const).map((which,i)=>

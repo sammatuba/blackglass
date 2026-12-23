@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { sfx } from '../../engine/os/sound'
 import { lineAt, takeFloor, voiceUrl, type Voice } from '../voices'
 import type { Action, Call, Kind } from './story'
-import { clips, next, type About, type Turn } from './talk'
+import { clips, next, sound, type About, type Turn } from './talk'
 
 // One audio element for every call. Phones only let a page play sound it was
 // given by a tap, so the first tap unlocks this element for the whole story.
@@ -20,7 +20,7 @@ export function prime() {
 }
 
 /** Plays once. If sound can't play, the subtitles keep the same time. */
-export function Spoken({voice,done}:{voice:Voice;done:()=>void}) {
+export function Spoken({voice,mine,done}:{voice:Voice;mine?:boolean;done:()=>void}) {
   const [count,setCount]=useState(1)
   const finish=useRef(done)
   finish.current=done
@@ -68,7 +68,7 @@ export function Spoken({voice,done}:{voice:Voice;done:()=>void}) {
       el.pause()
     }
   },[voice])
-  return <>{voice.lines.slice(0,count).map(({tl,en})=><p key={en}>{tl && <span lang="fil">{tl}</span>}{tl!==en && <small>{en}</small>}</p>)}</>
+  return <>{voice.lines.slice(0,count).map(({tl,en})=><p key={en} className={mine?'tc-mine':undefined}>{tl && <span lang="fil">{tl}</span>}{tl!==en && <small>{en}</small>}</p>)}</>
 }
 
 export function Transcript({children,follow}:{children:ReactNode;follow:unknown}) {
@@ -99,7 +99,8 @@ export function LiveCall({call,about,send,children}:{call:Call;about:About;send:
   const ringing=rung<total
   const silent=nobody[kind]
   // Fetch the whole conversation early, so nobody pauses to load.
-  useEffect(()=>{for(const v of clips(kind)) {const url=voiceUrl(v);if(url) void fetch(url).catch(()=>{})}},[kind])
+  const known=useRef(about)
+  useEffect(()=>{for(const v of clips(kind,known.current)) {const url=voiceUrl(v);if(url) void fetch(url).catch(()=>{})}},[kind])
   useEffect(()=>{
     if(!ringing) return
     sfx.ringback()
@@ -125,7 +126,7 @@ function Conversation({kind,about,send,children}:{kind:Kind;about:About;send:(a:
   const now=next(kind,said,about)
   const latest=useRef(now)
   latest.current=now
-  const say=(turn:Turn)=>{setTalking('voice' in turn);setSaid(t=>[...t,turn])}
+  const say=(turn:Turn)=>{setTalking(!!sound(turn));setSaid(t=>[...t,turn])}
   useEffect(()=>{
     if(talking) return
     const {turn,over,wait}=latest.current
@@ -147,12 +148,11 @@ function Conversation({kind,about,send,children}:{kind:Kind;about:About;send:(a:
   },[broke,send])
   return <>
     <Transcript follow={said.length}>
-      {said.map((t,i)=>'voice' in t ? <Spoken key={i} voice={t.voice} done={()=>setTalking(false)}/>
-        : <p key={i} className="tc-mine"><span lang="fil">{t.tl}</span><small>{t.en}</small></p>)}
+      {said.map((t,i)=><Spoken key={i} voice={sound(t)} mine={!('voice' in t)} done={()=>setTalking(false)}/>)}
     </Transcript>
     {children}
-    {asks.length>0 && <div className="tc-asks">{asks.slice(0,children?2:3).map(({id,tl,en})=>
-      <button key={id} onClick={()=>{send({type:'asked',id});say({tl,en,ask:id})}}>
+    {asks.length>0 && <div className="tc-asks">{asks.slice(0,children?2:3).map(({id,tl,en,aloud})=>
+      <button key={id} onClick={()=>{send({type:'asked',id});say({tl,en,aloud,ask:id})}}>
         <span lang="fil">{tl}</span><small>{en}</small></button>)}</div>}
   </>
 }

@@ -15,6 +15,8 @@ by the project owner. The clips were made on a paid plan that includes a commerc
 | `hall-*`, `renz-okay` | Renz at the barangay hall, and his message from it | `eleven_v4` | 2026-12-23, one take, not yet approved by ear |
 | `renz-again` | the other recording at breakfast: the same words as `renz-bakery` | `eleven_v4` | 2026-12-23, one take, not yet approved by ear |
 | `renz-bread`, `sure-*` | Renz on the last morning | `eleven_v4` | 2026-12-23, one take, not yet approved by ear |
+| `tita-whose`, `tita-where`, `tita-hurt`, `tita-duster`, `tita-lina-crash`, `tita-merly-stop` | Tita, the player | `eleven_ttv_v4` | cut from the audition the project owner chose on 2026-12-23 |
+| every other `tita-*` | Tita, one turn per file | `eleven_v4` | 2026-12-23, one take each, not yet approved by ear |
 | `night-street.mp3` | nobody: crickets and a far-off tricycle | `eleven_text_to_sound_v3` | plays behind the two calls |
 
 - Voice ids and full takes: `craft/dead-air/auditions/`. Script and subtitles: `src/dead-air/voices.ts`,

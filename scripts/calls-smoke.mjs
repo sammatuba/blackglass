@@ -231,6 +231,26 @@ const scenes={
     // He asks again, so it's back as something you can say. What you said before is gone.
     assert.equal(await page.locator('.bubble.mine').filter({hasText:/The burnt ones/}).count(),0)
   },
+  // You say it out loud, all of it, and nobody answers until you've finished.
+  async aloud() {
+    const listen=page=>page.addInitScript(()=>{
+      window.heard=[]
+      for(const type of ['playing','ended','pause']) document.addEventListener(type,e=>{
+        const clip=e.target.src?.match(/voicenotes\/([\w-]+)\.mp3/)?.[1]
+        if(clip && !('street' in e.target.dataset)) window.heard.push(type+' '+clip)
+      },true)
+    })
+    const turns=async(page,mine,theirs)=>{
+      await page.waitForFunction(t=>window.heard.includes('playing '+t),theirs)
+      const heard=await page.evaluate(()=>window.heard), [began,over,answer]=['playing '+mine,'ended '+mine,'playing '+theirs].map(e=>heard.indexOf(e))
+      assert(began>=0 && over>began && answer>over,`${mine} was cut off by ${theirs}: ${heard.join(', ')}`)
+    }
+    const call=await open('first');await listen(call.page);await call.page.reload()
+    await call.tap('Accept');await turns(call.page,'tita-whose','fake-crash');await call.tap(/here are you\?/);await turns(call.page,'tita-where','renz-fake-where')
+    const table=await open('question');await listen(table.page);await table.page.reload()
+    for(const n of [1,2]) {await table.tap('Play recording '+n);await table.page.locator(`[data-heard=true][aria-label="Play recording ${n}"]`).waitFor()}
+    await table.tap(/The first one/);await turns(table.page,'tita-one','table-sure')
+  },
   // The sound freezes, or never comes. The words do, and the last morning still ends.
   async frozen() {
     for(const how of ['stuck','missing']) {
