@@ -217,7 +217,12 @@ const scenes={
   // Go home, close the page, come back, start again.
   async away() {
     const {page,tap,see,shot,inReach}=await open('')
-    await tap('Pick up the phone');await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/);await tap('Home screen')
+    await tap('Pick up the phone');await tap('Swipe up to open');await tap('Open Messages');await page.getByRole('button',{name:/^R?Renz/}).first().waitFor()
+    // In and straight out again, before his next message lands.
+    await page.evaluate(async()=>{
+      [...document.querySelectorAll('button')].find(b=>/^R?Renz/.test(b.textContent.trim())).click()
+      for(let i=0;i<60;i++) {await new Promise(requestAnimationFrame);const home=document.querySelector('.ph-app:not([data-app=messages]) [aria-label="Home screen"]');if(home) return home.click()}
+    })
     await page.locator('.ph-alert').filter({hasText:'Renz'}).waitFor();await inReach(/Leave/);await shot('27-home')
     await page.reload();await tap('Back to the phone');await tap('Swipe up to open').catch(()=>{})
     await page.locator('.ph-alert').filter({hasText:'Renz'}).click();await tap(/The burnt ones/)
