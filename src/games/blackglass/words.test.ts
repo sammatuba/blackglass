@@ -19,7 +19,7 @@ const places: [string, string[]][] = [
   ...phones.map(([key, phone]) => [key, words(phone)] as [string, string[]]),
   ...DAYS.map((d) => [`the back of ${d.day.month} ${d.day.date}`, words(d.timeline)] as [string, string[]]),
   ['the table', words([sink, lit, names])],
-  ['the end', words([LEAVES, question('hearted'), question('tapped'), firstLine, ['no', 'all'].flatMap((a) => ['tell', 'leave', 'mine'].map((b) => [talk([a, b, 'flan'], 'asked'), lastLine([a, b])]))])],
+  ['the end', words([LEAVES, question('hearted'), question('tapped'), firstLine, ['no', 'all'].flatMap((a) => ['tell', 'leave', 'mine'].map((b) => [talk([a, b, 'flan'], 'asked'), talk([a, b, 'flan'], 'hearted'), lastLine([a, b])]))])],
 ]
 
 const never: [string, RegExp][] = [
@@ -78,6 +78,11 @@ describe('the end', () => {
         expect(done.log.every((m) => m.tl && m.en)).toBe(true)
         expect(lastLine([a, b, 'flan']).en).toBeTruthy()
       }
+  })
+
+  it('only brings up a ❤️ if you sent one', () => {
+    const hearts = (maya: string) => JSON.stringify([question(maya), talk(['no', 'leave', 'flan'], maya).log]).includes('❤️')
+    expect(['hearted', 'tapped', 'asked', 'filed'].map(hearts)).toEqual([true, false, false, false])
   })
 
   it('throws away a saved place that couldn’t have happened', () => {

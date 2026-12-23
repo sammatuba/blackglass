@@ -66,7 +66,7 @@ export function pickUpAgain(phone: CaseOS, saved: OSState): { phone: CaseOS; sta
   const last = (state.inbox[openThread] ?? []).filter((m) => m.text).at(-1), line = last?.text?.split('\n')[0]
   const name = phone.threads.find((t) => t.id === openThread)?.name ?? ''
   // In a group the name’s already there. One to one, the card has to say who’s talking.
-  const text = [!line ? name : last?.from === 'them' && !/^\p{Lu}[\p{L} .]{1,24}: /u.test(line) ? `${name}: ${line}` : line]
+  const text = [!line ? name : last?.from === 'them' && !/^(\p{Lu}[\p{L} .]{1,24}|\p{L}+(\.\p{L}+)+): /u.test(line) ? `${name}: ${line}` : line]
   return {
     phone: {
       ...phone,

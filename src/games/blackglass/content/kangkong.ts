@@ -217,7 +217,7 @@ const TITA: CaseOS = {
   replies: [
     { hideWhen: 'tita_confirmed', id: 't-open', threadId: 'joy', label: '(open it and read)', set: { tita_choice: 'opened' } },
     { hideWhen: 'tita_confirmed', id: 't-fwd', threadId: 'joy', label: '(send it to the family right away)', set: { tita_choice: 'forward' } },
-    { hideWhen: 'tita_confirmed', id: 't-voice', threadId: 'joy', label: 'Sigurado ka ba sa pinsan mo?', sub: 'Are you sure about your cousin?', set: { tita_choice: 'voicenote' } },
+    { hideWhen: 'tita_confirmed', id: 't-voice', threadId: 'joy', label: 'Nars ba talaga ’yung pinsan mo?', sub: 'Is your cousin really a nurse?', set: { tita_choice: 'voicenote' } },
   ],
   moments: [
     {

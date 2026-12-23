@@ -171,7 +171,7 @@ function say(s:State,id:string):State {
   if(s.at==='seen') return {...s,at:'knobs',told,log:[...log,{note:true,en:later},
     ...(id==='burahin' ? [her('binura ko. hinanap niya, favorite niya raw ’yon','i did. she went looking for it. it was her favorite')]
       : [her('sinabi ko. ‘ah, ako pala ’yon’ sabi niya. tapos pinadalhan niya ’ko ng ulam 😭','i told her. ‘oh, so that’s me’ she said. then she sent me food 😭')]),
-    her('tanggalin n’yo na ’yung tape. pihitin n’yo, tita. kung iba ’yung feed, iba rin kaya ako?','take the tape off. turn them, tita. if the feed were different, would i be?')]}
+    her('puwede na, tita. pihitin n’yo na. kung iba ’yung feed, iba rin kaya ako?','okay, now, tita. turn them. if the feed were different, would i be?')]}
   const n={...s,at:'last' as const,told,log}
   return {...n,log:[...log,{note:true,en:'11:58 PM'},goodbye(n)]}
 }

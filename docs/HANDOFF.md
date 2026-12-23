@@ -181,7 +181,8 @@ re-diagnosed from scratch:
    the radar), and `anthology-smoke`'s `gotoGame` "proved" it was in-game with a
    fixed 600 ms settle that can fire before React mounts on a slow live load —
    plus its fallback expected pre-M6.7 brochure card text. Also: **GitHub Pages
-   has no SPA fallback for deep links** (no 404.html) — `/blackglass/blackglass`
+   has no SPA fallback for deep links** (no 404.html; `scripts/deploy.sh` adds one
+   from the next deploy on) — `/blackglass/blackglass`
    404s live, so the anthology can only be entered through the hub card there.
    Fixes now in `scripts/lib/nav.mjs`: `gotoHub(page, BASE)` proves the hub per
    host base; `gotoGame` waits for the app's own text (bounded waitFor) and

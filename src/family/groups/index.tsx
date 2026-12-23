@@ -15,7 +15,7 @@ const address=()=>location.host+import.meta.env.BASE_URL+'messages'
 
 const rows:Row[]=[
   {to:'/',name:'Dead Air',who:'Renz',time:'12 min',
-    before:t('Sino’ng sasagutin mo kahit alas-diyes na ng gabi?','Who would you pick up for at ten at night, no matter what?'),
+    before:t('Kaninong tawag ang sasagutin mo kahit alas-diyes na ng gabi?','Who would you pick up for at ten at night, no matter what?'),
     watch:'How long they stay on the line before they hang up on him. What they do when Merly says she blocked him.',
     after:t('Sino’ng puwedeng pumunta sa kanya? Sa ’yo, sino ’yon?','Who could go and see him? Who would that be for you?')},
   {to:'/legit',name:'Legit Ba ’To?',who:'Ate Merly',time:'6 min',
@@ -64,7 +64,7 @@ export default function Groups() {
       <ol className="gr-how">
         <li><b>Play it yourself first.</b> Dead Air has a frightened voice on the phone. In Barangay Meeting, a mother is found by someone she moved away from.</li>
         <li><b>Ask the first question</b> before anyone touches a phone. Write the answers where everyone can see them.</li>
-        <li><b>Say only this.</b> <q><Words tl="May kapamilyang kailangan ang tulong mo. Puwede mong ibaba ang phone kahit kailan. Walang magtatanong kung bakit." en="Someone in the family needs you. You can put the phone down any time. Nobody will ask why."/></q> If you say it’s about scams or AI, they’ll play to pass.</li>
+        <li><b>Say only this.</b> <q><Words tl="May kapamilyang kailangan ang tulong n’yo. Puwede n’yong ibaba ang phone kahit kailan. Walang magtatanong kung bakit." en="Someone in the family needs you. You can put the phone down any time. Nobody will ask why."/></q> If you say it’s about scams or AI, they’ll play to pass.</li>
         <li><b>Stay quiet</b> and watch for the one thing listed.</li>
         <li><b>Ask the second question.</b> Go back to what’s on the board.</li>
         <li><b>Ask it again next week.</b> What they still say then is what they learned.</li>

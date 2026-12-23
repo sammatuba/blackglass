@@ -85,7 +85,9 @@ async function play(id,size,seed) {
       const from=pick(5) ? fresh : can, t=from[pick(from.length)]
       taps.set(t.name,(taps.get(t.name)??0)+1)
       if(process.env.LOUD) console.log(`${step} ${t.name.replace(/\s+/g,' ')}  (${can.length})`)
-      const el=things.nth(t.i)
+      // Hold on to this very button: the list can change before the click lands.
+      const el=await things.nth(t.i).elementHandle({timeout:2000}).catch(()=>null)
+      if(!el) continue
       if(t.type==='range') {await el.focus().catch(()=>{});await page.keyboard.press(pick(2)?'ArrowRight':'PageDown')}
       else if(t.tag==='INPUT' && ['text','search'].includes(t.type)) await el.fill('Renz').catch(()=>{})
       else if(keys) {
@@ -99,7 +101,7 @@ async function play(id,size,seed) {
       }
       else await el.click({timeout:4000}).catch(async e=>{
         // Something may have slid over it since we looked, and put it out of reach on purpose.
-        const away=await el.evaluate(b=>!!b.closest('[inert]'),undefined,{timeout:1000}).catch(()=>true)
+        const away=await el.evaluate(b=>!b.isConnected||!!b.closest('[inert]')).catch(()=>true)
         if(step>0 && !away && /intercepts pointer/.test(e.message) && !/data-banner|os-safe-banners/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by ${e.message.match(/<([^>]{0,90})[^\n]*intercepts pointer/)?.[1]}`)})
       await page.waitForTimeout(60)
     }

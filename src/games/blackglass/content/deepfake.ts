@@ -80,7 +80,7 @@ const TITA_DF: CaseOS = {
     {
       id: 'df-tita-end',
       label: 'Lock the phone',
-      text: ['Papa’s awake. He wants to know who that was.', 'Si Tito Ador, Pa.', 'He looks at the little screen for a while. “Pumayat siya,” says Papa. “He’s lost weight.”'],
+      text: ['Papa’s awake. He wants to know who that was.', 'Si Tito Ador, Pa.', 'He looks at the little screen for a while. “Pumayat siya.” He’s lost weight, Papa says.'],
     },
   ],
   rules: [

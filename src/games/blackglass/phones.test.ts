@@ -104,7 +104,10 @@ describe('ten phones', () => {
         // put it down again right after: the way back in is there again, and only once
         const again = pickUpAgain(c, { ...once.state, applied: [...once.state.applied, 'ph-back'], flags: { ...once.state.flags, 'dismissed:ph-back': true } })
         expect(again.state.applied).not.toContain('ph-back')
-        expect(again.phone.moments?.filter((m) => m.id === 'ph-back')).toHaveLength(1)
+        const card = again.phone.moments?.filter((m) => m.id === 'ph-back') ?? []
+        expect(card).toHaveLength(1)
+        // The one card that says where you were names whoever’s talking once, not twice.
+        expect(card[0].text[0]).not.toMatch(/^[^:\n]{2,30}: (\p{Lu}[\p{L} .]{1,24}|[\p{Ll}]+(\.\p{Ll}+)+): /u)
       })
     })
 

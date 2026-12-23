@@ -116,7 +116,9 @@ export function talk(said: string[], maya: FlagValue | undefined): { log: Said[]
   said.forEach((id, i) => {
     const mine = steps[i].find((a) => a.id === id)
     if (!mine) return
-    log.push({ tl: mine.tl, en: mine.en }, ...(replies[id] ?? []))
+    // She can only stop counting hearts if there were any.
+    const back = id === 'leave' && maya !== 'hearted' ? [merly('Sige. Pero sa susunod, siya muna ang tatanungin ko.', 'Okay. But next time I’m asking her first.')] : replies[id]
+    log.push({ tl: mine.tl, en: mine.en }, ...(back ?? []))
     if (i === 0) log.push(
       merly('Ako rin. 😂', 'Me too. 😂'),
       merly('Kanina, habang nagsasandok kayo.', 'Earlier, while you were all getting food.'),
