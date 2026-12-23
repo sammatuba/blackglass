@@ -52,19 +52,25 @@ export function whereYouWere(phone: CaseOS, s: OSState): string {
   return wrote?.threadId ?? phone.moments?.find((m) => m.openThread)?.openThread ?? phone.threads[0].id
 }
 
+export const over = (phone: CaseOS, saved: OSState) => !!saved.flags?.[phone.endFlag]
+
 /** The engine opens a phone you come back to on its home screen, with everything to find
     again. This opens it on the last line of the conversation you were in. */
 export function pickUpAgain(phone: CaseOS, saved: OSState): { phone: CaseOS; state: OSState } {
   const state = rebuild(phone, saved)
+  // Held to the end: it’s all there to read again, and nothing in it changes.
+  if (over(phone, saved)) phone = { ...phone, replies: [], ambient: [], rules: phone.rules.filter((r) => state.applied.includes(r.id)) }
   // Never got past the lock screen, or left in the middle of a page of its own: nothing to find.
   if (!state.flags.os_unlocked || state.moment) return { phone, state }
   const openThread = whereYouWere(phone, state)
-  const last = (state.inbox[openThread] ?? []).filter((m) => m.text).at(-1)?.text?.split('\n')[0]
-  const text = [last ?? phone.threads.find((t) => t.id === openThread)?.name ?? '']
+  const last = (state.inbox[openThread] ?? []).filter((m) => m.text).at(-1), line = last?.text?.split('\n')[0]
+  const name = phone.threads.find((t) => t.id === openThread)?.name ?? ''
+  // In a group the name’s already there. One to one, the card has to say who’s talking.
+  const text = [!line ? name : last?.from === 'them' && !/^\p{Lu}[\p{L} .]{1,24}: /u.test(line) ? `${name}: ${line}` : line]
   return {
     phone: {
       ...phone,
-      moments: [...(phone.moments ?? []), { id: 'ph-back', label: 'Keep reading', openThread, text }],
+      moments: [...(phone.moments ?? []), { id: 'ph-back', label: over(phone, saved) ? 'Read it again' : 'Keep reading', openThread, text }],
       rules: [{ id: 'ph-back', when: { flag: 'ph_back' }, moment: 'ph-back' }, ...phone.rules],
     },
     state: { ...state, flags: { ...state.flags, ph_back: true } },

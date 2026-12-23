@@ -128,6 +128,8 @@ export function talk(said: string[], maya: FlagValue | undefined): { log: Said[]
   return { log, answers: steps[said.length] ?? [] }
 }
 
-export const QUESTION = 'Who took your ❤️ for a yes this week?'
-
 export const mayaDid = (runs: Runs) => findChoice(runs, 'maya_choice')
+
+/** About something you did, not something you might have done. Everybody’s read “Mamaya ko titingnan.” */
+export const question = (maya: FlagValue | undefined) =>
+  maya === 'hearted' ? 'Who took your ❤️ for a yes this week?' : 'What did you tell somebody you’d look at later?'

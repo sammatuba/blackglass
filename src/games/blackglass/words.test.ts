@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { CaseOS } from '../../engine/os/types'
-import { LEAVES, QUESTION, firstLine, lastLine, leafLines, mayaDid, picksOk, talk } from './content/convergence'
+import { LEAVES, firstLine, lastLine, leafLines, mayaDid, picksOk, question, talk } from './content/convergence'
 import { DAYS } from './days'
 import type { Runs } from './progress'
 import { breathe, caseFor, lit, names, sink } from './table'
@@ -19,7 +19,7 @@ const places: [string, string[]][] = [
   ...phones.map(([key, phone]) => [key, words(phone)] as [string, string[]]),
   ...DAYS.map((d) => [`the back of ${d.day.month} ${d.day.date}`, words(d.timeline)] as [string, string[]]),
   ['the table', words([sink, lit, names])],
-  ['the end', words([LEAVES, QUESTION, firstLine, ['no', 'all'].flatMap((a) => ['tell', 'leave', 'mine'].map((b) => [talk([a, b, 'flan'], 'asked'), lastLine([a, b])]))])],
+  ['the end', words([LEAVES, question('hearted'), question('tapped'), firstLine, ['no', 'all'].flatMap((a) => ['tell', 'leave', 'mine'].map((b) => [talk([a, b, 'flan'], 'asked'), lastLine([a, b])]))])],
 ]
 
 const never: [string, RegExp][] = [

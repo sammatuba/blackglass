@@ -10,6 +10,7 @@ import {
   resolveOutcome,
   setCallPhase,
   clearCall,
+  clockOf,
   evidenceBonus,
   visibleMessages,
   aiRegen,
@@ -195,5 +196,20 @@ describe('glassOS runtime', () => {
     // thumbs survives a regen — you chose to be agreed with
     s = aiRegen(s, 'ai2')
     expect(currentAnswer(msg, s.ai['ai2']).via).toBe('thumbs')
+  })
+})
+
+describe('the clock in the status bar', () => {
+  const phone = (time: string, meridiem: 'AM' | 'PM') => ({ time, meridiem }) as CaseOS['phone']
+  const holding = (...at: (string | undefined)[]) => ({ ...initialOSState(), inbox: { gc: at.map((a, i) => ({ id: String(i), from: 'them' as const, text: 'x', at: a })) } })
+  it('starts where the phone was picked up, and keeps up with what arrives', () => {
+    expect(clockOf(phone('5:43', 'AM'), holding())).toBe('5:43')
+    expect(clockOf(phone('5:43', 'AM'), holding('6:03 AM', undefined, '6:05 AM'))).toBe('6:05')
+  })
+  it('isn’t moved by last night, and gets past midnight and noon', () => {
+    expect(clockOf(phone('1:05', 'AM'), holding('11:52 PM'))).toBe('1:05')
+    expect(clockOf(phone('11:40', 'PM'), holding('11:52 PM', '1:12 AM'))).toBe('1:12')
+    expect(clockOf(phone('11:52', 'AM'), holding('12:04 PM'))).toBe('12:04')
+    expect(clockOf(phone('9:41', 'AM'), holding('Yesterday'))).toBe('9:41')
   })
 })

@@ -227,3 +227,22 @@ export function evidenceBonus(caseDef: CaseOS, state: OSState): { found: number;
   const found = unique.filter((id) => state.evidence.includes(id)).length
   return { found, total: unique.length, bonus: Math.round((found / Math.max(1, unique.length)) * EVIDENCE_BONUS_CAP) }
 }
+
+const minutes = (clock: string) => {
+  const [, h, m, half] = /^(\d{1,2}):(\d{2}) ?([AP]M)$/.exec(clock) ?? []
+  return h ? (Number(h) % 12) * 60 + Number(m) + (half === 'PM' ? 720 : 0) : null
+}
+/** The time in the status bar: when the phone was picked up, or the newest message since. */
+export function clockOf(phone: CaseOS['phone'], state: OSState): string {
+  const from = minutes(`${phone.time} ${phone.meridiem}`)
+  if (from === null) return phone.time
+  let late = 0
+  for (const m of Object.values(state.inbox).flat()) {
+    const at = m.at ? minutes(m.at) : null
+    const since = at === null ? 0 : (at - from + 1440) % 1440
+    // Anything further on than twelve hours is really from before.
+    if (since < 720) late = Math.max(late, since)
+  }
+  const now = (from + late) % 1440
+  return `${Math.floor(now / 60) % 12 || 12}:${String(now % 60).padStart(2, '0')}`
+}

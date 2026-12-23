@@ -13,7 +13,7 @@ export interface AnchorProgress {
   runs: Record<string, Record<string, FlagValue>>
   evidence: Record<string, string[]>
   inspected: Record<string, string[]>
-  /** phoneId -> a phone put down in the middle of something */
+  /** phoneId -> a phone the way you last put it down */
   live: Record<string, OSState>
 }
 
@@ -42,11 +42,6 @@ export const fromSaved = (saved: unknown): Record<string, AnchorProgress> => {
   return anchors && typeof anchors === 'object' ? (anchors as Record<string, AnchorProgress>) : {}
 }
 
-const without = <T,>(all: Record<string, T>, id: string) => {
-  const { [id]: _gone, ...rest } = all
-  return rest
-}
-
 export const useBlackglass = create<BlackglassState>()(
   persist(
     (set) => {
@@ -64,7 +59,8 @@ export const useBlackglass = create<BlackglassState>()(
             runs: { ...p.runs, [phone]: state.flags },
             evidence: { ...p.evidence, [phone]: state.evidence },
             inspected: { ...p.inspected, [phone]: state.inspected },
-            live: without(p.live, phone),
+            // Put down for good, but you can still look back at it.
+            live: { ...p.live, [phone]: state },
           })),
         reset: () => set({ anchors: {} }),
       }

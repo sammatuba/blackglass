@@ -49,11 +49,6 @@ const anitaPage = (): OSPage => ({
     '“It didn’t come from a stranger. It came from your tita. That’s why it works.”',
     '“You’re not foolish. Subscribe to my newsletter, link below. New ones every week. It’s free.”',
   ],
-  tells: [
-    { label: 'Her hands', detail: 'Where her fingers cross, you can see one through the other.', at: '0:05' },
-    { label: 'Her smile', detail: 'She stops talking. It stays exactly where it was.', at: '0:07' },
-    { label: 'Her clinic', detail: 'There isn’t one.' },
-  ],
   evidence: 'ev-anita',
 })
 
@@ -222,7 +217,7 @@ const TITA: CaseOS = {
   replies: [
     { hideWhen: 'tita_confirmed', id: 't-open', threadId: 'joy', label: '(open it and read)', set: { tita_choice: 'opened' } },
     { hideWhen: 'tita_confirmed', id: 't-fwd', threadId: 'joy', label: '(send it to the family right away)', set: { tita_choice: 'forward' } },
-    { hideWhen: 'tita_confirmed', id: 't-voice', threadId: 'joy', label: 'Nars ba talaga ’yung pinsan mo?', sub: 'Is your cousin really a nurse?', set: { tita_choice: 'voicenote' } },
+    { hideWhen: 'tita_confirmed', id: 't-voice', threadId: 'joy', label: 'Sigurado ka ba sa pinsan mo?', sub: 'Are you sure about your cousin?', set: { tita_choice: 'voicenote' } },
   ],
   moments: [
     {
@@ -384,7 +379,7 @@ const BEA: CaseOS = {
       push: [
         you('maya4ever', 'ok una sa lahat. .click. healthtruthph DOT CLICK. hindi ’yan ospital bes\nok first of all. that’s not a hospital, bes', '7:14 AM'),
         you('maya4ever', '“EXPOSED” + “they don’t want you to” + mga doktor na tahimik. fill in the blanks lang ’yan. may slide ako niyan\nplus some doctors being quiet. it’s fill in the blanks. i have a slide on it', '7:14 AM'),
-        narr('maya4ever', 'Camille’s is ampalaya. The rest of the page is the same, down to the comma.'),
+        narr('maya4ever', 'The one in her work chat is ampalaya. The rest of the page is the same, down to the comma.'),
         you('maya4ever', 'may ampalaya na rin. tsaka malunggay. batch batch sila 😭\nthere’s an ampalaya one too. and malunggay. they do these in batches 😭', '7:15 AM'),
       ],
     },

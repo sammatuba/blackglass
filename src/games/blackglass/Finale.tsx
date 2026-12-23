@@ -2,7 +2,7 @@
 import { useMemo, useState } from 'react'
 import { Chat, Ending, Room } from '../../family/kit'
 import { finish, forget, useKeep, useSaved } from '../../family/store'
-import { lastLine, leafLines, LEAVES, mayaDid, picksOk, QUESTION, talk } from './content/convergence'
+import { lastLine, leafLines, LEAVES, mayaDid, picksOk, question, talk } from './content/convergence'
 import { allRuns } from './progress'
 import { useBlackglass } from './state'
 
@@ -16,7 +16,7 @@ export function Finale({ onOver, again }: { onOver: () => void; again: () => voi
   const runs = useMemo(() => allRuns(anchors), [anchors])
   const { log, answers } = useMemo(() => talk(said, mayaDid(runs)), [said, runs])
 
-  if (over) return <Ending question={QUESTION} again={() => { forget('phones-end'); again() }}/>
+  if (over) return <Ending question={question(mayaDid(runs))} again={() => { forget('phones-end'); again() }}/>
   return <Room who="merly" time="2:55 PM" focus={focus} onFocus={setFocus} peek={{ en: 'The pages' }}
     chat={<Chat log={log} replies={answers} resumed={saved.resumed} onReply={(id) => {
       const now = [...said, id]

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { GlassOS } from '../../engine/os/Device'
 import { sfx } from '../../engine/os/sound'
 import type { OSState } from '../../engine/os/types'
-import { pickUpAgain } from './resume'
+import { over as finished, pickUpAgain } from './resume'
 import { anchorProgress, useBlackglass } from './state'
 import { caseFor, lockedIt, names, owners } from './table'
 import type { AnthologyAnchor } from './types'
@@ -46,12 +46,12 @@ export function Held({ day, date, phone, onHeld, onDown }: {
   day: AnthologyAnchor; date: string; phone: string; onHeld: (state: OSState) => void; onDown: () => void
 }) {
   // Worked out once, when you pick it up. Saving as you go mustn’t restart the conversation.
-  const [{ phone: caseDef, state: left }] = useState(() => {
+  const [{ phone: caseDef, state: left, again }] = useState(() => {
     const all = useBlackglass.getState().anchors
     const def = caseFor(day, phone, all)
     const saved = anchorProgress(all[day.id]).live[phone]
-    try { if (saved) return pickUpAgain(def, saved) } catch { /* a save too old to read starts over */ }
-    return { phone: def, state: undefined }
+    try { if (saved) return { ...pickUpAgain(def, saved), again: finished(def, saved) } } catch { /* a save too old to read starts over */ }
+    return { phone: def, state: undefined, again: false }
   })
   const [over, setOver] = useState(false)
   const [down, setDown] = useState(false)
@@ -66,13 +66,18 @@ export function Held({ day, date, phone, onHeld, onDown }: {
     head.current?.focus({ preventScroll: true })
   }, [who])
 
-  const keep = useCallback((s: OSState) => useBlackglass.getState().saveLive(day.id, phone, s), [day.id, phone])
+  const keep = useCallback((s: OSState) => {
+    if (!again) useBlackglass.getState().saveLive(day.id, phone, s)
+    else if (s.flags['dismissed:ph-back']) setOver(true)
+  }, [day.id, phone, again])
   const putDown = useCallback(() => { sfx.open(); setDown(true) }, [])
   const ended = useCallback((s: OSState) => {
+    // Looking back changes nothing.
+    if (again) return
     latest.current.onHeld(s)
     if (lockedIt(caseDef, s)) putDown()
     else setOver(true)
-  }, [caseDef, putDown])
+  }, [caseDef, putDown, again])
   // The button that lets go sits over the bottom of the conversation, so make room and move up.
   useEffect(() => {
     if (!over) return

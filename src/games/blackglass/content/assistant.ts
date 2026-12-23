@@ -63,7 +63,7 @@ const TITA_AV: CaseOS = {
     {
       id: 'av-tita-open',
       openThread: 'ask',
-      label: 'Ask Ask',
+      label: 'Open Ask',
       text: [
         'The clinic closed at five. Papa’s asleep. There’s an old bottle behind the sugar, half full.',
         'Maya put Ask on her phone for recipes. It’s never once said it doesn’t know.',
@@ -211,7 +211,7 @@ const MAYA_AV: CaseOS = {
     {
       id: 'av-maya-open',
       openThread: 'ask',
-      label: 'Ask Ask',
+      label: 'Open Ask',
       text: ['The deck’s due at eight. It has nineteen slides, and eighteen of them are done.', 'Slide 6 says [STUDY HERE].'],
     },
     {
@@ -355,7 +355,7 @@ const BEA_AV: CaseOS = {
     { id: 'av-b-human', threadId: 'ask', label: '(send it to Maya)', requires: 'avb_2', hideWhen: 'avb_3', set: { avb_human: true } },
   ],
   moments: [
-    { id: 'av-bea-open', openThread: 'ask', label: 'Ask Ask', text: ['Bea has written nine posts about slowing down.', 'She wants them up by two.'] },
+    { id: 'av-bea-open', openThread: 'ask', label: 'Open Ask', text: ['Bea has written nine posts about slowing down.', 'She wants them up by two.'] },
     { id: 'av-bea-council', openThread: 'council', label: 'Open the council', text: ['2:14 AM. Four hundred likes, and the council’s up.'] },
     { id: 'av-bea-maya', openThread: 'maya4ever', label: 'Open Maya', text: ['1:47 AM. Maya’s green dot is on.'] },
     { id: 'av-bea-end', label: 'Lock the phone', text: ['She puts the phone face down on the bed.', 'It lights up around the edges.'] },

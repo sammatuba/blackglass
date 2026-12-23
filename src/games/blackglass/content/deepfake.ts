@@ -18,11 +18,6 @@ const mikeVideo = (): OSPage => ({
   poster: artifactUrl('tito-mike-deepfake'),
   video: artifactVideo('tito-mike-deepfake'),
   body: ['“Para sa gamot. Para sa pamilya. ₱5,000 lang.”'],
-  tells: [
-    { label: 'His mouth', detail: 'The word “gobyerno” ends. Then his lips do.' },
-    { label: 'His eyes', detail: 'He blinks every four seconds. Every four.' },
-    { label: 'The seal', detail: 'The rays of the sun have run together.' },
-  ],
   evidence: 'ev-mike',
 })
 
@@ -34,7 +29,6 @@ const angatPage = (): OSPage => ({
   badge: 'Register now · min ₱5,000',
   headline: '30% in 30 days. Guaranteed.',
   body: ['“Nabayaran ko na ang hospital bill ni Nanay. Salamat, BukangGinto.”', 'Limited slots.'],
-  tells: [{ label: 'The small print', detail: 'A registration number. It belongs to a trading company that closed three years ago.' }],
   evidence: 'ev-angat',
 })
 
@@ -80,13 +74,13 @@ const TITA_DF: CaseOS = {
       openThread: 'linda',
       text: [
         'Mass, lunch, dishes. Papa’s asleep in front of the TV, sitting up.',
-        'It’s Linda. She sits next to Merly in church. When Merly’s candle won’t light, Linda’s always has.',
+        'It’s Linda. She sits next to Merly in church. When Merly’s candle won’t light, she lights it from Linda’s.',
       ],
     },
     {
       id: 'df-tita-end',
       label: 'Lock the phone',
-      text: ['Papa’s awake. He wants to know who that was.', 'Si Tito Ador, Pa.', 'He looks at the little screen for a while. “Pumayat siya,” says Papa. He’s lost weight.'],
+      text: ['Papa’s awake. He wants to know who that was.', 'Si Tito Ador, Pa.', 'He looks at the little screen for a while. “Pumayat siya,” says Papa. “He’s lost weight.”'],
     },
   ],
   rules: [
@@ -263,7 +257,7 @@ const MAYA_DF: CaseOS = {
       set: { df_3: true },
       push: [
         them('bea', 'bes PEKE si tito ador. walang registration. tunaw ’yung seal. bawal ang “guaranteed.” panoorin mo bibig niya\nbes tito ador is FAKE. no registration. melted seal. “guaranteed” is illegal. watch his mouth', '3:41 PM'),
-        narr('gc', 'Bea’s sure too. So now somebody has to tell Mama.'),
+        narr('gc', 'Bea’s sure too. Mama’s still sure it’s him.'),
       ],
     },
     { id: 'dm-coda', when: { flag: 'df_3' }, moment: 'df-maya-end' },

@@ -5,6 +5,7 @@ import {
   applyPushAt,
   applyRule,
   clearCall,
+  clockOf,
   dismissMoment as closeMoment,
   forwardMessage,
   initialOSState,
@@ -847,7 +848,7 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
                         <span className="mt-0.5 block text-2xs font-bold tracking-wide text-[var(--os-faint)] uppercase">
                           {b.app}
                         </span>
-                        <span className="line-clamp-2 block text-[12px] leading-snug text-[var(--os-dim)]">{b.text}</span>
+                        <span className="line-clamp-2 block text-[12px] leading-snug whitespace-pre-line text-[var(--os-dim)]">{b.text}</span>
                       </span>
                     </button>
                   ))
@@ -963,7 +964,7 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
                 }}
               />
               <div className="contents" inert={covered}><StatusBar
-                time={caseDef.phone.time}
+                time={clockOf(caseDef.phone, props.os)}
                 battery={caseDef.phone.battery}
                 unread={props.unread}
                 onOpenShade={props.onOpenShade}

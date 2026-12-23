@@ -40,7 +40,7 @@ export default function Phones() {
   if (open && 'end' in open) return <Finale onOver={() => setOver(true)} again={again}/>
   if (open && 'phone' in open) {
     const { phone } = open
-    return <Held key={`${day.id}/${phone}`} day={day} date={`${day.day.weekday.slice(0, 3)}, ${day.day.month} ${day.day.date}`} phone={phone} onDown={() => go({ type: 'putDown' })}
+    return <Held key={`${day.id}/${phone}`} day={day} date={day.phones[phone].phone.day.replace(/^(\w{3})\w*/, '$1')} phone={phone} onDown={() => go({ type: 'putDown' })}
       onHeld={(state) => {
         const first = !howManyHeld(DAYS, useBlackglass.getState().anchors)
         useBlackglass.getState().completePhone(day.id, phone, state)

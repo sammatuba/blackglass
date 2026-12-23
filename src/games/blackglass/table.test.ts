@@ -109,7 +109,7 @@ describe('saves from before the table', () => {
     completePhone('fiveweeks', 'bea', state)
     const p = useBlackglass.getState().anchors.fiveweeks
     expect(p.completed).toEqual({ bea: true })
-    expect(p.live).toEqual({})
+    expect(p.live).toEqual({ bea: state })
     reset()
     expect(useBlackglass.getState().anchors).toEqual({})
   })

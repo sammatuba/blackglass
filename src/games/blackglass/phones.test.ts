@@ -108,6 +108,18 @@ describe('ten phones', () => {
       })
     })
 
+    it(`${name} can be read again afterwards, and nothing in it changes`, () => {
+      // By then everything else on the table has happened too, and it still says what it said.
+      const c = caseFor(day, id, {})
+      for (const { state } of everyWay(c)) {
+        const back = pickUpAgain(caseFor(day, id, everything), JSON.parse(JSON.stringify(state)) as OSState)
+        expect(offered(back.phone, back.state)).toEqual([])
+        const s = pump(back.phone, dismissMoment(pump(back.phone, back.state)))
+        expect(s.flags[c.endFlag]).toBeTruthy()
+        expect(Object.values(s.inbox).flat().map((m) => m.text)).toEqual(Object.values(state.inbox).flat().map((m) => m.text))
+      }
+    })
+
     it(`${name} points only at things it has`, () => {
       const c = day.phones[id]
       const threads = c.threads.map((t) => t.id)
