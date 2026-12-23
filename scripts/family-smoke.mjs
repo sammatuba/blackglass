@@ -38,7 +38,7 @@ async function play(id,size,seed) {
   const pick=max=>{n=(n*48271)%2147483647;return n%max}
   const look=async(name)=>{
     // Measure things where they land, not halfway there.
-    await page.evaluate(()=>Promise.race([Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))),new Promise(done=>setTimeout(done,2500))]))
+    await page.evaluate(()=>Promise.race([Promise.all(document.getAnimations().filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{}))),new Promise(done=>setTimeout(done,12000))]))
     const wide=await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)
     if(wide>1) errors.add(`${at}: ${wide}px wider than the screen at ${name}`)
     for(const s of await page.evaluate(()=>[...document.querySelectorAll('button,a[href],input,select,textarea,summary,[role=button]')].flatMap(e=>{

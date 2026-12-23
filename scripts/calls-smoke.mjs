@@ -251,7 +251,8 @@ const scenes={
   async keys() {
     const {page,see}=await open('first')
     const press=async(name)=>{
-      await page.getByRole('button',{name}).first().waitFor()
+      // There, and not still behind a call that's ending.
+      await page.waitForFunction(([src,flags])=>[...document.querySelectorAll('button')].some(b=>new RegExp(src,flags).test((b.getAttribute('aria-label')||b.textContent).trim())&&!b.closest('[inert]')&&b.getClientRects().length),[name.source,name.flags])
       await page.waitForTimeout(700)
       for(let i=0;i<30;i++) {
         const on=await page.evaluate(()=>{const e=document.activeElement;return e?.matches('button,a,[role=button]') ? (e.getAttribute('aria-label')||e.textContent).trim() : ''})
