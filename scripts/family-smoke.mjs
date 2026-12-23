@@ -111,7 +111,12 @@ async function play(id,size,seed) {
         if(!ok) errors.add(`${at}: the keyboard can’t reach “${t.name}”`)
         await page.keyboard.press('Enter');await page.waitForTimeout(500)
         // Then the next Tab should carry on from here, not from the top of the page.
-        const lost=await page.evaluate(()=>document.activeElement===document.body||!document.activeElement)
+        // The place comes back two screen refreshes later. Count those, because a busy computer draws slowly.
+        const lost=await page.evaluate(async()=>{
+          const gone=()=>document.activeElement===document.body||!document.activeElement
+          for(let i=0;i<30 && gone();i++) await new Promise(requestAnimationFrame)
+          return gone()
+        })
         if(lost) lostAt.set(t.name,screen)
       }
       else await el.click({timeout:4000}).catch(async e=>{

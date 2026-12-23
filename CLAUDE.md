@@ -24,7 +24,7 @@ Project names are provisional. Describe by essence, not title.
 **Working on it:**
 - Dead Air's plot is a pure reducer (`src/dead-air/calls/story.ts`) and every conversation is data (`talk.ts`). `ways.test.ts` walks thousands of nights and fails if anyone is ever left with nothing to do.
 - A line without a recording plays in timed subtitles, so the story always works. Recordings: `play/blackglass-phones/voice/PROVENANCE.md`, cut with `scripts/cut-voices.sh`, copied with `npm run assets:sync`.
-- Browser checks against a running build: `scripts/calls-smoke.mjs` (Dead Air), `scripts/family-smoke.mjs` (every exercise, both explorables and the ten phones, played to their ends). `KEYS=1` plays by keyboard, `LEAVE=1` keeps closing the page and coming back, `JOBS=2` is for a busy computer. A crashed browser or a timeout proves nothing either way.
+- Browser checks against a running build, all at once with `scripts/smoke-suite.sh`: `calls-smoke.mjs` (Dead Air), `phones-smoke.mjs` (each of the ten phones, read to its end), `fidget-smoke.mjs` (messages arrive while you're tapping), `family-smoke.mjs` (every exercise and both explorables played to their ends, and a walk over the phones). `KEYS=1` plays by keyboard, `LEAVE=1` keeps closing the page and coming back, `JOBS=2` is for a busy computer. A crashed browser or a timeout proves nothing either way.
 - Deploy with `bash scripts/deploy.sh`, only when the user asks.
 
 ---
