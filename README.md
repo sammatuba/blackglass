@@ -46,3 +46,5 @@ docs/                what's in it, the plan, the assets
 - [`docs/ASSETS.md`](docs/ASSETS.md): where every picture and voice came from
 - [`world/guardrails.md`](world/guardrails.md): show deception, never enable it
 - [`CLAUDE.md`](CLAUDE.md): how to work on this
+
+Made by [Sam Matuba](https://sammatuba.com).
