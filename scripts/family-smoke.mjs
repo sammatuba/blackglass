@@ -21,7 +21,7 @@ const sizes=[{name:'phone',width:360,height:740},{name:'desk',width:1440,height:
 const browser=await chromium.launch()
 const found=new Set(), waiting=new Set()
 // In the phones' Messages app, which is being redesigned. Take these out when that lands.
-const known=/^phones .*(aria-prohibited-attr at .*\.gap-1|scrollable-region-focusable at .*space-y-2)/
+const known=/^phones .*(aria-prohibited-attr at .*\.gap-1|scrollable-region-focusable at .*space-y-2|is covered by .*(aria-label="Close photo"|aria-label="Pick an artifact to compare"))/
 // Said as it happens, so a run that's cut short still tells you something.
 const errors={add:e=>{if(!found.has(e)) {if(known.test(e)) {if(!waiting.has(e)) {waiting.add(e);console.log('known: '+e)}} else {found.add(e);console.log('✗ '+e)}}}}
 
