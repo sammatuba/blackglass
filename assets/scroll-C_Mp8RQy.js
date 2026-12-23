@@ -1,0 +1,1 @@
+function e(e,t){let n=e?.parentElement;for(;n&&!/auto|scroll/.test(getComputedStyle(n).overflowY);)n=n.parentElement;if(!e||!n)return;let r=e.getBoundingClientRect(),i=n.getBoundingClientRect();n.scrollTop+=r.top-i.top-(t===`start`?10:Math.max(10,(i.height-r.height)/2))}export{e as t};
