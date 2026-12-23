@@ -89,6 +89,12 @@ export function GlassOS({
   const changeRef = useRef(onStateChange)
   changeRef.current = onStateChange
 
+  // A page of its own, or a call, doesn't open behind a pulled-down list.
+  const front = !!os.moment || !!os.call
+  useEffect(() => {
+    if (front) { setShadeOpen(false); setControlCenter(false) }
+  }, [front])
+
   /* persist the live run (debounced) so exiting and coming back resumes */
   useEffect(() => {
     if (completedRef.current) return

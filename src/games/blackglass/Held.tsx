@@ -68,12 +68,11 @@ export function Held({ day, date, phone, onHeld, onDown }: {
 
   const keep = useCallback((s: OSState) => {
     if (!again) useBlackglass.getState().saveLive(day.id, phone, s)
-    else if (s.flags['dismissed:ph-back']) setOver(true)
   }, [day.id, phone, again])
   const putDown = useCallback(() => { sfx.open(); setDown(true) }, [])
   const ended = useCallback((s: OSState) => {
     // Looking back changes nothing.
-    if (again) return
+    if (again) return setOver(true)
     latest.current.onHeld(s)
     if (lockedIt(caseDef, s)) putDown()
     else setOver(true)
