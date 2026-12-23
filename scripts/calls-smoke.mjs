@@ -241,7 +241,7 @@ const scenes={
       },true)
     })
     const turns=async(page,mine,theirs)=>{
-      await page.waitForFunction(t=>window.heard.includes('playing '+t),theirs)
+      await page.waitForFunction(t=>window.heard.includes('playing '+t),theirs).catch(async()=>{throw new Error(`${theirs} never answered ${mine}: ${await page.evaluate(()=>window.heard.join(', '))}`)})
       const heard=await page.evaluate(()=>window.heard), [began,over,answer]=['playing '+mine,'ended '+mine,'playing '+theirs].map(e=>heard.indexOf(e))
       assert(began>=0 && over>began && answer>over,`${mine} was cut off by ${theirs}: ${heard.join(', ')}`)
     }
