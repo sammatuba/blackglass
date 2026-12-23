@@ -251,6 +251,17 @@ const scenes={
     for(const n of [1,2]) {await table.tap('Play recording '+n);await table.page.locator(`[data-heard=true][aria-label="Play recording ${n}"]`).waitFor()}
     await table.tap(/The first one/);await turns(table.page,'tita-one','table-sure')
   },
+  // A weak signal: his first words come late. Nobody talks over the end of them.
+  async late() {
+    const {page,tap}=await open('first');let answered;const late=new Promise(r=>{answered=()=>setTimeout(r,5000)})
+    const body=await (await page.request.get(url+'voicenotes/fake-hello.mp3')).body()
+    await page.route(/fake-hello\.mp3/,async route=>{await late;await route.fulfill({contentType:'audio/mpeg',body}).catch(()=>{})})
+    await page.addInitScript(()=>{window.heard=[];for(const type of ['playing','ended']) document.addEventListener(type,e=>{const clip=e.target.src?.match(/voicenotes\/([\w-]+)\.mp3/)?.[1];if(clip) window.heard.push(type+' '+clip)},true)})
+    await page.reload();await tap('Accept');answered()
+    await page.waitForFunction(()=>window.heard.includes('playing tita-whose'))
+    const heard=await page.evaluate(()=>window.heard.filter(h=>!h.includes('street')))
+    assert.deepEqual(heard.slice(0,3),['playing fake-hello','ended fake-hello','playing tita-whose'],'Renz was cut off when his voice came late: '+heard.join(', '))
+  },
   // The sound freezes, or never comes. The words do, and the last morning still ends.
   async frozen() {
     for(const how of ['stuck','missing']) {

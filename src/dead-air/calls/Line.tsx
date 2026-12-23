@@ -28,14 +28,20 @@ export function Spoken({voice,mine,done}:{voice:Voice;mine?:boolean;done:()=>voi
     const el=speaker!
     const {lines,seconds}=voice
     const timers:ReturnType<typeof setTimeout>[]=[]
-    let over=false, silent=false
+    let over=false, silent=false, last=-1
     const later=(ms:number,fn:()=>void)=>timers.push(setTimeout(()=>{if(!over) fn()},ms))
     const end=()=>{if(!over) {over=true;setCount(lines.length);finish.current()}}
     const timed=()=>{
       if(silent || over) return
       silent=true
       lines.slice(1).forEach((line,i)=>later(line.at*1000,()=>setCount(n=>Math.max(n,i+2))))
-      later(seconds*1000,end)
+      // The sound may still turn up, late. Then let it finish.
+      later(seconds*1000,()=>{
+        if(el.readyState<3 || el.paused || el.ended) return end()
+        silent=false
+        last=-1
+        stalled()
+      })
     }
     const url=voiceUrl(voice)
     if(!url) {timed();return ()=>{over=true;timers.forEach(clearTimeout)}}
@@ -53,10 +59,9 @@ export function Spoken({voice,mine,done}:{voice:Voice;mine?:boolean;done:()=>voi
     later(120,()=>{takeFloor(el);el.play().catch(e=>{if(e.name!=='AbortError') timed()})})
     later(4000,()=>{if(!el.currentTime) timed()})
     // A clip can also stall partway on a bad connection. Don't leave anyone waiting on it.
-    let last=-1
     const stalled=()=>{
       if(silent) return
-      if(!el.paused && el.currentTime>0 && el.currentTime===last) return end()
+      if(!el.paused && el.currentTime===last) return end()
       last=el.currentTime
       later(4000,stalled)
     }
