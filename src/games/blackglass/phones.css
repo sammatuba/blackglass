@@ -107,8 +107,9 @@ button.ph-phone:hover {transform:translateY(-6px)}
 .ph-hand .theme-tita {--os-dim:#6b6051;--os-faint:#6b6051}
 .ph-hand .stage-body .device-frame {box-shadow:0 2px 2px #44322266,8px 22px 34px #44322259}
 .ph-hand[data-over=true] .os-app-body .border-t.px-3 {min-height:118px;border-color:transparent}
-/* Not while there's a page to read first. */
-.ph-hand:has(.os-safe-moment) .ph-done {display:none}
+/* It floats over a finished conversation and nothing else. Anywhere else on the phone, the one at the top lights up. */
+.ph-hand:has(.os-safe-moment,[aria-modal=true]) .ph-done,.ph-hand:not(:has(.os-app-body .border-t.px-3)) .ph-done {display:none}
+.ph-hand[data-over=true]:not(:has(.os-app-body .border-t.px-3)) .ph-top button {background:var(--teal);color:#fff6e5;border-radius:3px}
 .ph-done {position:fixed!important;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));translate:-50%;z-index:60;min-width:220px;color:#fff!important;animation:fam-in .4s ease-out}
 /* on this table the phone reads like the rest of the family’s messages */
 .ph-hand .os-skin {--os-narr:var(--font-display)}
