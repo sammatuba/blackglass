@@ -74,3 +74,5 @@ The built site is a PWA (offline after first visit) and deploys to GitHub Pages 
 ## Tech
 
 Platform: Vite + React + TypeScript + Tailwind v4, PWA, optional lazy-loaded Three.js. Legacy apps: vanilla HTML/CSS/JS, frozen. Shared state convention: `cgAI_` localStorage prefix. No accounts, no tracking — progress stays in your browser.
+
+Made by [Sam Matuba](https://sammatuba.com).
