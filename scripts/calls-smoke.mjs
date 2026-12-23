@@ -16,7 +16,7 @@ async function open(entry,{size=phone,sound=true}={}) {
   const page=await context.newPage()
   page.setDefaultTimeout(32000)
   page.on('pageerror',e=>errors.push(entry+': '+e))
-  page.on('console',m=>{if(m.type()==='error' && sound) errors.push(entry+': '+m.text())})
+  page.on('console',m=>{if(m.type()==='error' && sound && !/AudioContext encountered an error from the audio device/.test(m.text())) errors.push(entry+': '+m.text())})
   if(!sound) await page.route(/\.mp3/,route=>route.abort())
   await page.goto(url+'#calls'+(entry?'/'+entry:''))
   const tap=name=>page.getByRole('button',{name}).first().click()
@@ -39,7 +39,7 @@ async function open(entry,{size=phone,sound=true}={}) {
     const [x,y]=await Promise.all([a,b].map(n=>page.getByRole('button',{name:n}).first().boundingBox()))
     assert(x.y+x.height<=y.y,`${a} overlaps ${b}`)
   }
-  const speaking=()=>page.evaluate(()=>[...document.querySelectorAll('audio')].filter(a=>!a.paused&&!a.ended&&!('street' in a.dataset)).length)
+  const speaking=()=>page.evaluate(()=>[...document.querySelectorAll('audio')].filter(a=>!a.paused&&!a.ended&&!('street' in a.dataset)&&!a.src.startsWith('data:')).length)
   // The three typing dots sit on one line, inside their bubble.
   const typing=async()=>{
     // Measured the moment they appear, because they don't stay long.
@@ -230,6 +230,25 @@ const scenes={
     await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/);await see(/call Joel/)
     // He asks again, so it's back as something you can say. What you said before is gone.
     assert.equal(await page.locator('.bubble.mine').filter({hasText:/The burnt ones/}).count(),0)
+  },
+  // The sound freezes, or never comes. The words do, and the last morning still ends.
+  async frozen() {
+    for(const how of ['stuck','missing']) {
+      const {page,tap,see}=await open('',{sound:how!=='missing'})
+      await tap('Pick up the phone');await page.getByRole('button',{name:'Swipe up to open'}).waitFor();await page.evaluate(()=>{
+        const key='cgAI_dead_air_calls_v1', s=JSON.parse(localStorage.getItem(key))
+        localStorage.setItem(key,JSON.stringify({...s,scene:'last',queue:[],app:'renz',locked:false,call:null,unread:[],msgs:[{id:900,thread:'renz',who:'renz',en:'',clip:'bread'}]}))
+      })
+      await page.reload();await tap('Back to the phone')
+      if(how==='stuck') {
+        await page.getByRole('button',{name:'Play voice note'}).waitFor()
+        await page.evaluate(()=>{for(const a of document.querySelectorAll('.tc-clip audio')) a.play=()=>{
+          Object.defineProperties(a,{paused:{get:()=>false},currentTime:{get:()=>.4}});a.dispatchEvent(new Event('play'));return new Promise(()=>{})
+        }})
+        await tap('Play voice note')
+      }
+      await page.locator('.tc-clip>.da-transcript').filter({hasText:/burnt/}).waitFor();await page.getByRole('button',{name:'Put the phone down'}).waitFor()
+    }
   },
   // Leave in the middle of breakfast. He picks up from the last thing he said.
   async word() {

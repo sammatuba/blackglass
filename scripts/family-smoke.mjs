@@ -15,7 +15,9 @@ const shots=process.env.SHOTS, seeds=Number(process.env.SEEDS ?? 1), jobs=Number
 const all=['legit','sources','denied','app-says','look','barangay','feed','ledger','phones']
 const paths={feed:'glassbox/the-feed-dial',ledger:'glassbox/one-in-a-thousand',phones:'blackglass'}
 // Ten phones take a while.
-const most=id=>id==='phones' ? 2500 : 500
+// The phones are too big to finish by chance. Here they're only walked over, looking for
+// anything broken. phones-smoke.mjs is the one that reads each of them to its end.
+const most=id=>id==='phones' ? 900 : 500
 const asked=process.argv.slice(2)
 const sizes=[{name:'phone',width:360,height:740},{name:'desk',width:1440,height:900}]
 const browser=await chromium.launch()
@@ -118,6 +120,7 @@ async function play(id,size,seed) {
         if(step>0 && !away && /intercepts pointer/.test(e.message) && !/data-banner|os-safe-banners/.test(e.message)) errors.add(`${at}: “${t.name}” is covered by ${e.message.match(/<([^>]{0,90})[^\n]*intercepts pointer/)?.[1]}`)})
       await page.waitForTimeout(60)
     }
+    if(id==='phones') {console.log(`ok ${at}, walked ${most(id)} taps`);return}
     throw new Error('still going after '+most(id)+' taps')
   } catch(e) {
     errors.add(`${at}: ${e.message.split('\n')[0]}`)

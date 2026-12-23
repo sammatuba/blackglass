@@ -25,10 +25,24 @@ export function VoiceNote({clip,onState}:{clip:Clip;onState?:(state:NoteState)=>
   }
   // Leaving the thread stops the note. Tell the story it's no longer playing.
   useEffect(()=>()=>{if(live.current) report.current?.('idle')},[])
+  // No sound to be had, or it's stuck: here are the words, and that counts as hearing it.
+  const giveUp = useRef(() => {})
+  giveUp.current = () => {setFailed(true);status('heard');audio.current?.pause()}
+  useEffect(()=>{
+    if(!playing) return
+    let last=-1
+    const timer=setInterval(()=>{
+      const el=audio.current
+      if(!el || el.paused || document.hidden) return
+      if(el.currentTime===last) giveUp.current()
+      last=el.currentTime
+    },3000)
+    return ()=>clearInterval(timer)
+  },[playing])
   function toggle() {
     const el = audio.current
     if (!el) return
-    if (el.paused) void el.play().catch(e => {if(e.name!=='AbortError') setFailed(true)})
+    if (el.paused) void el.play().catch(e => {if(e.name!=='AbortError') giveUp.current()})
     else el.pause()
   }
   const shown = Math.floor(seconds || voice.seconds)
@@ -36,7 +50,7 @@ export function VoiceNote({clip,onState}:{clip:Clip;onState?:(state:NoteState)=>
     <audio ref={audio} preload="metadata" src={voiceUrl(voice)}
       onEnded={() => {setSeconds(0);status('heard')}} onPlay={e => {takeFloor(e.currentTarget);status('playing')}} onPause={() => status('idle')}
       onTimeUpdate={e => {if(!e.currentTarget.ended) setSeconds(e.currentTarget.currentTime)}}
-      onError={() => setFailed(true)}/>
+      onError={() => giveUp.current()}/>
     {failed ? <Transcript clip={clip}/> :
       <button className="da-note" onClick={toggle} aria-label={(playing ? 'Pause ' : 'Play ')+'voice note'}>
         <strong aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d={playing?'M3 2h4v12H3zM9 2h4v12H9z':'M4 1l11 7L4 15z'}/></svg></strong>
