@@ -19,7 +19,12 @@ export default defineConfig({
     // legacy iframe reads it via window.ARTIFACT_BASE (dedupe, 2026-10-04).
     viteStaticCopy({
       targets: [
-        { src: ['play/**/*', '!play/blackglass-phones/assets/*.{png,webm,mp4}'], dest: 'legacy' },
+        // Copy playable files only. Keep prompts, recording notes and the
+        // editable artifact manifest out of both dist and the offline cache.
+        { src: 'play/**/*.{html,js,css,woff2}', dest: 'legacy' },
+        { src: 'play/shared/Inter-LICENSE.txt', dest: '.', rename: { stripBase: true } },
+        { src: 'node_modules/@fontsource-variable/fraunces/LICENSE', dest: '.', rename: { stripBase: true, name: 'Fraunces-LICENSE.txt' } },
+        { src: 'LICENSE', dest: '.', rename: 'LICENSE.txt' },
       ],
     }),
     VitePWA({
@@ -42,9 +47,10 @@ export default defineConfig({
         ],
       },
       workbox: {
-        navigateFallback: BASE,
+        navigateFallback: `${BASE}index.html`,
         // iframe navigations into legacy apps must load their own HTML
-        navigateFallbackDenylist: [/^\/(?:blackglass\/)?legacy\//],
+        navigateFallbackDenylist: [/^\/(?:blackglass\/)?legacy\/play\//, /\.txt(?:\?|$)/],
+        globPatterns: ['**/*.{js,css,html,ico,png,svg,txt}', '**/*-latin-wght-normal*.woff2', 'desk*.webp'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         // Capability-gated/runtime-loaded media stays out of the precache:
         // the hero chunk (reduced-motion / low-RAM devices get the CSS

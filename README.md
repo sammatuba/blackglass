@@ -4,7 +4,7 @@
 
 Run `npm ci` and `npm run dev`, then open the URL printed by Vite. The app opens at a radio desk. Pick up the phone to enter Dead Air or use the monitor to browse the directory, tape archive and logbook. Keys 1–5 tune to the directory stations, 6 opens the tapes and Escape returns to the main channel or exits monitor zoom.
 
-The monitor uses hash navigation so shared links and refreshes work on GitHub Pages. The room paintings in `public/desk*.webp` are original AI-generated artwork. When changing either composition, check the corresponding screen and device coordinates in `src/app/pages/desk.css`.
+The monitor uses hash navigation so readers can share a link to a panel. The room paintings in `public/desk*.webp` are original AI-generated artwork. When changing either composition, check the corresponding screen and device coordinates in `src/app/pages/desk.css`.
 
 ## Working on the episode
 
@@ -59,7 +59,11 @@ npm run dev      # dev server
 npm run build    # production build → dist/
 ```
 
-The built site is a PWA (offline after first visit) and deploys to GitHub Pages via `bash scripts/deploy.sh` (`dist/` force-pushed to the `gh-pages` branch). GitHub Actions is a manual-only test-and-build check (`.github/workflows/ci.yml`) — no automatic runs on push. Legacy apps ship verbatim into `dist/legacy/` and are embedded from the hub.
+Cloudflare Workers serves https://blackglass.sammatuba.com/ from `dist/`. Build for the root path with `WORKERS_CI=true npm run build`. Run `npm test`, `npm run assets:budget` and `WORKERS_CI=true npm run check:story`. GitHub Actions is disabled.
+
+Start `npx wrangler dev --local --port 8787` and run `node scripts/check-offline.mjs` in a second terminal. The check needs Chromium. It exercises the headers, offline app routes and embedded games. Large media downloads on first use. The [credits](public/CREDITS.txt) and reuse terms remain available offline.
+
+Check the bundle with `npx wrangler deploy --dry-run`. An approved release uses `npx wrangler deploy`. The older GitHub Pages build uses a different base path.
 
 ## Docs
 
@@ -76,3 +80,7 @@ The built site is a PWA (offline after first visit) and deploys to GitHub Pages 
 Platform: Vite + React + TypeScript + Tailwind v4, PWA, optional lazy-loaded Three.js. Legacy apps: vanilla HTML/CSS/JS, frozen. Shared state convention: `cgAI_` localStorage prefix. No accounts, no tracking — progress stays in your browser.
 
 Made by [Sam Matuba](https://sammatuba.com).
+
+## Credit and reuse
+
+Links, reviews and short credited quotes are welcome. See the [reuse terms](LICENSE) before using original code or design assets.

@@ -42,6 +42,7 @@ function Logbook({progress}: {progress:string}) {
       <div><dt>Tell Exam</dt><dd>{examStamp() || '—'}</dd></div>
     </dl>
     <p>Records stay on this device.</p>
+    <p>By <a className="underline" href="https://sammatuba.com/">Sam Matuba</a> · <a className="underline" href={import.meta.env.BASE_URL+'CREDITS.txt'}>Credits</a> · <a className="underline" href={import.meta.env.BASE_URL+'LICENSE.txt'}>Reuse</a></p>
   </div>
 }
 

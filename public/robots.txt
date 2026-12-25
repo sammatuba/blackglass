@@ -1,0 +1,8 @@
+# Search, cited answers and user-requested reading are welcome.
+User-agent: *
+Allow: /
+
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: __usage_ai-training
+Disallow: /

@@ -1,0 +1,22 @@
+Blackglass by Sam Matuba
+https://blackglass.sammatuba.com/
+
+The voice asking for help in Dead Air belongs to a fictional character.
+Kokoro synthesized Joy’s voice and the reference voice for Renz. Chatterbox
+used that synthetic reference to make his distress call. No real person
+supplied a voice sample.
+
+The rooms, story illustrations, clickbait images, accident photo and
+Dr. Anita video use AI-generated media. The stories contain fictional
+people, businesses, messages and payments. The debriefs point out clues
+planted in the examples.
+
+One comparison clip shows a real broadcast. The ten-second excerpt from
+VOA Africa’s In Focus starts one minute into “Citizen TV on VOA's In Focus”
+on Wikimedia Commons.
+https://commons.wikimedia.org/wiki/File:Citizen_TV_on_VOA%27s_In_Focus.webm
+
+Kitbitz supplied the CC0 illustrations used in the debriefs.
+Inter and Fraunces use the SIL Open Font License. The accompanying
+Inter-LICENSE.txt and Fraunces-LICENSE.txt contain the font terms.
+See LICENSE.txt for the terms covering Sam Matuba’s work.

@@ -64,3 +64,6 @@ research/game-inspiration/*/extraction/output/
 # Local TTS venv (GENERATE-VOICE.md) — machine-only, never commit
 .venv-tts/
 
+# Local Workers preview state
+.wrangler/
+

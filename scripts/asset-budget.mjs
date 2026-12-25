@@ -46,22 +46,36 @@ console.log(`  Σ ${(total / 1e6).toFixed(1)} MB`)
 
 if (existsSync(DIST)) {
   console.log(`dist/ duplication check (artifact media must appear exactly once)`)
-  const seen = {}
+  const seen = new Map()
+  const artifacts = new Set(readdirSync(PUBLIC))
   const walk = (dir) => {
     for (const f of readdirSync(dir, { withFileTypes: true })) {
       const p = join(dir, f.name)
+      if (f.isSymbolicLink() || /^(node_modules|_reference|\.env.*|manifest\.json)$/i.test(f.name) ||
+          /\.(md|map|mjs|wav)$/i.test(f.name) || f.name === 'scenarios.json') {
+        fail('Unexpected source or recording in the release: ' + p)
+        continue
+      }
       if (f.isDirectory()) walk(p)
       else if (/\.(png|webp|webm|mp4)$/.test(f.name)) {
-        const key = f.name.replace(/-[A-Za-z0-9_-]{8}\.(png|webp)$/, '.$1')
-        seen[key] = (seen[key] ?? 0) + 1
+        // A real filename can also end in eight letters (e.g. "-deepfake").
+        const key = artifacts.has(f.name) ? f.name : f.name.replace(/-[A-Za-z0-9_-]{8}\.(png|webp|mp4|webm)$/, '.$1')
+        seen.set(key, (seen.get(key) ?? 0) + 1)
       }
     }
   }
   walk(DIST)
-  for (const [name, n] of Object.entries(seen)) {
+  for (const file of ['LICENSE.txt', 'Inter-LICENSE.txt', 'Fraunces-LICENSE.txt', '_headers', 'robots.txt',
+    'legacy/play/shared/inter-latin-wght-normal.woff2', 'CREDITS.txt']) {
+    if (!existsSync(join(DIST, file))) fail('Missing release file: ' + file)
+  }
+  for (const file of artifacts) {
+    if (seen.get(file) !== 1 || !existsSync(join(DIST, 'artifacts', file))) fail(file + ' must appear exactly once in dist/')
+  }
+  for (const [name, n] of seen) {
     if (n > 1) warn(`${name} appears ${n}× in dist/`)
   }
-  const anyDup = Object.values(seen).some((n) => n > 1)
+  const anyDup = [...seen.values()].some((n) => n > 1)
   if (!anyDup) console.log('  ✓ no artifact duplicated in dist/')
 } else {
   warn('no dist/ yet — build first for the duplication check')
