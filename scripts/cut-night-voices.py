@@ -13,12 +13,13 @@ def across(where,near=False):
     l,r=min(1,1-where),min(1,1+where)
     return ('' if near else 'highpass=f=170,lowpass=f=5200,')+f"aecho=0.9:{.35 if near else .55}:31|67|113:{'0.10|0.05|0.02' if near else '0.26|0.17|0.09'},pan=stereo|c0={l:.2f}*c0|c1={r:.2f}*c0,"
 takes={
- 'lola-1':('siyete/l-',PHONE,{'hello':(.10,1.40),'ulan':(2.80,5.80),'kailan':(9.28,10.36),'sige':(11.44,14.16),'tv':(14.72,17.00),'aso':(18.22,22.64),'ewan':(23.09,24.64),'tawa':(25.10,26.72)}),
- 'lola-2':('siyete/l-',PHONE,{'late':(.09,1.16),'gutom':(2.43,6.36),'sandali':(7.36,8.84),'wagbaba':(9.43,11.38),'nandyan':(12.47,13.64),'bday':(14.46,18.68),'insan1':(19.44,23.52),'insan2':(24.07,28.92),'malay':(29.44,31.28),'maanghang':(31.68,33.76)}),
- 'lola-3':('siyete/l-',PHONE,{'ticket':(4.69,8.24),'gamot':(9.76,12.40),'lata':(13.11,16.24),'insan3':(16.87,19.48),'boses':(22.50,27.04)}),
- 'lola-4':('siyete/l-','',{'dumating':(.08,1.76),'upo':(3.04,6.92),'walapa':(8.16,9.48),'hello2':(13.19,13.84)}),
- 'lola-5':('siyete/l-',PHONE,{'undas':(.08,4.44),'kuryente':(6.38,10.02),'dose':(11.64,14.10),'agahan':(15.76,18.98)}),
- 'lola-6':('siyete/l-','',{'ayan':(.20,1.52),'mauna':(3.27,5.36)}),
+ 'lola-1':('siyete/l-',PHONE,{'hello':(0.02,1.43),'ulan':(2.82,6.25),'undas':(7.45,12.44),'kailan':(13.61,14.69),'sige':(15.77,18.40)}),
+ 'lola-2':('siyete/l-',PHONE,{'tv':(0.02,2.76),'aso':(4.41,9.76),'ewan':(11.02,12.44),'tawa':(13.38,15.07),'kuryente':(16.25,20.88)}),
+ 'lola-3':('siyete/l-',PHONE,{'late':(0.02,1.44),'gutom':(2.53,7.32),'sandali':(8.46,9.67),'wagbaba':(10.92,13.19),'nandyan':(14.27,15.28)}),
+ 'lola-4':('siyete/l-',PHONE,{'bday':(0.02,5.14),'insan1':(6.45,10.79),'insan2':(11.93,17.12),'malay':(18.06,19.94),'maanghang':(20.85,23.28)}),
+ 'lola-5':('siyete/l-',PHONE,{'dose':(0.02,2.91),'ticket':(4.48,8.55),'gamot':(10.13,12.34),'lata':(13.68,16.87),'insan3':(18.16,21.09),'boses':(22.49,27.10),'agahan':(28.49,32.40)}),
+ # In her house, and the last word of it down the line.
+ 'lola-6':('siyete/l-','',{'dumating':(0.02,1.76),'upo':(2.93,7.45),'walapa':(8.53,9.92),'ayan':(11.06,12.20),'mauna':(13.40,15.57),'hello2':(16.72,17.44)}),
  # These takes say some lines twice, so their own word times are wrong. These were found by ear-check (a transcript).
  'dodong-1':('siyete/d-',PHONE,{'la':(5.88,6.95),'salamat':(12.04,12.80),'matagal':(14.35,15.78),'leave':(26.76,27.64),'buntot':(33.73,34.58),'akin':(40.74,41.90),'duty':(50.60,51.70),'sorry':(53.09,53.88),'kain':(55.97,58.00)}),
  'dodong-2':('siyete/d-',PHONE,{'bukas':(.17,2.05),'dito':(3.21,4.17),'thanks':(5.29,7.93),'insan':(8.48,10.57),'pasalamat':(11.11,14.37),'hayaan':(14.87,16.29),'gusto':(16.80,18.61),'huwag':(19.10,21.57),'sige':(22.07,24.05),'padala':(24.62,27.17),'ac':(27.70,29.33),'gumaling':(29.84,31.17),'opo2':(31.60,32.32)}),
@@ -34,7 +35,7 @@ takes={
  'tess':('mahal/','',{'tess':(5.85,18.30)}),
 }
 # Said too softly in the take, and they're meant to be heard.
-LIFT={'siyete/l-undas':4,'siyete/l-ayan':6,'counter/ano':13,'counter/balance':3,'counter/dennis-sorry':3}
+LIFT={'siyete/l-walapa':6,'siyete/l-nandyan':5,'siyete/l-boses':5,'siyete/l-kailan':4,'siyete/l-tawa':3,'counter/ano':13,'counter/balance':3,'counter/dennis-sorry':3}
 def run(*a): return subprocess.run(a,capture_output=True,text=True,check=True).stderr
 def loud(f,a,b):
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS',run('ffmpeg','-hide_banner','-nostats','-ss',str(a),'-t',str(b-a),'-i',str(f),'-af','ebur128','-f','null','-'))[-1])

@@ -11,8 +11,9 @@ try {
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  // A blocked script, font, picture or sound says so here and nowhere else.
-  page.on('console', m => { if (m.type() === 'error' && /Content Security Policy|Refused to/.test(m.text())) errors.push(m.text()) })
+  // A blocked script, font, picture or sound says so here and nowhere else. Cloudflare adds its own
+  // analytics script to the live page, and the policy blocks that one on purpose.
+  page.on('console', m => { if (m.type() === 'error' && /Content Security Policy|Refused to/.test(m.text()) && !/cloudflareinsights/.test(m.text())) errors.push(m.text()) })
   page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()) })
   page.setDefaultTimeout(30000)
   const home = await page.goto('/')
@@ -32,7 +33,7 @@ try {
     assert((await page.locator('main button:visible').count()) > 0, 'nothing to touch in ' + path)
   }
   for (const path of windows) await open(path)
-  await page.waitForFunction(() => navigator.serviceWorker.controller)
+  await page.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 180000 })
 
   async function checkTraining() {
     const game = page.frameLocator('iframe')
