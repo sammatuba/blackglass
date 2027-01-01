@@ -18,7 +18,8 @@ const paths={counter:'susunod',siyete:'alas-siyete',feed:'glassbox/the-feed-dial
 // Ten phones take a while.
 // The phones are too big to finish by chance. Here they're only walked over, looking for
 // anything broken. phones-smoke.mjs is the one that reads each of them to its end.
-const most=id=>id==='phones' ? 900 : 500
+// Closing the page every dozen taps makes a long one longer.
+const most=id=>id==='phones' ? 900 : process.env.LEAVE ? 1200 : 500
 const asked=process.argv.slice(2)
 const sizes=[{name:'phone',width:360,height:740},{name:'desk',width:1440,height:900}]
 const browser=await chromium.launch()
@@ -76,7 +77,7 @@ async function play(id,size,seed) {
       if(process.env.LEAVE && step && step%12===0) {
         // Looked at in the same instant as leaving, because the story doesn't wait for us.
         const kept=leave=>page.evaluate(leave=>{
-          const k={saved:Object.keys(localStorage).filter(k=>k.startsWith('cgAI_')).sort().map(k=>localStorage[k]).join(),said:document.querySelectorAll('.fam-log>*,[role=log]:not(.heard)>*').length}
+          const k={saved:Object.keys(localStorage).filter(k=>k.startsWith('cgAI_')).sort().map(k=>localStorage[k]).join(),said:[...document.querySelectorAll('.fam-log>*,[role=log]:not(.heard)>*')].filter(e=>!e.closest('[inert]')).length}
           if(leave) setTimeout(()=>location.reload())
           return k
         },leave)

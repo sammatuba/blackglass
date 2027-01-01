@@ -339,7 +339,7 @@
   .dn-row>button {grid-template-columns:128px minmax(0,1fr)}
   .dn-fan {left:126px}
   .dn-label {font-size:13px}
-  .dn-front {left:auto!important;right:var(--edge)!important;bottom:26px!important}
+  .dn-front {left:auto!important;right:var(--edge)!important;bottom:26px!important;align-items:flex-end}
   .dn-set {width:250px;padding:26px 11px 22px 10px;margin:0;rotate:3.2deg;border-radius:26px;box-shadow:0 0 0 1px #000,0 0 90px 4px #cffff04d,0 26px 30px -8px #000d}
   .dn-set::before {top:12px}
   .dn-glass {min-height:356px;padding:17px 15px 16px;border-radius:4px;font-size:15.5px;gap:11px}
@@ -360,6 +360,8 @@
   .dn-long {width:320px;font-size:15px}
   .dn-long header,.dn-long .dn-vow {font-size:13.5px}
 }
+/* not wide enough for both, so the form can slide up past the phone */
+@container dn (min-width:640px) and (max-width:851px) and (min-height:431px) {.dn-under {padding-bottom:calc(var(--front,200px) + 32px);scroll-padding-bottom:calc(var(--front,200px) + 32px)}}
 /* a phone on its side */
 @container dn (min-width:560px) and (max-height:430px) {
   .dn-bench>* {--rail:138px;--side:min(46cqw,360px)}

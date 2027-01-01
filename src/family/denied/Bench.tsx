@@ -102,8 +102,9 @@ function Printed({t}:{t:Try}) {
   const ref=useRef<HTMLDivElement>(null)
   useLayoutEffect(()=>{
     const el=ref.current, set=document.querySelector('.dn-set')?.getBoundingClientRect(), to=document.querySelector('.dn-rail [data-latest=true] .dn-slip')?.getBoundingClientRect()
-    if(!el || !set || !to) return
-    const home=el.offsetParent!.getBoundingClientRect(), tall=el.offsetHeight
+    // You may be off in the chat while it prints. Then there's nothing to see.
+    if(!el?.offsetParent || !set || !to) return
+    const home=el.offsetParent.getBoundingClientRect(), tall=el.offsetHeight
     const x=set.left-home.left+set.width*.5-el.offsetWidth/2, y=set.top-home.top
     const go=(dx:number,dy:number,more='')=>({transform:`translate(${dx}px,${dy}px) ${more}`})
     const feed=Array.from({length:7},(_,i)=>({...go(x,y+12-tall*.86*(i+1)/7),offset:.06*(i+1),easing:'steps(1,jump-end)'}))
@@ -134,17 +135,27 @@ function Stuck({children,off,from}:{children:ReactNode; off:()=>void; from:RefOb
 function Row({s,f,act,open,setOpen,shut,from}:{s:State; f:Field; act:Do; open:boolean; setOpen:(f:Field|null)=>void; shut:boolean; from:RefObject<DOMRect|undefined>}) {
   const id=formOf(s)[f], own=people[s.who].form[f], pasted=id!==own, fan=useRef<HTMLDivElement>(null), [up,setUp]=useState(false)
   const back=()=>document.querySelector<HTMLElement>(`[data-cell=${f}]`)?.focus({preventScroll:true})
-  // The strips go wherever there's room for them, above or below, and never under the phone.
+  // The strips go wherever there's room for them, above or below, and never under the phone or what Joel's saying on it.
   useLayoutEffect(()=>{
-    const el=fan.current, under=el?.closest<HTMLElement>('.dn-under'), row=el?.parentElement
-    if(!open || !el || !under || !row) return
-    const r=row.getBoundingClientRect(), u=under.getBoundingClientRect(), p=document.querySelector('.dn-set')!.getBoundingClientRect(), tall=el.offsetHeight+10
-    const floor=p.left<r.right-60 ? Math.min(p.top,u.bottom) : u.bottom, below=floor-r.bottom, above=r.top-u.top
-    const goUp=below<tall && above>below
-    setUp(goUp)
-    // The row and its strips, all of them in the clear.
-    const head=goUp ? r.top-tall : r.top, foot=goUp ? r.bottom : r.bottom+tall, by=Math.min(head-u.top,Math.max(0,foot-floor))
-    if(Math.abs(by)>1) under.scrollBy({top:by,behavior:still() ? 'auto' : 'smooth'})
+    const el=fan.current, under=el?.closest<HTMLElement>('.dn-under'), row=el?.parentElement, front=document.querySelector<HTMLElement>('.dn-front')
+    if(!open || !el || !under || !row || !front) return
+    const fit=()=>{
+      const r=row.getBoundingClientRect(), u=under.getBoundingClientRect(), tall=el.offsetHeight+10
+      const over=[...front.querySelectorAll('.dn-set,.dn-news button')].map(e=>e.getBoundingClientRect()).filter(b=>b.height && b.left<r.right-60)
+      const floor=Math.min(u.bottom,...over.map(b=>b.top)), below=floor-r.bottom, above=r.top-u.top
+      // The paper only slides so far, either way.
+      const down=below+under.scrollHeight-under.clientHeight-under.scrollTop>=tall, goUp=below<tall && above+under.scrollTop>=tall && (above>below || !down)
+      setUp(goUp)
+      // The row and its strips, all of them in the clear.
+      const head=goUp ? r.top-tall : r.top, foot=goUp ? r.bottom : r.bottom+tall, by=Math.min(head-u.top,Math.max(0,foot-floor))
+      if(Math.abs(by)>1) under.scrollBy({top:by,behavior:still() ? 'auto' : 'smooth'})
+    }
+    fit()
+    if(typeof ResizeObserver==='undefined') return
+    let was=front.offsetHeight
+    const watch=new ResizeObserver(()=>{if(front.offsetHeight!==was) {was=front.offsetHeight;fit()}})
+    watch.observe(front)
+    return ()=>watch.disconnect()
   },[open])
   return <div className="dn-row" data-open={open} data-f={f} inert={shut}>
     <button data-cell={f} aria-expanded={open} onClick={()=>{if(!open) hit('slide',.18);setOpen(open ? null : f)}}>
