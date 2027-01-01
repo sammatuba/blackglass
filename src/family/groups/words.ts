@@ -20,6 +20,7 @@ export const say=t('Bago magsimula, ito lang ang sabihin:','Before they start, s
 export const open=t('Sa phone, buksan ang','On the phone, open')
 export const pick=t('Kung isa lang ang kaya ngayon, Dead Air muna.','If there’s only time for one, Dead Air.')
 export const minutes='min', apiece='min each'
+export const by=t('Gawa ni','Made by')
 
 export const pieces:Piece[]=[
   {id:'dead-air',mins:12,mind:t('May umiiyak sa telepono.','Somebody’s crying on the phone.'),ask:[

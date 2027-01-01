@@ -28,7 +28,7 @@ Project names are provisional. Describe by essence, not title.
 - Dead Air's plot is a pure reducer (`src/dead-air/calls/story.ts`) and every conversation is data (`talk.ts`). `ways.test.ts` walks thousands of nights and fails if anyone is ever left with nothing to do.
 - A line without a recording plays in timed subtitles, so the story always works. Recordings: `play/blackglass-phones/voice/PROVENANCE.md`, cut with `scripts/cut-voices.sh`, copied with `npm run assets:sync`.
 - Browser checks against a running build, all at once with `scripts/smoke-suite.sh`: `calls-smoke.mjs` (Dead Air), `phones-smoke.mjs` (each of the ten phones, read to its end), `fidget-smoke.mjs` (messages arrive while you're tapping), `family-smoke.mjs` (every story, every family piece and both explorables played to their ends, and a walk over the phones). `KEYS=1` plays by keyboard, `LEAVE=1` keeps closing the page and coming back, `JOBS=2` is for a busy computer. A crashed browser or a timeout proves nothing either way.
-- Deploy with `bash scripts/deploy.sh`, only when the user asks.
+- Deploy only when the user asks, from a clean checkout of the commit. There are two places: GitHub Pages (`bash scripts/deploy.sh`) and blackglass.sammatuba.com, a Cloudflare Worker (`WORKERS_CI=true npm run build`, then `npx wrangler deploy`). The README has both.
 
 ---
 
@@ -228,7 +228,7 @@ Template at `craft/maya/_handoff-template.md`. Notes are a contract, not a desig
 ## How to run
 
 - Legacy apps: open any `play/*\/index.html` in a browser (still `file://` compatible).
-- Platform: `npm install`, `npm run dev` (dev server), `npm run build` (outputs `dist/`, deploys to GitHub Pages via `bash scripts/deploy.sh`). Actions is manual-only (`.github/workflows/ci.yml`).
+- Platform: `npm install`, `npm run dev` (dev server), `npm run build` (outputs `dist/`, deploys as the README says). Actions is manual-only (`.github/workflows/ci.yml`).
 
 <!-- MEOS-REPO:START -->
 ## MEOS installed

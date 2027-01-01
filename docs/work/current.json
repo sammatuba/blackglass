@@ -20,5 +20,5 @@
     "research/true-accounts.md",
     "world/guardrails.md"
   ],
-  "next_action": "Committed for push and a GitHub Pages deploy on 1 January 2027, when the user asked to wrap up. Open: the user picks the new voices by ear (craft/night-voices/auditions/index.html); Gemini hasn't read the last dialogue parts (barangay 2 and 4, sources 2, threads, the explorables' posts and words, the ten phones); main's licences and credits commit (b358bde) isn't merged here, and blackglass.sammatuba.com is a separate Cloudflare deploy."
+  "next_action": "Live on GitHub Pages and on blackglass.sammatuba.com since 1 January 2027, with main's licences and credits merged in. The user is testing the whole experience. Open: they pick the new voices by ear (craft/night-voices/auditions/index.html). Gemini hasn't read the last dialogue parts (barangay 2 and 4, sources 2, threads, the explorables' posts and words, the ten phones). dead-air isn't merged into main."
 }

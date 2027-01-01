@@ -1,0 +1,29 @@
+Blackglass by Sam Matuba
+https://blackglass.sammatuba.com/
+
+Everybody in these stories is fictional, and so are the businesses, apps,
+messages, numbers and payments. Nothing here calls, texts or pays anyone.
+
+Every voice is made with AI, including the real Renz's in Dead Air. The main
+voices in Dead Air were invented with ElevenLabs voice design. The phone
+company there and the voices in the newer stories are stock voices from the
+ElevenLabs library. Nobody was recorded or cloned for Blackglass. The room
+sounds, small sounds and videoke music are made with ElevenLabs too.
+
+The building, the rooms and the people are drawn in code. The pictures and
+videos that fool people in Maya's story and on the ten phones are AI-generated,
+with mistakes left in them on purpose. That includes the health posts, the
+accident photo, Dr. Anita and Tito Ador.
+
+One clip is real. The jacket in Maya's story was cropped from ten seconds of
+VOA Africa's In Focus, starting one minute into "Citizen TV on VOA's In Focus"
+on Wikimedia Commons. It shows no face and has no sound.
+https://commons.wikimedia.org/wiki/File:Citizen_TV_on_VOA%27s_In_Focus.webm
+
+The stories draw on published accounts of scams. Nobody in them is any of those
+people. The accounts are listed with the source code:
+https://github.com/sammatuba/blackglass
+
+Archivo, Covered By Your Grace, Patrick Hand, Reenie Beanie and Inter use the
+SIL Open Font License. Each has its own -LICENSE.txt file here with the terms.
+See LICENSE.txt for the terms covering Sam Matuba's work.

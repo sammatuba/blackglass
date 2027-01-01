@@ -46,11 +46,14 @@
   .gr-care,.gr-plan {align-content:start}
 }
 
+.gr-by {display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;color:var(--quiet);font-size:14px}
+.gr-by a {display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:underline;text-underline-offset:3px}
 @media print {
   @page {size:A4;margin:11mm 12mm}
   .fam.gr {min-height:0;background:#fff;color:#000;color-scheme:light;font-size:9pt;line-height:1.24}
   .gr .rm-top {display:none}
   .gr-page {display:block;width:auto;padding:0}
+  .gr-by {display:none}
   .gr-page small,.gr-mind {color:#333}
   .gr-page small {font-size:8.1pt;line-height:1.2}
   .gr-open b,.gr-list h2 a {color:#000}

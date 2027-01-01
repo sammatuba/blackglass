@@ -8,14 +8,15 @@ import { clips, next, sound, type About, type Turn } from './talk'
 // One audio element for every call. Phones only let a page play sound it was
 // given by a tap, so the first tap unlocks this element for the whole story.
 let speaker:HTMLAudioElement | null = null
-const silence='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+// A blob, because the site's own security policy blocks sound from a data: address.
+const silence=()=>URL.createObjectURL(new Blob([Uint8Array.from(atob('UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='),c=>c.charCodeAt(0))],{type:'audio/wav'}))
 export function Speaker() {
   return <audio ref={el=>{speaker=el}} preload="auto"/>
 }
 export function prime() {
   if(!speaker || speaker.dataset.ready) return
   speaker.dataset.ready='yes'
-  speaker.src=silence
+  speaker.src=silence()
   void speaker.play().catch(()=>{})
 }
 

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { TopBar, Words } from '../../stories/room'
 import { useEnglish } from '../../stories/words'
 import { windows } from '../../tower/windows'
-import { apiece, before, care, how, minutes, open, pick, pieces, plan, print, say } from './words'
+import { apiece, before, by, care, how, minutes, open, pick, pieces, plan, print, say } from './words'
 import '../kit.css'
 import './groups.css'
 
@@ -40,6 +40,8 @@ export default function Groups() {
         <p className="gr-fill"><span>{plan.hall.tl}</span><i/></p>
         <p><Words {...plan.last}/></p>
       </section>
+
+      <p className="gr-by">{by.tl} <a href="https://sammatuba.com/">Sam Matuba</a> <a href={import.meta.env.BASE_URL+'CREDITS.txt'}>Credits</a> <a href={import.meta.env.BASE_URL+'LICENSE.txt'}>License</a></p>
     </div>
   </main>
 }
