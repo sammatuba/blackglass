@@ -191,7 +191,7 @@ function Unit({s,act,go,mine}:{s:State;act:Do;go:Do;mine:boolean}) {
       <div className="fd-front">
         <p className="fd-meter"><span><Words {...say.pay}/></span><b>{formatPeso(weekPays(stops[s.stop],week))}</b></p>
         {s.at==='seen' ? <button ref={answer} className="pane warm fd-key fd-answer" onClick={()=>go({type:'focus',to:'chat'})}><Words {...say.answer}/></button>
-          : <button ref={answer} className={'pane fd-key'+(first || !s.runs.includes(s.stop) ? ' warm' : '')} disabled={s.at==='given'} onClick={more}><Words {...say.more}/></button>}
+          : <button ref={answer} className="pane warm fd-key" disabled={s.at==='given'} onClick={more}><Words {...say.more}/></button>}
       </div>
       <Tag/>
       <Dial stop={s.stop} seen={s.runs} off={!mine} onTurn={value=>{stop();act({type:'turn',value})}}/>

@@ -152,7 +152,7 @@ function Tray({v,mine,pick,paid}:{v:View;mine:Choice[];pick:(id:string)=>void;pa
   const pictured=mine.every(o=>held[o.id] || goods && mine.length===1)
   return <div className="tray" data-led={sum!==undefined || undefined}>
     <div className="steel" aria-hidden="true">{gone && <span className="gone" key={'-'+gone}><Thing id={gone}/></span>}{goods && drawn(goods) && !mine.length && <span className="in" key={goods}><Thing id={goods}/></span>}</div>
-    {mine.length>0 && <Panes options={mine} onPick={pick} className={pictured ? 'hands' : 'keys'} render={o=>{const id=held[o.id] ?? goods;return <>{pictured && id && drawn(id) && <Thing id={id}/>}<span className="does"><Words {...o}/></span></>}}/>}
+    {mine.length>0 && <Panes options={mine} onPick={pick} className={pictured ? 'hands' : 'keys'} warm={o=>o.as==='do'} render={o=>{const id=held[o.id] ?? goods;return <>{pictured && id && drawn(id) && <Thing id={id}/>}<span className="does"><Words {...o}/></span></>}}/>}
     {sum!==undefined && <p className="led" data-low={sum<0 || undefined} data-wide={money(v.counted ?? 0).length>5 || undefined}><Dots text={money(sum)}/><span className="heard">{sum===v.counted && money(sum)}</span></p>}
   </div>
 }

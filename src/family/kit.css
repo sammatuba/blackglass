@@ -18,36 +18,52 @@
 /* ---- the room ---- */
 .fam-room {display:grid;grid-template:auto minmax(0,1fr)/minmax(340px,430px) minmax(0,1fr);height:100dvh;min-height:0;overflow:hidden}
 .fam-room>header {grid-column:1/-1}
-.fam .rm-top .fam-face {margin:0 4px}
 .fam .rm-top h1 {gap:10px}
 .fam .rm-top h1 b {font-weight:640;overflow:hidden;text-overflow:ellipsis}
 .fam .rm-top time {font-size:13px;font-weight:500;font-stretch:88%;color:var(--quiet);font-variant-numeric:tabular-nums}
 .fam .rm-top time i {margin-right:7px}
 @media(max-width:360px) {.fam .rm-top h1 b {font-stretch:80%}}
-.fam .rm-top .fam-turn {display:none;align-content:center;justify-items:start;text-align:left;line-height:1.12;height:44px;margin-block:0;padding:0 14px;background:var(--tube);color:var(--ink);font-size:14px;white-space:nowrap;box-shadow:0 0 18px -6px var(--tube)}
-.fam-side {min-height:0;display:flex;flex-direction:column;background:var(--glass)}
-/* their window, across the way. It goes back into the dark as the talk fills up. */
-.fam-side {position:relative;isolation:isolate}
-.fam-win {position:absolute;z-index:-1;inset:0 0 auto;height:min(49%,430px);transition:opacity 1.2s;mask-image:linear-gradient(#000 62%,#0000)}
-.fam-win svg {display:block;width:100%;height:100%}
+@media(max-width:340px) {.fam .rm-top h1 b {font-stretch:66%}}
+.fam .rm-top .fam-turn {display:none;align-content:center;justify-items:start;text-align:left;line-height:1.12;height:44px;margin-block:0;padding:0 14px;background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68);color:var(--ink);font-size:14px;white-space:nowrap;box-shadow:0 0 18px -6px var(--bulb)}
+.fam .rm-top .fam-turn:hover {color:var(--ink)}
+.fam-side {position:relative;isolation:isolate;min-height:0;display:flex;flex-direction:column;overflow-x:clip;background:var(--glass)}
+/* their window, across the way, lit for as long as they are. The talk starts under it. On a short
+   screen it's smaller, and you can see the dark ones on either side. */
+.fam-room {--across:calc(40dvh - 62px)}
+.fam-win {position:relative;z-index:3;flex:none;align-self:center;width:min(100%,var(--across)*2);aspect-ratio:5/3;max-height:var(--across);margin-bottom:5px;background:#0a1216;outline:5px solid var(--mullion)}
+.fam-win::before {content:"";position:absolute;z-index:-1;inset:0 -50vw -5px;background:linear-gradient(#111d23,#0c151a)}
+.fam-win svg {position:absolute;inset:0;width:100%;height:100%}
 .fam-win::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--mullion) 0 0) 33.3%/5px 100% no-repeat,linear-gradient(90deg,var(--mullion) 0 0) 66.6%/5px 100% no-repeat,linear-gradient(112deg,#ffffff1f,#fff0 30%)}
-.fam-side:has(.fam-msg~.fam-msg~.fam-msg~.fam-msg~.fam-msg) .fam-win {opacity:.3}
+/* somebody else has the phone, or all of them do */
+.fam-with {position:relative;z-index:1;flex:none;display:flex;align-items:center;gap:10px;padding:6px 14px 7px;font-size:13px;line-height:18px;font-weight:640;color:#cfdcd9;background:var(--glass-2)}
+.fam-with .fam-face {width:13px;height:17px;border-width:1.5px}
 .fam-table {min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,3vw,44px);background:radial-gradient(80% 62% at 50% 26%,#39423f,#1b2426 58%,#0d1417) fixed}
 .fam-room[data-table=false] {grid-template-columns:1fr}
 .fam-room[data-table=false] .fam-side {width:min(100%,620px);margin-inline:auto}
+@media(min-width:860px) {.fam-room[data-table=false] {--across:calc(50dvh - 84px)}}
 @media(max-width:859px) {
   .fam-room {grid-template-columns:minmax(0,1fr)}
   .fam .rm-top .fam-turn {display:grid}
   .fam .rm-top .fam-turn small {font-size:12px;font-weight:500}
   .fam-room[data-focus=chat] .fam-table,.fam-room[data-focus=table] .fam-side {display:none}
   .fam-table {padding:18px 14px calc(24px + env(safe-area-inset-bottom))}
+  .fam-room {--across:calc(40dvh - 116px)}
 }
+/* A lot to say, and what you're answering has to be there too. */
+.fam-room:has(.fam-replies>:nth-child(4)) {--across:96px}
+@media(max-height:839px) {.fam-room:has(.fam-replies>:nth-child(4)) .fam-win {display:none}}
+/* no room for it and for what they're saying */
+@media(max-width:859px) and (max-height:619px),(max-height:559px) {.fam-room .fam-win {display:none}}
 .fam-table:focus {outline:0}
 .fam-table:focus-visible {outline:3px solid var(--bulb);outline-offset:-3px;border-radius:0}
-@media(max-width:480px) {.fam .rm-top .fam-face {display:none}.fam .rm-top h1 {flex-direction:column;align-items:start;gap:0;line-height:1.15}.fam .rm-top h1 b {max-width:100%}.fam .rm-top time {font-size:12px}}
+@media(max-width:480px) {.fam .rm-top h1 {flex-direction:column;align-items:start;gap:0;line-height:1.15}.fam .rm-top h1 b {max-width:100%}.fam .rm-top time {font-size:12px}}
 
 /* ---- talk ---- */
-.fam-chat {flex:1;min-height:0;display:flex;flex-direction:column}
+.fam-chat {position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.fam-chat::before {content:"";position:absolute;z-index:1;inset:0 0 auto;height:14px;background:linear-gradient(var(--glass),#0b131700);pointer-events:none}
+.fam-chat:has(>[data-long])::before {height:52px;background:linear-gradient(var(--glass),#0b1317b3 45%,#0b131700)}
+.fam-log>*,.fam-msg>* {transition:opacity .14s}
+.fam-log [data-under]:not(:focus-within,:focus) {opacity:0}
 .fam-log {position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:18px 14px 14px;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
 .fam-log>:first-child {margin-top:auto}
 .fam-msg {max-width:86%;align-self:flex-start;animation:fam-in .22s ease-out}

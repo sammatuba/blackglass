@@ -1,15 +1,22 @@
-// The laundry. It's behind the phone, and it's the only thing that changes.
+// The laundry, the one you saw from the street. It's behind the phone, and it's the only thing
+// that changes. Everything's in the tower's 800 by 480 box, and the counter's at 384.
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { F, Front, Hand, L, light, Side, skinA, skinB } from '../../tower/scenes'
 import { calm, day } from './app'
 import { start, type View } from './story'
 
-const loads=[['#e9a5a0','#f1e3a3','#d86f5c'],['#a9c9ea','#f4f1e6','#7fa6cf'],['#f4f1e6','#c9d8b0','#e6c06a'],['#d7b6dd','#f1e3a3','#8fb7a8']]
-/** It takes a while to stop, the way they do. It turns in small steps, to go easy on a cheap phone. */
-function Dryer({on,ready,i,onOpen}:{on:boolean;ready?:boolean;i:number;onOpen?:()=>void}) {
+/** What's going round in each, and its dark side. The same as from the street. */
+const wash=[['#ed9','#cb7'],['#8be','#69b'],['#eee','#bcc']], red=['#d76','#b54']
+const loads=[[wash[0],red,wash[2]],[wash[1],red,['#ebd','#ca9']],[wash[2],red,wash[1]]]
+const Cloth=({x,y,s,c,r=0}:{x:number;y:number;s:number;c:string[];r?:number})=><g transform={`translate(${x} ${y}) rotate(${r}) scale(${s})`}>
+  <F c={c[0]} d="M-20-3q3-15 20-15 17-1 21 11 3 14-7 21-13 8-25 2-12-6-9-19z"/><F c={c[1]} d="M21-7q3 14-7 21-13 8-25 2-5-2-7-6 22 4 27-10 2-7 10-10z"/><L d="M-17-5q12 5 24-5M-8-15q6 2 12-1" c={c[1]}/></g>
+/** It takes a while to stop, the way they do. They all turn on the same
+    twentieth of a second, to go easy on a cheap phone. */
+function Dryer({x,on,ready,i,onOpen}:{/** the middle of it */ x:number;on:boolean;ready?:boolean;i:number;onOpen?:()=>void}) {
   const drum=useRef<SVGGElement>(null), turning=useRef<Animation>(undefined), rate=useRef(on ? 1 : 0)
   useEffect(()=>{
     if(calm() || !drum.current) return
-    turning.current=drum.current.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:2300+i*370,iterations:Infinity,easing:'steps(72)'})
+    turning.current=drum.current.animate([{transform:'rotate(0)'},{transform:'rotate(360deg)'}],{duration:2400+i*400,iterations:Infinity,easing:`steps(${48+i*8})`})
     turning.current.playbackRate=rate.current
     return ()=>turning.current?.cancel()
   },[i])
@@ -22,25 +29,23 @@ function Dryer({on,ready,i,onOpen}:{on:boolean;ready?:boolean;i:number;onOpen?:(
     },90)
     return ()=>clearInterval(slow)
   },[on])
-  const [a,b,c]=loads[i%4]
-  return <svg className="ks-dryer" data-on={on || undefined} data-ready={ready || undefined} viewBox="0 0 100 122" onClick={onOpen}>
-    <path d="M1 1h98v120H1z" fill="#46595d"/><path d="M1 1h98v17H1z" fill="#334448"/><path d="M1 119h98v2H1z" fill="#1d282b"/><circle className="ks-led" cx="13" cy="9.5" r="3"/><path d="M62 6h26v7H62z" fill="#1c272a"/><path d="M22 7h16v5H22z" fill="#5d7377"/>
-    <circle cx="50" cy="69" r="44" fill="#2c3b3f"/><circle cx="50" cy="68" r="42" fill="#8b9c9b"/><circle cx="50" cy="68" r="36" fill="#1a1510"/><circle className="ks-glow" cx="50" cy="68" r="34"/>
-    <g className="ks-drum" ref={drum}><g fill="#0000002e">{[0,60,120,180,240,300].map(d=><circle key={d} cx={50+27*Math.cos(d*Math.PI/180)} cy={68+27*Math.sin(d*Math.PI/180)} r="2.6"/>)}</g>
-      <path d="M24 76q2-15 14-12 9 3 6 14-3 13-12 11-9-3-8-13z" fill={a}/><path d="M40 88q3-12 16-13 14 1 12 12-7 13-19 11-9-2-9-10z" fill={b}/><path d="M60 58q9-9 16 0 6 10-2 18-9 4-13-5z" fill={c}/><path d="M36 48q6-9 15-5 4 7-4 11-9 3-11-6z" fill={a}/></g>
-    <circle className="ks-off" cx="50" cy="68" r="34"/><path d="M27 57q6-15 20-18" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="4" strokeLinecap="round"/><path d="M87 60h6v16h-6z" fill="#c5d0cd"/>
-  </svg>
+  const [a,b,c]=loads[i%3]
+  return <g className="ks-dryer" data-on={on || undefined} data-ready={ready || undefined} transform={`translate(${x} 196)`} onClick={onOpen}>
+    <F c="#577" d="M-70-96H70V82H-70z"/><F c="#466" d="M58-96H70V82H58z"/><circle className="ks-led" cx="-52" cy="-78" r="6"/><F c="#355" d="M14-82h32v8H14z"/>
+    <circle r="54" fill="#899b9a"/><circle cx="-1.5" cy="-1.5" r="52.5" fill="#bcc"/><circle r="44" fill="#172327"/><g className="ks-glow"><circle r="44" fill="#d4741f"/><circle cx="1.5" cy="2" r="42" fill="#f93"/></g>
+    <g ref={drum}><Cloth x={17} y={8} s={.98} r={40} c={b}/><Cloth x={-13} y={-15} s={1.05} c={a}/><Cloth x={-9} y={21} s={.84} r={-70} c={c}/></g>
+    <circle className="ks-off" r="44"/></g>
 }
 
 /** What's left, on a strip of masking tape. */
 function Jar({n}:{n:number}) {
   const rolls=Math.ceil(n/start.jar*7)
   return <div className="ks-jar"><svg data-at="jar" viewBox="0 0 92 120">
-    <path d="M10 30q0-8 8-10V12h56v8q8 2 8 10v80q0 8-8 8H18q-8 0-8-8z" fill="#9fc3c42e" stroke="#cfe6e4" strokeWidth="2.5"/>
+    <F c="#dee" o={.26} d="M10 30q0-8 8-10V12h56v8q8 2 8 10v80q0 8-8 8H18q-8 0-8-8z"/><F c="#dee" o={.3} d="M10 30q0-8 8-10V12h12v106H18q-8 0-8-8z"/>
     {rolls>0 && <g><circle cx="26" cy="110" r="6" fill="#c9ccc4"/><circle cx="39" cy="111" r="5" fill="#d8a64c"/><circle cx="62" cy="110" r="6" fill="#c9ccc4"/></g>}
     {[[16,92,-8,'#7fa8cc'],[44,90,6,'#e2c457'],[17,54,5,'#c48fc0'],[46,52,-9,'#7fa8cc'],[15,38,-6,'#e0885e'],[46,35,8,'#e2c457'],[30,23,-5,'#7fa8cc']].map(([x,y,r,c],i)=>
       <g key={i} className="ks-roll" data-in={i<rolls || undefined}><g transform={`rotate(${r} ${Number(x)+16} ${Number(y)+8})`}><rect x={x} y={y} width="32" height="17" rx="8" fill={c as string}/><path d={`M${Number(x)+13} ${y}v17`} stroke="#c23b2c" strokeWidth="4"/></g></g>)}
-    <path d="M18 34q-3 34 0 70" stroke="#fff" strokeOpacity=".55" strokeWidth="4" fill="none" strokeLinecap="round"/><path d="M14 6h64v9H14z" fill="#b23a2c"/><path d="M14 13h64v3H14z" fill="#7c2419"/>
+    <F c="#b32" d="M14 4h64v12H14z"/><F c="#821" d="M60 4h18v12H60z"/>
     <g transform="translate(0 10) rotate(-3 46 74)"><path d="M1 42l3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 3 3 3-3 2h90l-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-3 3-3-3-2z" fill="#e3d6a4"/>
       {n<start.jar ? <><text className="was" x="46" y="68">{start.jar.toLocaleString('en-US')}</text><path d="M22 64l48-5" stroke="#1d2f73" strokeWidth="2.6"/><text x="46" y="96">{n.toLocaleString('en-US')}</text></> : <>
         <path d="M22 52q24-7 48 0-1 9-6 9l-5-5-4 6-5-6-4 6-4-6-5 6-4-6-5 5q-5 0-6-9z" fill="none" stroke="#1d2f73" strokeWidth="1.9" strokeLinejoin="round"/><text x="46" y="92">{n.toLocaleString('en-US')}</text></>}</g>
@@ -53,26 +58,34 @@ function Leaf({date,...rest}:{date:string;className:string}) {
 }
 
 /** Dang. She's worked here longer than the machines. */
-const Dang=({still}:{still:boolean})=><svg className="ks-dang" data-still={still || undefined} viewBox="0 0 260 330">
-  <path d="M74 330q-10-92 6-128 10-22 40-28h28q30 6 40 28 16 36 6 128z" fill="#77854f"/><path d="M116 174q18 22 36 0l-6-26h-24z" fill="#8a563a"/><path d="M110 176q24 28 48 0" fill="none" stroke="#56613a" strokeWidth="5"/>
-  <path d="M96 238q-4 46-2 92M172 238q4 46 2 92" stroke="#5f6b3d" strokeWidth="4" fill="none"/>
-  <g className="ks-head"><path d="M98 92q-6-56 36-58 44 0 38 58-2 26-14 40l-46 2q-12-16-14-42z" fill="#17120f"/><path d="M150 38q24-20 32 2 2 18-14 26" fill="#17120f"/><path d="M160 30q14 2 16 18M168 26q12 6 12 20" stroke="#c7a13d" strokeWidth="5" fill="none" strokeLinecap="round"/>
-    <path d="M106 96q0-32 28-32t28 32q0 26-10 40-9 12-18 12t-18-12q-10-14-10-40z" fill="#9a6343"/><path d="M106 92q2-28 30-28 22 0 26 26-16 0-26-16-10 14-30 18z" fill="#17120f"/>
-    <path d="M112 100q7-5 14-1M142 99q7-4 14 1" stroke="#2a1a12" strokeWidth="3.4" fill="none" strokeLinecap="round"/><g className="ks-lids" stroke="#2a1a12" strokeWidth="3" fill="none" strokeLinecap="round"><path d="M113 109q6 4 12 0M143 109q6 4 12 0"/></g>
-    <g className="ks-eyes" fill="#f2e8da"><path d="M112 109q7-6 14 0-7 5-14 0zM142 109q7-6 14 0-7 5-14 0z"/><circle cx="119" cy="108.6" r="3" fill="#1b110c"/><circle cx="149" cy="108.6" r="3" fill="#1b110c"/></g>
-    <path d="M135 106q-1 12-5 16 4 3 9 1" stroke="#6d4029" strokeWidth="3" fill="none" strokeLinecap="round"/><path d="M124 134q10 2 20-1" stroke="#5a2a20" strokeWidth="3.4" fill="none" strokeLinecap="round"/></g>
-  <g className="ks-arms"><g className="ks-sheet"><path d="M62 214q68 16 136 0l6 104q-74 12-148 0z" fill="#b9cfe0"/><path d="M64 236q68 14 136 0M66 262q68 12 134 0M64 288q68 12 138 0" stroke="#8eabc3" strokeWidth="4" fill="none"/></g>
-    <g className="ks-l"><path d="M82 196q-34 22-34 66 4 16 18 8 12-26 34-40z" fill="#9a6343"/><path d="M80 186q-24 10-32 44l34 10 16-20z" fill="#77854f"/><circle cx="60" cy="222" r="12" fill="#9a6343"/></g>
-    <g className="ks-r"><path d="M186 196q34 22 34 66-4 16-18 8-12-26-34-40z" fill="#9a6343"/><path d="M188 186q24 10 32 44l-34 10-16-20z" fill="#77854f"/><circle cx="204" cy="222" r="12" fill="#9a6343"/></g></g>
-  <g className="ks-down"><path d="M84 190q-30 40-24 130h26q-6-70 22-108zM186 190q30 40 24 130h-26q6-70-22-108z" fill="#9a6343"/><path d="M82 184q-24 16-28 66l38 4 14-46zM188 184q24 16 28 66l-38 4-14-46z" fill="#77854f"/></g>
-</svg>
+const Dang=({still}:{still:boolean})=><g transform="translate(476 0)"><g className="ks-dang" data-still={still || undefined}>
+  {still && <><L d="M-74 330q-3 40 0 76" c={skinA[0]} w={22}/><L d="M-60 276q-15 30-14 66" c="#59653a" w={36}/><L d="M74 330q3 40 0 76" c={skinA[1]} w={22}/><L d="M60 276q15 30 14 66" c="#77854f" w={36}/></>}
+  <F c="#77854f" d="M-70 400q-16-120 22-143 48-20 96 0 38 23 22 143z"/><F c="#59653a" d="M-70 400q-16-120 22-143 22-9 44-11-36 64-22 154z"/>
+  <L d="M0 218v27" c={skinA[0]} w={36}/><L d="M-22 248q22 20 44 0" c="#434d2a" w={6}/>
+  <g className="ks-head"><F c="#1b1513" d="M-37 200Q-50 128 0 124 50 128 37 200L26 206H-26z"/>
+    <Front x={0} y={180} s={1.2} k={skinA} flip eye={still ? 'M-18 3q6-5 12 0M6 3q6-5 12 0' : undefined}><F c="#1b1513" d="M-31 10Q-38-44 0-47 38-44 31 10 28-10 17-22-2-6-24-12-27-4-31 10Z"/><L d="M14-43q12 8 14 24M4-45q5 2 8 5" c="#8b8580"/>{still && <g fill="#1b1513"><circle cx="-12" cy="5.5" r="3.2"/><circle cx="12" cy="5.5" r="3.2"/></g>}</Front></g>
+  {!still && <><g className="ks-sheet"><F c="#bde" d="M-62 318q62-12 124 0l8 74H-70z"/><L d="M-64 334q64-12 128 0M-66 350q66-12 132 0M-68 366q68-12 136 0" c="#68b" w={5}/></g>
+    <g className="ks-l"><L d="M-62 278q-28 38-10 62" c="#59653a" w={36}/><L d="M-74 346l14 2" c={skinA[0]} w={20}/><Hand x={-62} y={348} r={8} k={skinA}/></g>
+    <g className="ks-r"><L d="M62 278q28 38 10 62" c="#77854f" w={36}/><L d="M74 346l-14 2" c={skinA[1]} w={20}/><Hand x={62} y={348} r={8} k={skinA} flip/></g></>}
+</g></g>
 
 /** They've come down from 1207, and they've brought the chicken. */
-const Queue=()=><g className="ks-queue" fill="#1a2224"><circle cx="34" cy="70" r="11"/><path d="M14 150q0-66 20-66t20 66z"/><circle cx="74" cy="82" r="10"/><path d="M57 150q0-56 17-56t17 56z"/><circle cx="104" cy="66" r="11"/><path d="M84 150q0-70 20-70t20 70z"/>
-  <path d="M58 118q3-12 14-9l9-8q-1-9 6-9 6 1 5 7l4 2-4 2q3 18-12 21-18 2-22-6z" fill="#8c3d22"/><path d="M83 92q0-6 4-4 1-4 4 0 3 0 1 5z" fill="#d3402c"/></g>
+const Queue=()=><g className="ks-queue">
+  <F c="#78a" d="M728 384q-4-118 14-136 20-10 38 0 16 18 12 136z"/><L d="M760 236v14" c={skinB[0]} w={20}/><Front x={760} y={212} s={.74} k={skinB}><F c="#1b1513" d="M-30 0Q-36-46 0-47 36-46 30 0 20-20 0-22-20-20-30 0Z"/></Front>
+  <F c="#a65" d="M692 384q-4-108 12-124 16-9 32 0 14 16 10 124z"/><L d="M719 248v14" c={skinA[0]} w={18}/><Side x={719} y={226} s={.68} flip k={skinA}><F c="#788" d="M20-38q-28-14-50 4-12 26 2 52h14q2-18 8-26 16-8 32-14 2-10-6-16z"/><circle cx="-36" cy="-14" r="14" fill="#788"/></Side>
+  <F c="#469" d="M646 384q-6-124 14-142 20-10 40 0 18 18 12 142z"/><F c="#357" d="M646 384q-6-124 14-142 9-5 18-5-18 60-10 147z"/><L d="M680 230v14" c={skinA[0]} w={20}/><Front x={680} y={204} s={.78} k={skinA}><F c="#1b1513" d="M-29-2Q-36-46 2-47 36-44 29-2 20-24 0-22-18-24-29-2Z"/></Front>
+  <F c="#172327" d="M648 276q-16-22-4-34 2 16 20 18z"/><F c="#c63" d="M646 268q20-6 30 2 8-8 7-20 2-13 13-11 9 2 7 14l7 4-7 4q2 32-26 38-28 2-31-31z"/><F c="#934" d="M686 241q-3-9 4-7 2-7 6 0 6-1 4 7z"/><circle cx="695" cy="249" r="1.8" fill="#12171a"/><F c="#eb4" d="M703 250l9 4-9 4z"/>
+  <L d="M652 262q-14 46 34 44" c="#357" w={19}/><Hand x={694} y={304} s={.7} k={skinA}/></g>
 
-const Till=({open}:{open:boolean})=><svg className="ks-till" data-at="till" data-open={open || undefined} viewBox="0 0 130 100"><path d="M18 34h94v34H18z" fill="#3a4b52"/><path d="M30 8h70l8 28H22z" fill="#4b5f66"/><path d="M40 14h50v11H38z" fill="#8fb08a"/>
-  <g className="ks-drawer"><path d="M16 66h98l8 20H8z" fill="#1b2529"/><path d="M22 69h14l-2 14H18zM42 69h14v14H40zM62 69h14l1 14H62zM82 69h16l4 14H84z" fill="#a9bf8b"/><path d="M6 84h118v14H6z" fill="#55696f"/><path d="M54 89h22v4H54z" fill="#1b2529"/></g><path className="ks-shut" d="M10 68h110v24H10z" fill="#445860"/><path className="ks-shut" d="M52 78h26v4H52z" fill="#1b2529"/></svg>
+/** Folded, and waiting for whoever it belongs to. */
+const Pile=({x,sock}:{x:number;sock?:boolean})=><g transform={`translate(${x} 0)`}><F c="#eee" d="M4 370h78v14H4zM0 356h84v12H0z"/><F c="#eaa" d="M4 343h74v11H4z"/><F c="#bcc" d="M62 370h20v14H62zM64 356h20v12H64z"/><F c="#c88" d="M60 343h18v11H60z"/>{sock && <F c="#2b9" d="M22 322h13v9l13 3q5 4 0 9H30q-9-1-8-9z"/>}</g>
+
+const Till=({open}:{open:boolean})=><g data-at="till" transform="translate(-12 0)"><F c="#688" d="M568 318h50l12 34h-66z"/><F c="#9c8" d="M574 324h36v11h-36z"/><F c="#466" d="M618 318l12 34h-16l-8-34z"/><F c="#577" d="M560 350h78v34h-78z"/><F c="#466" d="M620 350h18v34h-18z"/>
+  {open ? <><F c="#172327" d="M556 356h86v16h-86z"/><F c="#ac9" d="M562 358h15v14h-15zM580 358h15v14h-15zM598 358h15v14h-15z"/><F c="#eb4" d="M616 362h20v10h-20z"/><F c="#688" d="M552 372h94v14h-94z"/><F c="#244" d="M588 377h22v4h-22z"/></> : <F c="#244" d="M588 366h22v4h-22z"/>}</g>
+
+const {lamp:[x,y,r],wall}=light('kulang'), far='M-1600-1600h4000v2400h-4000z'
+/** The wall goes on for as far as anybody's screen does. */
+const tiles=Array.from({length:40},(_,i)=>`M-1600 ${i*60-1590}h4000`+(i<26 ? `M${i*160-1600} -1600v2400` : '')).join('')
 
 export function Shop({view,run,clock,said,onDryer}:{view:View;run:number;/** 1:24 AM */ clock:string;/** how much has been said out loud here today */ said:number;onDryer?:()=>void}) {
   const today=day(view.date), [h,m]=clock.split(/[: ]/).map(Number), late=/AM/.test(clock) && h<6
@@ -81,22 +94,25 @@ export function Shop({view,run,clock,said,onDryer}:{view:View;run:number;/** 1:2
   const here=view.screen==='shop', stealing=here && !!view.short && !view.owe && !/AM/.test(clock)
   const [leaf,setLeaf]=useState({now:view.date,was:''})
   if(leaf.now!==view.date) setLeaf({now:view.date,was:leaf.now})
-  return <div className="ks" aria-hidden="true" data-late={late || undefined} data-here={here || undefined} style={{'--dusk':late ? .68 : [.58,.44,.26,.12,0][run]} as CSSProperties}>
-    <div className="ks-wall"><i className="ks-tube"/><svg className="ks-clock" viewBox="0 0 60 60"><circle cx="30" cy="30" r="28" fill="#dfe8e2"/><circle cx="30" cy="30" r="28" fill="none" stroke="#26353a" strokeWidth="4"/><path d="M30 6v5M30 49v5M6 30h5M49 30h5" stroke="#26353a" strokeWidth="3"/>
-      <path d="M30 32V17" stroke="#26353a" strokeWidth="4" strokeLinecap="round" transform={`rotate(${h*30+m/2} 30 30)`}/><path d="M30 33V10" stroke="#26353a" strokeWidth="2.6" strokeLinecap="round" transform={`rotate(${m*6} 30 30)`}/><path className="ks-tick" d="M30 36V9" stroke="#c43c28" strokeWidth="1.6"/></svg></div>
-    <svg className="ks-door" viewBox="0 0 140 150" preserveAspectRatio="xMidYMax slice"><path d="M0 0h140v150H0z" fill="#1b282c"/><path className="ks-hall" d="M8 8h124v142H8z"/>{today===32 && said>0 && <Queue/>}<path d="M69 8h4v142h-4zM8 8h124v4H8z" fill="#1b282c"/><path d="M14 20l34-8v30L14 86z" fill="#fff" opacity=".12"/></svg>
-    <svg className="ks-line" viewBox="0 0 520 230"><path d="M0 8h520" stroke="#6b7f82" strokeWidth="5"/><path d="M26 10h176v176q-44 12-88 2t-88 4z" fill="#c9a562"/><path d="M58 40v148M104 26v160M150 34v150" stroke="#a9853f" strokeWidth="3" strokeDasharray="10 16"/><path d="M26 34h176" stroke="#dcbd80" strokeWidth="8"/>
-      <path d="M262 28q18-22 36 0l34 18-14 34-14-8v84h-48V72l-14 8-14-34z" fill="#dfe5dc"/><path d="M270 27l10 14 10-14M280 41v114" stroke="#aeb9b2" strokeWidth="3" fill="none"/><path d="M280 8q6 8 0 14" stroke="#6b7f82" strokeWidth="3" fill="none"/><path d="M372 10h120v152q-30-10-60 0t-60-2z" fill="#6f93a8"/><path d="M372 62h120M372 112h120" stroke="#8fb0c2" strokeWidth="7"/></svg>
-    <div className="ks-row">{[0,1,2,3].map(i=>{
-      const waiting=!!onDryer && i===2
-      return <Dryer key={i} i={i} on={goes[i]<run && !(first && here && i===2)} ready={waiting} onOpen={waiting ? onDryer : undefined}/>
-    })}</div>
-    {here && !stealing && <Dang still={view.owe>0}/>}
-    <div className="ks-dusk"/>
-    <div className="ks-counter"><Till open={stealing}/>
-      <svg className="ks-pile" viewBox="0 0 120 76"><path d="M10 54h100v18H10z" fill="#b9cfe0"/><path d="M10 63h100" stroke="#8eabc3" strokeWidth="2.5"/><path d="M14 36h94v18H14z" fill="#d9a7a0"/><path d="M14 45h94" stroke="#b57e78" strokeWidth="2.5"/><path d="M12 20h92v16H12z" fill="#e9e4d2"/><path d="M12 28h92" stroke="#c2bca6" strokeWidth="2.5"/>
-        {first && said>1 && <path d="M44 4h15v11l14 4q5 5 0 9H56q-12-1-12-10z" fill="#5fae93"/>}</svg>
-    </div>
+  const turn=(x:number,i:number)=>{
+    const waiting=!!onDryer && i===2
+    return <Dryer key={x} x={x} i={i} on={goes[i]<run && !(first && here && i===2)} ready={waiting} onOpen={waiting ? onDryer : undefined}/>
+  }
+  return <div className="ks" aria-hidden="true" data-late={late || undefined} style={{'--dusk':late ? .7 : [.34,.22,.14,.06,0][run]} as CSSProperties}>
+    {/* The wall sinks behind the counter when there's only room to see the machines. */}
+    <svg className="ks-back" viewBox="0 0 800 480">
+      <defs><radialGradient id="ks-light" gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}><stop stopColor={wall[0]}/><stop offset=".45" stopColor={wall[1]}/><stop offset="1" stopColor={wall[2]}/></radialGradient></defs>
+      <F c="url(#ks-light)" d={far}/><path d={tiles} stroke="#355" strokeWidth="3"/><L className="ks-tube" d="M270 62h260" w={13}/>
+      <g transform="translate(690 84)"><circle r="27" fill="#12171a"/><circle r="22" fill="#dee"/><g transform={`rotate(${h*30+m/2})`}><L d="M0 2V-10" w={4.5}/></g><g transform={`rotate(${m*6})`}><L d="M0 3V-17"/></g><path className="ks-tick" d="M0 5V-18" stroke="#b32" strokeWidth="1.6"/></g>
+      <F d="M632 124h166v400H632z"/><F className="ks-hall" d="M640 132h150v392H640z"/><F className="ks-floor" d="M640 360h150v164H640z"/>{today===32 && said>0 && <Queue/>}<F d="M711 124h8v400h-8z"/><L d="M702 262v34m26-34v34" c="#bcc" w={5}/>
+      <g className="ks-more">{turn(-70,3)}</g>{[86,242,398,554].map(turn)}
+    </svg>
+    <svg className="ks-front" viewBox="0 0 800 480">
+      {here && !stealing && <Dang still={view.owe>0}/>}
+      <F c="#bcc" d="M-1600 384h4000v14h-4000z"/><F c="#244" d="M-1600 398h4000v2000h-4000z"/><g className="ks-stuff"><Pile x={30}/><Pile x={330} sock={first && here && said>1}/><Till open={stealing}/></g>
+    </svg>
+    <div className="ks-dusk"/><div className="ks-edge"/>
+    <svg className="ks-bars" viewBox="0 0 800 480"><F c="#05080a" d="M317-1600h6v4000h-6zM629-1600h6v4000h-6z"/></svg>
     <div className="ks-near"><div className="ks-cal"><Leaf className="ks-leaf" date={leaf.now}/>{leaf.was && <Leaf key={leaf.was} className="ks-leaf torn" date={leaf.was}/>}</div>{today<35 && <Jar n={view.jar}/>}</div>
     {late && <svg className="ks-moth" viewBox="0 0 24 18"><g fill="#d8cba6"><path d="M12 9Q2-4 1 7q1 9 11 5z"/><path d="M12 9q10-13 11-2-1 9-11 5z"/></g></svg>}
   </div>

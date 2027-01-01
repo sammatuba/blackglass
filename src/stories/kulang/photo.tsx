@@ -37,11 +37,14 @@ const Totoy=({snapped}:{snapped:boolean})=><g className="kc-totoy">
   <path d="M336 402q26 0 34 16 3 10-6 10-3 8-12 6-4 6-12 3-6 4-11-1-8-22 7-34z" fill={skin}/><path d="M343 420l8 13M354 416l10 11M335 424l3 11" stroke={shade} strokeWidth="2.8" strokeLinecap="round"/>
 </g>
 
-/** A covered court at half past four. */
-const Court=()=><g><path d="M-200 0h800v620h-800z" fill="#d3e7f1"/><path d="M-200 0h800v70L200 20-200 70z" fill="#738d9c"/><path d="M-200 78 200 28l400 50v12L200 40-200 90z" fill="#2f7d55"/><path d="M20 58v240M380 58v240" stroke="#2f7d55" strokeWidth="12"/><path d="M20 96 130 42M380 96 270 42" stroke="#2f7d55" strokeWidth="6"/>
+/** A covered court at half past four. It goes on past the edges of the picture. */
+const Court=()=><g><path d="M-1800-900h4000v1400h-4000z" fill="#d3e7f1"/><path d="M-1800-900h4000V270L200 20-1800 270z" fill="#738d9c"/><path d="M-1800 278 200 28 2200 278v12L200 40-1800 290z" fill="#2f7d55"/><path d="M-700 138v200M-340 96v240M20 58v240M380 58v240M740 96v240M1100 138v200" stroke="#2f7d55" strokeWidth="12"/><path d="M20 96 130 42M380 96 270 42" stroke="#2f7d55" strokeWidth="6"/>
   <path d="M236 92h180v112H236z" fill="#2a5cb8"/><path d="M236 92h180v20H236z" fill="#eec04a"/><text x="250" y="176" fill="#fff" fontSize="58" fontWeight="800" style={{fontStretch:'75%'}}>2031</text>
-  <path d="M-200 298h800v90h-800z" fill="#a9bcc6"/>{Array.from({length:17},(_,i)=>i*38-90).map((x,i)=><g key={x} fill={['#6d7f93','#8d9a6f','#b98a97','#6e6a86'][i%4]}><circle cx={x} cy={296+(i%3)*6} r="13"/><path d={`M${x-20} 366q0-52 20-52t20 52z`}/></g>)}
-  <path d="M-200 366h800v260h-800z" fill="#5aa07c"/><path d="M-200 420 600 392" stroke="#eaf3e6" strokeWidth="9"/></g>
+  <path d="M-1800 298h4000v90h-4000z" fill="#a9bcc6"/>{Array.from({length:57},(_,i)=>i*38-850).map((x,i)=><g key={x} fill={['#6d7f93','#8d9a6f','#b98a97','#6e6a86'][i%4]}><circle cx={x} cy={296+(i%3)*6} r="13"/><path d={`M${x-20} 366q0-52 20-52t20 52z`}/></g>)}
+  <path d="M-1800 366h4000v1400h-4000z" fill="#5aa07c"/><path d="M-1800 476 2200 336" stroke="#eaf3e6" strokeWidth="9"/></g>
+
+/** The same place, around the phone you're holding up to it. */
+export const Outside=()=><div className="kl-day" aria-hidden="true"><svg viewBox="15 0 400 600" preserveAspectRatio="xMidYMid slice"><Court/></svg></div>
 
 export function Camera({view,asks,pick}:{view:View;asks:Choice[];pick:(id:string)=>void}) {
   const o=asks[0]

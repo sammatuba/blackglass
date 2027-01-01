@@ -121,9 +121,9 @@
 .sy-lap .sy-files {display:flex;flex-direction:column;gap:0;margin:0;padding:4px 0 0;flex:1 0 auto}
 .sy-file {border-bottom:1px solid #1a2a31}
 .sy-file>button,.sy-file>div {display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:7px 14px;text-align:left;font-size:16px;color:#8ea3aa}
-.sy-file>button {background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);font-weight:560}
-.sy-file>button small {color:#33474c}
-.sy-file>button:hover {background:#fff}
+.sy-file>button {background:linear-gradient(#f0ca8c,#dfb36e 18%,#cf9f58);color:var(--ink);font-weight:560}
+.sy-file>button small {color:#4d3a19}
+.sy-file>button:hover {background:#ffe9bd}
 .sy-date {flex:1}
 .sy-len {font-variant-numeric:tabular-nums;font-size:14px}
 .sy-file p {position:relative;padding:4px 14px 15px;color:#e8eeea;font-size:18px;line-height:1.3}

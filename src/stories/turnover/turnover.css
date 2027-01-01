@@ -3,7 +3,7 @@
 @property --f {syntax:'<number>';inherits:true;initial-value:0}
 @property --l {syntax:'<length>';inherits:true;initial-value:300px}
 
-.tu {position:relative;flex:1;min-height:0;container:tu/size;overflow:hidden;overflow:clip;background:#07100f;-webkit-user-select:none;user-select:none}
+.tu {position:relative;flex:1;min-height:0;container:tu/size;overflow:hidden;overflow:clip;background:#0a0a12;-webkit-user-select:none;user-select:none}
 /* the lobby goes up behind it when you look down */
 .tu-room .rm-top {background:var(--mullion)}
 /* --L is how tall the lobby is. --l is how much of it you can see: less when you're looking down. */
@@ -13,8 +13,8 @@
 .tu[data-over]>* {--l:calc(var(--L)*.4)}
 
 /* ---- your weight, going from one foot to the other ---- */
-.tu-stand {position:absolute;background:#17120f;inset:0 -14px -14px;display:flex;flex-direction:column;transition:--f 2.4s}
-.tu-lobby {position:relative;flex:none;height:var(--l);overflow:hidden;background:#0b1211;transition:height 1s cubic-bezier(.5,0,.2,1)}
+.tu-stand {position:absolute;background:#1d110b;inset:0 -14px -14px;display:flex;flex-direction:column;transition:--f 2.4s}
+.tu-lobby {position:relative;flex:none;height:var(--l);overflow:hidden;background:#14162a;transition:height 1s cubic-bezier(.5,0,.2,1)}
 /* Everybody in the lobby stays in it, whether or not it's moving. */
 .tu-art,.tu-desk {isolation:isolate;animation:tu-shift 8.5s ease-in-out infinite}
 .tu-desk {--way:-1}
@@ -25,35 +25,36 @@
 }
 
 /* ---- the lobby ---- */
-.tu-art {position:absolute;inset:auto 0 -7px;height:var(--L);container-type:size;background:#23342f;transform-origin:50% 100%}
+.tu-art {position:absolute;inset:auto 0 -7px;height:var(--L);container-type:size;background:radial-gradient(70% 120% at 62% 0,var(--near),var(--wall) 45%,var(--far) 110%);transform-origin:50% 100%}
 .tu-art svg {display:block;overflow:visible}
 .tu-wall {position:absolute;inset:0;width:100%;height:100%}
-.tu-tube {position:absolute;top:0;left:24%;width:44%;height:3cqh;background:#dfeee0;opacity:calc(.34 + var(--dark)*.5);clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);transition:opacity 2.4s}
+.tu-tube {position:absolute;top:0;left:24%;width:44%;height:3cqh;background:var(--near);opacity:calc(.4 + var(--dark)*.6);clip-path:polygon(0 0,100% 0,92% 100%,8% 100%);transition:opacity 2.4s}
 /* the door's light on the wall, or the tube's */
-.tu-glow {position:absolute;inset:5% 0 0;background-color:var(--sun);opacity:calc(var(--much)*.42);mask:radial-gradient(60cqh 62cqh at calc(97% - max(19cqh,13cqw)) 52%,#000 30%,#0000);transition:background-color 2.4s,opacity 2.4s}
-.tu-floor {position:absolute;inset:auto 0 0;height:26cqh;background:linear-gradient(#47584f,#64756a 40%,#7f8f82);border-top:1.2cqh solid #16221f}
+.tu-glow {position:absolute;inset:0;background-color:var(--sun);opacity:calc(var(--much)*.34);mask:radial-gradient(60cqh 54cqh at calc(97% - max(19cqh,13cqw)) 54%,#000 30%,#0000);transition:background-color 2.4s,opacity 2.4s}
+.tu-floor {position:absolute;inset:auto 0 0;height:26cqh;background:radial-gradient(64% 170% at 50% 0,#4a4b70,#282a47)}
 .tu-floor svg {position:absolute;inset:0;width:100%;height:100%}
-.tu-floor path {stroke:#2d3c36;stroke-width:1.2;vector-effect:non-scaling-stroke;opacity:.6}
+.tu-floor path {stroke:#77a;stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.28}
 /* what the door lets in, going round the room as the day does */
 .tu-floor i {position:absolute;top:0;right:3%;width:max(39cqh,26cqw);height:100%;transform-origin:50% 0;transform:skewX(clamp(-62deg,calc((var(--hour) - 12.6)*-13deg),62deg)) scaleY(var(--reach));opacity:var(--much);background-color:var(--sun);
   mask:linear-gradient(#000,#0006 70%,#0000),linear-gradient(90deg,#000 0 47%,#0000 47% 53%,#000 53%);mask-composite:intersect;transition:transform 2.4s,opacity 2.4s,background-color 2.4s}
 
-.tu-door {position:absolute;right:3%;bottom:26cqh;width:max(39cqh,26cqw);height:57cqh;overflow:hidden;background-color:var(--low);border:1.5cqh solid #1a2325;border-bottom-width:.8cqh;transition:background-color 2.4s}
+.tu-door {position:absolute;right:3%;bottom:26cqh;width:max(39cqh,26cqw);height:57cqh;overflow:hidden;background-color:var(--low);border:2cqh solid var(--mullion);border-bottom-width:1cqh;transition:background-color 2.4s}
 .tu-door::before {content:"";position:absolute;inset:0 0 22%;background-color:var(--sky);mask:linear-gradient(#000 20%,#0000);transition:background-color 2.4s}
 .tu-door svg {position:absolute;inset:0;width:100%;height:100%}
-.tu-door b {position:absolute;inset:0 50% 0 0;border:solid #26302f;border-width:0 .9cqh 0 0}
-.tu-door b+b {inset:0 0 0 50%;border-width:0 0 0 .9cqh}
-.tu-door b::before {content:"";position:absolute;right:2cqh;top:44%;width:1.2cqh;height:24%;background:#c9d2cf}
+.tu-door b {position:absolute;inset:0 50% 0 0;border:solid var(--mullion);border-width:0 1cqh 0 0}
+.tu-door b+b {inset:0 0 0 50%;border-width:0 0 0 1cqh}
+.tu-door b::before {content:"";position:absolute;right:2cqh;top:44%;width:1.2cqh;height:24%;background:#aac}
 .tu-door b+b::before {right:auto;left:2cqh}
-.tu-door b::after {content:"";position:absolute;inset:0;background:linear-gradient(112deg,#ffffff38 8%,#fff0 26% 44%,#ffffff1f 45% 52%,#fff0 53%)}
+.tu-door b::after {content:"";position:absolute;inset:0;background:linear-gradient(112deg,#0000 30%,#e4e2f41f 0 52%,#0000 0)}
 .tu-lit,.tu-lamp {opacity:var(--dark);transition:opacity 2.4s}
 .tu-go {animation:tu-go 19s linear infinite}
 .tu-go.two {animation-duration:31s;animation-delay:-20s}
 @keyframes tu-go {0%,30% {transform:none}58%,100% {transform:translateX(520px)}}
 
-.tu-lift {position:absolute;left:3%;bottom:26cqh;width:29cqh;height:46cqh;display:flex;gap:.5cqh;padding:1.6cqh 1.6cqh 0;background:#111a1b}
-.tu-lift>i {flex:1;background:linear-gradient(100deg,#6f7f80,#9aa8a7 38%,#7d8c8c 60%,#5e6d6e)}
-.tu-floor-no {position:absolute;left:50%;bottom:calc(100% + 1.5cqh);width:34px;height:20px;margin-left:-17px;overflow:hidden;background:#0a0f0f;color:#ff5b3f;font:700 14px/20px var(--wide);text-align:center;font-variant-numeric:tabular-nums}
+.tu-lift {position:absolute;left:3%;bottom:26cqh;width:29cqh;height:46cqh;display:flex;gap:.5cqh;padding:1.6cqh 1.6cqh 0;background:#223}
+.tu-lift>i {flex:1;background:#7d7fa8}
+.tu-lift>i+i {background:#9c9ec6}
+.tu-floor-no {position:absolute;left:50%;bottom:calc(100% + 1.5cqh);width:34px;height:20px;margin-left:-17px;overflow:hidden;background:#12171a;color:#f54;font:700 14px/20px var(--wide);text-align:center;font-variant-numeric:tabular-nums}
 .tu-floor-no ol {list-style:none;animation:tu-no 34s steps(1) infinite}
 .tu-palm {position:absolute;left:37%;bottom:22cqh;height:41cqh;width:43cqh;margin-left:-10cqh}
 
@@ -61,9 +62,8 @@
 .tu-one,.tu-air p {--x:var(--nx)}
 .tu-one {position:absolute;left:calc(var(--x)*1%);bottom:calc(var(--y)*1cqh);width:calc(var(--w)*var(--k)*1cqh);height:calc(var(--h)*var(--k)*1cqh);translate:-50% 0;transition:left 1.6s ease-in-out,bottom 1.6s ease-in-out;animation:tu-here .7s both;transform-origin:50% 100%}
 .tu-one[data-who] {animation:tu-here .7s both,tu-breathe 6.5s ease-in-out infinite}
-/* The light's on the drawing and the breathing's on the box round it, so a phone only has to paint it once. */
-.tu-one svg {width:100%;height:100%;filter:drop-shadow(calc(1px + .2cqh) -.6px 0 var(--sun));-webkit-box-reflect:below -1cqh linear-gradient(#0000 55%,#0004)}
-.tu-one::before {content:"";position:absolute;inset:auto 4% -1.2cqh;height:3cqh;border-radius:50%;background:#0a1412;opacity:.5;z-index:-1}
+.tu-one svg {width:100%;height:100%}
+.tu-one::before {content:"";position:absolute;inset:auto 4% -1.2cqh;height:3cqh;border-radius:50%;background:#1b1d38;opacity:.7;z-index:-1}
 @keyframes tu-here {from {opacity:0;translate:calc(-50% + 9cqh) -2cqh}}
 @keyframes tu-breathe {0%,100% {transform:none}50% {transform:rotate(.5deg) scaleY(1.008)}}
 .tu-one[data-on] {z-index:62!important}
@@ -92,23 +92,24 @@
 .tu-air p::after {content:"";flex:calc(100 - var(--x)) 1 0}
 .tu-air p[data-gone] {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .tu-air span {position:relative}
-.tu-air p>span {flex:0 1 auto;max-width:min(94%,23rem);padding:5px 11px 7px;background:#091114eb;color:#f1f7f4;font-size:16px;font-weight:560;line-height:1.25;box-shadow:0 0 0 1px #2c3d42}
+.tu-air p>span {flex:0 1 auto;max-width:min(94%,23rem);padding:5px 11px 7px;background:#0b0d16f2;color:#f1f7f4;font-size:16px;font-weight:560;line-height:1.25;box-shadow:0 0 0 1px #05080a}
 .tu-air p:not([data-last])>span {color:#b9c7c8;font-weight:480}
 .tu-air p:not([data-last]) u {display:none}
 .tu-air b {margin-right:8px;font-size:12px;font-weight:660;font-stretch:80%;letter-spacing:.05em;color:var(--quiet)}
 .tu-air b.sr-only {position:absolute}
 .tu-air i {font-style:normal}
-.tu-air u {position:absolute;top:100%;left:clamp(8px,calc(var(--x)*1%),calc(100% - 10px));width:2px;height:max(5px,calc(var(--L)*(var(--head) - var(--by) - var(--tall)*var(--k))/100 - var(--sunk,0px)));background:#dfeae6;transform-origin:0 0;animation:tu-stem .3s .1s both}
-.tu-air p[data-k=you]>span {background:#13211ff2;box-shadow:0 0 0 1px #5d736c}
+.tu-air u {position:absolute;top:100%;left:clamp(8px,calc(var(--x)*1%),calc(100% - 10px));width:3px;height:max(5px,calc(var(--L)*(var(--head) - var(--by) - var(--tall)*var(--k))/100 - var(--sunk,0px)));background:#0b0d16;transform-origin:0 0;animation:tu-stem .3s .1s both}
+.tu-air p[data-k=you]>span {background:#1b1e33f5;box-shadow:0 0 0 1px #77a}
+.tu-air p[data-k=you] u {background:#77a}
 .tu-air p[data-k=phone] u {width:9px;margin-left:-4px;background:none;border:0;background:radial-gradient(circle,#0000 2.6px,#dfeae6 3px 4px,#0000 4.4px) 0 0/9px 6px repeat-y}
 .tu-air p[data-over] {margin:-12px 0 0;rotate:-.8deg;z-index:1}
 @keyframes tu-stem {from {transform:scaleY(0)}}
 @keyframes tu-in {from {opacity:0}}
 
 /* ---- the desk ---- */
-.tu-desk {position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:#17120f;perspective:1100px;transform-origin:50% 0}
-.tu-desk::before {content:"";position:absolute;inset:0;background:repeating-linear-gradient(91deg,#ffffff05 0 2px,#0000 2px 11px,#00000026 11px 13px,#0000 13px 31px),radial-gradient(90% 90% at 50% 40%,#4a4034,#1c1713 72%)}
-.tu-ledge {position:relative;z-index:3;flex:none;height:46px;background:linear-gradient(#8a978f 0 2px,#5b675f 2px 9px,#0f1311 9px 12px,#33291f 12px,#241c16);box-shadow:0 7px 12px -4px #000b}
+.tu-desk {position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:#1d110b;perspective:1100px;transform-origin:50% 0}
+.tu-desk::before {content:"";position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 30%,#6a4529,#24150d 76%)}
+.tu-ledge {position:relative;z-index:3;flex:none;height:46px;background:linear-gradient(#753 11px,#321d13 0 14px,#532 0)}
 .tu-ledge>* {position:absolute}
 .tu-ledge svg {display:block;overflow:visible}
 .tu-ledge .tu-lampost {display:none}
@@ -194,7 +195,7 @@
 .tu-front {position:absolute;inset:auto 0 0;z-index:8;display:flex;flex-direction:column;align-items:center;max-height:100%;pointer-events:none}
 .tu-front>* {pointer-events:auto}
 .tu-front .panes {width:min(100%,66rem);max-height:100%;overflow:auto;scrollbar-width:none}
-.tu-front:has(.panes)::before {content:"";position:absolute;inset:-34px -50vw 0;z-index:-1;background:linear-gradient(#07100f00,#07100fd9 46%)}
+.tu-front:has(.panes)::before {content:"";position:absolute;inset:-34px -50vw 0;z-index:-1;background:linear-gradient(#0a070a00,#0a070ae0 46%)}
 .tu-front .pane {display:flex;align-items:center;gap:12px}
 .tu-doodle {flex:none;width:34px;height:36px;margin:-3px 0;fill:none;stroke:#1a2d92;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tu-cell {flex:0 1 auto;min-height:0;display:flex;width:min(272px,76cqw);max-height:0;margin-bottom:0;visibility:hidden;transition:max-height .5s cubic-bezier(.2,.9,.3,1),visibility .5s}

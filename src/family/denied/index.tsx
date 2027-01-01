@@ -93,7 +93,6 @@ function Play({again}:{again:()=>void}) {
   const turn=quiet ? undefined : nextOnTable(s), machine={...m,send:()=>{setRead(arrived);m.send()}}
   return <Room who="joel" time={date(hold.day,true).slice(5)} focus={view} onFocus={hold.days ? undefined : to=>go({type:'focus',to})} peek={peek[thing]}
     chat={<Chat log={log.map(picture)} resumed={saved.resumed} group={s.log.some(x=>x.from==='renz')} replies={quiet ? [] : replies(s)} onReply={id=>go({type:'say',id})}>
-      {hold.held && <i className="dn-hush"/>}
       {turn && <div className="panes dn-turn"><button className="pane warm" onClick={()=>go({type:'focus',to:'table'})}><Words {...turn}/></button></div>}
       {s.at==='last' && !quiet && <div className="panes"><button className="pane warm" onClick={()=>act({type:'end'})}><Words {...ui.down}/></button></div>}
     </Chat>}>

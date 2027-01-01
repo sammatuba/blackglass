@@ -13,7 +13,7 @@ const Reach=({id,asks,onPick,className,children}:{id:string;asks:Choice[];onPick
   asks.some(o=>o.id===id) ? <button className={className+' lit'} tabIndex={-1} aria-hidden="true" onClick={()=>onPick(id)}>{children}</button> : <div className={className}>{children}</div>
 
 export function Ledge({hour,keyed,fan,live,asks,onPick}:{hour:number;keyed:boolean;fan:boolean;live:boolean;asks:Choice[];onPick:(id:string)=>void}) {
-  return <div className="tu-ledge" aria-hidden="true"><svg className="tu-lampost" viewBox="0 0 150 170"><path d="M112 168h34v-5q-17-7-34 0zM129 162Q150 70 84 34" fill="none" stroke="#26343a" strokeWidth="6"/><path d="M112 168h34v-5q-17-7-34 0z" fill="#26343a"/><path d="M96 22L14 58l8 20 88-34z" fill="#2f4148" stroke="#0f1619" strokeWidth="1.5"/><path d="M22 74l84-34 4 7-84 34z" fill="#f4fff2"/></svg>
+  return <div className="tu-ledge" aria-hidden="true"><svg className="tu-lampost" viewBox="0 0 150 170"><path d="M112 168h34v-5q-17-7-34 0zM129 162Q150 70 84 34" fill="none" stroke="#223" strokeWidth="6"/><path d="M112 168h34v-5q-17-7-34 0z" fill="#223"/><path d="M96 22L14 58l8 20 88-34z" fill="#223"/><path d="M96 22L14 58l3 8 84-33z" fill="#446"/><path d="M22 74l84-34 4 7-84 34z" fill="#f4fff2"/></svg>
     <Reach id="unplug" asks={asks} onPick={onPick} className="tu-fan"><svg viewBox="0 0 64 74">
       <path d="M22 70h20l3 4H19zM30 50h5v21h-5z" fill="#c9d3d0"/><circle cx="32" cy="29" r="26" fill="#0b1417b0"/></svg>
       <svg className={fan ? 'tu-blades on' : 'tu-blades'} viewBox="0 0 64 74"><path d="M32 29q-17-1-17-13 12-5 17 13zM32 29q9-15 19-8 1 12-19 8zM32 29q8 15-3 21-12-5 3-21z" fill="#5fa08a"/></svg>

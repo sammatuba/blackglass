@@ -1,6 +1,6 @@
-// Malamig. The party is all on the television: songs, talk, and whatever lands on Weng's
-// phone. Go down for ice and there isn't one, only the street and what comes through the wall.
-import { useEffect, useState, type MouseEvent } from 'react'
+// Malamig. Everything anybody says at the party is on the television: songs, talk, and whatever
+// lands on Weng's phone. Go down for ice and there isn't one, only the street and the song coming down.
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { scaled } from '../../engine/os/pacing'
 import { sfx } from '../../engine/os/sound'
 import { finish } from '../../family/store'
@@ -9,9 +9,10 @@ import { hit, useRoomTone } from '../sound'
 import { frame, reads, type Reel } from '../tell'
 import { useTale } from '../useTale'
 import { useSong } from './music'
+import { Bars, Guests, plan, useBox, Wall } from './party'
 import Place from './places'
 import { malamig, start, type Song, type View } from './story'
-import Tv, { Songbook } from './tv'
+import Tv, { singing, Songbook } from './tv'
 import './malamig.css'
 
 const outside:Partial<Record<View['place'],[string,number]>>={street:['street',.5],van:['bus',.6],airport:['lobby',.34],room:['city',.13]}
@@ -41,6 +42,8 @@ export default function Malamig() {
     from:was.place!==view.place ? log.length : was.from,
   })
   const {held,last}=was, lines=log.slice(Math.min(was.from,log.length)), now=log.at(-1)
+  // The room's there if there's space for it around the television.
+  const box=useRef<HTMLDivElement>(null), size=useBox(box), room=party ? plan(...size) : undefined, alone=singing(now)
   const gap=next && !('ask' in next) ? next.after ?? 0 : 0
 
   // The last thing said gets read before the lights go down.
@@ -89,10 +92,12 @@ export default function Malamig() {
   const tap=(e:MouseEvent)=>{if(!(e.target as Element).closest('button,a')) on()}
 
   return <Story id="malamig" over={over && done} again={again} className="malamig" data-place={view.place}>
-    <div className="ml-mal" onClick={tap}>
-      {party ? <Tv view={view} last={last} lines={lines} held={held} dial={dial} did={reel.did}
+    <div ref={box} className="ml-mal" data-room={room && (room.wide ? 'wide' : 'tall')} data-tight={room?.tight || undefined} onClick={tap}>
+      {room && <Wall p={room}/>}
+      {party ? <Tv room={room} view={view} last={last} lines={lines} held={held} dial={dial} did={reel.did}
         banner={adAt>=was.from && adAt>=0 ? {id:adAt,l:log[adAt],out,open:swipe,read:reel.did.includes('leave'),onHold:setHolding,onSwipe:()=>swipe ? choose('swipe') : setGone(adAt)} : undefined}/>
         : <Place key={view.place} view={view} lines={lines} hush={gap>=12} going={!!next && 'set' in next} bought={log.some(l=>l.k==='street')} done={over} sent={sent} off={was.off}/>}
+      {room && <><Guests p={room} view={view} lines={lines} did={reel.did} alone={alone}/><Bars p={room} alone={alone}/></>}
       <div className="ml-hands">
         {asks.length>0 && asks.every(o=>o.as==='song') ? <Songbook options={asks} onPick={choose}/>
           : <Panes options={asks} onPick={choose} warm={o=>o.as!=='say'} render={o=>o.no ? <span className="ml-coded"><b>{o.no}</b><span><Words {...o}/></span></span> : <Words {...o}/>}/>}

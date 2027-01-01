@@ -120,7 +120,7 @@ export const susunod:Tale<Line,View,Choice>=function*() {
     {id:'old',tl:'Halo na lang, luma at bago',en:'Mix them, old and new'},
   )
   yield say('Ninang kasi ’yung biyenan ko, inaamoy niya talaga','My mother-in-law’s the godmother. She really smells them',.7)
-  yield* act({id:'yes',tl:'Sa ilalim ng counter: oo nak 4:30',en:'Under the counter: yes nak 4:30'},next)
+  yield* act({id:'yes',tl:'Sa ilalim ng counter: oo nak 4:30',en:'Under the counter: yes nak 4:30',as:'say'},next)
   // Whether or not you answered him, the line moves.
 
   /* ---- A014: Mrs. Evangelista, a senior, ahead of all of them ---- */

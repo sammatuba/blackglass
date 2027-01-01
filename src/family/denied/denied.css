@@ -28,9 +28,9 @@
   box-shadow:0 1px 0 #cfd3c866 inset,0 2px 3px #0009,0 22px 34px -16px #000d}
 /* a slip of bond paper, cut with scissors */
 .dn-strip {display:block;padding:6px 11px 7px;background:linear-gradient(178deg,#f7f8ef,var(--strip) 60%,#dfe2d5);box-shadow:0 0 0 .5px #0003,1px 2px 1.5px #0008,3px 7px 9px -2px #0007;text-align:left}
-.dn-lit {flex:none;min-height:44px;padding:6px 12px;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));box-shadow:0 0 0 1px #0a0f0e,0 0 20px -4px #e6f1e3a0;font-size:13px;font-weight:620;line-height:1.15;font-stretch:92%}
+.dn-lit {flex:none;min-height:44px;padding:6px 12px;background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68);box-shadow:0 0 0 1px #0a0f0e,0 0 20px -4px var(--bulb);font-size:13px;font-weight:620;line-height:1.15;font-stretch:92%}
 .dn-lit small {font-size:12px}
-.dn-lit:hover {background:linear-gradient(#fff,#f3faef 14%,#dcebdb)}
+.dn-lit:hover {background:linear-gradient(#fff3d8,#ffdca6 16%,#f8c67a)}
 .dn-label {font-size:12px;font-weight:560;font-stretch:78%;line-height:1.15;letter-spacing:.01em;color:var(--toner)}
 
 /* ---- the bench ---- */
@@ -123,8 +123,8 @@
 .dn-front>* {pointer-events:auto}
 .dn-news {width:100%;padding:0 12px}
 .dn-news:empty {display:none}
-.dn-news button {display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px 9px 13px;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);box-shadow:0 0 0 1px #000,0 0 30px -4px #e6f1e38c,0 12px 20px -6px #000c;font-size:15.5px;font-weight:600;line-height:1.25;cursor:pointer;animation:dn-rise .28s cubic-bezier(.2,.9,.3,1) both}
-.dn-news small {font-size:13px;color:#33474c}
+.dn-news button {display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px 9px 13px;background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68);color:var(--ink);box-shadow:0 0 0 1px #000,0 0 30px -4px var(--bulb),0 12px 20px -6px #000c;font-size:15.5px;font-weight:600;line-height:1.25;cursor:pointer;animation:dn-rise .28s cubic-bezier(.2,.9,.3,1) both}
+.dn-news small {font-size:13px;color:#4d3a19}
 .dn-news button>span:last-child {animation:dn-rise .28s cubic-bezier(.2,.9,.3,1) both}
 @keyframes dn-rise {from {transform:translateY(22px);opacity:0}}
 @media(min-width:860px) {.dn-news,.dn-narrow,.dn-turn {display:none!important}}
@@ -255,9 +255,6 @@
 .dn-moth .body {fill:#0d0a07}
 @keyframes dn-wing {0%,62%,100% {transform:none}70%,86% {transform:scaleX(.45)}78% {transform:scaleX(.95)}}
 @keyframes dn-walk {0% {transform:translate(24cqw,-24cqh) rotate(200deg)}14%,20% {transform:translate(8cqw,-18cqh) rotate(230deg)}34%,45% {transform:translate(-14cqw,-4cqh) rotate(200deg)}58% {transform:translate(-9cqw,10cqh) rotate(120deg)}64%,74% {transform:translate(12cqw,12cqh) rotate(70deg)}90%,100% {transform:translate(24cqw,-24cqh) rotate(20deg)}}
-/* while nobody's writing, you notice his window */
-.fam-side:has(.dn-hush) .fam-win {opacity:.62!important;transition:opacity 3s}
-.dn-hush {display:none}
 
 /* ---- what it learned from ---- */
 .dn-list {display:block}

@@ -6,7 +6,6 @@ import { sfx } from '../../engine/os/sound'
 import type { OSState } from '../../engine/os/types'
 import { Switches, Words } from '../../family/kit'
 import { useEnglish } from '../../stories/words'
-import { Grip } from './art'
 import { DO } from './content/house'
 import { over as finished, pickUpAgain } from './resume'
 import { anchorProgress, useBlackglass } from './state'
@@ -14,17 +13,20 @@ import { caseFor, lockedIt, names, owners } from './table'
 import type { AnthologyAnchor } from './types'
 
 /** The English under each line, a shade quieter. The engine keeps a message as plain
-    text, so this paints the part after the line break without touching the page. */
+    text, so this paints the part after the line break without touching the page. It also finds
+    what's done and not said, because the engine doesn't tell them apart. */
 function useQuietEnglish(root: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const el = root.current
-    if (!el || typeof Highlight === 'undefined' || !CSS.highlights) return
+    if (!el) return
+    const can = typeof Highlight !== 'undefined' && !!CSS.highlights
     let frame = 0
     const paint = () => {
+      // “(post it)” is something you do, before you've done it and after
+      for (const b of el.querySelectorAll('.os-app-body [role=group]>button,[data-from=you]')) b.toggleAttribute('data-act', !!b.textContent?.startsWith('('))
+      if (!can) return
       const quiet = new Highlight()
       for (const box of el.querySelectorAll('[data-msg]')) {
-        // “(open it, say nothing)” is something done, not something sent
-        if (box.getAttribute('data-from') === 'you' && box.textContent?.startsWith('(')) box.setAttribute('data-act', '')
         const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT)
         while (walk.nextNode()) {
           const text = walk.currentNode as Text
@@ -42,7 +44,7 @@ function useQuietEnglish(root: RefObject<HTMLElement | null>) {
     const watch = new MutationObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(paint) })
     watch.observe(el, { childList: true, subtree: true, characterData: true })
     paint()
-    return () => { watch.disconnect(); cancelAnimationFrame(frame); CSS.highlights.delete('ph-en') }
+    return () => { watch.disconnect(); cancelAnimationFrame(frame); if (can) CSS.highlights.delete('ph-en') }
   }, [root])
 }
 
@@ -115,14 +117,14 @@ export function Held({ day, date, phone, from, onHeld, onDown }: {
   }, [down])
 
   const english = useEnglish()
-  return <div className="ph-hand" data-down={down} data-over={over} data-owner={owners[phone]} ref={hand} style={arrive(way)}>
+  // On its way down it's out of your hand, so there's nothing on it to touch.
+  return <div className="ph-hand" inert={down} data-down={down} data-over={over} data-owner={owners[phone]} ref={hand} style={arrive(way)}>
     <div className="ph-wash" aria-hidden="true"/>
     <header className="rm-top">
       <button onClick={putDown} disabled={down} aria-label="Put it down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
-      <h1 ref={head} tabIndex={-1}>{who}’s phone<i>{date}</i></h1>
+      <h1 ref={head} tabIndex={-1}><b>Ten phones</b><time><i>7B</i> {who}’s phone · <span>{date.slice(0, 3)}, </span>{date.slice(date.indexOf(',') + 2)}</time></h1>
       <Switches/>
     </header>
-    <Grip/>
     <GlassOS caseDef={caseDef} initialState={left} onStateChange={keep} onExit={putDown} onComplete={ended} words={english ? undefined : asTyped}/>
     {over && !down && <button className="pane warm ph-done" onClick={putDown}><Words {...DO.lay}/></button>}
   </div>

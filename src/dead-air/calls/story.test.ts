@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { begin, canBlock, canPay, choices, over, step, table, type Action, type State, type Thread, type Who } from './story'
+import { begin, canBlock, canPay, choices, lightOf, over, step, table, type Action, type State, type Thread, type Who } from './story'
 import { voices } from '../voices'
 import { arrival, breakfast, clips } from './talk'
 
@@ -241,5 +241,35 @@ describe('the script',()=>{
     expect(settle(begin('first')).call?.kind).toBe('fake')
     expect(settle(begin('second')).call?.kind).toBe('second')
     expect(table(begin('question'))).toHaveLength(2)
+  })
+})
+
+describe('her living room',()=>{
+  /** Every light the room is in, in order, and the time on the phone when it changed. */
+  const lights=(s:State,...actions:Action[])=>{
+    const seen:string[]=[], look=(s:State)=>{const is=`${lightOf(s)} ${s.clock.time}`;if(seen.at(-1)?.split(' ')[0]!==lightOf(s)) seen.push(is);return s}
+    look(s)
+    for(const a of actions) {
+      s=look(step(s,a))
+      while(s.queue[0] && (!s.call || s.call.phase==='ended')) {
+        if(s.queue[0].hold && s.app!==s.queue[0].hold) s=step(s,{type:'open',app:s.queue[0].hold})
+        s=look(step(s,{type:'tick'}))
+      }
+    }
+    return seen
+  }
+  it('has the lamp on until he says good night',()=>{
+    expect(lights(begin(),{type:'unlock'},...say('two','forward'),{type:'answer'},{type:'end'},...call('joel'),...call('renz'),...say('stop'),{type:'answer'},{type:'connected'},{type:'end'},...say('same'))).toEqual(['lamp 7:32','off 10:20','day 6:15'])
+  })
+  it('goes through the days, and is dark when he rings again',()=>{
+    expect(lights(run(asked(),...say('same')),...morning(),...say('busy'),{type:'answer'},{type:'end',dropped:true})).toEqual(['day 6:15','lamp 6:40','day 4:20','lamp 8:10','day 11:20','off 11:41','lamp 11:48'])
+  })
+  it('goes dark when you go to sleep, and stays on when you go and get him',()=>{
+    expect(lights(night(),{type:'sleep'},{type:'finish'})).toEqual(['lamp 11:48','off 2:05','day 6:05'])
+    expect(lights(night(),...call('joel'),...say('ask','coming'))).toEqual(['lamp 11:48'])
+  })
+  it('knows midnight from noon',()=>{
+    const at=(meridiem:'AM'|'PM')=>lightOf({scene:'waiting',clock:{time:'12:02',meridiem,day:''}})
+    expect([at('AM'),at('PM')]).toEqual(['lamp','day'])
   })
 })

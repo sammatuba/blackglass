@@ -1,9 +1,23 @@
 /* The phone in your hand, at night. */
-.da {--room:calc(100dvh - 52px);--mine:#46503f;--line:#ffffff17}
+/* --low is the same bulb turned down: a list you can tap. What needs you now is brighter. */
+.da {--room:calc(100dvh - 52px);--mine:#46503f;--line:#ffffff17;--low:linear-gradient(#f0ca8c,#dfb36e 18%,#cf9f58)}
 .da-handset {position:relative;isolation:isolate;height:var(--room);display:grid;place-items:center;overflow:hidden}
-.tc-outside {position:absolute;inset:0;z-index:-1;overflow:hidden;background:#070d10}
-.tc-outside>svg {display:block;width:100%;height:100%}
-.tc-outside[data-day=true] {background:#4c554f}
+/* Her living room. It's dark at the edges, and the bars are the window you came in by. */
+.tc-outside {--bar:#05080a;--edges:#05080ab8;--tint:none;position:absolute;inset:0;z-index:-1;overflow:hidden;background:#531}
+.tc-outside .sc {position:absolute;inset:0;display:block;width:104%;height:100%;overflow:visible}
+.tc-outside::before {content:"";position:absolute;z-index:1;inset:0;background:var(--tint)}
+.tc-outside .tc-panes {z-index:1}
+.tc-outside>i {position:absolute;z-index:1;inset:0;background:linear-gradient(var(--bar) 0 0) 17%/7px 100% no-repeat,linear-gradient(var(--bar) 0 0) 83%/7px 100% no-repeat,radial-gradient(70% 90% at 64% 30%,#05080a00 30%,var(--edges))}
+/* The lamp's off. What's left comes from the city. */
+.tc-outside[data-light=off] {--tint:#0a131880}
+.tc-outside[data-light=off]>.sc>rect {fill:#263a46}
+.tc-outside[data-light=off]>.sc>path[fill="#fec"] {fill:#cabfa2}
+.tc-outside[data-light=off] .tc-panes path:first-child {fill:#9cc4d4;opacity:.22}
+/* By day it's the sun. */
+.tc-outside[data-light=day] {--edges:#05080a94}
+.tc-outside[data-light=day]>.sc>rect {fill:#a79b7d}
+.tc-outside[data-light=day]>.sc>path[fill="#fec"] {fill:#dccfb0}
+.tc-outside[data-light=day] .tc-panes path:first-child {fill:#fff2cc;opacity:.34}
 .episode-phone {width:min(405px,calc(var(--room)*.5));min-width:345px}
 .episode-phone .device-frame {border-color:#000;box-shadow:0 0 0 1px #33434a,0 30px 90px #000c,0 0 110px -20px #cfe6df2e}
 .episode-phone .os-skin {height:calc(var(--room) - 48px);max-height:842px;min-height:0;--os-bg:#0b1317;--os-panel:#172429;--os-accent:#ffd28c}
@@ -16,12 +30,19 @@
 .episode-phone button,.episode-phone summary {cursor:pointer}
 .episode-phone button:active {filter:brightness(.8)}
 .episode-phone button:focus-visible {outline-offset:-2px}
+/* On a lit panel, an amber line can't be seen. */
+.episode-phone :is(.ph-row,.ph-app header button,.ph-attach button,.ph-home button,.ph-alert,.os-safe-lock button,.os-safe-shade button,.os-safe-shade-list button,.tc-asks button,.tc-pay button):focus-visible {outline:3px solid var(--ink);outline-offset:-7px}
 .episode-phone .os-lock-clock {font-family:var(--wide);font-stretch:112%;letter-spacing:-.05em}
 .episode-phone .os-safe-lock {overflow-y:auto}
 .episode-phone .os-safe-lock button[class*='block'] {background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68);color:var(--ink);border-color:#0000;border-radius:3px;box-shadow:0 0 34px -8px var(--bulb)}
 .episode-phone .os-safe-lock button[class*='block']:hover {background:#ffe9bd}
 .episode-phone .os-safe-lock button[class*='block'] .line-clamp-1 {-webkit-line-clamp:2}
-.episode-phone .os-safe-lock>button {background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);font-size:14px;border-radius:3px;box-shadow:0 0 26px -4px #e6f1e399}
+.episode-phone .os-safe-lock>button {background:var(--low);color:var(--ink);font-size:14px;border-radius:3px}
+.episode-phone .os-safe-lock>button:hover {background:var(--bulb)}
+/* the list you pull down */
+.episode-phone .os-safe-shade-list button {border:0;border-radius:2px;box-shadow:0 0 0 1px #000;background:var(--low);color:var(--ink)}
+.episode-phone .os-safe-shade-list button span {color:inherit}
+.episode-phone .os-safe-shade button {border:0;border-radius:2px;background:var(--low);color:var(--ink)}
 .episode-phone .text-2xs,.episode-phone [class*='text-[10'],.episode-phone [class*='text-[11'] {font-size:12px}
 .episode-phone .os-status-row button>span.bg-red-500 {top:0;right:-2px;width:7px;min-width:0;height:7px;padding:0;font-size:0;background:#e2563f}
 .episode-phone .os-status-glyphs>button:is([aria-label$="ute sound"],[aria-label="Lock the phone"]) {display:none}
@@ -33,18 +54,19 @@
 .ph-app,.ph-home {position:absolute;inset:0;display:flex;flex-direction:column;z-index:12;padding-bottom:calc(36px + env(safe-area-inset-bottom));color:var(--say)}
 .ph-home {padding-inline:5%;text-align:center;text-shadow:0 1px 5px #000}
 .ph-home>div {display:flex;justify-content:space-around;align-items:center;gap:2%}
-.ph-home>div:last-child {background:#d8edff1f;border-radius:30px;padding:13px 6%;backdrop-filter:blur(16px)}
-.ph-home>div button {display:grid;justify-items:center;gap:6px;font-size:12px;font-weight:550}
-.ph-home button:hover {color:var(--bulb)}
+.ph-home>div button {flex:1;display:grid;justify-items:center;gap:2px;padding:9px 0 10px;border-radius:2px;font-size:14px;font-weight:640;text-shadow:none;background:var(--low);color:var(--ink);box-shadow:0 0 0 1px #000}
+.ph-home>div button:hover {background:var(--bulb)}
+.ph-home .os-app-icon {width:46px;height:34px;background:none;box-shadow:none;color:inherit}
+.ph-home .os-app-icon svg {width:30px;height:30px}
 .ph-exit {margin:auto auto 18px;min-height:48px;padding:8px 20px 9px;font-size:15px;font-weight:600;border-radius:2px;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);text-shadow:none;box-shadow:0 0 26px -6px #e6f1e366}
 .ph-home .ph-exit:hover {color:var(--ink);background:#fff}
 
 .ph-app {background:var(--glass);font-size:15.5px;line-height:1.42}
 .ph-app header {display:grid;grid-template-columns:96px 1fr 96px;align-items:center;padding:5px 0;text-align:center;background:var(--glass-2);border-bottom:1px solid var(--line)}
-.ph-app header>button {justify-self:start;width:48px;min-height:44px;color:var(--quiet)}
-.ph-app header>span {display:flex;justify-content:flex-end}
-.ph-app header>span button {display:grid;place-items:center;width:46px;min-height:44px;color:var(--quiet)}
-.ph-app header button:hover {color:var(--tube)}
+.ph-app header button {display:grid;place-items:center;width:44px;height:44px;border:4px solid #0000;border-radius:6px;background:var(--low) padding-box;color:var(--ink)}
+.ph-app header>button {justify-self:start;margin-left:6px}
+.ph-app header>span {display:flex;justify-content:flex-end;gap:2px;padding-right:6px}
+.ph-app header button:hover,.ph-row:hover {background:var(--bulb) padding-box}
 .ph-app header svg {margin:auto;width:22px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none}
 .ph-app header b {font-weight:660}
 .ph-app header small {font-size:12px}
@@ -55,12 +77,11 @@
 .ph-content:focus,.tc-home:focus {outline:none}
 .ph-content>*+* {margin-top:7px}
 .ph-content time,.ph-content summary {display:block;margin:13px auto 9px;font-size:12.5px;text-align:center;color:var(--quiet)}
-.ph-content summary {width:fit-content;min-height:44px;margin:-4px 0 -6px;padding:13px 8px 0;text-decoration:underline;text-underline-offset:3px}
-.ph-row {display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:9px 4px;text-align:left;font-weight:600;border-bottom:1px solid var(--line)}
+.ph-content summary {width:fit-content;color:var(--bulb);min-height:44px;margin:-4px 0 -6px;padding:13px 8px 0;text-decoration:underline;text-underline-offset:3px}
+.ph-row {display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px 8px 9px;text-align:left;font-weight:640;border-radius:2px;background:var(--low);color:var(--ink);box-shadow:0 0 0 1px #000}
 .ph-row span:not([aria-hidden]) {flex:1;min-width:0}
-.ph-row small {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
-.ph-row svg {color:var(--go);flex:none}
-.ph-row:hover {background:#ffffff0a}
+.ph-row small {max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;color:#3f2f12}
+.ph-row svg {flex:none}
 .bubble {width:fit-content;max-width:86%;padding:8px 13px 9px;border-radius:2px;background:var(--glass-3);overflow-wrap:anywhere}
 .bubble>span[lang],.bubble small {display:block}
 .bubble small {margin-top:1px;font-size:13.5px;color:#a9bbc0}
@@ -105,7 +126,7 @@
 
 @keyframes ph-in {from {opacity:0;transform:translateY(7px)}}
 @keyframes ph-dot {0%,60%,100% {opacity:.35} 30% {opacity:1}}
-@keyframes pick-up {from {opacity:0;transform:translateY(26px)}}
+@keyframes pick-up {from {transform:translateY(38px)}}
 @media(prefers-reduced-motion:no-preference) {
   .episode-phone {animation:pick-up .5s cubic-bezier(.18,.7,.3,1)}
   .ph-typing i {animation:ph-dot 1.15s ease-in-out infinite}
@@ -116,17 +137,31 @@
 
 @media(max-width:899px) {
   .tc-outside {display:none}
+  .da-handset {--strip:0px;place-items:end center}
   .episode-phone,.episode-phone .device-shell {width:100%;min-width:0;max-width:520px}
-  .episode-phone .device-frame {height:var(--room);padding:0;border:0;border-radius:0;box-shadow:none}
+  .episode-phone .device-frame {height:calc(var(--room) - var(--strip));padding:0;border:0;border-radius:0;box-shadow:none}
   .episode-phone .device-frame .os-skin {height:100%;max-height:none;border-radius:0}
+}
+/* On a phone you see the room over the top of yours: the shelf, the lamp, the back of the sofa. */
+@media(max-width:899px) and (min-height:640px) {
+  .da-handset {--strip:clamp(64px,(100dvh - 540px)*.42,31vw);--u:max(var(--strip)/240,100vw/1000)}
+  .tc-outside {display:block}
+  .tc-outside .sc {inset:calc(var(--u)*-68) auto auto 50%;width:calc(var(--u)*800);height:calc(var(--u)*480);translate:-50%;clip-path:inset(-100vw -100vw 1px)}
+  .tc-outside>i {background:linear-gradient(var(--bar) 0 0) 17%/4px 100% no-repeat,linear-gradient(var(--bar) 0 0) 83%/4px 100% no-repeat,linear-gradient(90deg,var(--edges),#05080a00 34% 74%,var(--edges))}
+  .episode-phone .device-frame {padding:5px 4px 0;border-radius:32px 32px 0 0;box-shadow:0 0 0 1px #33434a,0 -6px 34px #0009}
+  .episode-phone .device-frame .os-skin {border-radius:27px 27px 0 0}
 }
 @media(max-height:560px) {
   .episode-phone .os-safe-lock,.ph-home {overflow-y:auto;touch-action:pan-y}
 }
-@media(max-height:760px) {
-  .episode-phone .os-safe-lock {padding-top:42px;padding-bottom:18px}
+@media(min-width:521px) and (max-width:899px) and (min-height:640px) {
+  .da-handset {--u:100vw/800;--strip:clamp(64px,100vw*.33,(100dvh - 540px)*.6)}
+}
+/* What fits depends on the handset, not the screen it's on. */
+@container(max-height:680px) {
+  .episode-phone .os-safe-lock {padding-top:calc(12cqw + 5px);padding-bottom:18px}
   .episode-phone .os-lock-widgets {display:none}
-  .episode-phone .os-safe-call {padding:46px 14px 12px}
+  .episode-phone .os-safe-call {padding:calc(12cqw + 7px) 14px 12px}
   .ph-transcript {gap:6px}
   .ph-transcript p {padding:6px 11px}
 }
@@ -140,6 +175,11 @@
   .episode-phone .os-safe-lock>button {grid-area:3/2;align-self:start;margin-top:10px}
   .episode-phone .os-lock-clock {font-size:68px}.episode-phone .os-lock-clock span {font-size:17px}
   .episode-phone .os-safe-call {padding-top:22px}
+  .episode-phone .os-status-row {padding:13px 14px 0;font-size:13px}
+  .episode-phone .os-status-row>* {height:18px}
+  .episode-phone .os-status-row svg {width:auto;height:11px}
+  .episode-phone .os-status-row .os-ctl {width:22px;height:18px}
+  .ph-app {padding-top:44px}
   .ph-app header {padding:0}
   .ph-app header small {display:none}
   .ph-app {padding-bottom:22px}

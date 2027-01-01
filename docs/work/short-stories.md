@@ -90,6 +90,22 @@ Also: no invented sender, number or brand may match a real one. No message is co
 - `src/stories/night.css` is the look: the colours, the type, `.pane` for an answer.
 - Archivo, on its width axis, is the building's lettering and the only interface face. A story may bring one more, for a thing in it (ballpen, a videoke caption).
 
+### The rooms
+
+The building is the look. In January 2027 the project owner compared three front pages, picked the tower, and asked for everything inside to match it. So you don't leave the building when you go in.
+
+- **You go in through the window.** The one you tap grows until you're in the room (`src/tower/enter.ts`). With reduced motion it's a plain cut.
+- **You stay in the room you saw.** *Dead Air*'s phone is in the orange living room, *Mahal*'s sheet is on a monitor in the blue office, *Malamig*'s videoke is a TV at the party, *Kulang*'s app is in the laundry shop, and the ten phones are on Ate Merly's table. While the family talks, their window stays lit at the top.
+- **The room is drawn like the window.** Flat shapes, one light, one shadow side, black bars (`#05080a`). No blur, no gloss. Take the wall colours from `light(id)` in `src/tower/scenes.tsx`, and the faces and hands from there too. `<Scene hide="you"/>` leaves out the person you are.
+- **The room follows the story.** Lamps go off, people leave, it gets late.
+- **White is something you say. Amber is something you do.** That includes opening, going back and sending a file. A text you're about to send is white. A softer amber is for what you could do, a full one for what needs you now.
+- **The name at the top is the name under the window,** with its unit.
+- **How bright:** somewhere near 23 to 35 out of 100 on average, dark at the edges, with what you can answer the brightest thing there. A late night can go lower. A white page or a pink app can go higher.
+
+Different on purpose: *Alas-siyete*'s dark city, *Susunod*'s counter, *Tuldok*'s page, *Turnover*'s logbook, the barangay's purple court, and how each one ends. The people are still drawn in several styles. That's the next thing to fix.
+
+### Everywhere
+
 Everything works at 320 px wide, with a keyboard, with a screen reader, with the sound off and with reduced motion. Nothing you tap is under 44 px and nothing you read is under 12 px.
 
 ## Sources

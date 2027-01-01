@@ -131,7 +131,7 @@
 .hands .pane:not(:only-child) .does {max-width:none}
 .hands .pane:not(:only-child) {flex-direction:column;justify-content:space-between;gap:0;padding:7px 9px 8px;text-align:center;line-height:1.18;font-size:15px}
 .hands .pane:not(:only-child) .thing {flex:1 1 0;height:0}
-.keys .pane {justify-content:center;text-align:center;font-stretch:108%;letter-spacing:.02em;box-shadow:inset 0 -8px #a9bba9,0 0 0 1px #000,0 0 26px -6px #e6f1e366}
+.keys .pane {justify-content:center;text-align:center;font-stretch:108%;letter-spacing:.02em;box-shadow:inset 0 -8px #c4893a,0 0 0 1px #000,0 0 26px -6px #ffd28c80}
 /* the machine that riffles through it */
 .led {position:absolute;inset:0 0 0 auto;width:var(--led);display:grid;grid-template-rows:minmax(0,.9fr) 1fr;padding:12px 9px 0;border-radius:3px;background:linear-gradient(#0000 0 68%,#060b0c 68% 74%,#3a484b 74% 77%,#0000 77%),linear-gradient(90deg,#46555a,#2b373a);box-shadow:inset 0 2px #6d7f82,inset 0 0 0 1px #000}
 .led .dots {width:100%;height:100%;min-height:0;padding:7px 8px;border-radius:2px;background:#0c0504}

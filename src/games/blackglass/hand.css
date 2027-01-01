@@ -1,12 +1,16 @@
-/* Somebody else's phone, in your hand. The engine draws the screen. This is the thing around it. */
-.ph-hand {position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;min-height:0;overflow:hidden}
-.ph-hand[data-owner=merly] {--lit:var(--gold);--case:#a48a57;--case-2:#5d4a2b}
-.ph-hand[data-owner=maya] {--lit:var(--maya);--case:#1b1f21;--case-2:#0a0c0d}
-.ph-hand[data-owner=bea] {--lit:var(--bea);--case:#c3c7cc;--case-2:#7d848c}
-.ph-wash {position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 104%,color-mix(in oklab,var(--lit) 34%,#0000),#0000 74%),linear-gradient(#05080ae0,#05080ac4 60%,#05080a99);animation:ph-fade .5s both}
+/* Somebody else's phone, in your hand. The engine draws the screen. This is the thing around it.
+   --do is lit because you can touch it, --low is the same light turned down for a whole list of
+   them, and --say-it is something you say. Nothing else in here is lit. */
+.ph-hand {--low:linear-gradient(#f0ca8c,#dfb36e 18%,#cf9f58);--do:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68);--say-it:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));
+  position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.ph-hand[data-owner=merly] {--lit:var(--gold);--case:#a73}
+.ph-hand[data-owner=maya] {--lit:var(--maya);--case:#05080a}
+.ph-hand[data-owner=bea] {--lit:var(--bea);--case:#a9aa9c}
+.ph-wash {position:absolute;inset:0;background:#05080a14;animation:ph-fade .5s both}
 .ph-hand .rm-top {position:relative}
-.ph-hand .rm-top h1 {justify-content:center;padding:0}
-.ph-hand .rm-top button:first-child {width:52px;color:var(--tube)}
+.ph-hand .rm-top time span {font-style:normal}
+@media(max-width:380px) {.ph-hand .rm-top time span {display:none}}
+.ph-hand .rm-top button:first-child {color:var(--tube)}
 .ph-hand .rm-top button:first-child svg {width:26px;height:26px}
 /* The bar has one already. */
 .ph-hand .os-status-glyphs>button:is([aria-label$="ute sound"],[aria-label="Lock the phone"]) {display:none}
@@ -15,19 +19,15 @@
 .ph-hand .stage-root {position:relative;flex:1;min-height:0;height:auto;padding:0;justify-content:center;background:none;animation:ph-up .5s cubic-bezier(.2,.8,.25,1) both}
 .ph-hand[data-down=true] .stage-root {animation:ph-down .64s cubic-bezier(.45,0,.75,.6) both}
 .ph-hand[data-down=true] .ph-wash {animation:ph-out .6s .06s both}
-.ph-grip {display:none}
-@media(min-width:900px) {
-  .ph-grip {display:block;position:absolute;left:50%;top:calc(50% + 26px);height:min(calc(100dvh - 52px),944px);translate:-50% -50%;animation:ph-up .5s cubic-bezier(.2,.8,.25,1) both;filter:drop-shadow(0 20px 30px #000a)}
-  .ph-hand[data-down=true] .ph-grip {animation:ph-let .36s .1s cubic-bezier(.4,0,.8,.6) both}
-}
 @keyframes ph-up {from {opacity:.2;transform:translate(var(--fx,0),var(--fy,60px)) scale(var(--fs,.3)) rotateX(38deg)}40% {opacity:1}}
 @keyframes ph-down {0% {transform:none}22% {transform:translateY(-6px) scale(1.012)}88% {opacity:1}100% {opacity:0;transform:translate(var(--fx,0),var(--fy,60px)) scale(var(--fs,.3)) rotateX(38deg)}}
-@keyframes ph-let {to {opacity:0;transform:translateY(46%)}}
 @keyframes ph-out {to {opacity:0}}
 @keyframes ph-fade {from {opacity:0}}
 .ph-hand .stage-root::before,.ph-hand .stage-root::after,.ph-hand .stage-surface,.ph-hand .stage-glow,.ph-hand .stage-sheen,.ph-hand .stage-shadow,.ph-hand .pov-chrome {display:none!important}
 .ph-hand .stage-body {transform:none;will-change:auto}
-.ph-hand .stage-body .device-frame {box-shadow:0 0 0 1px #0008,inset 0 0 0 1px #fff3,0 30px 80px #000c,0 0 110px 4px color-mix(in oklab,var(--lit) 26%,#0000);background:linear-gradient(150deg,var(--case),var(--case-2));border:0}
+.ph-hand .stage-body .device-frame {box-shadow:0 0 0 1px #05080a,0 26px 70px #05080ab3;background:var(--case);border:0}
+/* there's nothing shining on it */
+.ph-hand .os-skin>div[style*='115deg'] {display:none}
 @media(max-width:899px) {
   .ph-hand .stage-body {padding:0 5px 5px}
   .ph-hand .stage-body>.relative,.ph-hand .device-frame,.ph-hand .device-frame .os-skin {height:100%}
@@ -37,6 +37,7 @@
 @media(min-width:900px) {
   .ph-hand .stage-body .os-skin {height:min(calc(100dvh - 88px),880px);max-height:none;min-height:0;clip-path:inset(0 round 44px)}
   .ph-hand .stage-body .device-frame {padding:9px}
+  .ph-hand .stage-body .os-skin.os-safe-banners {height:auto;width:calc(min(100dvh - 88px,880px)*.461 - 28px)}
 }
 
 /* ---- on the glass: Archivo, big enough to read, and nothing the engine says about itself ---- */
@@ -44,27 +45,109 @@
 .ph-hand .os-narr {--ph-quiet:color-mix(in srgb,var(--os-ink) 72%,var(--os-bg));white-space:pre-line}
 .ph-hand [data-from=you] .text-2xs {color:var(--ph-quiet)}
 /* it's night, and they've all turned them down. Merly's is on the yellow one, with the letters big */
-.ph-hand .theme-maya {--os-bg:#070a0d;--os-panel:#12181c;--os-bub-in:#161d22;--os-bub-out:#24503f;--os-bub-out-ink:#eefaf3}
-.ph-hand .theme-tita {--os-bg:#ead8b0;--os-panel:#f4e8cb;--os-ink:#241b10;--os-dim:#5a4a33;--os-faint:#5a4a33;--os-bub-in:#dac598;--os-bub-in-ink:#241b10;--os-bub-out:#5b4186;--os-accent:#76470f;--os-accent-ink:#fff}
-.ph-hand .theme-bea {--os-bg:#d6e0e8;--os-panel:#e7eef3;--os-dim:#475562;--os-faint:#475562;--os-bub-in:#c1ced9;--os-bub-out:#0b5f9d;--os-accent:#0b5f9d;--os-accent-ink:#fff}
-.ph-hand .os-safe-lock>button {background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);font-size:14px;box-shadow:0 0 26px -4px #e6f1e399;border-radius:3px}
-.ph-hand .theme-bea .os-safe-lock>p {color:#2a3947}.ph-hand .theme-tita .os-safe-lock>p {color:#2b2014}
+.ph-hand .theme-maya {--os-bg:#10201b;--os-panel:#1a2f28;--os-ink:#eaf5ee;--os-dim:#a9c2b6;--os-faint:#a9c2b6;--os-bub-in:#223a32;--os-bub-in-ink:#eaf5ee;--os-bub-out:#2b5a47;--os-bub-out-ink:#eefaf3}
+.ph-hand .theme-tita {--os-bg:#2e2010;--os-panel:#3d2c18;--os-ink:#fbeed3;--os-dim:#d8c19a;--os-faint:#d8c19a;--os-bub-in:#49351c;--os-bub-in-ink:#fbeed3;--os-bub-out:#5f4686;--os-bub-out-ink:#fff}
+.ph-hand .theme-bea {--os-bg:#12222f;--os-panel:#1b3142;--os-ink:#ecf4fb;--os-dim:#aec4d5;--os-faint:#aec4d5;--os-bub-in:#213b4f;--os-bub-in-ink:#ecf4fb;--os-bub-out:#1f5f93;--os-bub-out-ink:#fff}
+.ph-hand .os-skin {--os-accent:var(--bulb);--os-accent-ink:var(--ink);--os-chip:#ffffff12;--os-hairline:#ffffff1f;--os-hover:#ffffff0f}
+/* who it belongs to, before it's opened */
+.ph-hand .wall-mtpulag {background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%2328504a'%3E%3Cpath d='M0 408 74 352 150 396 236 330 316 384 390 348V844H0z'/%3E%3Cpath fill='%231c3d37' d='M0 486 96 424 196 482 292 418 390 470V844H0z'/%3E%3Cpath fill='%23456b60' d='M0 566q50-34 112-12t120-10 90 8 68-6V660H0z'/%3E%3Cpath fill='%23102824' d='M0 640 84 574 190 642 288 590 390 652V844H0z'/%3E%3C/g%3E%3C/svg%3E") 50%/cover,#1f413c}
+.ph-hand .wall-lastsupper {background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'%3E%3Cpath fill='%2385592a' d='M147 300h96v120h-96z'/%3E%3Cpath fill='%23704819' d='M44 318h60v90H44zM286 318h60v90h-60z'/%3E%3Cg fill='%23341c0c'%3E%3Ccircle cx='27' cy='430' r='9'/%3E%3Cpath d='M14 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='55' cy='438' r='9'/%3E%3Cpath d='M42 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='83' cy='438' r='9'/%3E%3Cpath d='M70 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='111' cy='430' r='9'/%3E%3Cpath d='M98 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='139' cy='438' r='9'/%3E%3Cpath d='M126 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='167' cy='438' r='9'/%3E%3Cpath d='M154 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='223' cy='438' r='9'/%3E%3Cpath d='M210 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='251' cy='438' r='9'/%3E%3Cpath d='M238 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='279' cy='430' r='9'/%3E%3Cpath d='M266 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='307' cy='438' r='9'/%3E%3Cpath d='M294 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='335' cy='438' r='9'/%3E%3Cpath d='M322 476q0-24 13-24t13 24z'/%3E%3Ccircle cx='363' cy='430' r='9'/%3E%3Cpath d='M350 476q0-24 13-24t13 24z'/%3E%3C/g%3E%3Ccircle cx='195' cy='420' r='20' fill='%23b98a45'/%3E%3Ccircle cx='195' cy='422' r='11' fill='%23341c0c'/%3E%3Cpath fill='%237a2a1a' d='M178 476q0-38 17-38t17 38z'/%3E%3Cpath fill='%23c0a26c' d='M0 474H390V500H0z'/%3E%3Cpath fill='%2394763f' d='M0 500H390V572H0z'/%3E%3Cpath stroke='%237d6232' stroke-width='5' d='M49 500V572M112 500V572M175 500V572M238 500V572M301 500V572M364 500V572'/%3E%3Cpath fill='%233d230d' d='M0 572H390V844H0z'/%3E%3C/svg%3E") 50%/cover,#5b3616}
+.ph-hand .wall-tweet {background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 844' preserveAspectRatio='xMidYMid slice'%3E%3Cg fill='%23305a7b'%3E%3Cpath d='M34 320q-4-56 52-70v22q-24 8-24 26h24v52H34zM104 320q-4-56 52-70v22q-24 8-24 26h24v52h-52z'/%3E%3Cpath d='M34 384H330v14H34zM34 414H290v14H34zM34 444H220v14H34z' opacity='.8'/%3E%3C/g%3E%3Cpath fill='%231b3a52' d='M0 560H390V844H0z'/%3E%3C/svg%3E") 50%/cover,#254861}
+.ph-hand [class*='wall-']::before,.ph-hand [class*='wall-']::after {display:none}
+/* ---- what you can touch: in the building's shapes, and lit ---- */
+.ph-hand .os-safe-lock .mt-auto>button {border:0;border-radius:3px;background:var(--do);color:var(--ink);backdrop-filter:none;box-shadow:0 0 0 1px #05080a,0 0 26px -8px var(--bulb)}
+.ph-hand .os-safe-lock .mt-auto>button div {opacity:1}
+.ph-hand .os-safe-lock .mt-auto>button .font-bold.uppercase {display:none}
+.ph-hand .os-safe-lock .mt-auto>button:hover {background:#ffe9bd}
+.ph-hand .os-safe-lock .line-clamp-1 {-webkit-line-clamp:2;white-space:pre-line}
+.ph-hand .os-safe-lock>button {border-radius:3px;background:var(--low);color:var(--ink);font-size:14px;backdrop-filter:none;box-shadow:0 0 0 1px #05080a}
+.ph-hand .os-safe-lock>button:hover {background:var(--bulb)}
+.ph-hand .os-lock-widgets>span {padding-inline:0;background:none;backdrop-filter:none}
+.ph-hand :is(.os-safe-app>button,button[aria-label="Back to conversations"]) {display:grid;place-items:center;width:44px;height:44px;border:4px solid #0000;border-radius:7px;background:var(--low) padding-box;color:var(--ink);font-size:22px;line-height:1}
+.ph-hand :is(.os-safe-app>button,button[aria-label="Back to conversations"]):hover {background:var(--bulb) padding-box}
+.ph-hand .os-safe-app>button::before {inset:0}
+.ph-hand .os-safe-app {padding-inline:10px}
+/* one way back at a time */
+.ph-hand .os-safe-app:has(+.os-app-body button[aria-label="Back to conversations"])>* {display:none}
+.ph-hand .os-app-body .border-b:has(>button[aria-label="Back to conversations"]) {padding:0 10px 8px}
+.ph-hand .os-safe-shade button {border:0;border-radius:3px;background:var(--low);color:var(--ink);font-size:14px;font-weight:620}
+.ph-hand .os-safe-shade button:hover {background:var(--bulb)}
+.ph-hand .os-safe-shade>span {font-size:13px;letter-spacing:0;text-transform:none}
+.ph-hand :is(.os-safe-shade-list>button,[data-banner]) {border:0;border-radius:3px;background:var(--do);color:var(--ink);backdrop-filter:none;box-shadow:0 0 0 1px #05080a}
+.ph-hand .os-safe-shade-list>button {background:var(--low)}
+.ph-hand [data-banner] {box-shadow:0 0 0 1px #05080a,0 12px 34px #05080a99}
+.ph-hand .os-skin.os-safe-banners {top:calc(env(safe-area-inset-top) + 7.25rem);width:calc(100% - 44px);height:auto;max-width:none;aspect-ratio:auto;clip-path:none;background:none}
+@media(min-height:501px) {.ph-hand:has(.os-safe-home>.grid>button) .os-skin.os-safe-banners {top:calc(env(safe-area-inset-top) + 10rem)}}
+/* they're all in the list already */
+.ph-hand:has(.os-safe-shade) .os-safe-banners {display:none}
+.ph-hand :is(.os-safe-shade-list>button,[data-banner]) span {color:inherit}
+.ph-hand .os-notif-icon,.ph-hand .os-safe-shade-list .uppercase {display:none}
+/* home: whichever of them have somebody in */
+.ph-hand .os-app-icon {border-radius:3px;background:var(--low);color:var(--ink);box-shadow:0 0 0 1px #05080a}
+.ph-hand .os-safe-home button:hover .os-app-icon {background:var(--bulb)}
+.ph-hand .os-safe-home button>span:last-child {opacity:1;font-weight:600}
+.ph-hand .os-dock {border-radius:3px;background:#05080a8c;backdrop-filter:none}
+.ph-hand .os-gesturebar {height:5px;bottom:calc(11px + env(safe-area-inset-bottom));border-radius:2px;background:var(--bulb)}
+.ph-hand .os-gesturebar::before {inset:-20px -32px}
+.ph-hand .os-status-row>.tabular-nums {font-size:max(12px,1em)}
+.ph-hand .os-status-row .os-ctl {margin-right:5px;color:var(--bulb)}
+.ph-hand .os-ctl[data-empty],.ph-hand .os-safe-home .w-max {display:none}
+/* the small ones */
+.ph-hand button:where(.os-app-body button,[role=dialog] button):where(.rounded-full,.flex-1.rounded-xl,.mt-3.rounded-xl,.w-full.rounded-2xl,[class*='text-[11px]']):where(:not(.text-white)) {padding-inline:11px;border:0;border-radius:3px;background:var(--low);color:var(--ink)}
+.ph-hand button:where([role=dialog] button):where(.rounded-full,.rounded-xl,.rounded-2xl) span,.ph-hand .os-app-body button.rounded-full>span {opacity:1;color:inherit}
+.ph-hand .os-app-body :is(p,div).rounded-full.text-center {border-radius:3px}
+.ph-hand .os-skin [role=dialog] :is(.rounded-3xl,.rounded-2xl,.rounded-t-3xl) {border-radius:3px}
+/* rows in a list: a conversation, a number, something you opened before */
+.ph-hand .os-app-body :is(button.min-h-16,button.mt-1.rounded-xl,button.mt-2.rounded-2xl,.mt-3.w-full>button) {border:0;border-radius:3px;background:var(--low);color:var(--ink);box-shadow:0 0 0 1px #05080a}
+.ph-hand .os-app-body :is(button.min-h-16,button.mt-1.rounded-xl,button.mt-2.rounded-2xl,.mt-3.w-full>button):hover {background:var(--bulb)}
+.ph-hand .os-app-body :is(button.min-h-16,button.mt-1.rounded-xl,button.mt-2.rounded-2xl,.mt-3.w-full>button) span:not([aria-hidden]) {color:inherit}
+.ph-hand .os-app-body button.min-h-16 {width:calc(100% - 20px);margin:6px 10px 0}
+.ph-hand .os-app-body button.min-h-16 [aria-label^="Your reply"] {background:var(--ink)}
+.ph-hand .os-app-body button.min-h-11.rounded-lg {border-radius:3px;background:var(--low);color:var(--ink);padding-inline:11px}
+.ph-hand .os-app-body [role=switch] span.rounded-full:not(.absolute) {background:#05080a;border-radius:3px}.ph-hand .os-app-body [role=switch] span.absolute {border-radius:2px;background:#8a8672}.ph-hand .os-app-body [role=switch][aria-checked=true] span.absolute {background:var(--bulb)}
+.ph-hand .os-app-body input[type=range] {min-height:44px;margin-block:0}
+.ph-hand .os-app-body [role=radio] {min-height:44px;padding-inline:0;font-size:13px;font-stretch:88%;border:0;border-radius:3px;background:#05080a66;color:#e5c48c;box-shadow:inset 0 0 0 1.5px #cf9f58}.ph-hand .os-app-body [role=radio][aria-checked=true] {background:var(--do);color:var(--ink)}
+.ph-hand .os-app-body div:has(>[role=radiogroup])>p+p {display:none}
+/* what's only there to be read */
+.ph-hand :is(.os-app-body h3,[role=dialog] span).uppercase {font-size:13px;letter-spacing:0;text-transform:none}
+.ph-hand .os-app-body :is(div,li):is(.rounded-2xl,.rounded-xl):is([class*='bg-[var(--os-chip)]'],.bg-white) {border:0;border-radius:3px}
+.ph-hand .os-app-body>div>div.mx-3.rounded-full {border:0;border-radius:3px}
+/* a white page, at night */
+.ph-hand .os-app-body .bg-white {background:#d3d8cf}
+.ph-hand .os-app-body .bg-white [class*='text-[#5b6b85]'],.ph-hand .os-app-body .bg-white [class*='text-[#8b97ab]'] {color:#3a475c}
+.ph-hand .os-app-body .bg-white [class*='bg-[#eef1f6]'],.ph-hand .os-app-body .bg-white [class*='bg-[#f2f4f8]'] {background:#bcc4bf}
+/* somewhere to type */
+.ph-hand .os-app-body input[type=search] {border:1.5px solid #cf9f58;border-radius:3px;background:#05080a66}
+.ph-hand .os-app-body input[type=search]::placeholder {color:#e5c48c}
+/* in a conversation: a picture, a page, a voice */
+.ph-hand [data-msg] button .rounded-xl {border:0;border-radius:3px}
+.ph-hand [data-msg] .gap-3>button:first-child,.ph-hand [data-msg] button>.mt-1 {opacity:1}
+.ph-hand [data-msg] button .rounded-xl.border {border-radius:3px 3px 0 0;background:linear-gradient(#f0ca8c,#dfb36e);color:var(--ink)}
+.ph-hand [data-msg] button .rounded-xl.border .truncate {opacity:1}
+.ph-hand [data-msg] .gap-3 {margin:0;opacity:1}
+.ph-hand [data-msg] .gap-3>button:first-child {flex:1;padding:0 10px;border-radius:0 0 3px 3px;background:linear-gradient(#dfb36e,#cf9f58);color:var(--ink);font-weight:620}
+.ph-hand [data-msg] button>img+.mt-1,.ph-hand [data-msg] button>.overflow-hidden:not(.border)+.mt-1 {margin:0;padding:9px 10px;border-radius:0 0 3px 3px;background:var(--low);color:var(--ink)}
+.ph-hand [data-msg] button .h-8.w-8 {width:44px;height:44px;border-radius:3px;background:var(--do);color:var(--ink);font-size:14px}
 /* what you can say: the bottom of the glass goes dark, and the answers are lit */
 .ph-hand .os-app-body .border-t.px-3 {padding-bottom:calc(36px + env(safe-area-inset-bottom));background:#070c0f;border-color:#0000}
 .ph-hand .os-app-body:has(.border-t.px-3) {padding-bottom:0}
 .ph-hand .os-app-body .border-t.px-3 [role=group] {display:grid;gap:5px}
-.ph-hand .os-app-body .border-t.px-3 [role=group]>button,.ph-hand .os-safe-moment>button {margin-block:0;min-height:48px;padding:9px 14px 10px;border:0;border-radius:3px;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);box-shadow:0 0 24px -6px #e6f1e380;animation:pane-on .42s both}
+.ph-hand .os-app-body .border-t.px-3 [role=group]>button,.ph-hand .os-safe-moment>button {margin-block:0;min-height:48px;padding:9px 14px 10px;border:0;border-radius:3px;background:var(--say-it);color:var(--ink);box-shadow:0 0 24px -6px #e6f1e380;animation:pane-on .42s both}
+/* “(post it)” isn't something you say */
+.ph-hand .os-app-body .border-t.px-3 [role=group]>button[data-act] {background:var(--do);box-shadow:0 0 24px -6px var(--bulb)}
+.ph-hand .os-app-body .border-t.px-3 [role=group]>button[data-act]>span+span {color:#4d3a19}
 .ph-hand .os-app-body .border-t.px-3 [role=group]>button:nth-child(2) {animation-delay:.09s}.ph-hand .os-app-body .border-t.px-3 [role=group]>button:nth-child(3) {animation-delay:.2s}.ph-hand .os-app-body .border-t.px-3 [role=group]>button:nth-child(4) {animation-delay:.27s}
 .ph-hand .os-app-body .border-t.px-3 [role=group]>button>span {color:var(--ink);line-height:1.28}
 .ph-hand .os-app-body .border-t.px-3 [role=group]>button>span+span {color:#33474c}
 .ph-hand:has(.os-safe-moment) .os-island>svg {display:none}
-.ph-hand .os-safe-moment>button {margin-top:32px;font-size:16px;font-weight:640}
+.ph-hand .os-safe-moment>button {background:var(--do);box-shadow:0 0 24px -6px var(--bulb);margin-top:32px;font-size:16px;font-weight:640}
 .ph-hand[data-over=true] .os-app-body .border-t.px-3 {min-height:118px}
 /* It floats over a finished conversation and nothing else. Anywhere else on the phone, the one at the top lights up. */
 .ph-hand:has(.os-safe-moment,[aria-modal=true]) .ph-done,.ph-hand:not(:has(.os-app-body .border-t.px-3)) .ph-done {display:none}
 .ph-hand[data-over=true]:not(:has(.os-app-body .border-t.px-3)) .rm-top button:first-child {background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68);color:var(--ink)}
 .ph-done {position:absolute!important;left:50%;bottom:calc(48px + env(safe-area-inset-bottom));translate:-50%;z-index:60;width:min(300px,calc(100% - 48px));text-align:center!important}
-.ph-hand [data-msg] .rounded-2xl {white-space:pre-line;font-size:15px;line-height:1.42;border-radius:12px}
+.ph-hand [data-msg] .rounded-2xl {white-space:pre-line;font-size:15px;line-height:1.42;border-radius:2px}
+.ph-hand .os-app-body :is(.rounded-2xl.rounded-bl-md,span.shrink-0.rounded-full) {border-radius:2px}
 .ph-hand .theme-tita [data-msg] .rounded-2xl {font-size:19px;line-height:1.34}
 ::highlight(ph-en) {color:var(--ph-quiet)}
 .ph-hand [data-msg] {--ph-quiet:color-mix(in srgb,var(--os-ink) 70%,var(--os-bub-in))}
@@ -83,7 +166,7 @@
 .ph-hand [data-msg] button {position:relative}
 .ph-hand [data-msg] button::after {content:'';position:absolute;inset:-11px -3px}
 /* what somebody did, next to what somebody said */
-.ph-hand [data-act] {justify-content:flex-end}
+.ph-hand [data-msg][data-act] {justify-content:flex-end}
 .ph-hand [data-act] .rounded-2xl {padding:2px 4px;background:none;color:var(--os-dim);font-style:italic;text-align:right}
 .ph-hand [data-act]+span {display:none}
 /* a link looks like a link: no warning sign on it, and nothing to do with it but open it */
@@ -103,9 +186,12 @@
 .ph-hand button[aria-label="Back to conversations"] {width:44px;height:44px}
 .ph-hand .os-app-body button:is(.font-medium,[class*='text-[10.5px]'],[class*='text-[11px]']) {display:inline-flex;align-items:center;gap:.35em;min-height:44px}
 .ph-hand [role=dialog][aria-label^="Photo:"] button {min-height:44px}
+.ph-hand [role=dialog][aria-label^="Photo:"]>:first-child {margin-top:10px}
 .ph-hand .os-app-body input:not([type=range],[type=radio],[type=checkbox]) {min-height:44px}
 .ph-hand button[aria-label="Clear search"] {right:0;width:44px;height:44px}
 .ph-hand .os-safe-lock>* {flex-shrink:0}
+/* on a tablet the phone's as wide as the screen, and the camera's bigger */
+@media(min-width:500px) and (max-width:899px) and (min-height:501px) {.ph-hand .os-safe-lock {padding-top:calc(12vw + 5px)}}
 @media(max-width:899px) and (max-height:700px) {
   .ph-hand .os-safe-lock {overflow:hidden auto;scrollbar-width:none;padding-bottom:20px}
   .ph-hand .os-safe-lock>button~p {display:none}.ph-hand .os-lock-widgets {margin-bottom:10px}
@@ -116,9 +202,12 @@
 /* turned on its side */
 @media(max-width:899px) and (max-height:500px) {
   .ph-hand .os-island {display:none}
+  .ph-hand .os-skin>[class*='wall-'] {opacity:.45}.ph-hand .os-skin>.wall-tweet {opacity:0}
+  .ph-hand .os-safe-home {padding:10px 26px 34px}.ph-hand .os-safe-home>.grid {display:flex;gap:22px}.ph-hand .os-safe-home>.grid>span {display:none}
+  .ph-hand .os-app-icon {width:60px;height:60px}
   .ph-hand .os-safe-lock {display:grid;grid-template:1fr auto auto 1fr/1fr 1.1fr;column-gap:26px;padding:8px 26px 14px}
   .ph-hand .os-safe-lock>:first-child {grid-area:2/1}
-  .ph-hand .os-safe-lock>.os-lock-widgets {grid-area:3/1;margin-block:8px 0}
+  .ph-hand .os-safe-lock>.os-lock-widgets {display:none}
   .ph-hand .os-safe-lock>.mt-auto {grid-area:1/2/4/3;align-self:end;margin:0}
   .ph-hand .os-safe-lock>.mt-auto>button {padding-block:7px}
   .ph-hand .os-safe-lock>button {grid-area:4/2;margin-top:10px}
@@ -126,7 +215,7 @@
   .ph-hand .os-safe-moment {justify-content:safe center;padding:18px 34px}.ph-hand .os-safe-moment>button {margin-top:18px}
   .ph-hand .os-status-row,.ph-hand .os-safe-app:has(+.os-app-body button[aria-label="Back to conversations"]) {display:none}
   .ph-hand .os-safe-app {padding-top:.7rem}
-  .ph-hand .os-safe-banners {top:6px;left:auto;right:10px;width:min(400px,56%);translate:none;transform:none}.ph-hand .os-safe-banners>*+* {display:none}
+  .ph-hand .os-skin.os-safe-banners.os-safe-banners {top:6px;left:auto;right:10px;width:min(400px,56%);translate:none;transform:none}.ph-hand .os-safe-banners>*+* {display:none}
   .ph-hand .os-app-body .border-b:has(>button[aria-label="Back to conversations"]) {padding-block:2px}
   .ph-hand .os-app-body .border-t.px-3 {padding-block:6px 24px}
   .ph-hand .os-app-body .border-t.px-3 [role=group] {grid-template-columns:1fr 1fr}

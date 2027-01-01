@@ -1,7 +1,7 @@
 // The front page. A tower across the street at night, and everything in Blackglass is
 // behind one of its windows. Scroll from the sky to the street.
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { lastPage } from '../app/last'
 import { prefetchRoute, warmRoutesWhenIdle } from '../app/prefetch'
 import { setMuted } from '../engine/os/sound'
@@ -12,6 +12,7 @@ import { useArrive } from '../ui/keepPlace'
 import { started } from '../stories/useTale'
 import { hit, useMuted, useRoomTone } from '../stories/sound'
 import { setEnglish, useEnglish } from '../stories/words'
+import { enter } from './enter'
 import { isShort, isWide, paint, plan, settled, type Box, type Plan } from './glass'
 import { Cat, Cradle, Dog, Jeep, Tarp, Wires } from './outside'
 import { narrow, rows, street, wide, type Home } from './places'
@@ -62,12 +63,18 @@ function Glass({p,homes,morning}:{p:Plan;homes:Home[];morning:number}) {
 }
 
 function Lit({w,last,here,going,style}:{w:Window;last?:Line;here:boolean;going:boolean;style?:CSSProperties}) {
-  const go=()=>prefetchRoute(w.id), done=!!last
+  const go=()=>prefetchRoute(w.id), done=!!last, pane=useRef<HTMLSpanElement>(null), navigate=useNavigate()
+  const tap=(e:MouseEvent)=>{
+    hit('switch',.4)
+    // A new tab is still a new tab.
+    if(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    if(enter(pane.current,w.id,!!w.story,()=>navigate(w.to))) e.preventDefault()
+  }
   // Somebody in the family wrote to you. Once you've been, it's what they wrote back.
   const wrote=w.story ? undefined : last ?? threads.find(t=>t.id===w.id)?.first
   return <li style={style} className={'tw-win'+(w.story ? ' story' : '')} data-done={done || undefined} data-next={here || undefined} data-going={going || undefined} data-id={w.id}>
-    <Link to={w.to} data-window={w.id} onFocus={go} onPointerEnter={go} onClick={()=>hit('switch',.4)}>
-      <span className="tw-pane" aria-hidden="true"><Scene id={w.id} done={done}/></span>
+    <Link to={w.to} data-window={w.id} onFocus={go} onPointerEnter={go} onClick={tap}>
+      <span ref={pane} className="tw-pane" aria-hidden="true"><Scene id={w.id} done={done}/></span>
       <span className="tw-label"><i>{w.unit}</i> <b>{w.title}</b> {w.en && <small className="en">{w.en}</small>}
         {wrote && <span className="tw-wrote" data-new={!done || undefined}>{wrote.tl ? <><span lang="fil">{wrote.tl}</span><small className="en">{wrote.en}</small></> : wrote.en}</span>}</span>
       {done && <span className="sr-only">, finished</span>}

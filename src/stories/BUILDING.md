@@ -17,6 +17,7 @@ Read, in this order: `docs/work/short-stories.md`, `tell.ts`, `useTale.ts`, `roo
 **What it has to be**
 - Show, don't state. No explaining text, no how-to, no captions about what's going on, no score, no moral. If somebody wouldn't know what to do next, change the thing, don't label it.
 - One clear next thing at every moment. Nobody should ever wonder if it froze, except in the silences the script writes on purpose, and even then something in the room is still moving.
+- The room is the one in the window: same walls, same light, flat shapes, black bars, no blur. `docs/work/short-stories.md` has the rules under "The rooms", and `scenes.tsx` exports the walls (`light`), faces and hands.
 - No cream paper, no terracotta and teal, no serif display type, no glassy gradients, no rounded cards with soft shadows, no emoji as decoration. This is Manila at night: tube light, wet street, aircon drip, cheap plastic, ballpen. Draw things in SVG, CSS or canvas. Give people posture and clothes, not avatar busts.
 - 320, 390 and 1280 px wide, and a short 1280x640 window: nothing cut off, nothing overlapping, no sideways scroll, the answers always reachable. The page itself never scrolls, only parts of it.
 - A phone on its side, 844x390, which is also a laptop zoomed to 200% (640x400): what's said goes on one side and your answers on the other. If the last thing said can't be read whole, it isn't done. Two layouts must never both apply at some height in between.

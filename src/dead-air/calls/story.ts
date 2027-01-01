@@ -574,3 +574,13 @@ export function over(s:State) {
   return !s.queue.length && !s.call && (s.scene==='alone' || (s.scene==='found' && s.chosen.includes('coming'))
     || (s.scene==='last' && (s.chosen.includes('eaten') || s.chosen.includes('sorry') || s.chosen.includes('heard') || s.chosen.includes('called') || (!voices.bread.file && !s.unread.includes('renz')))))
 }
+
+/** What lights her living room. The phone's clock says which. */
+export type Light = 'lamp'|'off'|'day'
+export function lightOf({scene,clock}:Pick<State,'scene'|'clock'>):Light {
+  const hour=parseInt(clock.time)%12+(clock.meridiem==='PM' ? 12 : 0)
+  if(hour>=6 && hour<18) return 'day'
+  // He's coming for breakfast, so she can go to bed. Eleven days later she's in bed when he rings.
+  // Then she's up again, until you tell her to sleep.
+  return scene==='alone' || (scene==='days' && hour===23) || (scene==='after' && clock.time==='10:20') ? 'off' : 'lamp'
+}

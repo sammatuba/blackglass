@@ -7,7 +7,7 @@ import { hit, useRoomTone } from '../sound'
 import { frame, reads, spoken } from '../tell'
 import { useTale } from '../useTale'
 import { calm, day, Face, peso, useNewest, type Said } from './app'
-import { Camera } from './photo'
+import { Camera, Outside } from './photo'
 import { Shop } from './shop'
 import { kulang, start, type Fake, type Line, type View } from './story'
 import { bill, coin } from './toys'
@@ -162,7 +162,7 @@ export default function Kulang() {
   return <Story id="kulang" over={over} again={again} data-screen={screen}>
     <div className="kl" ref={root} data-mode={mode} data-screen={screen} data-over={over || undefined} onPointerMove={e=>look(e.clientX,e.clientY)} onPointerDown={e=>look(e.clientX,e.clientY)}
       onClick={e=>{if(!(e.target as Element).closest('button,a')) hurry()}}>
-      {screen==='grad' ? <div className="kl-day" aria-hidden="true"/> : <Shop view={view} run={run} clock={clock} said={heard.filter(l=>l.k==='shop').length} onDryer={asks.some(o=>o.id==='fold') ? ()=>pick('fold') : undefined}/>}
+      {screen==='grad' ? <Outside/> : <Shop view={view} run={run} clock={clock} said={heard.filter(l=>l.k==='shop').length} onDryer={asks.some(o=>o.id==='fold') ? ()=>pick('fold') : undefined}/>}
 
       <div className="kl-real">
         <div className="kl-talk" ref={talk} role="log" aria-live="polite" tabIndex={0} aria-label="Laundry">{heard.map(l=><div className="ln" key={l.key} data-k={l.k} data-mine={l.mine}>

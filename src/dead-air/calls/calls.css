@@ -4,11 +4,13 @@
 .tc-home .ph-exit {margin:0 auto}
 .tc-home .ph-exit span,.tc-home .ph-exit small {display:block}
 .tc-home .ph-exit small {font-size:13px;font-weight:440}
-/* Something you do. What you say is white. */
-.tc-home .ph-exit,.ph-attach .tc-do {background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68)}
-.tc-home .ph-exit small,.ph-attach .tc-do small {color:#4d3a19}
-.tc-dot {width:10px;height:10px;background:var(--bulb);flex:none;box-shadow:0 0 10px var(--bulb)}
-.ph-content .tc-block {min-height:48px;border:0;font-size:14.5px;color:var(--alarm)}
+/* Something you do is amber, and what you say is white. */
+.tc-home .ph-exit,.ph-attach .tc-do,.tc-ways button,.tc-number {background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68)}
+.tc-home .ph-exit small,.ph-attach .tc-do small,.tc-ways small {color:#4d3a19}
+.tc-dot {width:10px;height:10px;background:#a8260f;flex:none}
+.tc-home .ph-exit:hover,.ph-attach .tc-do:hover,.ph-attach.tc-ways button:hover,.tc-number:hover {background:#ffe9bd}
+.ph-row:has(.tc-dot) {background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68)}
+.ph-content .tc-block {min-height:48px;padding-inline:14px;font-size:14.5px}
 
 /* A call fills the screen, and End call never leaves it. */
 .tc-stage .episode-phone .os-safe-call,.tc-stage .os-safe-call {overflow:hidden}
@@ -23,32 +25,38 @@
 .tc-asks button:hover {background:#fff}
 .tc-asks span,.tc-asks small {display:block}
 .tc-asks small {color:#33474c;font-size:12.5px;font-weight:440}
-.tc-pay {flex:none;display:grid;gap:6px;padding:11px 13px 0;border-radius:2px;border-left:3px solid var(--alarm);background:#000;font-size:14.5px}
+.tc-pay {flex:none;width:100%;display:grid;gap:6px;padding:11px 13px 0;border-radius:2px;border-left:3px solid var(--alarm);background:#000;font-size:14.5px}
 .tc-pay span,.tc-pay small {display:block}
-.tc-pay>button {display:flex;justify-content:space-between;align-items:center;min-height:46px;font-weight:650;border-top:1px solid var(--line)}
-.tc-pay>button:only-child {border:0}
-.tc-pay>button span {color:var(--alarm)}
+.tc-pay>button {display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:46px;margin:0 -13px;padding:0 13px;font-weight:650;background:var(--low);color:var(--ink)}
+.tc-pay:not(:has(p,div)) {padding-top:0}
 .tc-pay div>span {display:flex;gap:8px;margin-block:9px 11px}
-.tc-pay div button {flex:1;min-height:46px;border-radius:2px;border:1px solid var(--edge);font-weight:650}
-.tc-pay .tc-send {background:var(--alarm);border-color:var(--alarm);color:#1c0602}
-@media(max-height:760px) {
-  .tc-stage .os-safe-call .font-display,.tc-stage .os-safe-call>[aria-hidden=true] {display:none}
-  .tc-call {margin-block:6px;gap:8px}
+.tc-pay div button {flex:1;min-height:46px;border-radius:2px;background:var(--low);color:var(--ink);font-weight:650}
+.tc-pay .tc-send {background:var(--alarm);color:#1c0602}
+@container(max-height:780px) {
+  .tc-stage .os-safe-call:has(.tc-call)>:is(.font-display,[aria-hidden=true]) {display:none}
+  .tc-stage .os-safe-call:has(.tc-call)>.text-center {margin-top:3px}
+  .tc-call {margin-block:6px 10px;gap:8px}
+  .tc-call:has(.tc-pay)>.tc-transcript {min-height:44px}
 }
-@media(max-height:640px) {
+@container(max-height:400px) {.tc-stage .os-safe-call>.font-display {display:none}}
+/* He's asked for money, and everything still has to fit. */
+@container(min-height:420px) and (max-height:588px) {
+  .tc-call:has(.tc-pay) .tc-asks {grid-template-columns:1fr 1fr}
+  .tc-pay {padding-top:8px;font-size:13px}
+  .tc-pay small {font-size:12px}
+}
+@container(max-height:530px) {
   .tc-asks {grid-template-columns:1fr 1fr}
   .tc-asks button {padding:4px 10px;font-size:13.5px;line-height:1.25}
   .tc-asks small {font-size:12px}
   .tc-transcript {min-height:44px}
-  .tc-pay {padding-top:8px;font-size:13px}
-  .tc-pay small {font-size:12px}
 }
 /* a phone on its side: what he says on the left, what you can do about it on the right */
 @media(max-height:500px) and (min-width:560px) {
   .tc-stage :is(.episode-phone,.episode-phone .device-shell) {width:100%;max-width:760px}
   .tc-stage .os-safe-call:has(.tc-call) {display:grid;grid-template:72px minmax(0,1fr)/minmax(0,1fr) 92px;gap:0 14px;padding:14px 16px 20px}
   .tc-stage .os-safe-call:has(.tc-call)>:first-child {display:none}
-  .tc-stage .os-safe-call>.tc-call {grid-area:1/1/-1/2;max-width:none;margin:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);gap:8px 14px;min-height:0}
+  .tc-stage .os-safe-call>.tc-call {grid-area:1/1/-1/2;align-self:stretch;max-width:none;margin:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);gap:8px 14px;min-height:0}
   .tc-call>* {grid-column:2}
   /* However much he's said, it scrolls. It never pushes your answers off. */
   .tc-call>.tc-transcript {grid-area:1/1/-1/2;align-self:stretch;min-height:0;contain:size}
@@ -75,7 +83,7 @@
 .tc-buzz b {font-size:13px;color:var(--bulb)}
 .tc-tapes {display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 .tc-tapes button {display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;border-radius:2px;font-size:28px;font-weight:640;font-stretch:112%;color:var(--ink);background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68);box-shadow:0 0 0 1px #000,0 0 26px -6px var(--bulb)}
-.tc-tapes button[data-heard=true]:not([data-on=true]) {background:var(--tube-2);box-shadow:0 0 0 1px #000}
+.tc-tapes button[data-heard=true]:not([data-on=true]) {background:var(--low);box-shadow:0 0 0 1px #000}
 .tc-tapes button:disabled:not([data-on=true]) {opacity:.42;cursor:default}
 .tc-tapes svg {width:26px}
 .tc-table .panes {padding-inline:0}
@@ -106,4 +114,4 @@
 .tc-view::backdrop {background:#040708eb}
 .tc-shut {display:grid;place-items:center;width:46px;height:46px;margin-left:auto;color:#fff}
 .tc-shut svg {width:26px}
-.tc-number {display:block;margin:14px auto 0;min-height:50px;padding:0 26px;border-radius:2px;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);font-weight:680;box-shadow:0 0 26px -6px #e6f1e366}
+.tc-number {display:block;margin:14px auto 0;min-height:50px;padding:0 26px;border-radius:2px;color:var(--ink);font-weight:680;box-shadow:0 0 30px -8px var(--bulb)}

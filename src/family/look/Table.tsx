@@ -41,7 +41,7 @@ function Phone({view,log,asks,pick,small,news,onChat}:Props) {
     {tell && <button className="pane warm" onClick={()=>lift(()=>pick(tell.id))}><Words {...tell}/></button>}
     {hers && <div className="lp-talk"><b>{weng}</b><div role="log" aria-label={weng}>{(fresh ? shop : []).map((l,i)=><p key={log.indexOf(l)+'.'+i} data-mine={!l.from}><Words tl={l.tl} en={l.en}/></p>)}</div></div>}
     {texts.map(o=><button key={o.id} className="pane" onClick={()=>{sfx.send();pick(o.id)}}><Words {...o}/></button>)}
-    {say && !tell && <button className="lp-news" data-new={!!news.mine} onClick={()=>lift(onChat)}><b>{news.who}</b>{news.line && (news.mine ? <span className="lp-draft"><Words {...news.line}/></span> : <Words {...news.line}/>)}</button>}
+    {say && !tell && <button className="lp-news" data-new={!!news.mine} data-mine={news.mine||undefined} onClick={()=>lift(onChat)}><b>{news.who}</b>{news.line && (news.mine ? <span className="lp-draft"><Words {...news.line}/></span> : <Words {...news.line}/>)}</button>}
   </div></div>
 }
 

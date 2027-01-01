@@ -93,9 +93,9 @@ export function Kitchen({ place, progress, runs, go, light, fresh, out, hand }: 
 
   const hung = { '--x': lay.lamp[0], '--side': lay.string } as CSSProperties
 
-  return <div className="ph-room" ref={room} data-out={out} data-far={far} data-quiet={quiet}><div className="ph-stage" ref={stage} style={{ '--w': lay.w, '--h': lay.h, '--top': lay.top, '--deep': lay.deep, '--k': lay.k, '--x0': lay.edge[0], '--x1': lay.edge[1] } as CSSProperties}>
+  return <div className="ph-room" ref={room} data-out={out} data-far={far} data-quiet={quiet}><div className="ph-stage" ref={stage} style={{ '--w': lay.w, '--h': lay.h, '--top': lay.top, '--deep': lay.deep, '--k': lay.k, '--x0': lay.edge[0], '--x1': lay.edge[1], '--rain': lay.rain } as CSSProperties}>
     <div className="ph-rain" aria-hidden="true"><i/><i/></div>
-    <Wall/>
+    <Wall lay={lay}/>
     <div className="ph-table">
       <Cloth lay={lay} phones={phones}/>
       <ol className="ph-days" aria-label="Calendar">{DAYS.map((d, i) => {
@@ -113,7 +113,7 @@ export function Kitchen({ place, progress, runs, go, light, fresh, out, hand }: 
       <ol className="ph-phones" aria-label="The phones">{DAYS.flatMap((d, i) => d.order.map((id, nth) => {
         const late = phones.findIndex((p) => p.key === `${d.id}/${id}`)
         const key = `${d.id}/${id}`, owner = owners[id], who = `${names[owner]}’s phone, ${date(i)}`
-        const { time, meridiem, wallpaper } = d.phones[id].phone
+        const { time, meridiem } = d.phones[id].phone
         const note = lit(d, id), it = phoneIs(DAYS, progress, place, d.id, id)
         const pick = (e: { currentTarget: Element }) => { sfx.unlock(); go({ type: 'pick', day: d.id, phone: id }, e.currentTarget) }
         return <li key={key} className="ph-spot" data-key={key} data-is={is[key]} data-owner={owner} data-day={d.id} data-just={just(key)} style={{ ...put(lay.spots[key].at), '--n': nth, '--late': late } as CSSProperties}>
@@ -122,7 +122,7 @@ export function Kitchen({ place, progress, runs, go, light, fresh, out, hand }: 
             : it === 'down' ? <button className="ph-phone" onClick={pick} aria-label={`${who}, face down`}/>
               : <button className="ph-phone" onClick={pick} data-next={'phone' in ask && ask.day === d.id && ask.phone === id ? 'phone' : undefined}
                 aria-label={`${who}. ${time} ${meridiem}. ${note.from}: ${note.en}`}>
-                <span className="ph-glass"><i className={'wall-' + wallpaper}/><b>{time}</b><span className="ph-note"><i>{note.from}</i><Words {...note}/></span></span>
+                <span className="ph-glass"><b>{time}</b><span className="ph-note"><i>{note.from}</i><Words {...note}/></span></span>
               </button>}
         </li>
       }))}</ol>
@@ -130,7 +130,7 @@ export function Kitchen({ place, progress, runs, go, light, fresh, out, hand }: 
       <div className="ph-spot" data-key="yours" data-owner="yours" data-is={mineIs} data-just={just('yours')} style={{ ...put(lay.spots.yours.at), '--late': 10 } as CSSProperties}>
         <i className="ph-spill" aria-hidden="true"/>
         {mine ? <button className="ph-phone" data-next={'yours' in ask ? 'yours' : undefined} onClick={(e) => { sfx.unlock(); go({ type: 'answer' }, e.currentTarget) }} aria-label={`Your phone. ${people.papa.name}`}>
-          {!quiet && <span className="ph-glass"><i/><b>{HER_TIME.split(' ')[0]}</b><span className="ph-note"><i>{people.papa.name}</i></span></span>}</button>
+          {!quiet && <span className="ph-glass"><b>{HER_TIME.split(' ')[0]}</b><span className="ph-note"><i>{people.papa.name}</i></span></span>}</button>
           : <span className="ph-phone" role="img" aria-label="Your phone, off"/>}
       </div>
     </div>
@@ -139,7 +139,7 @@ export function Kitchen({ place, progress, runs, go, light, fresh, out, hand }: 
       <Cake/>
       {quiet && !place.covered && <button className="ph-cover" onClick={() => { sfx.open(); knock(.4, .42); go({ type: 'cover' }) }}><span className="sr-only"><Words {...DO.cover}/></span></button>}
     </div>
-    <div className="ph-lamp" style={hung}><i className="ph-halo" aria-hidden="true"/><Lamp/>{!quiet && <Cord/>}</div>
+    <div className="ph-lamp" style={hung}><Lamp/>{!quiet && <Cord/>}</div>
     {/* what you reach for holds still */}
     {quiet && <div className="ph-lamp ph-still" style={hung}><Cord pull={light}/></div>}
   </div></div>

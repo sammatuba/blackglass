@@ -62,7 +62,7 @@ function Read({on}:{on:()=>void}) {
     if(end) watch?.observe(end)
     return ()=>{clearTimeout(timer);watch?.disconnect()}
   },[])
-  return seen ? <div className="src-side"><div className="src-end"><button className="pane" onClick={on}><Words {...done}/></button></div></div> : null
+  return seen ? <div className="src-side"><div className="src-end"><button className="pane warm" onClick={on}><Words {...done}/></button></div></div> : null
 }
 
 export default function Sources() {

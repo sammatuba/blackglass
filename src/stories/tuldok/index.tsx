@@ -237,8 +237,8 @@ export default function Tuldok() {
       {desk && <div className="td-talk">
         <Chat log={log} typing={view.typing} clock={view.clock} turn={reel.did.length+(up ? 'a' : 'b')+asks.length}/>
         <Phone log={log} on={phone} view={view} again={text && !hers}/>
-        {edit ? <div className="panes"><button className="pane td-send" disabled={(said ?? 100)>edit.under!} data-pick="edit" onClick={send}><Words {...edit}/></button></div> :
-          <Panes key={reel.at} options={asks} onPick={pick} className={text ? 'mama' : ''} warm={()=>text}/>}
+        {edit ? <div className="panes"><button className="pane warm td-send" disabled={(said ?? 100)>edit.under!} data-pick="edit" onClick={send}><Words {...edit}/></button></div> :
+          <Panes key={reel.at} options={asks} onPick={pick} warm={o=>o.as==='do'}/>}
       </div>}
       {aim?.held && <Loupe aim={aim} root={root.current} words={words} mine={mine}/>}
       {over && <i className="td-led" aria-hidden="true"/>}

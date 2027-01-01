@@ -15,7 +15,7 @@ import {
   visibleMessages,
 } from './runtime'
 import { isMuted, onMuteChange, setMuted, sfx, vibrate } from './sound'
-import { buildLauncherLayout, homeAppsFor, showPageDots } from './launcher'
+import { buildLauncherLayout, emptyApps, homeAppsFor, showPageDots } from './launcher'
 import { AppIcon, AppGlyph } from './ios/AppIcon'
 import './ios/tokens.css'
 import { ambientMs, bannerMs, continueMs, openingMs, proseMs, scaled, settleMs, typingMs } from './pacing'
@@ -367,12 +367,14 @@ export function GlassOS({
     setReturnTo(null)
   }, [returnTo, goHome])
 
-  /** pull down the notification shade; clears the unread count */
+  /** pull down the notification shade; clears the unread count. Nothing's come in: nothing to pull down. */
+  const anyBanner = bannerLog.length > 0
   const openShade = useCallback(() => {
+    if (!anyBanner) return
     sfx.open()
     setShadeOpen(true)
     setUnread(0)
-  }, [])
+  }, [anyBanner])
 
   /** the power control: screen off, the world held exactly where it is */
   const lockPhone = useCallback(() => {
@@ -567,7 +569,7 @@ export function GlassOS({
         unread={unread}
         onOpenShade={openShade}
         onCloseShade={() => setShadeOpen(false)}
-        onClearLog={() => setBannerLog([])}
+        onClearLog={() => { setBannerLog([]); setShadeOpen(false) }}
       />
     ),
     [caseDef, locked, returning, brightness, unlock, lockPhone, app, threadId, browserPage, galleryPhotoId, returnTo, goBack, shown, typingIn, openApp, goHome, onExit, acceptCall, endCall, dismissMoment, bump, pushBanner, shownLog, shadeOpen, controlCenter, unread, openShade],
@@ -982,6 +984,7 @@ export function DeviceFrame(props: FrameControls & (BuiltInApps | {
                 time={clockOf(caseDef.phone, props.os)}
                 battery={caseDef.phone.battery}
                 unread={props.unread}
+                empty={props.bannerLog.length === 0}
                 onOpenShade={props.onOpenShade}
                 onLock={props.onLock}
               /></div>
@@ -1008,12 +1011,15 @@ function StatusBar({
   time,
   battery,
   unread,
+  empty,
   onOpenShade,
   onLock,
 }: {
   time: string
   battery: number
   unread: number
+  /** nothing to pull down. Only a mark: a page can leave the bell out with it. */
+  empty: boolean
   onOpenShade: () => void
   onLock: () => void
 }) {
@@ -1037,6 +1043,7 @@ function StatusBar({
         <button
           type="button"
           onClick={onOpenShade}
+          data-empty={empty || undefined}
           aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
           className="os-ctl pointer-events-auto relative grid place-items-center rounded-full before:absolute before:-inset-y-3 before:-inset-x-[3px] before:content-['']"
         >
@@ -1409,7 +1416,7 @@ function HomeScreen({
   const newReplies = caseDef.replies.filter((r) => !os.sentReplies.includes(r.id) && (!r.requires || os.flags[r.requires])).length
 
   // the case's home layout, one ordered list — the launcher pages and docks it
-  const apps = homeAppsFor(caseDef.threads, { notes: os.evidence.length || undefined, messages: newReplies || undefined })
+  const apps = homeAppsFor(caseDef.threads, { notes: os.evidence.length || undefined, messages: newReplies || undefined }, emptyApps(caseDef, os))
   const layout = buildLauncherLayout(apps)
   const [page, setPage] = useState(0)
   const safePage = Math.min(page, layout.pages.length - 1)
@@ -1458,16 +1465,17 @@ function HomeScreen({
         {os.evidence.length > 0 && <div className="mx-auto mb-3 w-max rounded-full bg-[var(--os-chip)] px-4 py-1 text-2xs text-[var(--os-dim)]">
           {os.evidence.length} saved in Notes
         </div>}
-        <div className="flex items-center justify-around rounded-[2rem] bg-[var(--os-chip)] px-4 py-3 backdrop-blur-md">
+        <div className="os-dock flex items-start justify-around rounded-[2rem] bg-[var(--os-chip)] px-4 py-3 backdrop-blur-md">
           {layout.dock.map(({ id, badge }) => (
             <button
               key={id}
               type="button"
               onClick={() => onOpenApp(id)}
               aria-label={`Open ${APP_META[id].name}`}
-              className="relative"
+              className="relative flex flex-col items-center gap-1.5"
             >
               <AppIcon app={id} badge={badge} />
+              <span className="text-2xs font-medium opacity-85">{APP_META[id].name}</span>
             </button>
           ))}
         </div>

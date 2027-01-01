@@ -49,12 +49,14 @@
 .ksm-kitchen[data-pic=pills] {--amb:#232e34;--own:radial-gradient(calc(var(--w)*.62) calc(var(--w)*.44) at calc(var(--x) - var(--w)*.17) calc(var(--y) + var(--w)*.44),#ffe3a8 20%,#a7895a 52%,#0000)}
 .ksm-kitchen[data-pic=door] {--amb:#2b343c;--own:radial-gradient(calc(var(--w)*.5) calc(var(--w)*.2) at var(--x) calc(var(--y) + var(--w)*.6),#ffcf84 10%,#6d5738 50%,#0000)}
 .ksm-kitchen[data-pic=line] {--air:13%}
+/* By day it's bright outside, and still dim in here. */
+.ksm-table>.ksm-kitchen[data-pic=line]:not([data-wet])::after {content:"";position:absolute;inset:0;background:radial-gradient(74% 62% at 46% 38%,#05090b2e 30%,#05090bd1)}
 /* The lamp goes off when she goes to bed. What's left comes in from the street. */
 .ksm-lamp {transition:opacity 2.5s}
 .ksm-kitchen[data-pic=pills] {--amb:radial-gradient(70% 60% at 0 30%,#3b4c58,#232e34 70%)}
 [data-dark] .ksm-lamp,[data-dark][data-pic=pills] .own {opacity:0}
 /* Until a phone comes on. */
-.ksm-map .wake {background:radial-gradient(var(--wake,90% 46% at 50% 106%),#e9f5ea 12%,#86988f 46%,#0000);opacity:0;transition:opacity .2s}
+.ksm-map .wake {background:radial-gradient(var(--wake,90% 46% at 50% 106%),#ffe3b4 12%,#a08a66 46%,#0000);opacity:0;transition:opacity .2s}
 [data-wake] .wake {opacity:1}
 
 /* ---- the card ---- */
@@ -139,33 +141,27 @@
 .ksm-doze[data-on=going] {opacity:.86;transition-timing-function:cubic-bezier(.5,0,.4,1)}
 .ksm-doze[data-on=held] {opacity:.62}
 
-/* ---- his window, next to hers. Or Merly's, by day ---- */
-.ksm-theirs {position:absolute;z-index:-1;inset:0 0 auto;height:min(49%,430px);display:grid;grid-template-columns:3fr 1fr;gap:9px;background:var(--mullion);mask-image:linear-gradient(#000 62%,#0000)}
-.ksm-theirs>div:only-of-type:last-child {grid-column:1/-1}
+/* ---- his window, next to hers. Her light's off ---- */
+.ksm-theirs {position:absolute;inset:0;display:grid;grid-template-columns:3fr 1fr;gap:9px;background:var(--mullion)}
 .ksm-theirs>* {position:relative;overflow:hidden}
-.ksm-theirs svg {display:block;width:100%;height:100%}
 .ksm-theirs>i {background:linear-gradient(180deg,#10191e,#0b1317)}
-.ksm-theirs>div::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--mullion) 0 0) 50%/5px 100% no-repeat,linear-gradient(112deg,#ffffff1f,#fff0 30%)}
-.ksm[data-thread=renz] .fam-win,.ksm[data-thread=merly] .fam-win {opacity:0!important}
-
-/* like hers, it goes back into the dark as the talk fills up */
-.ksm-theirs {transition:opacity 1.2s}
-.fam-side:has(.fam-msg~.fam-msg~.fam-msg~.fam-msg~.fam-msg) .ksm-theirs {opacity:.3}
+.ksm-theirs>div::after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--mullion) 0 0) 50%/5px 100% no-repeat}
+.fam-win:has(.ksm-theirs)::after {background:linear-gradient(112deg,#ffffff1f,#fff0 30%)}
 
 /* ---- somebody else has written ---- */
-.ksm-other {position:relative;z-index:3;flex:none;display:flex;gap:12px;align-items:center;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:10px 15px 11px;min-height:60px;text-align:left;border-radius:2px;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);box-shadow:0 0 0 1px #000,0 0 26px -6px #e6f1e366;animation:pane-on .42s both}
+.ksm-other {position:relative;z-index:3;flex:none;display:flex;gap:12px;align-items:center;margin:0 10px calc(10px + env(safe-area-inset-bottom));padding:10px 15px 11px;min-height:60px;text-align:left;border-radius:2px;background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68);color:var(--ink);box-shadow:0 0 0 1px #000,0 0 26px -6px var(--bulb);animation:pane-on .42s both}
 .ksm-other p {min-width:0;flex:1}
 .ksm-other b {display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:13px;font-weight:680}
 .ksm-other span,.ksm-other small {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.ksm-other small {font-size:13px;color:#33474c}
+.ksm-other small {font-size:13px;color:#4d3a19}
 /* A phone, face up, in a dark house. */
-.ksm-other.late {margin:0;padding:26px 18px calc(30px + env(safe-area-inset-bottom));border-radius:0;background:linear-gradient(#fbfff8,#eef7ea 12%,#dbe9da);box-shadow:0 0 90px 10px #dff0e447;animation:ksm-wake .5s both,ksm-buzz .55s .1s 2}
+.ksm-other.late {margin:0;padding:26px 18px calc(30px + env(safe-area-inset-bottom));border-radius:0;background:linear-gradient(#fff3d8,#ffdca6 12%,#f5c277);box-shadow:0 0 90px 10px #ffd28c40;animation:ksm-wake .5s both,ksm-buzz .55s .1s 2}
 .ksm-other.late b {font-size:17px;font-stretch:108%;margin-bottom:9px}
 .ksm-other.late time {font-size:14px;font-weight:560;font-variant-numeric:tabular-nums}
 .ksm-other.late span,.ksm-other.late small {display:block;white-space:nowrap;text-overflow:ellipsis}
 .ksm-other.late span {max-width:16.500em;font-size:22px;font-weight:560;line-height:1.3}
 .ksm-other.late small {max-width:21em;font-size:16px;margin-top:3px}
-.ksm-other.late::before {content:"";position:absolute;inset:auto 0 100%;height:46vh;pointer-events:none;background:linear-gradient(#0000,#cfe6d912 45%,#dff0e43d)}
+.ksm-other.late::before {content:"";position:absolute;inset:auto 0 100%;height:46vh;pointer-events:none;background:linear-gradient(#0000,#ffd28c10 45%,#ffd28c36)}
 @keyframes ksm-wake {0% {opacity:0}12% {opacity:1;filter:brightness(1.3)}100% {filter:none}}
 @keyframes ksm-buzz {0%,68%,100% {translate:0}8%,24%,40%,56% {translate:-2px 0}16%,32%,48%,62% {translate:2px 0}}
 

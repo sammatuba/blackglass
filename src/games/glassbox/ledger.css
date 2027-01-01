@@ -176,7 +176,7 @@
 .mine .gb-thumb {margin-left:auto}
 .gb-ping {display:flex;align-items:center;gap:13px;font-weight:560}
 .gb-ping span span,.gb-ping b {display:block}
-.gb-ping b {font-size:13px;color:#33474c}
+.gb-ping b {font-size:13px;color:#4d3a19}
 /* putting it down is as plain as answering */
 .gb-down[data-more=true] {padding-bottom:0}
 

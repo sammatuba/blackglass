@@ -56,6 +56,6 @@ export function Desk({s,act,go}:{s:State; act:Do; go:Do}) {
       {spare.length>0 && <ul className="dn-loose" aria-label="What you found">{spare.map((f,i)=><li key={f.id} style={{'--tilt':[-.9,.7,-.4,1.1][i%4]+'deg'} as CSSProperties}><Strip f={f} act={act}/></li>)}</ul>}
     </div>
     <div className="dn-acts panes"><button className="pane warm" onClick={()=>{hit('slide',.4);go({type:'post'})}}><Words {...going ? ui.take : ui.send}/></button>
-      <button className="pane" onClick={()=>go({type:'return'})}><Words {...ui.form}/></button></div>
+      <button className="pane warm" onClick={()=>go({type:'return'})}><Words {...ui.form}/></button></div>
   </div>
 }

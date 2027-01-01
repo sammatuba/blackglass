@@ -69,7 +69,7 @@ function Play({again}:{again:()=>void}) {
       replies={quiet ? [] : replies(s)} onReply={r=>go({type:'say',id:r})}>
       {table && <div className="panes gb-turn"><button className="pane warm" onClick={()=>go({type:'focus',to:'table'})}>
         <Words {...(s.at==='sheet' ? say.open : s.at==='list' ? say.look : say.give)}/></button></div>}
-      {s.at==='after' && <div className="panes"><button className="pane gb-ping" onClick={()=>go({type:'open'})}><Avatar who="unknown"/><span><b>{faces.unknown.note}</b><Words tl={crewSays.swollen.tl} en={crewSays.swollen.en}/></span></button></div>}
+      {s.at==='after' && <div className="panes"><button className="pane warm gb-ping" onClick={()=>go({type:'open'})}><Avatar who="unknown"/><span><b>{faces.unknown.note}</b><Words tl={crewSays.swollen.tl} en={crewSays.swollen.en}/></span></button></div>}
       {s.at==='last' && reported && !quiet && <div className="panes gb-down" data-more={!s.answer}><button className="pane warm" onClick={()=>act({type:'down'})}><Words {...say.down}/></button></div>}
     </Chat>}>
     {s.at==='last' ? <His who={crew.log.some(m=>m.note && m.wait) && s.answer==='sige' ? 'other' : s.answer==='ako' && !quiet ? 'gone' : 'him'}/> : <div className="gb-scene" data-at={s.at}>

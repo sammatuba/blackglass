@@ -76,6 +76,8 @@ function Day({again}:{again:()=>void}) {
     if(small) document.querySelector<HTMLElement>(view==='chat' ? '.fam-log' : '.lg-flat h2,.lg-box button,.fam-table')?.focus({preventScroll:true})
   },[view,small])
 
+  const been=useRef(false)
+  if(view==='table') been.current=true
   const log=useMemo(()=>s.log.map(({card,...m}):Msg=>({...m,card:card && <Forward id={card}/>})),[s.log])
   const news=useNews(s.log,view==='chat'||!small)
   const time=useClock(s.now)
@@ -91,8 +93,7 @@ function Day({again}:{again:()=>void}) {
       {s.done && <Foot onBye={()=>act({t:'bye'})}/>}
     </Chat>}>
     <Table s={s} act={act} news={news} up={small && view==='chat'} onChat={small ? toChat : undefined}/>
-    {/* What's still showing past the edge of the phone. The button in the bar does the same. */}
-    <div className="lg-peek" onClick={()=>look('table')}/>
+    {been.current && <i className="lg-been" hidden/>}
   </Room>
 }
 

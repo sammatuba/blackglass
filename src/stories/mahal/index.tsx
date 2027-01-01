@@ -1,5 +1,5 @@
-// The monitor. It's one grey sheet with holes cut in it, and what people really typed is
-// down in the glass, where you can also see yourself. What the machine made of it is
+// Your monitor, in the office on the nineteenth floor. It's one grey sheet with holes cut in
+// it, and what people really typed is down in the glass. What the machine made of it is
 // printed on the slats in between. The boss only ever reads the slats.
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import '@fontsource/covered-by-your-grace/latin-400.css'
@@ -10,20 +10,13 @@ import { hit, useRoomTone, useVoice } from '../sound'
 import { useTale } from '../useTale'
 import { dictionary, mahal, start, type Card, type Choice, type Line, type View } from './story'
 import { clock, floorTotal, lits, seconds, showing, size, split, told, type Row } from './told'
-import { Glass } from './glass'
+import { Office } from './office'
 import { House, Mine } from './pictures'
 import './mahal.css'
 
 type Shown = Row & {age:0|1|2}
 
 const euro=(n:number)=>'€'+n.toLocaleString('en')
-
-/** Upright, or lying down. The reflection's a different picture for each. */
-function useTall() {
-  const [tall,setTall]=useState(()=>innerWidth<innerHeight)
-  useEffect(()=>{const f=()=>setTall(innerWidth<innerHeight);addEventListener('resize',f);return ()=>removeEventListener('resize',f)},[])
-  return tall
-}
 
 /** Seconds go by on their own. When the story jumps ahead you see it get late. */
 function Clocks({here,there,jump}:{here:string;there:string;jump:boolean}) {
@@ -47,7 +40,9 @@ function Clocks({here,there,jump}:{here:string;there:string;jump:boolean}) {
   </div>
 }
 
-const Board=({sum}:{sum:string})=><p className="mh-board"><i>19F</i><b aria-hidden="true">{[...sum].map((c,i,a)=><span key={(a.length-i)+c}>{c}</span>)}</b><span className="sr-only">{sum}</span></p>
+const Sum=({sum}:{sum:string})=><b aria-hidden="true">{[...sum].map((c,i,a)=><span key={(a.length-i)+c}>{c}</span>)}</b>
+/** The wall, for when you can't see the wall. */
+const Board=({sum}:{sum:string})=><p className="mh-board"><i>19F</i><Sum sum={sum}/><span className="sr-only">{sum}</span></p>
 
 /** A word that means two things, and which one the machine took. */
 const Fork=({w}:{w:string})=><p className="mh-fork"><b lang="fil">{w}</b><span className="mh-took">{dictionary[w][0]}<i aria-hidden="true">100%</i></span><span className="mh-lost">{dictionary[w][1]}</span></p>
@@ -170,7 +165,7 @@ const Eight=()=><svg className="mh-eight" viewBox="0 0 52 30" aria-hidden="true"
 export default function Mahal() {
   const {view,log,asks,pick,hurry,over,again,reel}=useTale('mahal',mahal,start)
   const {rows,turn,day,since}=useMemo(()=>told(reel),[reel])
-  const tall=useTall(), {screen}=view, asking=asks.length>0
+  const {screen}=view, asking=asks.length>0
   // Where it was when you got here. Nothing before that makes a sound.
   const [first,setFirst]=useState(reel.at), [card,setCard]=useState(false), [clap,setClap]=useState<number>(), [dim,setDim]=useState(false)
   const scroller=useRef<HTMLDivElement>(null), inner=useRef<HTMLDivElement>(null), low=useRef(true)
@@ -192,6 +187,10 @@ export default function Mahal() {
   // Nothing's happened for a bit, so the screen saves its power and you can see in.
   useEffect(()=>{setDim(false);if(asking || view.typing || over) return;const t=setTimeout(()=>setDim(true),scaled(5200));return ()=>clearTimeout(t)},[log.length,view.date,asking,view.typing,over])
 
+  // The night's over, so the card's put away. Left open, there'd be nowhere for the keyboard to go.
+  useEffect(()=>setCard(false),[screen])
+  // What you left for the next one is at the bottom of it.
+  useEffect(()=>{const c=document.getElementById('mh-card');if(next && c) c.scrollTop=c.scrollHeight},[next,screen])
   useEffect(()=>{if(!card) return;const f=(e:globalThis.KeyboardEvent)=>{if(e.key==='Escape') setCard(false)};addEventListener('keydown',f);return ()=>removeEventListener('keydown',f)},[card])
 
   useRoomTone('hub',screen==='home' ? .1 : screen==='dark' ? .24 : dim ? .5 : .36)
@@ -221,48 +220,50 @@ export default function Mahal() {
   const keys=(e:KeyboardEvent)=>{if(/^(Arrow|Page|Home|End)/.test(e.key)) touch();if(e.target===e.currentTarget && (e.key==='Enter' || e.key===' ')) {e.preventDefault();hurry()}}
 
   const options=clap===undefined && !over ? asks as Choice[] : [], chat=options.some(o=>o.as==='chat'), masks=options.length>1 && options.some(o=>o.as==='group')
-  const sum=euro(floorTotal(view.date,since,reel.at,view.board))
+  const sum=euro(floorTotal(view.date,since,reel.at,view.board)), wall=useMemo(()=><Sum sum={sum}/>,[sum])
   const call=screen==='home' ? today.find(r=>r.l.k==='home' && !r.l.mine)?.l.who : undefined, hung=!!call && last?.k==='sys'
   const now=today.at(-1)?.l, says=now?.k==='floor' && screen!=='dark' && !asking ? now.who==='1874' ? '1874' : 'fe' : undefined
   const others=useMemo(()=>[...new Map(rows.filter(r=>r.l.k==='other').map(r=>[r.l.who,r.l])).values()],[rows])
   const hour=(seconds(view.clock) ?? 0)/3600, light=hour>5.7 && hour<17.5
   const tags=[start.card.by,...new Set([start.id,view.id])]
   // On a phone the card comes down over the talk. What's under it waits, and tapping past the card puts it back.
-  const small=useQuery('(max-width:859px)'), under=small && card && screen!=='card'
+  const small=useQuery('(max-width:859px)'), under=small && card && screen==='work'
   const theCard=<ClientCard card={view.card} others={screen==='work' ? others : []}/>
 
   return <Story id="mahal" over={over} again={()=>{setClap(undefined);setFirst(0);was.current=0;again()}} className="mh" data-screen={screen} data-dim={dim || undefined} data-clap={clap!==undefined || undefined} data-says={says} data-call={!!call || undefined} data-over={over || undefined} data-next={next || undefined} data-day={light || undefined}>
-    <Glass tall={tall} fe={view.fe} says={says} next={next} board={sum}/>
+    <Office small={small} fe={view.fe} says={says} board={wall}/>
     <div className="mh-desk" aria-hidden="true"/>
     {screen==='home' && <Mine who={call} over={hung} kid={last?.k==='home' && !last.mine && last.who!==call} walk={reel.did.at(-1)==='wake' && turn>(last ? rows.at(-1)!.turn : 0)} tag={view.id} timer={hung ? '10:00' : <Timer/>}/>}
 
-    <header className="mh-bar" inert={screen==='dark' || screen==='home'}>
-      <button className="mh-cardtab" aria-expanded={card} aria-controls="mh-card" onClick={()=>setCard(!card)}><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1 1h22v16H1z" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M5 6h9M5 10h14M5 13h11" stroke="currentColor" strokeWidth="1.6"/></svg>Tess A.</button>
-      <b className="mh-app" aria-hidden="true">Relasyon 2.7</b>
-      <p className="mh-date" key={view.date}>{view.date}</p>
-      <Clocks here={view.clock} there={view.there} jump={screen==='dark' || screen==='home'}/>
-      <Board sum={sum}/>
-    </header>
+    <div className="mh-pc">
+      <header className="mh-bar" inert={screen==='dark' || screen==='home' || over}>
+        <button className="mh-cardtab" aria-expanded={card} aria-controls="mh-card" onClick={()=>setCard(!card)}><svg viewBox="0 0 24 18" aria-hidden="true"><path d="M1 1h22v16H1z" fill="none" stroke="currentColor" strokeWidth="2"/><path d="M5 6h9M5 10h14M5 13h11" stroke="currentColor" strokeWidth="1.6"/></svg>Tess A.</button>
+        <b className="mh-app" aria-hidden="true">Relasyon 2.7</b>
+        <p className="mh-date" key={view.date}>{view.date}</p>
+        <Clocks here={view.clock} there={view.there} jump={screen==='dark' || screen==='home'}/>
+        <Board sum={sum}/>
+      </header>
 
-    <div className="mh-main" onClick={e=>{if(under && e.target===e.currentTarget) setCard(false)}}>
-      <section className="mh-side" id="mh-card" data-open={card || undefined} aria-label="Tess A." tabIndex={0}>{theCard}</section>
-      <div className="mh-log" ref={scroller} inert={under} role="log" aria-live="polite" aria-label="Relasyon" tabIndex={0} onScroll={scrolled} onWheel={touch} onTouchMove={touch} onPointerDown={touch} onClick={hurry} onKeyDown={keys}>
-        <div ref={inner}>
-          {screen==='dark' && <p className="mh-night" key={view.date}><b>{view.date}</b><span>{view.clock}</span></p>}
-          <Log rows={shown} view={view} caller={call} fresh={first} done={over} tail={<>
-            {options.some(o=>o.compare) && <div className="mh-pair"><House of="june"/><House of="january"/></div>}
-            {screen==='work' && clap===undefined && <Typing key={day+'-'+rows.filter(r=>r.l.k==='in').length} on={view.typing || (next && last?.k==='in' && !over)} me={next}/>}
-          </>}/>
+      <div className="mh-main" onClick={e=>{if(under && e.target===e.currentTarget) setCard(false)}}>
+        <section className="mh-side" id="mh-card" data-open={card || undefined} aria-label="Tess A." tabIndex={0}>{theCard}</section>
+        <div className="mh-log" ref={scroller} inert={under} role="log" aria-live="polite" aria-label="Relasyon" tabIndex={0} onScroll={scrolled} onWheel={touch} onTouchMove={touch} onPointerDown={touch} onClick={hurry} onKeyDown={keys}>
+          <div ref={inner}>
+            {screen==='dark' && <p className="mh-night" key={view.date}><b>{view.date}</b><span>{view.clock}</span></p>}
+            <Log rows={shown} view={view} caller={call} fresh={first} done={over} tail={<>
+              {options.some(o=>o.compare) && <div className="mh-pair"><House of="june"/><House of="january"/></div>}
+              {screen==='work' && clap===undefined && <Typing key={day+'-'+rows.filter(r=>r.l.k==='in').length} on={view.typing || (next && last?.k==='in' && !over)} me={next}/>}
+            </>}/>
+          </div>
         </div>
+        {up && !under && screen==='work' && <button className="mh-down" aria-label="Newest" onClick={()=>{low.current=true;down();setUp(false)}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6"/></svg></button>}
       </div>
-      {up && !under && screen==='work' && <button className="mh-down" aria-label="Newest" onClick={()=>{low.current=true;down();setUp(false)}}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6"/></svg></button>}
-      <div className="mh-foot">
-        <div className="mh-lip" aria-hidden="true"><p className="mh-tape">{tags.map((t,i)=>i<tags.length-1 ? <s key={t}>{t}</s> : <b key={t}>{t}{view.name && ' '+view.name}</b>)}</p>{screen==='work' && <p className="mh-as">Marco<u/></p>}</div>
-        {chat ? <Say key={reel.at} options={options} onPick={choose}/>
-          : masks ? <Panes key={reel.at} options={options} onPick={choose} className="mh-masks" render={o=><span className="mh-mask"><Words {...o}/></span>}/>
-          : options.length ? <Panes key={reel.at} options={options} onPick={choose} warm={o=>screen!=='card' && o.as!=='group'} render={o=>o.as==='group' ? <span className="mh-all"><Eight/><span><Words {...o}/></span></span> : <Words {...o}/>}/>
-          : <div className="panes mh-off" aria-hidden="true"><i/><i/></div>}
-      </div>
+      <div className="mh-lip" aria-hidden="true"><p className="mh-tape">{tags.map((t,i)=>i<tags.length-1 ? <s key={t}>{t}</s> : <b key={t}>{t}{view.name && ' '+view.name}</b>)}</p>{screen==='work' && <p className="mh-as">Marco<u/></p>}</div>
+    </div>
+    <div className="mh-foot">
+      {chat ? <Say key={reel.at} options={options} onPick={choose}/>
+        : masks ? <Panes key={reel.at} options={options} onPick={choose} className="mh-masks" render={o=><span className="mh-mask"><Words {...o}/></span>}/>
+        : options.length ? <Panes key={reel.at} options={options} onPick={choose} warm={o=>screen!=='home' && o.as==='do'} render={o=>o.as==='group' ? <span className="mh-all"><Eight/><span><Words {...o}/></span></span> : <Words {...o}/>}/>
+        : <div className="panes mh-off" aria-hidden="true"><i/><i/></div>}
     </div>
   </Story>
 }

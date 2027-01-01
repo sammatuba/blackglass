@@ -142,7 +142,7 @@ export function Face({view,lines,asks,pick,away}:{view:View;/** what it says, in
       </div>
     </div>
     <div className={'kl-jaw panes'} data-n={others.length || undefined} role="group" aria-label="Your turn">
-      {others.length ? others.map(o=>outside.has(o.id) ? <button key={o.id} className="pane" data-pick={o.id} onClick={()=>{sfx.open();pick(o.id)}}><Words tl={o.tl} en={o.en}/></button>
+      {others.length ? others.map(o=>outside.has(o.id) ? <button key={o.id} className={'pane'+(o.as==='do' ? ' warm' : '')} data-pick={o.id} onClick={()=>{sfx.open();pick(o.id)}}><Words tl={o.tl} en={o.en}/></button>
         : <Key key={o.id} o={o} small={others.length>1 || vip} onPick={()=>{sfx.unlock();pick(o.id)}}/>)
         : !vip && grab ? <Key key="grab" o={grab} lit={!!lit} onPick={bite}>{lit && order && <b className="kl-gives">+{order.gives.toLocaleString('en-US')}</b>}</Key> : <span className="kl-nokey"/>}
     </div>

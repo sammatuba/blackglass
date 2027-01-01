@@ -14,13 +14,14 @@ import { useArrive, useKeepPlace } from '../ui/keepPlace'
 import { useOneTap } from '../ui/oneTap'
 import { people, type Line, type Person } from './people'
 import { finished } from './store'
+import { threads } from './threads'
 import '../stories/night.css'
 import './kit.css'
 
 /** One message. No `from` means it's yours. `note` is the small grey line a phone writes by itself.
     `gap` is the seconds before it lands, when how long somebody took is the point. */
 export type Msg = Line & {from?:Person; note?:true; card?:ReactNode; gap?:number}
-/** `as:'do'` is something you do, not something you say, and it's lit like a bulb. */
+/** White is something you say. `as:'do'` is something you do, and it's lit like a bulb. */
 export type Reply = Line & {id:string;as?:string}
 
 export function Words({tl,en}:Line) {
@@ -59,11 +60,25 @@ export function Chat({log,replies,onReply,resumed,children,group}:{
     },m.from||m.note ? beat(m) : 60)
     return ()=>clearTimeout(timer)
   },[waiting,count])
+  // The window above doesn't cut a message in half. It's there or it isn't. A very long
+  // one, or a picture with only its edge gone, goes up into the dark instead.
+  const under=useRef<Element>(undefined)
+  const tuck=()=>{
+    const el=box.current
+    if(!el) return
+    const top=el.getBoundingClientRect().top, parts=[...el.querySelectorAll(':scope>:not(.fam-msg),:scope>.fam-msg>*')]
+    const m=parts.find(e=>e.getBoundingClientRect().bottom>top+1), b=m?.getBoundingClientRect(), left=b && b.top<top-3 ? b.bottom-top : 0
+    const cut=b && left && left<28 && m!.matches('.fam-bubble') ? m : undefined
+    el.toggleAttribute('data-long',!!left && !cut)
+    if(cut===under.current) return
+    under.current?.removeAttribute('data-under');cut?.setAttribute('data-under','');under.current=cut
+  }
   useLayoutEffect(()=>{
     const el=box.current
     // Coming back opens at the newest message. Only what's new after that slides in.
     if(el) el.scrollTo({top:el.scrollHeight,behavior:still()||!settled.current ? 'auto' : 'smooth'})
     settled.current=true
+    tuck()
   },[count,!!next,replies?.length,!!children])
   // On a phone the talk is hidden behind the table while people keep writing.
   useEffect(()=>{
@@ -73,12 +88,13 @@ export function Chat({log,replies,onReply,resumed,children,group}:{
     const seen=new ResizeObserver(()=>{
       if(!was && el.clientHeight) el.scrollTop=el.scrollHeight
       was=el.clientHeight
+      tuck()
     })
     seen.observe(el)
     return ()=>seen.disconnect()
   },[])
   return <div className="fam-chat">
-    <div className="fam-log" ref={box} role="log" aria-label="Messages" tabIndex={0} onClick={()=>{if(next) setShown(count+1)}}>
+    <div className="fam-log" ref={box} role="log" aria-label="Messages" tabIndex={0} onScroll={tuck} onClick={()=>{if(next) setShown(count+1)}}>
       {log.slice(0,count).map((m,i)=>m.note ? <p key={i} className="fam-note"><Words {...m}/></p>
         : <div key={i} className={'fam-msg'+(m.from?'':' mine')}>
           {group && m.from && log[i-1]?.from!==m.from && <b className="fam-who" style={{color:`color-mix(in oklab,${people[m.from].tint} 45%,#fff)`}}>{people[m.from].name}</b>}
@@ -105,32 +121,38 @@ export function Switches() {
   </>
 }
 
-/** The page: whose thread this is, what time it is, the talk, and the thing on the table.
+/** The page: the window you came in by, what time it is, the talk, and the thing on the table.
     On a phone only one shows at a time, chosen by `focus`. The other is one tap away. */
-export function Room({who,time,chat,children,focus='chat',onFocus,peek}:{
+export function Room({who,time,chat,children,focus='chat',onFocus,peek,across}:{
+  /** whose talk it is. When it isn't the one whose window it is, their name's at the top of it. */
   who:Person; time:string; chat:ReactNode; children?:ReactNode
   focus?:'chat'|'table'; onFocus?:(to:'chat'|'table')=>void
   /** what the button to the table says, e.g. {tl:'Mesa',en:'The table'} */
   peek?:Line
+  /** what's lit over there instead, when it's somebody else's window */
+  across?:ReactNode
 }) {
-  const p=people[who]
   const main=useRef<HTMLElement>(null)
   useKeepPlace(main,'.fam-log,.fam-table')
   useOneTap(main)
   const name=useRef<HTMLHeadingElement>(null)
   useArrive(name)
   const english=useEnglish(), here=useLocation().pathname, win=windows.find(w=>w.to===here)
-  useEffect(()=>{document.title=p.name+' · Blackglass'},[p.name])
+  const title=win?.title ?? people[who].name, theirs=threads.find(t=>t.id===win?.id)?.who
+  useEffect(()=>{document.title=title+' · Blackglass'},[title])
   return <main ref={main} className="fam fam-room" data-en={english ? 'on' : 'off'} data-focus={children ? focus : 'chat'} data-table={!!children}>
     <header className="rm-top">
       <Link to="/" aria-label="Back to the building" onPointerEnter={()=>prefetchRoute('tower')}><Home/></Link>
-      <Avatar who={who}/>
-      <h1 ref={name} tabIndex={-1}><b>{p.name}</b><time>{win && <i>{win.unit}</i>}{time}</time></h1>
+      <h1 ref={name} tabIndex={-1}><b>{title}</b><time>{win && <i>{win.unit}</i>}{time}</time></h1>
       {children && onFocus && <button className="fam-turn" onClick={()=>onFocus(focus==='chat'?'table':'chat')}>
         {focus==='chat' ? <Words {...(peek ?? {tl:'Mesa',en:'The table'})}/> : 'Chat'}</button>}
       <Switches/>
     </header>
-    <section className="fam-side" aria-label="Conversation">{win && <div className="fam-win" aria-hidden="true"><Scene id={win.id} done={false}/></div>}{chat}</section>
+    <section className="fam-side" aria-label="Conversation">
+      {win && <div className="fam-win" aria-hidden="true">{across ?? <Scene id={win.id} done={false}/>}</div>}
+      {who!==theirs && <h2 className="fam-with"><Avatar who={who}/>{people[who].name}</h2>}
+      {chat}
+    </section>
     {children && <section className="fam-table" tabIndex={0} aria-label={peek?.en}>{children}</section>}
   </main>
 }

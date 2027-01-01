@@ -83,6 +83,7 @@ export function Office({v,log,said,next,asks,talk,pick,tap}:{v:View;log:Line[];s
       <Lines table said={said.filter(s=>s.line.k==='me' || here(s.line))}/>
     </div>
     <div className="lamp" onClick={tap} aria-hidden={out || undefined}>{!taken && <Sheet key={v.date} v={v} active={active} still={out}/>}</div>
-    <Panes options={asks} onPick={pick} warm={o=>o.as==='do'} className={writing ? 'write' : 'talk'}/>
+    {/* Your own answer's something you say. Signing it, or going over his pencil, is something you do. */}
+    <Panes options={asks} onPick={pick} warm={o=>o.as==='do' || ['trace','wala','sign'].includes(o.id)} className={writing ? 'write' : 'talk'}/>
   </div>
 }

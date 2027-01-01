@@ -9,3 +9,14 @@
 .sc-spin {animation:sc-spin 2.2s linear infinite}@keyframes sc-spin {to {transform:rotate(360deg)}}
 .sc-sway {animation:sc-sway 2.4s ease-in-out infinite alternate}@keyframes sc-sway {from {transform:translateX(-6px)}to {transform:translateX(8px)}}
 @media(prefers-reduced-motion:reduce) {.sc * {animation:none!important}}
+/* Left out of a room, because the story has the real one. */
+.sc[data-hide~=you] [data-part=you],.sc[data-hide~=tv] [data-part=tv],.sc[data-hide~=phone] [data-part=phone],.sc[data-hide~=sign] [data-part=sign] {display:none}
+/* On the way in. It's outside the page, because it's there while one leaves and the next one comes. */
+.sc-enter {position:fixed;inset:0;z-index:60;overflow:hidden;contain:strict}
+.sc-enter>i {position:absolute;inset:0;background:#05080a;opacity:0}
+.sc-enter-win {position:absolute;overflow:hidden;background:#05080a;outline:5px solid #05080a}
+.sc-enter-win .sc {display:block;width:100%;height:100%}
+.sc-enter-win .sc * {animation:none!important}
+.sc-enter-win::before,.sc-enter-win::after {content:"";position:absolute;inset:0;transition:opacity .3s;background:linear-gradient(90deg,#05080a 0 0) 50%/5px 100% no-repeat}
+.sc-enter-win::before {background:linear-gradient(90deg,#05080a 0 0) 33.3%/5px 100% no-repeat,linear-gradient(90deg,#05080a 0 0) 66.6%/5px 100% no-repeat}
+.sc-enter-win[data-bars="3"]::after,.sc-enter-win[data-bars="2"]::before {opacity:0}

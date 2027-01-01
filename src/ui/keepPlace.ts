@@ -23,7 +23,7 @@ export function useKeepPlace(root:RefObject<HTMLElement|null>,places:string) {
         if(!last || document.activeElement!==document.body) return
         // It's still there, so they left it on purpose.
         if(there(last) && !(last as HTMLButtonElement).disabled) return
-        const to=[place,...el.querySelectorAll(places)].find(there) as HTMLElement|undefined
+        const to=[place,...el.querySelectorAll(places)].find(e=>there(e) && e!.matches(places)) as HTMLElement|undefined
         to?.focus({preventScroll:true})
       })})
     }

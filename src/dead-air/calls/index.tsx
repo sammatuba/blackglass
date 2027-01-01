@@ -18,7 +18,7 @@ import { night, Street, useNight } from './Night'
 import { Outside } from './Outside'
 import { hotline, PhotoView, ShopPost } from './Shop'
 import { Table } from './Table'
-import { begin, canBlock, canPay, choices, demand, holding, leads, lineFor, names, over, step, type Action, type App, type Entry, type Msg, type State, type Thread, type Who } from './story'
+import { begin, canBlock, canPay, choices, demand, holding, leads, lightOf, lineFor, names, over, step, type Action, type App, type Entry, type Msg, type State, type Thread, type Who } from './story'
 import '../phone.css'
 import './calls.css'
 
@@ -72,7 +72,7 @@ function saved():State|undefined {
 function Story({entry,saves,again,leave,wake,heard,sound}:{entry:Entry;saves:boolean;again:()=>void;leave:()=>void;wake:()=>void;heard:boolean;sound:boolean}) {
   const [s,send]=useReducer(step,entry,e=>(saves ? saved() : undefined) ?? begin(e))
   const english=useEnglish(), main=useRef<HTMLElement>(null)
-  useKeepPlace(main,'.ph-content,.ph-transcript,.tc-home')
+  useKeepPlace(main,'.ph-content,.ph-transcript,.tc-home,.tc-state')
   // Kept between calls, so closing the page mid-call brings you back to just before it.
   useEffect(()=>{
     if(s.scene!=='end') return
@@ -151,9 +151,10 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
   const banner=!locked && !call ? s.unread.find(t=>t!==app) : undefined
   const waiting=banner && threads.find(([t])=>t===banner)?.[1]
 
+  const light=lightOf(s)
   const caseDef:CaseOS={
     id:'dead-air-calls',title:'Dead Air',tagline:'Manila',level:'01',blurb:'',
-    phone:{wallpaper:s.scene==='days' ? 'manila-day' : s.scene==='last' ? 'manila-dawn' : 'manila',time:s.clock.time,meridiem:s.clock.meridiem,day:s.clock.day,battery:battery[s.scene] ?? 38},
+    phone:{wallpaper:s.scene==='last' ? 'manila-dawn' : light==='day' ? 'manila-day' : 'manila',time:s.clock.time,meridiem:s.clock.meridiem,day:s.clock.day,battery:battery[s.scene] ?? 38},
     contacts:people.map(id=>({id,name:names[id],number:numbers[id],relation:relations[id]})),
     threads:s.unread.map(id=>({id,name:titles[id],hue:173,service:'sms'})),
     replies:[],rules:[],opening:[],photos:[],pages:[],notes:[],endFlag:'done',
@@ -204,7 +205,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
       </div>
       <div className="ph-composer">
         {options.length>0 && <div className="ph-attach tc-choices">{options.map(({id,tl,en})=>
-          <button key={id} onClick={()=>{wake();sfx.send();send({type:'choose',id})}}>{tl && <span lang="fil">{tl}</span>}{tl?<small className="en">{en}</small>:en}</button>)}</div>}
+          <button key={id} className={id==='forward' ? 'tc-do' : undefined} onClick={()=>{wake();sfx.send();send({type:'choose',id})}}>{tl && <span lang="fil">{tl}</span>}{tl?<small className="en">{en}</small>:en}</button>)}</div>}
         {ways.length>0 && <div className="ph-attach tc-choices tc-ways">{ways.map(({tl,en,act})=>
           <button key={en} onClick={()=>go(act)}>{act.type==='dial' && <AppGlyph app="phone" className="w-5"/>}<b>{tl && <span lang="fil">{tl}</span>}{tl?<small className="en">{en}</small>:en}</b></button>)}</div>}
         {!options.length && over(s) && <div className="ph-attach tc-choices"><button className="tc-do" onClick={()=>send({type:'finish'})}>{putDown}</button></div>}
@@ -224,7 +225,7 @@ function Phone({s,send,wake,leave}:{s:State;send:(a:Action)=>void;wake:()=>void;
 
   return <div className="da-handset tc-stage">
     {photo && <PhotoView day={photo} close={()=>setPhoto(undefined)} text={s.scene==='night' ? ()=>{setPhoto(undefined);open('hall')} : undefined}/>}
-    <Outside day={s.scene==='days' || s.scene==='last'}/>
+    <Outside light={light} reading={s.scene==='after'}/>
     <p className="sr-only" role="alert">{call?.phase==='incoming' ? 'Incoming call, '+names[call.who] : ''}</p>
     <div className="episode-phone"><DeviceFrame
       caseDef={caseDef} os={os} content={content} locked={locked} returning={false}

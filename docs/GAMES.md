@@ -56,7 +56,7 @@ The first versions still open at `/legacy/<app>` and ship word for word from `pl
 1. Start from something that happened to somebody. `research/true-accounts.md` is where ours came from.
 2. Write `story.ts` first: a generator that yields lines, scenes and questions (`src/stories/tell.ts`). `src/stories/all.test.ts` walks every way through it and fails on a dead end.
 3. Then find what it's held in. No two stories use the same thing, and none of them is a chat with buttons under it.
-4. Add its window in `src/tower/windows.ts` and draw what's behind it in `src/tower/scenes.tsx`.
+4. Add its window in `src/tower/windows.ts` and draw what's behind it in `src/tower/scenes.tsx`. That drawing is also the room the story happens in, so mark the parts the story draws for itself with `data-part`.
 5. `src/stories/BUILDING.md` has the frame, the sound and the checks.
 6. It plays to its end in `node scripts/family-smoke.mjs <id>`.
 7. It obeys `world/guardrails.md`: made-up brands and numbers, and nothing anybody could use.

@@ -227,17 +227,18 @@ const rooms:Record<WindowId,Room> = {
     <L d="M560 480V170" c="#531" w={8}/><F c="#fec" d="M508 168l24-76h58l24 76z"/>
     {/* a sofa that still has the plastic on it */}
     <F c="#732" d="M138 480V330q0-54 52-54h416q52 0 52 54v150z"/><F c="#942" d="M190 290h202v90H190zm212 0h204v90H402z"/><L d="M206 370l54-70m-28 72 54-70m250 68 50-64M176 440l30-90" c="#feb" w={6} o={.5}/>
-    {/* her */}
+    <g data-part="you">{/* her */}
     <F c="#366" d="M314 270q66-38 136 0 26 60 22 106 56 20 50 104H240q-4-84 48-104-2-46 26-106z"/><F c="#244" d="M314 270q30-20 58-20-36 70-22 130 34 40 24 100H240q-4-84 48-104-2-46 26-106z"/><L d="M384 480q8-50-4-84" c="#244" w={5}/>
     <g fill="#eda">{[[330,300],[380,320],[430,296],[350,352],[410,366],[450,340],[300,400],[356,410],[430,414],[486,424],[270,440],[326,452],[440,460],[500,466]].map(([x,y])=><circle key={x+'-'+y} cx={x} cy={y} r="6"/>)}</g>
     <L d="M382 224v36" c={a[0]} w={38}/>
     <Front x={382} y={190} s={1.2} r={-4} flip eye="M-17 2h11M6 2h11"><F c="#1b1513" d="M-29 6Q-40-44 0-48 40-44 29 6 24-18 8-26-14-24-22-8Z"/><circle cx="6" cy="-56" r="19" fill="#1b1513"/><L d="M-22-66l54 22M-31 4q-6 12-2 24M30 6q8 8 6 18" c="#1b1513" w={4}/></Front>
     <L d="M322 288l-22 84" c="#244" w={42}/><L d="M298 380l38-166" c={a[0]} w={24}/><F d="M330 158l17-2 6 62-17 2z"/><F className="sc-ring" c="#efe" d="M344 158h4l6 58h-6z"/><Hand x={340} y={208} r={-86}/>
     <L d="M444 288l26 84" c="#366" w={42}/><L d="M472 380L434 218" c={a[1]} w={24}/><Hand x={430} y={204} r={-104} flip/>
+    </g>
   </>},
   /* the nineteenth floor, at two in the afternoon somewhere else */
   mahal:{lamp:[400,300,520],wall:['#9ed2dc','#4a8190','#18303a'],art:<>
-    <L d="M60 128h150m90 0h200m90 0h150" c="#dff" w={8}/><F d="M306 146h188v52H306z"/><text x="400" y="187" textAnchor="middle" fill="#f76" fontSize="40" fontWeight="700" letterSpacing="2" fontFamily="var(--wide)">€26,690</text>
+    <L d="M60 128h150m90 0h200m90 0h150" c="#dff" w={8}/><g data-part="sign"><F d="M306 146h188v52H306z"/><text x="400" y="187" textAnchor="middle" fill="#f76" fontSize="40" fontWeight="700" letterSpacing="2" fontFamily="var(--wide)">€37,460</text></g>
     {/* who walks up and down behind them */}
     <F c="#12171a" d="M560 480q-12-184 8-212 36-28 74 0 22 32 12 212z"/><Front x={604} y={214} s={1.04} r={10} k={['#355','#689']}><F c="#12171a" d="M-29-4Q-34-44 0-46 34-44 29-4 18-24 0-24-18-24-29-4Z"/></Front><L d="M574 290q-34 40-54 40" c="#233" w={34}/>
     {[[232,3],[402,-6]].map(([x,r],i)=><g key={x}><F c={i ? '#458' : '#756'} d={`M${x-74} 480Q${x-78} 338 ${x-36} 320 ${x} 304 ${x+36} 320 ${x+78} 338 ${x+74} 480Z`}/><L d={`M${x} 296v24`} c="#466" w={36}/>
@@ -270,7 +271,7 @@ const rooms:Record<WindowId,Room> = {
   malamig:{lamp:[560,170,600],wall:['#ffc766','#e5703c','#6b2342'],art:<>
     <F c="#621" d="M0 430h800v50H0z"/>
     <L d="M-10 66q210 62 410 10t410 2" c="#621" w={3}/>{[40,104,168,232,296,360,424,488,552,616,680].map((x,i)=><F key={x} c={['#b43','#fec','#378'][i%3]} d={`M${x} ${84+Math.sin(x/64)*14}h34l-17 40z`}/>)}
-    <F d="M456 126H708V290H456z"/><F className="sc-tv" c="#749" d="M466 136H698V280H466z"/><F c="#fb5" d="M466 226q54-30 114-10t118-16v80H466z" o={.75}/><L d="M500 254h62" c="#5bf" w={12}/><L d="M582 254h82" c="#fff" w={12}/>
+    <g data-part="tv"><F d="M456 126H708V290H456z"/><F className="sc-tv" c="#749" d="M466 136H698V280H466z"/><F c="#fb5" d="M466 226q54-30 114-10t118-16v80H466z" o={.75}/><L d="M500 254h62" c="#5bf" w={12}/><L d="M582 254h82" c="#fff" w={12}/></g>
     {/* him */}
     <g className="sc-sway"><L d="M300 400l-14 82m66-82 20 82" c="#433" w={52}/>
       <F c="#eed" d="M276 262q24-16 46-12l38-4q32 16 40 74 12 70-28 92h-84q-26-62-12-150z"/><F c="#cb9" d="M276 262q24-16 46-12-32 80-10 162h-24q-26-62-12-150z"/><L d="M338 218l-12 38" c={a[0]} w={40}/>
@@ -305,13 +306,14 @@ const rooms:Record<WindowId,Room> = {
     <path d="M0 90H800M0 150H800M0 210H800M0 270H800M80 0V340M400 0V340M720 0V340M240 0V340M560 0V340" stroke="#355" strokeWidth="3"/><L d="M270 62h260" c="#eff" w={13}/>
     {[86,242,398,554,710].map((x,i)=><g key={x}><F c="#577" d={`M${x-70} 100h140v178h-140z`}/><circle cx={x-52} cy="118" r="6" fill="#6d9"/><circle cx={x} cy="196" r="54" fill="#bcc"/><circle cx={x} cy="196" r="44" fill="#f93"/><g className="sc-spin" style={{transformOrigin:x+'px 196px',animationDelay:-i*.7+'s'}}><circle cx={x-14} cy="180" r="17" fill={['#ed9','#8be','#eee'][i%3]}/><circle cx={x+16} cy="204" r="16" fill="#d76"/><circle cx={x-10} cy="218" r="13" fill={['#eee','#ebd','#8be'][i%3]}/></g></g>)}
     <F c="#bcc" d="M0 384h800v14H0z"/><F c="#244" d="M0 398h800v82H0z"/>
-    {/* her */}
+    <g data-part="you">{/* her */}
     <F c="#b53" d="M310 384q-14-88 24-110 46-20 94 0 36 22 24 110z"/><F c="#932" d="M310 384q-14-88 24-110 22-10 42-12-30 58-20 122z"/><L d="M380 238v32" c={b[0]} w={32}/>
     <Front x={380} y={204} s={1.14} r={8} k={b} flip><F c="#1b1513" d="M-29 8q-9-50 29-54 40 4 30 58-4-28-24-38-24 6-35 34z"/><circle cx="-8" cy="-52" r="17" fill="#1b1513"/><F c="#eb4" d="M-14-68l24-12 2 18-20 8z"/></Front>
     <L d="M318 298q-32 46-2 64" c="#932" w={38}/><L d="M446 298q32 46 0 64" c="#b53" w={38}/>
-    <F c="#bde" d="M318 330q62-12 126 0l8 60H310z"/><L d="M316 344q64-12 130 0M314 358q66-12 134 0M312 372q68-12 138 0" c="#68b" w={5}/><Hand x={316} y={352} k={b} r={10}/><Hand x={446} y={352} k={b} flip r={10}/>
+    </g>
+    <F c="#bde" d="M318 330q62-12 126 0l8 60H310z"/><L d="M316 344q64-12 130 0M314 358q66-12 134 0M312 372q68-12 138 0" c="#68b" w={5}/><g data-part="you"><Hand x={316} y={352} k={b} r={10}/><Hand x={446} y={352} k={b} flip r={10}/></g>
     {/* it wants her back */}
-    <g transform="rotate(-10 530 356)"><F d="M504 306h52v84h-52z"/><F className="sc-ring" c="#f6a" d="M509 312h42v72h-42z"/><circle cx="522" cy="334" r="7" fill="#fff"/><circle cx="538" cy="334" r="7" fill="#fff"/></g>
+    <g data-part="phone" transform="rotate(-10 530 356)"><F d="M504 306h52v84h-52z"/><F className="sc-ring" c="#f6a" d="M509 312h42v72h-42z"/><circle cx="522" cy="334" r="7" fill="#fff"/><circle cx="538" cy="334" r="7" fill="#fff"/></g>
     <F c="#dee" d="M602 330h50v54h-50z" o={.6}/><F c="#c83" d="M604 356h46v28h-46z"/><F c="#b32" d="M598 320h58v12h-58z"/><F c="#eee" d="M192 356h84v10h-84zm4 12h78v14h-78z"/><F c="#eaa" d="M196 344h74v11h-74z"/>
   </>},
   /* two of them, and a lamp, facing out to where she is */
@@ -356,11 +358,17 @@ const rooms:Record<WindowId,Room> = {
   </>},
 }
 
-/** `copy` is for drawing the same room twice on one page. */
-export function Scene({id,done,copy}:{id:WindowId;done:boolean;copy?:boolean}) {
+/** `copy` is for drawing the same room twice on one page. `hide` leaves things out when a story
+    has the real one, or when it's you: 'you', 'tv', 'phone', 'sign', or several with spaces. */
+export function Scene({id,done,copy,hide}:{id:WindowId;done:boolean;copy?:boolean;hide?:string}) {
   const {lamp:[x,y,r],wall,art}=rooms[id], light='w-'+id+(copy ? '-2' : '')
-  return <svg className="sc" data-done={done || undefined} viewBox="0 0 800 480" preserveAspectRatio="xMidYMax slice">
+  return <svg className="sc" data-done={done || undefined} data-hide={hide} viewBox="0 0 800 480" preserveAspectRatio="xMidYMax slice">
     <defs><radialGradient id={light} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}><stop stopColor={wall[0]}/><stop offset=".45" stopColor={wall[1]}/><stop offset="1" stopColor={wall[2]}/></radialGradient></defs>
     <rect x="-240" y="-240" width="1280" height="720" fill={`url(#${light})`}/>{art}
   </svg>
 }
+
+/** The shapes everybody and everything in the building is made of, and each room's light. For
+    drawing more of a room than you can see from the street. */
+export {F,Front,Hand,L,Side,a as skinA,b as skinB,c as skinC}
+export const light=(id:WindowId)=>({lamp:rooms[id].lamp,wall:rooms[id].wall})

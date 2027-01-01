@@ -15,6 +15,8 @@ export type Lay = {
   cake: [x: number, y: number, off: number]
   /** which side of the bulb the string is on */
   string: -1 | 1
+  /** the left of her window, from halfway along the table */
+  rain: number
 }
 
 const s = (x: number, y: number, r: number, ox: number, oy: number): Spot => ({ at: [x, y, r], off: [ox, oy] })
@@ -36,7 +38,7 @@ export const WIDE: Lay = {
     yours: s(1066, 412, -5, 1134, 560),
   },
   pad: [262, 110, -5], laid: [[214, 230, 8], [260, 328, -9], [220, 420, 4], [288, 504, -12]],
-  cake: [1030, 206, -92], string: 1,
+  cake: [1030, 206, -92], string: 1, rain: -208,
 }
 
 export const TALL: Lay = {
@@ -56,7 +58,7 @@ export const TALL: Lay = {
     yours: s(300, 884, 8, 372, 980),
   },
   pad: [194, 350, -3], laid: [[172, 370, 9], [216, 364, -8], [182, 386, -4], [212, 392, 6]],
-  cake: [306, 200, -77], string: -1,
+  cake: [306, 200, -77], string: -1, rain: 74,
 }
 
 const flat = '(min-aspect-ratio: 1/1)'

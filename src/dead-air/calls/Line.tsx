@@ -122,8 +122,8 @@ export function LiveCall({call,about,send,children}:{call:Call;about:About;send:
     const timer=setTimeout(()=>send({type:'end'}),kind==='busy'?3600:kind==='dead'?4200:1500)
     return ()=>clearTimeout(timer)
   },[ringing,silent,kind,send])
-  if(ringing) return <p className="tc-state" role="status">Ringing…</p>
-  if(silent) return <p className="tc-state" role="status">{silent}</p>
+  if(ringing) return <p className="tc-state" role="status" tabIndex={-1}>Ringing…</p>
+  if(silent) return <p className="tc-state" role="status" tabIndex={-1}>{silent}</p>
   return <Conversation kind={kind} about={about} send={send}>{children}</Conversation>
 }
 

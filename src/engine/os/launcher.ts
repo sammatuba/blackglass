@@ -5,7 +5,8 @@
  * renders every phone's home and the unit tests exercise the edge cases.
  */
 import { IOS_HOME_GRID } from './ios/metrics'
-import type { AppId } from './types'
+import { visibleMessages } from './runtime'
+import type { AppId, CaseOS, OSState } from './types'
 
 export interface LauncherApp {
   id: AppId
@@ -45,17 +46,38 @@ export interface LauncherGrid {
 export function homeAppsFor(
   threads: { service: string }[],
   badges: { notes?: number; messages?: number } = {},
+  /** apps with nothing in them. They aren't there until there is. */
+  empty: AppId[] = [],
 ): LauncherApp[] {
-  return [
+  // The ones that are always there come last, in the dock, so nothing moves when another one turns up.
+  const all: LauncherApp[] = [
     { id: 'gallery' },
     { id: 'phone' },
+    ...(threads.some((t) => t.service === 'assistant') ? [{ id: 'assistant' as const }] : []),
+    { id: 'browser' },
+    { id: 'messages', badge: badges.messages },
     { id: 'contacts' },
     { id: 'notes', badge: badges.notes },
-    { id: 'messages', badge: badges.messages },
-    ...(threads.some((t) => t.service === 'assistant') ? [{ id: 'assistant' as LauncherApp['id'] }] : []),
-    { id: 'browser' },
     { id: 'settings' },
   ]
+  return all.filter((a) => !empty.includes(a.id))
+}
+
+/** Which apps would open on an empty screen right now. */
+export function emptyApps(c: CaseOS, os: OSState): AppId[] {
+  const written = (assistant: boolean) => c.threads.some((t) => (t.service === 'assistant') === assistant
+    && (visibleMessages(os, t.id).length > 0 || c.replies.some((r) => r.threadId === t.id && !os.sentReplies.includes(r.id) && (!r.requires || os.flags[r.requires]))))
+  const has: Record<AppId, boolean> = {
+    gallery: c.photos.some((p) => !p.requires || !!os.flags[p.requires]),
+    phone: !!c.voicemails?.length || !!c.recents?.length,
+    assistant: written(true),
+    browser: c.pages.some((p) => os.inspected.includes(p.id)),
+    messages: written(false),
+    contacts: c.contacts.length > 0,
+    notes: c.notes.length > 0 || os.evidence.length > 0,
+    settings: true,
+  }
+  return (Object.keys(has) as AppId[]).filter((id) => !has[id])
 }
 
 const DEFAULT_GRID: LauncherGrid = {

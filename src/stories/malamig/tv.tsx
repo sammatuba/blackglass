@@ -1,9 +1,10 @@
 // The television, which is the party. Songs and talk both come up in the same letters.
-// Between songs the picture's only blue, and then you can see everyone in the glass.
+// When there's no space for the room around it, everyone's in the glass between songs.
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { paceSpeed, scaled } from '../../engine/os/pacing'
 import { sfx } from '../../engine/os/sound'
 import { reads } from '../tell'
+import type { Plan } from './party'
 import { Person, looks, type Look, type Pose, type Spot } from './people'
 import { songs, type Choice, type Line, type Song, type View } from './story'
 import { deck, type Video } from './tape'
@@ -99,20 +100,20 @@ function Score({n}:{n:number}) {
     const till=performance.now()+scaled(1500), t=setInterval(()=>{const on=performance.now()<till;set(on ? 10+Math.floor(Math.random()*90) : n);if(!on) clearInterval(t)},70)
     return ()=>clearInterval(t)
   },[n])
-  return <div className="ml-score" data-in={show===n || undefined} aria-hidden="true"><s/><b data-n={show} data-full={show>99 || undefined}>{show}</b></div>
+  return <div className="ml-score" data-in={show===n || undefined} aria-hidden="true"><s/><span><b data-n={show} data-full={show>99 || undefined}>{show}</b></span></div>
 }
-const Ice=({n}:{n:number})=><span className="ml-ice" role="img" aria-label={n+'/4'}>{[0,1,2,3].map(i=><svg key={i} viewBox="0 0 24 26" data-in={i<n || undefined}>
+const Ice=({n,bucket}:{n:number;bucket:boolean})=>bucket ? <span className="sr-only" role="img" aria-label={n+'/4'}/> : <span className="ml-ice" role="img" aria-label={n+'/4'}>{[0,1,2,3].map(i=><svg key={i} viewBox="0 0 24 26" data-in={i<n || undefined}>
   <g className="ml-cube"><path d="M3 8l9-5 9 5v10l-9 5-9-5z" fill="#cfeeff"/><path d="M3 8l9 5v10l-9-5z" fill="#6fbfe6"/><path d="M21 8l-9 5v10l9-5z" fill="#a4dcf7"/><path d="M7 7.6l5-2.8" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/></g>
   <path className="ml-wet" d="M4 21q8-4 16 0-8 5-16 0z" fill="#7cc4e8"/></svg>)}</span>
 const time=(s:string)=>s.replace(/ [AP]M/,'')
-function Machine({view,dial}:{view:View;dial?:string}) {
+function Machine({view,dial,bucket}:{view:View;dial?:string;/** the ice is in the room */ bucket:boolean}) {
   const s=view.song
   return <div className="ml-machine">
     <p className="ml-osd" data-dial={dial && true}>{dial ? <b key={dial}>{[...dial].map((d,i)=><i key={i} style={{animationDelay:scaled(i*170)+'ms'}}>{d}</i>)}</b>
       : s && <><b>{s.no}</b><span key={s.no}>{s.title}<small>{s.by}</small></span></>}</p>
     <div className="ml-phone-bar"><span>Weng</span><time>{time(view.clock)}</time>
       <span className="ml-cell" data-low={view.battery<20 || undefined} role="img" aria-label={view.battery+'%'}><i style={{width:view.battery+'%'}}/><em>{view.battery}</em></span></div>
-    <Ice n={view.ice}/>
+    <Ice n={view.ice} bucket={bucket}/>
   </div>
 }
 
@@ -144,7 +145,7 @@ export function Songbook({options,onPick}:{options:Choice[];onPick:(id:string)=>
       const s=Object.values(songs).find(s=>s.no===o.no), title=o.tl===o.no ? s?.title : o.tl?.replace(/^\d+ /,'')
       return <div key={o.id} className="ml-page">
         {others.slice(i*3,i*3+(n>1 ? 2 : 3)).map(r=><Row key={r[0]} r={r}/>)}
-        <button className="pane ml-song" data-pick={o.id} onClick={()=>{sfx.open();onPick(o.id)}}><b>{o.no}</b><span><span lang="fil">{title}</span>{o.en!==o.no && o.en!==title && <small className="en">{o.en}</small>}</span><i>{s?.by}</i></button>
+        <button className="pane warm ml-song" data-pick={o.id} onClick={()=>{sfx.open();onPick(o.id)}}><b>{o.no}</b><span><span lang="fil">{title}</span>{o.en!==o.no && o.en!==title && <small className="en">{o.en}</small>}</span><i>{s?.by}</i></button>
         {i===n-1 && others.slice(6,8).map(r=><Row key={r[0]} r={r}/>)}
       </div>
     })}
@@ -152,18 +153,19 @@ export function Songbook({options,onPick}:{options:Choice[];onPick:(id:string)=>
 }
 const Row=({r}:{r:[string,string,string]})=><p aria-hidden="true"><b>{r[0]}</b><span>{r[1]}</span><i>{r[2]}</i></p>
 
-export default function Tv({view,last,lines,held,dial,did,banner}:{view:View;did:string[];last?:Song;lines:Line[];held:boolean;dial?:string;banner?:Ad&{id:number}}) {
+/** Nothing for him to do but sing. */
+export const singing=(l?:Line)=>l?.who==='Ikaw' && l.k==='sing'
+export default function Tv({view,last,lines,held,dial,did,banner,room}:{view:View;room?:Plan;did:string[];last?:Song;lines:Line[];held:boolean;dial?:string;banner?:Ad&{id:number}}) {
   const said=lines.map((l,i)=>[l,i] as const).filter(([l])=>l.k==='sing' || l.k==='talk' || l.k==='you'), now=lines.at(-1)
-  // Nothing for him to do but sing.
-  const alone=now?.who==='Ikaw' && now.k==='sing'
+  const alone=singing(now)
   const shown=said.slice(alone ? -1 : -3)
   const talking=now?.k==='talk' ? names[now.who ?? ''] : now?.k==='you' ? 'you' : undefined
-  const n=view.score
-  return <div className="ml-tv" data-loud={alone || undefined} data-held={held || undefined} data-fast={paceSpeed()>4 || undefined}>
+  const n=view.score, [left,top,width,height]=room?.tv ?? []
+  return <div className="ml-tv" style={room && {left,top,width,height}} data-loud={alone || undefined} data-held={held || undefined} data-fast={paceSpeed()>4 || undefined}>
     <Tape video={held && last ? last.video : view.song?.video ?? 'asul'} held={held}/>
-    {!alone && <Glass view={view} held={held} talking={talking} ringing={lines.some(l=>l.k==='street' && !l.who)} did={did}/>}
+    {!alone && !room && <Glass view={view} held={held} talking={talking} ringing={lines.some(l=>l.k==='street' && !l.who)} did={did}/>}
     <i className="ml-tube" aria-hidden="true"/>
-    <Machine view={view} dial={dial}/>
+    <Machine view={view} dial={dial} bucket={!!room}/>
     {n!==undefined && <Score key={n} n={n}/>}
     <div className="ml-drop-in" aria-live="polite">{banner && <Banner key={banner.id} {...banner}/>}</div>
     <div className="ml-caps" role="log" aria-live="polite" tabIndex={-1}>

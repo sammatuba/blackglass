@@ -121,12 +121,11 @@ function Days({again}:{again:()=>void}) {
 
   return <div className="ksm" ref={root} onKeyDownCapture={e=>{e.currentTarget.dataset.keys=''}} onPointerDownCapture={e=>{delete e.currentTarget.dataset.keys}} data-thread={cue.thread} data-day={card} data-lit={glowing || undefined} data-back={back || undefined} >
     <Room who={cue.thread} time={time} focus={s.look} onFocus={to=>go({type:'look',to})} peek={{tl:'Card',en:'Card'}}
+      /* 9E has two windows. And Merly's home on Sunday. */
+      across={cue.thread==='renz' ? <div className="ksm-theirs"><div><Scene id="sources" done={false}/></div><i/></div> : cue.thread==='merly' && wall.date[2]==='Sunday' ? <Scene id="legit" done={false}/> : undefined}
       chat={<>
-        {/* 9E has two windows */}
-        {cue.thread==='renz' && <div className="ksm-theirs" aria-hidden="true"><div><Scene id="sources" done={false}/></div><i/></div>}
-        {cue.thread==='merly' && wall.date[2]==='Sunday' && <div className="ksm-theirs" aria-hidden="true"><div><Scene id="legit" done={false}/></div></div>}
         <i className="ksm-spill" ref={spill} aria-hidden="true"/>
-        <Chat key={cue.thread} log={msgs} resumed={saved.resumed || cue.open>0} replies={yours ? t.replies : undefined} onReply={id=>go({type:'pick',id})}>
+        <Chat key={cue.thread} log={msgs} resumed={saved.resumed || cue.open>0} replies={yours ? t.replies.map(o=>o.do ? {...o,as:'do'} : o) : undefined} onReply={id=>go({type:'pick',id})}>
           <Quiet on={quiet}/>
           {other && <Other m={other} late={long} time={next?.clock} onOpen={()=>go({type:'next'})}/>}
           {yours && t.end && <div className="panes"><button className="pane warm" onClick={()=>go({type:'down'})}><Words tl="Ibaba ang phone" en="Put the phone down"/></button></div>}
@@ -144,7 +143,7 @@ function Days({again}:{again:()=>void}) {
             {/* the other way of saying it takes up the same room, so nothing jumps when the card goes over */}
             <div className="panes" aria-hidden="true">{t.ask.map(o=><div key={o.id} className="pane"><Words {...says(o,!turned)}/></div>)}</div>
           </div>}
-          {!(yours && t.day) && <div className="ksm-return panes"><button className="pane" onClick={()=>go({type:'look',to:'chat'})}>{people[other?.from ?? cue.thread].name}</button></div>}
+          {!(yours && t.day) && <div className="ksm-return panes"><button className="pane warm" onClick={()=>go({type:'look',to:'chat'})}>{people[other?.from ?? cue.thread].name}</button></div>}
         </div>
       </div>
     </Room>

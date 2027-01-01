@@ -10,8 +10,7 @@ import { Home } from '../../stories/room'
 import { useEnglish } from '../../stories/words'
 import { useArrive } from '../../ui/keepPlace'
 import { lastLine } from './content/convergence'
-import { DO, HER_TIME, WHERE, type Jot } from './content/house'
-import { Thumb } from './art'
+import { DO, HER_TIME, type Jot } from './content/house'
 import { DAYS } from './days'
 import { Finale } from './Finale'
 import { arrive, Held } from './Held'
@@ -82,13 +81,13 @@ export default function Phones() {
     <div className="ph-home" inert={away || dark}>
       <header className="rm-top">
         <Link to="/" aria-label="Back to the building"><Home/></Link>
-        <h1 ref={title} tabIndex={-1}><b><Words {...WHERE}/></b><time><i>7B</i>{calling(DAYS, anchors, place) ? HER_TIME : clock(DAYS, anchors)}</time></h1>
+        <h1 ref={title} tabIndex={-1}><b>Ten phones</b><time><i>7B</i>{' '}{calling(DAYS, anchors, place) ? HER_TIME : clock(DAYS, anchors)}</time></h1>
         <Switches/>
       </header>
       {kitchen}
       <p className="ph-door" role="status">{door && <span key={door.en}><Words {...door}/></span>}</p>
     </div>
-    {held && day && <Held key={`${day.id}/${held.phone}`} day={day} date={day.phones[held.phone].phone.day.replace(/^(\w{3})\w*/, '$1')} phone={held.phone} from={from}
+    {held && day && <Held key={`${day.id}/${held.phone}`} day={day} date={day.phones[held.phone].phone.day} phone={held.phone} from={from}
       onDown={() => { knock(); go({ type: 'putDown' }) }} onHeld={(state) => useBlackglass.getState().completePhone(day.id, held.phone, state)}/>}
     {leaf && <Leaf i={place.turned} jots={back(DAYS[place.turned].id, runs)} from={from} onLay={() => { sfx.open(); knock(.2); go({ type: 'lay' }) }}/>}
   </main>
@@ -103,7 +102,6 @@ function Leaf({ i, jots, from, onLay }: { i: number; jots: Jot[]; from?: DOMRect
       <h1 ref={head} tabIndex={-1} className="sr-only">{date(i)}</h1>
       <b className="ph-ghost" aria-hidden="true">{DAYS[i].day.date}</b>
       <Jots jots={jots}/>
-      <Thumb/>
     </article>
     <button className="pane warm ph-lay" onClick={onLay}><Words {...DO.lay}/></button>
   </div>

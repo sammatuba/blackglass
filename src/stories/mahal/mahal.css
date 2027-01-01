@@ -1,52 +1,68 @@
-/* One grey sheet with holes cut in it. People are in the holes, the machine's on the sheet. */
-.mh {--sheet:#84928f;--sheet-2:#74827f;--hi:#a9b6b2;--lo:#4b5856;--on:#0a1216;--flat:116%;--shut:repeating-linear-gradient(#a3b0ac 0 1px,#84928f 1px 25.5px,#4b5856 26px 27px);--x:14px;--slat:26px;--s1:46px;--s2:31px;--s3:24.5px;--s4:20.5px;--s5:18px;background:#05080a}
-.mh .rm-body {background:#060b0d;overflow:hidden}
+/* A monitor in an office, and on it one grey sheet with holes cut in it. People are in the holes, the machine's on the sheet. */
+.mh {--sheet:#7c8a87;--sheet-2:#74827f;--hi:#a9b6b2;--lo:#4b5856;--on:#0a1216;--flat:116%;--shut:repeating-linear-gradient(#a3b0ac 0 1px,#7c8a87 1px 25.5px,#4b5856 26px 27px);--x:14px;--slat:26px;--s1:46px;--s2:31px;--s3:24.5px;--s4:20.5px;--s5:18px;background:#05080a}
+.mh .rm-body {overflow:hidden;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
 :where(.mh) :is(p,ul,figure) {margin:0;padding:0;list-style:none}
 .mh i {font-style:normal}
 
-/* ---- what's in the glass ---- */
-.mh-glass {position:absolute;inset:0;width:100%;height:100%;opacity:.17;transition:opacity 1.4s;pointer-events:none}
-.mh[data-says] .mh-glass {opacity:.62;transition-duration:.5s}
-.mh[data-dim] .mh-glass {opacity:.86;transition-duration:6s}
-.mh[data-screen=home] .mh-glass {opacity:.42}
-.mh[data-screen=dark] .mh-glass,.mh[data-clap] .mh-glass {opacity:1;transition-duration:.25s}
-.mh-up {animation:mh-breathe 5.2s calc(var(--i)*-.9s) ease-in-out infinite alternate;transform-box:fill-box}
-.mh-you {animation:mh-breathe 6.4s ease-in-out infinite alternate}
-@keyframes mh-breathe {0%,30% {transform:none}100% {transform:translate(2px,4px)}}
-.mh-who {transition:filter .5s}
-.mh-who[data-on] {filter:brightness(1.4)}
-.mh-who[data-on] .mh-up {animation:mh-talk 1.1s ease-in-out infinite alternate}
-@keyframes mh-talk {to {transform:translate(-3px,3px) rotate(-1.2deg)}}
-.mh-claps {opacity:0;transform-box:view-box}
-.mh[data-clap] .mh-claps {opacity:1;animation:mh-clap .34s calc(var(--i,3)*-.09s) ease-in infinite alternate}
+/* ---- the office ----
+   --strip is how much of it shows over the monitor, --head how big the people in it are. */
+.mh {--strip:0px;--sky:var(--strip);--head:78px;--down:0px;--aside:0px}
+.mh-office {position:absolute;inset:0;grid-area:1/1/2/2;overflow:hidden;background:
+  repeating-linear-gradient(#dee 0 7px,#dee0 7px 11px) 0 0/100% 18px no-repeat,
+  repeating-linear-gradient(#dee0 0 62px,#dee4 62px 64px),
+  radial-gradient(90% 120% at 50% 24%,var(--a),var(--b) 45%,var(--c))}
+.mh-office i {position:absolute}
+.mh-tube {left:3%;width:27%;top:26px;height:5px;border-radius:3px;background:#dff}
+.mh-tube.b {left:37%}
+.mh-man {position:absolute;top:var(--down);height:var(--head);width:calc(var(--head)*1.172);translate:-50%;overflow:visible}
+.at0 {left:8.5%}.at1 {left:25%}.at2 {left:42%}.at3 {display:none}.mh-man.fe {left:58.5%}
+.mh-table {left:0;right:0;bottom:0;top:calc(var(--down) + var(--head)*2.125);background:#0d1316;box-shadow:0 -2px #2b454d}
+.mh-side-of {position:absolute;right:0;bottom:0;width:calc(var(--aside) + 9px);height:calc(100% - 84px);overflow:visible}
+.mh-sign {position:absolute;z-index:1;right:9px;top:22px;padding:3px 8px 4px;background:#12171a;color:#f76;font-size:20px;line-height:1.1;font-variant-numeric:tabular-nums}
+.mh-sign b {display:flex;font-weight:700;letter-spacing:.04em}
+.mh-sign b span,.mh-board b span {animation:mh-flip .5s both}
+@keyframes mh-flip {from {transform:translateY(-70%);opacity:0}60% {color:#ffe0d4}}
+/* the uprights, and the light: dark at the edges, and down a little while you're working */
+.mh-bars {inset:0;background:linear-gradient(90deg,#05080a 5px,#0000 0 calc(33.33% - 3px),#05080a 0 calc(33.33% + 3px),#0000 0 calc(66.66% - 3px),#05080a 0 calc(66.66% + 3px),#0000 0 calc(100% - 5px),#05080a 0)}
+.mh-office::after {content:"";position:absolute;inset:0;background:radial-gradient(90% 110% at 54% 24%,#05080a00,#05080a66);transition:opacity 1.2s}
+.mh:is([data-says],[data-dim],[data-clap],[data-screen=dark]) .mh-office::after {opacity:.45;transition-duration:.5s}
+.mh[data-dim] .mh-office::after {transition-duration:5s}
+.mh[data-over] .mh-office::after {opacity:1;background:radial-gradient(90% 110% at 54% 24%,#05080a33,#05080aa0);transition-duration:4s}
+/* one of them looks round now and then. In steps, so nothing's drawn again in between */
+.mh-head {transform-box:fill-box;transform-origin:50% 90%;animation:mh-glance 13s calc(var(--i)*-4.7s) steps(1) infinite}
+@keyframes mh-glance {0%,100% {transform:none}40% {transform:rotate(-1.2deg)}41% {transform:rotate(-2.6deg)}42% {transform:rotate(-3.5deg) translateY(1px)}62% {transform:rotate(-2deg)}63% {transform:none}}
+.mh[data-says=fe] .fe .mh-up,.mh-man[data-on] .mh-up {animation:mh-talk .9s ease-in-out infinite alternate}
+@keyframes mh-talk {to {transform:translate(-2px,2px) rotate(-1deg)}}
+/* she goes for her noodles, and you've got until she's back */
+.fe {transition:transform 1.7s cubic-bezier(.5,0,.7,.6),visibility 1.7s}
+.fe[data-away] {transform:translateX(70vw);visibility:hidden}
+/* everybody stands up, so you do too, and the monitor's lower down */
+.mh-claps,.mh-woken {opacity:0}
+.mh[data-clap] .mh-claps {opacity:1;animation:mh-clap .34s calc(var(--i)*-.09s) ease-in infinite alternate}
 .mh[data-clap] .mh-claps.b {animation-name:mh-clap-b}
-.mh[data-clap] .mh-claps.you,.mh[data-clap] .mh-claps.you.b {animation-duration:.42s}
-.mh[data-clap] .mh-who .mh-up {animation:none;transform:translateY(-74px)}
-.mh[data-clap] .mh-who.fe .mh-up {transform:none}
-.mh[data-clap] .mh-rest {opacity:0}
 @keyframes mh-clap {from {transform:translate(-13px,3px) rotate(4deg)}to {transform:none}}
 @keyframes mh-clap-b {from {transform:translate(13px,3px) rotate(-4deg)}to {transform:none}}
-/* too faint to see most of the time, so it doesn't cost an old phone anything */
-.mh:is([data-screen=work],[data-screen=card]):not([data-dim],[data-says],[data-clap]) .mh-glass * {animation-play-state:paused}
-/* what's behind the blinds: the city, or Saturday morning */
-.mh-sky {fill:#1d3139}
-.mh[data-day] .mh-sky {fill:#8fa59d}
-.mh[data-day] .mh-city {opacity:0}
-.mh-tube.b {animation:mh-tube 7s infinite}
-@keyframes mh-tube {0%,61%,66%,71%,100% {opacity:1}62%,64% {opacity:.25}69% {opacity:.5}}
-.mh-lens {transition:opacity .4s}
-.mh[data-screen=dark] .mh-lens {opacity:.45}
+.mh-up {transition:transform .6s cubic-bezier(.3,0,.2,1.2)}
+.mh[data-clap] .mh-man:not(.fe) .mh-up {transform:translateY(-44px)}
+.mh[data-clap] .mh-rest {opacity:0}.mh[data-clap] .mh-woken {opacity:1}
+.mh-man,.mh-table {transition:top .6s}
+/* Saturday morning, and the morning you log out */
+.mh[data-day] .mh-office {--a:#dbe0cc!important;--b:#8fa69c!important;--c:#394b4a!important}
+
+/* ---- the monitor ---- */
+.mh-pc {position:relative;grid-area:1/1;min-width:0;min-height:0;display:flex;flex-direction:column;margin-top:var(--sky);background:#060b0d;transition:margin .55s cubic-bezier(.3,0,.2,1)}
 
 /* ---- the sheet ---- */
-.mh-bar,.mh-foot,.mh-side {position:relative;z-index:3;background:var(--sheet);color:var(--on)}
+.mh-bar,.mh-lip,.mh-foot,.mh-side {position:relative;z-index:3}
+.mh-bar,.mh-side {background:var(--sheet);color:var(--on)}
 .mh-bar {flex:none;display:flex;align-items:stretch;gap:0;height:48px;border-bottom:1px solid var(--lo);box-shadow:inset 0 1px var(--hi)}
 .mh-bar p {display:flex;align-items:center}
-.mh-main {position:relative;flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
-.mh-bar,.mh-side,.mh-foot,.mh-log {animation:mh-on .5s backwards}
+.mh-main {position:relative;flex:1;min-height:0;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.mh-bar,.mh-side,.mh-lip,.mh-foot,.mh-log {animation:mh-on .5s backwards}
 @keyframes mh-on {0% {opacity:0}18% {opacity:.7}26% {opacity:.1}100% {opacity:1}}
-.mh[data-screen=dark] :is(.mh-bar,.mh-side,.mh-foot),.mh[data-screen=home] .mh-bar {opacity:0;animation:none;pointer-events:none}
+.mh[data-screen=dark] :is(.mh-bar,.mh-side),.mh[data-screen=home] .mh-bar {opacity:0;animation:none;pointer-events:none}
 .mh-bar :is(.mh-app,.mh-date) {display:none}
-.mh-cardtab {flex:none;display:flex;align-items:center;gap:7px;min-width:44px;padding:0 11px;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);font-size:13.5px;font-weight:680;white-space:nowrap;box-shadow:0 0 18px -3px #e6f1e399}
+.mh-cardtab {flex:none;display:flex;align-items:center;gap:7px;min-width:44px;padding:0 11px;background:linear-gradient(#f0ca8c,#dfb36e 18%,#cf9f58);color:var(--ink);font-size:13.5px;font-weight:680;white-space:nowrap;box-shadow:0 0 18px -5px var(--bulb)}
 .mh-cardtab svg {width:22px}
 .mh-cardtab[aria-expanded=true] {background:var(--bulb)}
 .mh-clocks {flex:1;display:grid;align-content:center;padding-left:12px;font-size:13px;line-height:1.3;font-weight:600;font-stretch:88%;font-variant-numeric:tabular-nums}
@@ -55,8 +71,6 @@
 .mh-board {flex:none;gap:0;padding:0 10px;margin:5px;background:#080d0f;color:#ff7a5e;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1px var(--lo)}
 .mh-board i {width:auto;margin-right:8px;color:#9db0b5}
 .mh-board b {display:flex;font-size:19px;font-weight:640;font-stretch:78%;letter-spacing:.02em}
-.mh-board b span {animation:mh-flip .5s both}
-@keyframes mh-flip {from {transform:translateY(-70%);opacity:0}60% {color:#ffe0d4}}
 
 /* ---- the slats ---- */
 .mh-slat {position:relative;display:flex;align-items:center;gap:12px;min-height:var(--slat);padding:4px var(--x);background:var(--sheet);color:var(--on);box-shadow:inset 0 1px var(--hi),inset 0 -1px var(--lo),0 5px 9px -4px #000;
@@ -67,15 +81,14 @@
 @keyframes mh-shut {from {transform:scaleY(0)}}
 
 /* nothing's happened for a while: the sheet goes out, and all that's left is what was just said */
-.mh-bar,.mh-foot,.mh-side {transition:background .4s,color .4s,box-shadow .4s,opacity .4s}
+.mh-bar,.mh-side {transition:background .4s,color .4s,box-shadow .4s,opacity .4s}
 .mh-row {transition:opacity .4s}
-.mh:is([data-screen=work][data-dim],[data-clap]) :is(.mh-bar,.mh-foot) {background:#0a1114;color:#a3b4b5;box-shadow:none;border-color:#1a272c;transition-duration:5s}
-.mh:is([data-screen=work][data-dim],[data-clap]) .mh-foot {background:#0a111400}
+.mh:is([data-screen=work][data-dim],[data-clap]) .mh-bar {background:#0a1114;color:#a3b4b5;box-shadow:none;border-color:#1a272c;transition-duration:5s}
 .mh:is([data-screen=work][data-dim],[data-clap]) :is(.mh-side:not([data-open]),.mh-off) {opacity:0;transition-duration:5s}
 .mh:is([data-screen=work][data-dim],[data-clap]) :is(.mh-row:is([data-age="1"],[data-age="2"]),.mh-day) {opacity:0;transition-duration:5s}
 .mh-off {transition:opacity .4s}
 /* the bell: all at once, and what's shouted goes up out of the way */
-.mh[data-clap][data-clap] :is(.mh-bar,.mh-foot,.mh-side,.mh-off) {transition-duration:.25s}
+.mh[data-clap][data-clap] :is(.mh-bar,.mh-side,.mh-off) {transition-duration:.25s}
 .mh[data-clap] .mh-log>div {margin-top:0}
 
 /* ---- the log ---- */
@@ -98,7 +111,7 @@
 .mh-from b {font-weight:640}
 .out .mh-from {justify-content:flex-end}
 .mh-day {margin:0;padding:12px var(--x) 5px;font-size:12.5px;font-weight:600;font-stretch:88%;color:#9db0b5}
-.mh-photo {position:relative;width:min(100%,370px);background:#222}
+.mh-photo {position:relative;width:min(100%,370px,max(212px,133vh - 665px - var(--strip)*1.33));background:#222}
 .mh-photo svg {display:block;width:100%;height:auto}
 .mh-photo figcaption {position:absolute;right:7px;top:6px;font:600 13px/1 var(--wide);letter-spacing:0;color:#ffd36b;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 2px #000}
 .mh-row[data-age="1"] .mh-photo {width:170px}.mh-row[data-age="2"] .mh-photo {width:112px}
@@ -173,19 +186,22 @@ button.mh-voice[data-on] {color:#0a1216}
 @keyframes mh-hear {from {clip-path:inset(0 96% 0 0)}to {clip-path:inset(0)}}
 
 /* ---- nothing's on ---- */
-.mh-night {display:flex;flex-direction:column;align-items:center;padding-bottom:9vh;font-size:21px;font-weight:600;font-stretch:108%;text-align:center;color:#dfe9e6;text-shadow:0 0 12px #000,0 0 4px #000;animation:mh-type 1s .5s both}
+.mh[data-screen=dark] .mh-log>div {margin-block:auto}
+.mh-night {display:flex;flex-direction:column;align-items:center;font-size:21px;font-weight:600;font-stretch:108%;text-align:center;color:#dfe9e6;text-shadow:0 0 12px #000,0 0 4px #000;animation:mh-type 1s .5s both}
 .mh-night b {font-weight:inherit}.mh-night span {font-size:15px;color:#a9babd;font-variant-numeric:tabular-nums}
 
 /* ---- where you type ---- */
-.mh-foot {grid-area:2/1;min-width:0;max-height:100%;overflow:hidden auto;box-shadow:inset 0 1px var(--hi)}
-.mh-lip {display:flex;align-items:center;gap:12px;height:28px;padding:0 var(--x)}
+/* the bottom edge of the monitor, and the windows under it */
+.mh-foot {grid-area:2/1;min-width:0;min-height:0;max-height:calc(100dvh - 224px - var(--strip));overflow:hidden auto}
+.mh-lip {flex:none;background:#12171a;color:#a9babd;display:flex;align-items:center;gap:12px;height:28px;padding:0 var(--x)}
 .mh-tape {position:relative;display:flex;gap:9px;padding:1px 12px 0;background:#c9b98d;color:#1b2036;font:400 20px/24px 'Covered By Your Grace',cursive;letter-spacing:.03em;transform:rotate(-1.3deg);clip-path:polygon(0 0,1.5% 22%,.4% 44%,1.8% 70%,0 100%,100% 100%,98.8% 74%,99.8% 48%,98.6% 26%,100% 0)}
 .mh-tape b {font-weight:400}.mh-tape s {opacity:.8;text-decoration-thickness:1.5px}
 .mh-as {display:flex;align-items:center;gap:5px;font-size:13px;font-weight:660}
-.mh .panes {padding-top:5px}
+.mh-foot .panes {gap:5px;padding:5px 5px calc(6px + env(safe-area-inset-bottom))}
 .mh-off {grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 .mh-off i {height:64px;background:linear-gradient(112deg,#142127,#0a1215 34%);box-shadow:0 0 0 1px #1d2b30,inset 0 0 24px #000}
 .mh-say {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px}
+.mh-say:not(:has(.mh-tabs)) {grid-template-columns:minmax(0,1fr)}
 .mh-say .pane {display:flex;flex-direction:column;padding:0;min-height:64px}
 .mh-say:nth-child(2) .pane {animation-delay:.09s}.mh-say:nth-child(3) .pane {animation-delay:.2s}
 .mh-mean {flex:1;display:flex;align-items:center;padding:8px 13px 7px;font-size:18px;line-height:1.18;font-weight:600}
@@ -197,7 +213,7 @@ button.mh-voice[data-on] {color:#0a1216}
 .mh-all {display:flex;align-items:center;gap:14px}
 .mh-eight {flex:none;width:58px;fill:#0a1216}
 /* four phones, one for each person who isn't there */
-.mh .mh-masks {grid-template-columns:repeat(4,minmax(0,1fr));max-width:560px}
+.mh-foot .panes.mh-masks {grid-template-columns:repeat(4,minmax(0,1fr));max-width:600px;margin-inline:auto}
 .mh-masks .pane {padding:9px 5px 13px;min-height:112px;background:#0a1013;box-shadow:0 0 0 1px #37474d,0 3px 7px #0009;border-radius:9px}
 .mh-mask {display:flex;flex-direction:column;justify-content:center;height:100%;padding:4px;text-align:center;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));font-size:14.5px;line-height:1.12}
 .mh-masks .pane small {font-size:12.5px;margin-top:4px}
@@ -208,7 +224,7 @@ button.mh-voice[data-on] {color:#0a1216}
 .mh-side::after {content:"";flex:1;grid-column:1/-1;min-height:0;background:var(--shut)}
 .mh-field {padding-bottom:7px;box-shadow:inset 0 1px var(--hi),inset 0 -1px var(--lo)}
 .mh-field>p {padding:4px 14px 3px;font-size:12.5px;line-height:1.4;font-weight:600;font-stretch:104%}
-.mh-field>p small {display:inline;margin-left:.7em;color:#16211f;font-size:12px;font-weight:480}
+.mh-field>p small {display:inline;margin-left:.7em;color:#0f1918;font-size:12px;font-weight:480}
 .mh-field>div {position:relative;margin:0 10px;padding:7px 11px 8px;background:#080f12;color:#f1f7f3;box-shadow:inset 0 1px #000,0 1px var(--hi);font-size:16px;line-height:1.28}
 .name b {font-size:22px;font-weight:620}
 .buys b {display:block;min-height:1.28em;font-size:22px;font-weight:700;font-stretch:110%;animation:mh-type .3s both}
@@ -224,10 +240,10 @@ button.mh-voice[data-on] {color:#0a1216}
 .mh[data-screen=home] :is(.mh-desk,.mh-mine) {display:block}
 .mh[data-screen=home] {--pw:min(306px,100vw - 40px);--ph:min(600px,100dvh - 236px)}
 .mh[data-screen=home] :is(.mh-bar,.mh-side,.mh-lip) {display:none}
-.mh[data-screen=home] .mh-wall {opacity:.2}
-.mh[data-screen=home] .mh-foot {background:none;box-shadow:none}
+.mh[data-screen=home] .mh-office {grid-area:1/1/-1/-1}.mh[data-screen=home] .mh-office::after {opacity:.5}.mh[data-screen=home] .mh-table {z-index:1}
+.mh[data-screen=home] .mh-pc {margin:0;border:0;background:none}
 .mh[data-screen=home] .mh-off i {visibility:hidden}
-.mh-desk {position:absolute;inset:auto 0 0;height:36%;background:linear-gradient(#1c1611,#0d0a08);box-shadow:0 -2px #3a2c20}
+.mh-desk {position:absolute;z-index:1;inset:auto 0 0;height:36%;background:#2b1f17;box-shadow:0 -3px #4a3526}
 .mh-mine {position:absolute;z-index:2;left:50%;top:12px;width:var(--pw);height:var(--ph);margin-left:calc(var(--pw)/-2);background:#1a1310;border-radius:26px;box-shadow:0 0 0 3px #5b3f34,0 0 0 5px #2a1c17,0 22px 50px #000;transition:transform .6s,box-shadow .6s}
 .mh-mine[data-call] {box-shadow:0 0 0 3px #7a5444,0 0 0 5px #2a1c17,0 0 90px -8px #ffbe6e88}
 .mh-lcd {position:absolute;inset:9px;overflow:hidden;border-radius:18px;background:#0a0706}
@@ -252,10 +268,11 @@ button.mh-voice[data-on] {color:#0a1216}
 .home.mine p {text-align:right;font-weight:400}
 .mh[data-screen=home][data-call] .mh-log {position:absolute;z-index:3;grid-area:auto;left:50%;top:calc(12px + 9px + 38px + (var(--ph))*.37);width:calc(var(--pw) - 18px);height:calc((var(--ph))*.63 - 56px);mask-image:linear-gradient(#0000,#000 34px);margin-left:calc(var(--pw)/-2 + 9px);animation:none}
 .mh[data-screen=home]:not([data-call]) .mh-log {z-index:3}
-.mh[data-screen=home]:not([data-call]) .mh-log>div {margin-top:8vh}
-.mh:is([data-screen=dark],[data-screen=home]) .mh-main {grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
-.mh[data-screen=dark] :is(.mh-side,.mh-foot) {display:none}
-.mh[data-screen=home] .mh-foot .panes {width:min(100%,46rem);margin-inline:auto}
+.mh[data-screen=home]:not([data-call]) .mh-log>div {margin-top:calc(var(--down) + var(--head)*2.2)}
+.mh:is([data-screen=dark],[data-screen=home]) .mh-main {grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.mh[data-screen=dark] .mh-side {display:none}
+.mh[data-screen=home] .mh-foot .panes {width:min(100%,46rem);margin-inline:auto;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.mh[data-screen=home] .mh-foot .panes::after {display:none}
 
 /* ---- over ---- */
 /* everything goes out but the last three things that were said */
@@ -266,21 +283,30 @@ button.mh-voice[data-on] {color:#0a1216}
 .mh[data-next][data-screen=work] .mh-log>div {margin-top:0}
 
 /* ---- newest ---- */
-.mh-down {position:relative;z-index:4;grid-area:1/1;place-self:end;margin:10px;width:44px;height:44px;display:grid;place-items:center;background:var(--tube);color:var(--ink)}
+.mh-down {position:relative;z-index:4;grid-area:1/1;place-self:end;margin:10px;width:44px;height:44px;display:grid;place-items:center;background:var(--bulb);color:var(--ink)}
 .mh-down svg {width:24px}
 
 /* ---- the card, on its own ---- */
-.mh[data-screen=card] .mh-main {grid-template:minmax(0,auto) minmax(0,1fr) max-content/minmax(0,1fr)}
-.mh[data-screen=card] .mh-log {grid-area:2/1}.mh[data-screen=card] .mh-foot {grid-area:3/1}
+.mh[data-screen=card] .mh-main {grid-template:minmax(0,auto) minmax(min(168px,45%),1fr)/minmax(0,1fr)}
+.mh[data-screen=card] .mh-log {grid-area:2/1}
 .mh[data-screen=card] .mh-cardtab {visibility:hidden;width:0;min-width:0;padding:0}
 
 @media(max-width:859px) {
+  .mh[data-call] .mh-sign,.mh[data-clap] .mh-board {visibility:hidden}
   /* The card slides away under the bar, not over it. */
   .mh-bar {z-index:6}
+  .mh-main {overflow:clip}
+  .mh[data-screen=card] .mh-off i+i {display:none}
   .mh-side {grid-template-columns:1fr 1fr;max-height:100%}
   .mh-side>:nth-child(n+3) {grid-column:1/-1}
   .mh:not([data-screen=card]) .mh-side {grid-area:1/1;align-self:start;z-index:5;visibility:hidden;transform:translateY(-102%);animation:none;transition:transform .22s,visibility .22s;box-shadow:0 16px 30px #000}
   .mh:not([data-screen=card]) .mh-side[data-open] {visibility:visible;transform:none}
+}
+/* his notes first, all of them, and then what they're saying */
+@media(max-width:859px) and (min-height:481px) {
+  .mh[data-screen=card]:not([data-next]) .mh-main {display:block;overflow:hidden auto}
+  .mh[data-screen=card]:not([data-next]) .mh-side {max-height:none;overflow:visible}
+  .mh[data-screen=card]:not([data-next]) .mh-log {overflow:visible}
 }
 @media(max-width:359px) {
   .mh {--x:11px;--s1:38px;--s2:27px;--s3:21.5px;--s4:18.5px;--s5:17px}
@@ -288,47 +314,95 @@ button.mh-voice[data-on] {color:#0a1216}
   .mh-board {padding:0 7px;margin:5px 4px}.mh-board b {font-size:17px}.mh-board i {margin-right:5px}
 }
 @media(min-width:860px) {
-  .mh {--x:26px;--slat:27px;--s1:clamp(46px,9.4vh,74px);--s2:clamp(36px,6.4vh,50px);--s3:clamp(28px,4.6vh,36px);--s4:clamp(24px,3.7vh,29px);--s5:clamp(21px,3.1vh,24px)}
-  .mh-bar {height:42px;padding-left:var(--x);gap:26px}
+  .mh {--x:22px;--slat:27px;--head:max(104px,var(--strip));--aside:clamp(150px,16vw,250px);--s1:clamp(46px,9.4vh,74px);--s2:clamp(36px,6.4vh,50px);--s3:clamp(28px,4.6vh,36px);--s4:clamp(24px,3.7vh,29px);--s5:clamp(21px,3.1vh,24px)}
+  /* the office */
+  .mh-office {background-size:100% 25px,auto,auto}
+  .mh-tube {top:33px;height:7px}
+  .at0 {left:10%}.at1 {left:24.5%}.at2 {left:42%}.at3 {display:block;left:57%}
+  .fe[data-away] {transform:translateX(260px)}
+  .mh-table {right:33.33%}
+  .mh-sign {right:calc(var(--aside)/2);top:38px;translate:50%;padding:5px 12px 6px;font-size:clamp(22px,2.7vw,40px)}
+  .mh-side-of {right:min(0px,8vw - 100px)}
+  /* the monitor, standing on the sill */
+  .mh-pc {margin:var(--sky) var(--aside) 0 18px;border:solid #12171a;border-width:9px 9px 0;box-shadow:0 0 0 1px #2b3a40}
+  .mh-lip {height:30px;padding:0 12px}
+  .mh-bar {height:40px;padding-left:var(--x);gap:26px}
   .mh-cardtab {display:none}
   .mh-bar .mh-app {display:flex;align-items:center;font-size:14px;font-weight:700;font-stretch:118%}
   .mh-bar .mh-date {display:flex;flex:1;font-size:13px;font-weight:560;animation:mh-type .5s both}
   .mh-clocks {flex:none;display:flex;gap:22px;align-items:center;padding:0;font-size:15px}
   .mh-clocks i {width:auto;margin-right:7px}
-  .mh-board {margin:4px 8px;padding:0 14px}
-  .mh-main {grid-template:minmax(0,1fr) auto/minmax(0,1fr) 300px}
-  .mh-side {grid-area:1/2/3/3;display:flex;flex-direction:column}
+  /* you can see the real one */
+  .mh-board {margin:0;padding:0 var(--x) 0 0;background:none;box-shadow:none}.mh-board :is(i,b) {display:none}
+  .mh-main {grid-template:minmax(0,1fr)/minmax(0,1fr) 278px}
+  .mh-side {grid-area:1/2;display:flex;flex-direction:column}
   .mh-slat {font-size:14px}
   .mh-row[data-age="1"] .mh-typed {--size:23px}.mh-row[data-age="2"] .mh-typed {--size:16.5px}
   .mh-row[data-age="2"] .mh-slat {font-size:12.5px}
-  .mh .panes {padding-inline:var(--x)}
-  .mh-says {grid-template-columns:1fr 1fr}
-  .mh-says>:nth-child(3) {grid-column:1/-1}
-  .mh-mean {font-size:21px}.mh-made {font-size:13.5px}
-  .mh-off i {height:71px}
-  .mh-photo {width:min(100%,46vh)}
-  .floor>div {font-size:27px;max-width:80%}.floor .en {font-size:17px}.floor.near>div {margin-left:auto}
+  /* three windows along the bottom, in line with the ones above */
+  .mh-foot .panes {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-block:6px 8px}
+  .mh-foot .panes:not(.mh-masks,:has(>:nth-child(3)))::after,.mh-off i {content:"";min-height:72px;background:linear-gradient(112deg,#142127,#0a1215 34%);box-shadow:0 0 0 1px #1d2b30}
+  .mh-foot .panes:has(>:only-child)::after {grid-column:2/-1;background:linear-gradient(90deg,#0000 calc(50% - 3px),var(--mullion) 0 calc(50% + 3px),#0000 0),linear-gradient(112deg,#142127,#0a1215 34%)}
+  .mh-mean {font-size:20px}.mh-made {font-size:13.5px}
+  .mh-photo {width:min(100%,38vh)}
+  .floor>div {font-size:27px;max-width:86%}.floor .en {font-size:17px}.floor.near>div {margin-left:auto}
   .other.many {grid-template-columns:repeat(4,1fr)}.other>div {min-height:52px;padding-inline:14px}
   .vip>p {font-size:24px}.vip small {font-size:16px}
   .alan .mh-slat {font-size:20px;padding-block:11px 13px}.alan .mh-slat small {font-size:14px}
   .mh-night {font-size:30px}.mh-night span {font-size:18px}
   .mh-masks .pane {min-height:104px}
-  .mh[data-screen=card] .mh-main {grid-template:minmax(0,1fr) auto/minmax(0,1.25fr) minmax(0,1fr)}
+  .mh[data-screen=card] .mh-main {grid-template:minmax(0,1fr)/minmax(0,1.25fr) minmax(0,1fr)}
   .mh[data-screen=card] .mh-side {grid-area:1/1;display:grid;grid-template:auto auto minmax(0,1fr)/1fr 1fr}
   .mh[data-screen=card] .mh-side>:nth-child(3) {grid-column:1/-1}
-  .mh[data-screen=card] .mh-log {grid-area:1/2}.mh[data-screen=card] .mh-foot {grid-area:2/1/3/3}
-  .mh[data-screen=card] :is(.name,.buys) b {min-height:1.15em;font-size:clamp(28px,6.4vh,50px);line-height:1.15;white-space:nowrap}
-  .mh[data-screen=card] .mh-field {padding-bottom:14px}.mh[data-screen=card] .mh-field>p {padding:7px var(--x) 5px;font-size:14px}.mh[data-screen=card] .mh-field>div {margin:0 14px 0 var(--x);padding:10px 16px 12px}
-  .mh[data-screen=card] .notes>div {font-size:clamp(17px,3.1vh,24px)}
-  .mh[data-screen=card] .mh-foot .panes {width:min(100%,46rem)}
+  .mh[data-screen=card] .mh-log {grid-area:1/2}
+  .mh[data-screen=card] :is(.name,.buys) b {min-height:1.15em;font-size:min(clamp(28px,5.4vh,46px),5vw - 18px);line-height:1.15;white-space:nowrap}
+  .mh[data-screen=card] .mh-field {padding-bottom:11px}.mh[data-screen=card] .mh-field>p {padding:6px var(--x) 4px;font-size:14px}.mh[data-screen=card] .mh-field>div {margin:0 14px 0 var(--x);padding:8px 16px 10px}
+  .mh[data-screen=card] .notes>div {font-size:clamp(16px,2.6vh,23px)}
 }
-/* a phone on its side */
+@media(min-width:860px) and (min-height:620px) {.mh {--strip:clamp(60px,34vh - 158px,160px)}}
+/* a phone stood up: a strip of it, if there's room */
+@media(max-width:859px) and (min-height:600px) {
+  .mh {--strip:clamp(56px,10.4vh,104px);--down:calc(var(--strip)*.17);--head:calc(var(--strip)*.83)}
+  .mh-pc {border-top:6px solid #12171a}
+  .mh-board {margin:0;padding:0;background:none;box-shadow:none}.mh-board :is(i,b) {display:none}
+}
+/* a phone on its side: the monitor on the left, and the room over your answers on the right */
 @media(max-height:480px) and (min-width:640px) {
-  .mh[data-screen=card] .mh-main {grid-template:minmax(0,1fr) max-content/minmax(0,1.2fr) minmax(0,1fr)}
-  .mh[data-screen=card] .mh-log {grid-area:1/2}.mh[data-screen=card] .mh-foot {grid-area:2/1/3/3}
   .mh-pair {max-width:330px}
+  .floor>div {max-width:none;font-size:20px}.floor .en {font-size:14.5px}
+  .mh-mean {padding:6px 11px 5px;font-size:16px}.mh-made {padding:3px 11px 4px;font-size:12px}
+  .mh-say .mh-fork {padding:5px 10px 6px;font-size:14px}
   .mh[data-screen=home] {--ph:calc(100dvh - 76px)}
-  .mh[data-screen=home] .mh-mine,.mh[data-screen=home][data-call] .mh-log {left:27%}
-  .mh[data-screen=home] .mh-foot {position:absolute;grid-area:auto;right:0;bottom:0;width:50%}
+  .mh[data-screen=home] .mh-office {grid-area:auto;right:50%}.mh[data-screen=home] .mh-desk {right:50%}
+  .mh[data-screen=home] .mh-mine,.mh[data-screen=home][data-call] .mh-log {left:25%}
+  .mh[data-screen=home]:not([data-call]) .mh-log {margin-left:50%}.mh[data-screen=home]:not([data-call]) .mh-log>div {margin-top:0}
+  .mh[data-screen=home] .mh-foot {position:absolute;grid-area:auto;right:0;bottom:0;width:50%;background:none}
 }
+@media(max-height:480px) and (min-width:640px) and (max-width:859px) {
+  .mh {--down:20px;--head:80px}
+  .mh .rm-body {grid-template:minmax(0,1fr) auto/minmax(0,1.15fr) minmax(0,1fr)}
+  .mh-pc {grid-area:1/1/3/2;border:solid #12171a;border-width:0 7px 0 0}
+  .mh-office {grid-area:1/2/3/3}
+  .mh-foot {grid-area:2/2;max-height:100%;background:linear-gradient(#05080a00,var(--mullion) 40px)}
+  .mh-foot .panes {grid-template-columns:minmax(0,1fr)}
+  .mh-foot .panes.mh-masks {grid-template-columns:1fr 1fr}.mh-masks .pane {min-height:84px}
+  .mh .mh-off {visibility:hidden}
+  .mh-board {margin:0;padding:0;background:none;box-shadow:none}.mh-board :is(i,b) {display:none}
+  .mh[data-screen=home] .mh-pc {grid-area:1/1/3/-1}
+  .mh[data-screen=card] .mh-main {grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr)}
+  .mh[data-screen=card] .mh-log {grid-area:1/2}
+  .mh[data-screen=card] .mh-side {display:block}
+  .mh .rm-over .panes {grid-template-columns:repeat(3,minmax(0,1fr));padding-bottom:10px}
+  .mh[data-over] .mh-log {z-index:16;pointer-events:none;align-self:start;max-height:calc(100% - 46px)}
+  .mh[data-over] .mh-typed {padding-block:3px;font-size:21px}.mh[data-over] .mh-from {display:none}
+}
+@media(max-height:700px) and (max-width:859px) {
+  .mh-mine:not([data-call]) {bottom:calc((var(--ph))*-.55)}
+  .mh-mean {padding:6px 11px 5px;font-size:16px}.mh-made {padding:3px 11px 4px;font-size:12px}
+  .mh-say .mh-fork {padding:5px 10px 6px;font-size:14px}
+}
+.mh[data-clap] {--sky:calc(var(--strip) + clamp(96px,23vh,190px));--down:calc(var(--head)*.4)}
+@media(max-height:480px) and (min-width:640px) and (max-width:859px) {.mh[data-clap] {--sky:0px}}
+/* no strip, so nobody's there to draw */
+@media(max-width:639px) and (max-height:599px),(min-width:640px) and (max-width:859px) and (min-height:481px) and (max-height:599px) {.mh:not([data-clap],[data-screen=home]) .mh-office {display:none}}
 @media(prefers-reduced-motion:reduce) {.mh[data-clap] .mh-claps {transform:none}}

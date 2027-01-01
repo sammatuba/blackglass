@@ -1,8 +1,12 @@
 // Everywhere that isn't the party. One quiet drawing each, and small plain words above
 // whoever says them. Light only ever comes from one side.
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { scaled } from '../../engine/os/pacing'
+import { chance } from '../../tower/glass'
+import { Scene } from '../../tower/scenes'
+import type { WindowId } from '../../tower/windows'
 import { Words } from '../room'
+import { FromBelow, useBox } from './party'
 import { Lit, Person, looks, type Pose } from './people'
 import type { Line, View } from './story'
 
@@ -20,13 +24,36 @@ type Set={
   /** words from somewhere further off: where, and which ones */
   far?:{x:number;y:number;from:'l'|'r';of:(l:Line)=>boolean}
 }
-export type Here={view:View;lines:Line[];/** the next thing is a long way off */ hush:boolean;/** the picture's about to change */ going:boolean;bought:boolean;done:boolean;sent?:string;/** it was the television that went out */ off:boolean;/** there's room at the sides */ wide?:boolean}
+export type Here={view:View;lines:Line[];/** the next thing is a long way off */ hush:boolean;/** the picture's about to change */ going:boolean;bought:boolean;done:boolean;sent?:string;/** it was the television that went out */ off:boolean;/** there's room at the sides */ wide?:boolean;/** how far down the party has to come for a short window to see it, or not at all */ down?:number}
 
 const many=(n:number)=>Array.from({length:n},(_,i)=>i)
 const ran=(n:number)=>{const s=Math.sin(n*91.7+4.1)*9631.7;return s-Math.floor(s)}
 const Glow=({id,c}:{id:string;c:string})=><radialGradient id={id}><stop stopColor={c}/><stop offset=".35" stopColor={c} stopOpacity=".34"/><stop offset="1" stopColor={c} stopOpacity="0"/></radialGradient>
 const Fall=({id,a,b,mid}:{id:string;a:string;b:string;mid?:string})=><linearGradient id={id} x2="0" y2="1"><stop stopColor={a}/>{mid && <stop offset=".5" stopColor={mid}/>}<stop offset="1" stopColor={b}/></linearGradient>
 const Bag=({x,y,s=1}:{x:number;y:number;s?:number})=><g transform={`translate(${x} ${y}) scale(${s})`}><path d="M0 0L-3 9Q-15 16-13 34 0 44 13 34 15 16 3 9Z" fill="#a9ccd6" opacity=".62"/><path d="M-9 20l7-5 6 6-6 6zM1 30l7-5 4 6-7 4zM-10 33l6-4 5 5-6 4z" fill="#eefaff" opacity=".85"/><path className="ml-drip" d="M-1 41v5" stroke="#d9f3fb" strokeWidth="2" strokeLinecap="round"/></g>
+
+/* ---- the tower, from the pavement ---- */
+const C=12, R=15.6, top=-11.6
+/** A room you can see into: [column, row, wide, tall, whose]. Their labels are on the front page. */
+const rooms:[number,number,number,number,WindowId][]=[[20,3,8,4,'sources'],[28,3,8,4,'app-says']]
+const Room=({x,y,w,h,id}:{x:number;y:number;w:number;h:number;id:WindowId})=><><svg x={x} y={y} width={w} height={h} viewBox="0 0 800 480" preserveAspectRatio="xMidYMax slice"><Scene id={id} done={false}/></svg><path d={`M${x} ${y}h${w}v${h}h${-w}zM${x+w/2} ${y}v${h}`} stroke="#030506" strokeWidth="3" fill="none"/></>
+/** All glass, and dark unless somebody's up. */
+const Front=({all}:{/** there's room to see who else is up */ all:boolean})=><g>
+  <defs><Fall id="st-glass" a="#1b2e38" b="#111e25" mid="#14242c"/><pattern id="st-bars" x="586" y={top} width={C} height={R} patternUnits="userSpaceOnUse"><path d={`M0 0h${C}v2.2H0zM0 0h1.6v${R}H0z`} fill="#05080a"/></pattern></defs>
+  <path d="M586 0h433v478H586z" fill="url(#st-glass)"/>
+  {many(36*23).map(i=>{
+    const x=i%36, y=Math.floor(i/36), r=chance(x,y,4), X=586+x*C, Y=top+y*R
+    return r>.84 ? <path key={i} d={`M${X} ${Y}h${C}v${R}h${-C}z`} fill={r>.95 ? '#253c47' : r>.89 ? '#0d181e' : '#1f333d'}/> : r<.03 ? <path key={i} d={`M${X+3} ${Y+10}h7v5h-7z`} fill="#2f4047"/> : null
+  })}
+  <path d="M586 0h433v478H586z" fill="url(#st-bars)"/><path d="M700 0h90L640 347h-54V262zM900 0h40L790 347h-40z" fill="#a9c6d4" opacity=".05"/>
+  {all && rooms.map(([x,y,w,h,id])=><Room key={id} x={586+x*C} y={top+y*R} w={w*C} h={h*R} id={id}/>)}
+  {/* street level */}
+  <path d="M586 347h433v131H586z" fill="#10191d"/><path d="M586 347h433v7H586z" fill="#1d292e"/><path d="M716 354v124M868 354v124" stroke="#05080a" strokeWidth="4"/>
+  <Room x={724} y={372} w={136} h={102} id="turnover"/>
+</g>
+
+/** What a light does on a wet road. */
+const Wet=({x,y,w,n,c,o}:{x:number;y:number;w:number;n:number;c:string;o:number})=><g fill={c}>{many(n).map(i=>{const r=ran(x+i), l=w*(.55+r*.5)*(1+i*.03);return <path key={i} d={`M${x-l/2+(ran(x+i+9)-.5)*w*.24} ${y+i*12}h${l}v${4+r*3}h${-l}z`} opacity={o*(1-i/n)}/>})}</g>
 
 /* ---- standing about ---- */
 const poses={
@@ -40,35 +67,23 @@ const poses={
   fold:{arms:[[-22,-112,8,-112],[22,-110,-8,-107]],turn:1,head:[3,-166]},
 } satisfies Record<string,Pose>
 
-function street({lines,hush,going,bought,view,wide}:Here):Set {
+function street({lines,hush,going,bought,view,wide,down}:Here):Set {
   // Nobody's down here but him: that's the phone call.
   const alone=view.loud===0, known=lines.some(l=>l.who==='Nanding')
-  return {eye:600,at:wide ? alone ? 694 : 506 : 600,talk:326,side:l=>l.k==='you' ? 'r' : 'l',far:{...(wide ? {x:822,y:240,from:'l'} : {x:766,y:160,from:'r'}),of:l=>l.k==='sing' || l.who==='Aling Precy'},art:<>
-    <defs><Fall id="st-sky" a="#0b1218" b="#2a2522"/><Fall id="st-shop" a="#ffe2a0" b="#a8622b" mid="#e9a94e"/><Fall id="st-road" a="#14191c" b="#070a0c"/><Glow id="st-bulb" c="#ffdf98"/><Glow id="st-na" c="#ff9d3f"/>
-      <Fall id="st-wet" a="#ffc96e" b="#ffc96e00"/><Fall id="st-wet2" a="#ff9d3f" b="#ff9d3f00"/>
-      <pattern id="st-rip" width="173" height="47" patternUnits="userSpaceOnUse"><path d="M0 0h173v47H0z" fill="#777"/><path d="M0 3h120v3H0zM40 12h133v5H40zM0 21h70v3H0zM96 24h77v3H96zM18 32h104v5H18zM130 41h43v3h-43zM0 42h52v3H0z" fill="#fff"/><path d="M130 5h40v3h-40zM0 15h30v3H0zM60 28h34v3H60zM60 40h60v3H60z" fill="#222"/></pattern><mask id="st-broken"><path d="M0 480h1200v220H0z" fill="url(#st-rip)"/></mask>
-      <filter id="st-soft"><feGaussianBlur stdDeviation="10 2"/></filter></defs>
+  return {eye:wide ? 600 : 620,at:wide ? alone ? 694 : 486 : 620,talk:326,side:l=>l.k==='you' ? 'r' : 'l',far:{...(wide ? {x:806,y:216+(down ?? 0),from:'l'} : {x:784,y:106,from:'r'}),of:l=>l.k==='sing' || l.who==='Aling Precy'},art:<>
+    <defs><Fall id="st-sky" a="#0e1822" mid="#1f2930" b="#463c33"/><Fall id="st-shop" a="#ffe2a0" b="#a8622b" mid="#e9a94e"/><Fall id="st-road" a="#1b2224" b="#0a0e10"/><Glow id="st-bulb" c="#ffdf98"/><Glow id="st-na" c="#ff9d3f"/></defs>
     <path d="M0 0h1200v700H0z" fill="url(#st-sky)"/>
     {many(9).map(i=><path key={i} d={`M${1010+i*24-(i%2)*8} ${330+ran(i)*70}h${26+ran(i+3)*20}V480h-50z`} fill="#12181c"/>)}
-    {/* the building, up to where the music is */}
-    <path d="M588 0h430v478H588z" fill="#0c1317"/>
-    {many(4).flatMap(f=>many(8).map(i=>{
-      const y=[-12,78,168,258][f], up=f===2 && i<4
-      return <g key={f+'-'+i}><rect x={604+i*51} y={y} width="43" height="68" fill={up ? '#f2bd6d' : f===3 && i>4 ? '#8fb0a6' : ran(f*9+i)>.86 ? '#6d6a52' : '#151f25'}/>
-        {up && <rect className="ml-telly" style={{animationDelay:-i*.3+'s'}} x={604+i*51} y={y} width="43" height="68" opacity={view.song ? .6 : 0}/>}</g>
-    }))}
-    <path d="M604 176q50 22 100 0t104 0" stroke="#3b2a1a" fill="none"/>{many(8).map(i=><path key={i} d={`M${609+i*25} ${180+Math.abs(Math.sin(i*1.05))*7}l5 12 5-12z`} fill={['#b8432f','#2d7f86','#fff2cc'][i%3]}/>)}
-    {!alone && [[628,0],[722,1.4],[778,.6]].map(([x,d])=><path key={x} className="ml-sway" style={{animationDelay:-d+'s'}} d={`M${x-15} 236q0-22 15-22t15 22zM${x-7} 204a7 8.5 0 1 1 14 0 7 8.5 0 1 1-14 0z`} fill="#3a2417"/>)}
-    {alone && <g className="ml-at-window" data-near={hush || undefined}><path d="M664 236q0-27 19-27t19 27zM676 190a8 9.5 0 1 1 16 0 8 9.5 0 1 1-16 0zM679 178a5 5 0 1 1 10 0 5 5 0 1 1-10 0z" fill="#2a180f"/><path d="M699 214l3-14-8-8" stroke="#2a180f" strokeWidth="5.5" fill="none" strokeLinecap="round"/><rect x="691" y="184" width="4" height="9" rx="1" fill="#eafff4"/></g>}
-    <path d="M588 334h430v8H588zM588 144h430v6H588zM588 240h430v5H588z" fill="#070c0f"/>
-    <path d="M664 360h110v118H664z" fill="#8b8062"/><path d="M664 360h110v26H664z" fill="#5e5641"/><path d="M700 440h48v38h-48zM722 414a7 8 0 1 1 .1 0zM710 440q0-17 12-17t12 17z" fill="#2a2a22"/><path d="M718 360v118" stroke="#0c1317" strokeWidth="4"/>
+    {/* the building. The party's the third one up, and she's the one at the glass */}
+    <Front all={!!wide && down===0}/>
+    {down!==undefined && <g transform={`translate(0 ${down})`}><svg x="598" y="113" width="192" height="109" viewBox="0 0 800 480" preserveAspectRatio="xMidYMax slice"><FromBelow hers={view.song?.video==='baguio'} quiet={alone} ice={view.ice}/>
+      {alone && <g className="ml-at-window" data-near={hush || undefined}><path d="M262 480q-4-112 34-136 46-26 92 0 38 24 34 136zM300 262a42 50 0 1 1 84 0 42 50 0 1 1-84 0zM314 214a27 27 0 1 1 54 0 27 27 0 1 1-54 0z" fill="#2a180f"/><path d="M404 392l34-44-30-72" stroke="#2a180f" strokeWidth="30" fill="none" strokeLinecap="round" strokeLinejoin="round"/><path d="M386 236h18v48h-18z" fill="#eafff4"/></g>}</svg>
+      <path d="M598 113h192v109H598zM662 113v109M726 113v109" stroke="#030506" strokeWidth="3" fill="none"/></g>}
     {/* a long way to anywhere */}
     <path d="M0 478h1200v222H0z" fill="url(#st-road)"/><path d="M588 474h612v9H588z" fill="#242a2b"/>
     {[[1010,1],[1072,.72],[1116,.5],[1146,.36],[1166,.26]].map(([x,s])=><g key={x}><path d={`M${x} 478V${478-190*s}q0-${14*s} -${26*s}-${14*s}`} stroke="#1b2327" strokeWidth={5*s} fill="none"/><circle cx={x-26*s} cy={478-202*s} r={64*s} fill="url(#st-na)"/><circle cx={x-26*s} cy={478-202*s} r={4.5*s} fill="#ffe3b5"/></g>)}
-    <g filter="url(#st-soft)" mask="url(#st-broken)">
-      <path d="M330 512h270l40 188H240z" fill="url(#st-wet)" opacity=".62"/><path d="M606 486h190l22 150H590z" fill="url(#st-wet)" opacity=".26"/>
-      <path d="M970 488h22l26 200h-70zM1040 488h15l12 120h-38zM1090 488h10l6 70h-22z" fill="url(#st-wet2)" opacity=".7"/><path d="M664 484h110l14 100H652z" fill="#cbbb95" opacity=".2"/>
-    </g>
+    <Wet x={452} y={570} w={290} n={11} c="#ffc96e" o={.42}/><Wet x={704} y={490} w={150} n={9} c="#b9b7dc" o={.16}/>
+    {[[984,74,13],[1053,52,9],[1103,37,7],[1137,26,5],[1160,19,4]].map(([x,w,n])=><Wet key={x} x={x} y={490} w={w} n={n} c="#ff9d3f" o={.5}/>)}
     <path d="M820 700L1096 486M560 700L1040 486" stroke="#3a4140" strokeWidth="2.4" strokeDasharray="34 40" opacity=".5"/>
     {/* the store */}
     <path d="M250 262h344v244H250z" fill="#231c1a"/><path d="M322 336h258v138H322z" fill="url(#st-shop)"/>
@@ -94,16 +109,15 @@ function street({lines,hush,going,bought,view,wide}:Here):Set {
 }
 
 /** The kitchen light's off. What there is comes in from the television. */
-function kitchen({lines}:Here):Set {
+function kitchen({lines,view}:Here):Set {
   const hard=lines.filter(l=>l.k==='talk').length>1
   return {eye:606,talk:290,side:l=>l.k==='you' ? 'r' : 'l',art:<>
     <defs><Fall id="ki-wall" a="#0d1519" b="#17242a"/><Glow id="ki-spill" c="#ffb36b"/></defs>
     <path d="M0 0h1200v700H0z" fill="url(#ki-wall)"/><path d="M0 604h1200v96H0z" fill="#0c1215"/>
     {many(17).map(i=><path key={i} d={`M${i*76-20} 604l${(i-8)*16} 96`} stroke="#18232a" strokeWidth="2"/>)}
-    <path d="M430 302h182v302H430z" fill="#1c1410"/><rect className="ml-telly" x="437" y="309" width="168" height="295" opacity=".85"/>
-    {many(4).map(i=><path key={i} className="ml-sway" style={{animationDelay:-i*.8+'s'}} d={`M${458+i*42-14} 604V${486+i%2*12}q0-20 14-20t14 20V604zM${458+i*42-8} ${453+i%2*12}a8 10 0 1 1 16 0 8 10 0 1 1-16 0z`} fill="#1a1112"/>)}
+    <path d="M430 302h182v302H430z" fill="#1c1410"/><svg x="437" y="309" width="168" height="295" viewBox="248 24 262 456" preserveAspectRatio="xMidYMax slice"><FromBelow hers={false} quiet={false} ice={view.ice}/></svg>
     {many(19).map(i=><path key={i} className="ml-beads" style={{animationDelay:-ran(i)*3+'s'}} d={`M${441+i*9} 309V${(i>4 && i<12 ? 400 : 545)+ran(i)*50}`} stroke="#241a14" strokeWidth="3.6" strokeDasharray="5 3"/>)}
-    <path className="ml-telly" d="M437 604h168l70 96H330z" opacity=".22"/><circle cx="520" cy="450" r="330" fill="url(#ki-spill)" opacity=".2"/>
+    <path d="M437 604h168l70 96H330z" fill="#e5703c" opacity=".3"/><circle cx="520" cy="450" r="330" fill="url(#ki-spill)" opacity=".26"/>
     <path d="M756 262h132v342H756z" fill="#223139"/><path d="M756 262h9v342h-9z" fill="#5a6f77"/><path d="M756 372h132" stroke="#0d1519" strokeWidth="5"/><path d="M768 300v44M768 392v70" stroke="#6d828a" strokeWidth="5" strokeLinecap="round"/>
     {[[800,292,'#b8432f'],[826,304,'#e2b93f'],[852,288,'#3e8a80'],[812,330,'#d9d2be'],[846,336,'#7d5b9b']].map(([x,y,c])=><rect key={x} x={x} y={y} width="13" height="11" fill={c as string} opacity=".6"/>)}
     <path d="M888 456h312v148H888z" fill="#1a262c"/><path d="M880 446h320v13H880z" fill="#33454d"/><path d="M968 446v-52q0-18 18-18t18 18v8" stroke="#61767e" strokeWidth="6" fill="none"/><path className="ml-drop" d="M1004 408v7" stroke="#cfe9f0" strokeWidth="2.4" strokeLinecap="round"/>
@@ -122,11 +136,11 @@ function Floors({up}:{up:boolean}) {
 }
 function lift({bought}:Here):Set {
   return {eye:600,talk:120,art:<>
-    <defs><Fall id="li-wall" a="#1d282d" b="#0c1215"/><linearGradient id="li-steel"><stop stopColor="#2d3a40"/><stop offset=".3" stopColor="#55656b"/><stop offset=".52" stopColor="#3c4a50"/><stop offset="1" stopColor="#28343a"/></linearGradient><filter id="li-blur"><feGaussianBlur stdDeviation="5 2.4"/></filter></defs>
+    <defs><Fall id="li-wall" a="#1d282d" b="#0c1215"/></defs>
     <path d="M0 0h1200v700H0z" fill="url(#li-wall)"/>{many(8).map(i=><path key={i} d={`M${i<4 ? 60+i*100 : 440+i*100} 0v640`} stroke="#0a1013" strokeWidth="3"/>)}
     <path d="M524 66h152v82H524z" fill="#050708"/><Floors up={bought}/>
-    <path d="M420 172h360v468H420z" fill="#0a0f11"/><path d="M430 182h168v458H430zM602 182h168v458H602z" fill="url(#li-steel)"/>
-    <g filter="url(#li-blur)" opacity=".7"><path d="M470 184h260v16H470z" fill="#f2fbf0"/><Person look={looks.you} pose={poses.hang} x={602} y={650} s={2.05}/>{bought && <><Bag x={562} y={490} s={2}/><Bag x={642} y={490} s={2}/></>}</g>
+    <path d="M420 172h360v468H420z" fill="#0a0f11"/><path d="M430 182h168v458H430zM602 182h168v458H602z" fill="#3f4e55"/><path d="M430 182h96l-62 458h-34zM602 182h72l-62 458h-10zM726 182h44v326z" fill="#4c5d64"/>
+    <g opacity=".62"><path d="M470 184h260v16H470z" fill="#f2fbf0"/><Person look={looks.you} pose={poses.hang} x={602} y={650} s={2.05} flat="#1d2a30"/>{bought && <><Bag x={562} y={490} s={2}/><Bag x={642} y={490} s={2}/></>}</g>
     <path d="M600 182v458" stroke="#0a0f11" strokeWidth="4"/><path d="M480 250l-30 60M690 420l40 -70M512 560l20-34" stroke="#81939a" strokeWidth="1.4" opacity=".5"/>
     <path d="M816 330h54v150h-54z" fill="#39474d"/>{['3','2','M','G'].map((f,i)=><g key={f}><circle cx="843" cy={352+i*35} r="13" fill={f===(bought ? '3' : 'G') ? '#ffb24a' : '#1a2327'}/><text x="843" y={357+i*35} textAnchor="middle" fontSize="14" fontWeight="700" fill={f===(bought ? '3' : 'G') ? '#1a1205' : '#8fa3aa'}>{f}</text></g>)}
     <path d="M0 640h1200v60H0z" fill="#10171a"/><path d="M430 640h340l50 60H380z" fill="#5a6a70" opacity=".25"/>
@@ -182,11 +196,11 @@ function room({view,lines}:Here):Set {
   // If it's been said out loud she's here. If it's been typed, she isn't.
   const spoken=lines.filter(l=>l.k==='talk').length, home=spoken>0 || view.clock.startsWith('6'), lain=spoken>1
   return {eye:606,talk:home ? 372 : 418,side:l=>l.k==='you' ? 'l' : l.k==='talk' ? 'r' : 'l',art:<>
-    <defs><Fall id="ro-wall" a="#131c20" b="#1c2a2d"/><Fall id="ro-day" a={home ? '#8fa9b3' : '#ffe6b4'} b={home ? '#6c8791' : '#f3c98a'}/><Glow id="ro-phone" c="#dff5ee"/><filter id="ro-soft"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <defs><Fall id="ro-wall" a="#131c20" b="#1c2a2d"/><Fall id="ro-day" a={home ? '#8fa9b3' : '#ffe6b4'} b={home ? '#6c8791' : '#f3c98a'}/><Glow id="ro-phone" c="#dff5ee"/></defs>
     <path d="M0 0h1200v700H0z" fill="url(#ro-wall)"/><path d="M0 640h1200v60H0z" fill="#0d1316"/>
     {/* jalousies */}
     <path d="M848 150h150v230H848z" fill="url(#ro-day)" opacity=".85"/>{many(9).map(i=><path key={i} d={`M848 ${166+i*25}h150v9H848z`} fill="#1a2528"/>)}<path d="M848 150h150v230H848zM923 150v230" fill="none" stroke="#0c1214" strokeWidth="8"/>
-    <g className="ml-slats" filter="url(#ro-soft)" opacity={home ? .1 : .2}>{many(6).map(i=><path key={i} d={`M${470+i*8} ${246+i*30}l250 34v13L${470+i*8} ${259+i*30}z`} fill="url(#ro-day)"/>)}</g>
+    <g className="ml-slats" opacity={home ? .1 : .2}>{many(6).map(i=><path key={i} d={`M${470+i*8} ${246+i*30}l250 34v13L${470+i*8} ${259+i*30}z`} fill="url(#ro-day)"/>)}</g>
     {/* her work shirt, and the one thing in here that's hers and alive */}
     <g transform="translate(-126 0)"><path d="M250 232h172" stroke="#33454b" strokeWidth="5"/><path d="M300 232v10l-34 20 12 22 12-6v64h44v-64l12 6 12-22-34-20z" fill="#2c6a6a"/><path d="M296 282h16v10h-16z" fill="#d9e4dc" opacity=".6"/>{[348,368,388].map(x=><path key={x} d={`M${x} 232v9l-15 12h30l-15-12`} stroke="#4c6168" strokeWidth="3" fill="none"/>)}</g>
     <g transform="translate(66 0)"><path d="M808 470h170v10H808zM826 480v160M960 480v160" stroke="#26343a" strokeWidth="9" fill="none"/><path d="M838 432q0-24 26-24t26 24q0 34-26 36-26-2-26-36z" fill="#7fb0b8" opacity=".35"/><path d="M839 430h50" stroke="#c9e6ea" strokeWidth="2" opacity=".6"/><g className="ml-fish"><path d="M858 446q6-6 13 0-7 6-13 0zM859 446l-6-4v8z" fill="#ff8b3d"/></g></g>
@@ -222,30 +236,23 @@ const Fan=({x}:{x:number})=><g transform={`translate(${x} 640)`} className="ml-f
 const sets:Partial<Record<View['place'],(h:Here)=>Set>>={street,kitchen,lift,van,airport,room}
 
 export default function Place(here:Here) {
-  const {view,lines,sent}=here, box=useRef<HTMLDivElement>(null), [size,setSize]=useState<[number,number]>()
-  useLayoutEffect(()=>{
-    const el=box.current
-    if(!el) return
-    const fit=()=>setSize([el.clientWidth,el.clientHeight]), eye=new ResizeObserver(fit)
-    fit();eye.observe(el)
-    return ()=>eye.disconnect()
-  },[])
-  const [w,h]=size ?? [390,740], vw=Math.min(W,H*w/h), wide=vw>760, k=w/vw, vh=h/k, low=wide && h<420
+  const {view,lines,sent}=here, box=useRef<HTMLDivElement>(null), [w,h]=useBox(box)
+  const vw=Math.min(W,H*w/h), wide=vw>760, k=w/vw, vh=h/k, low=wide && h<420
   // Once she's at the window she stays there.
   const [came,setCame]=useState(()=>lines.filter(l=>l.who==='Aling Precy').length>2)
   if(here.hush && !came) setCame(true)
-  const set=sets[view.place]?.({...here,wide,hush:came}), left=set ? Math.max(0,Math.min(W-vw,set.eye-vw/2)) : 0
-  const X=(x:number)=>(x-left)*k, Y=(y:number)=>h-(H-y)*k, col=low ? Math.min(w,640) : wide ? 440 : Math.min(w,540)
+  const set=sets[view.place]?.({...here,wide,hush:came,down:low ? undefined : Math.ceil(Math.max(0,H-vh-99)/R)*R}), left=set ? Math.max(0,Math.min(W-vw,set.eye-vw/2)) : 0
+  const X=(x:number)=>(x-left)*k, Y=(y:number)=>h-(H-y)*k, col=low ? Math.min(w-72,640) : wide ? 440 : Math.min(w,540)
   // The chat you can scroll back through with your eyes. Out loud, two lines is all anyone keeps.
   const chat=lines.some(l=>l.k==='gc'), far=set?.far, all=lines.map((l,i)=>[l,i] as const)
   const off=far ? all.slice(-2).filter(([l])=>far.of(l)).slice(-1) : [], near=all.filter(([l])=>!far?.of(l)).slice(chat ? -7 : off.length ? -1 : -2)
   const last=lines.length-1, heart=sent==='heart' && lines.findLastIndex(l=>l.k==='gc')
   const say=([l,i]:readonly [Line,number])=><p key={i} style={{order:-i}} data-k={l.k} data-side={far?.of(l) ? far.from : set?.side?.(l) ?? 'c'} data-old={i<last || undefined}>
     {l.who && l.k!=='sing' && <b>{l.who}</b>}<Words {...l}/>{heart===i && <i className="ml-heart">❤️</i>}</p>
-  return <div className="ml-place" ref={box} data-place={view.place}>
+  return <div className="ml-place" ref={box} data-place={view.place} data-narrow={!wide || undefined}>
     {set ? <svg className="ml-drawn" viewBox={`${left} ${H-vh} ${vw} ${vh}`} aria-hidden="true">{set.art}</svg> : <>{here.off && <i className="ml-out" aria-hidden="true"/>}<i className="ml-standby" aria-hidden="true"/></>}
     <p className="ml-when">{view.place==='room' || view.place==='van' ? view.date.replace(/, \d{4}$/,'')+' · ' : ''}{view.place!=='dark' && view.place!=='lift' && view.clock}</p>
-    <div className="ml-said" data-low={low || undefined} role="log" aria-live="polite" tabIndex={-1} style={set && {bottom:h-Y(set.talk),height:Math.max(60,Y(set.talk)-(wide ? 2 : 26)),left:Math.max(0,Math.min(w-col,X(set.at ?? set.eye)-col/2)),width:col}}>{near.map(say)}</div>
+    <div className="ml-said" data-low={low || undefined} role="log" aria-live="polite" tabIndex={-1} style={set && {bottom:Math.min(h-Y(set.talk),h-62),height:Math.max(60,Y(set.talk)-(wide ? 2 : 26)),left:Math.max(low ? 72 : 0,Math.min(w-col,X(set.at ?? set.eye)-col/2)),width:col}}>{near.map(say)}</div>
     {far && <div className="ml-said ml-far" aria-live="polite" data-from={far.from} style={{bottom:h-Y(far.y),height:Math.max(60,Y(far.y)-4),width:300,...(far.from==='l' ? {left:X(far.x)} : {right:Math.max(0,w-X(far.x))})}}>{off.map(say)}</div>}
   </div>
 }
