@@ -1,0 +1,111 @@
+/* The building from across the street. */
+.tw {position:relative;min-height:100dvh;overflow:clip;background:#05080a;color:var(--say);font:400 15px/1.3 var(--wide);color-scheme:dark}
+.tw :focus-visible {outline:3px solid var(--bulb);outline-offset:-3px}
+.tw [tabindex="-1"]:focus-visible {outline:0}
+.tw[data-en=off] .en {display:none}
+
+/* Nine in the evening, and the morning laid over it as far as you've got. */
+.tw-sky {position:absolute;inset:0 0 auto;height:clamp(136px,24vh,270px);background:linear-gradient(#0a1119,#1b2228 55%,#3b332c)}
+.tw-sky::after {content:"";position:absolute;inset:0;opacity:var(--dawn);background:linear-gradient(#7fb0cb,#f3c9a0 62%,#ffdf9e)}
+.tw-top {position:sticky;top:0;z-index:9;display:flex;justify-content:flex-end;height:0;padding-right:max(6px,env(safe-area-inset-right))}
+.tw-top button {flex:none;display:grid;place-items:center;width:44px;height:44px;margin-top:6px;color:#d6e2e2;font:680 12px var(--wide);letter-spacing:.04em;cursor:pointer;background:#05080a8c}
+.tw-top button[aria-pressed=false] {text-decoration:line-through;text-decoration-thickness:2px;opacity:.75}
+.tw-top svg {width:22px}
+
+.tw-roof {position:relative;height:clamp(136px,24vh,270px)}
+.tw-roof::before {content:"";position:absolute;inset:auto 0 0;height:13px;background:#05080a;box-shadow:0 -1px #33424a}
+.tw-roof i,.tw-roof b {position:absolute;bottom:13px;background:#05080a}
+.tw-roof i {left:9%;width:64px;height:38px;border-radius:9px 9px 0 0;box-shadow:78px 12px 0 -4px #05080a}
+.tw-roof b {right:16%;width:3px;height:94px}
+.tw-roof b::before {content:"";position:absolute;inset:26px -13px auto;height:2px;background:#05080a;box-shadow:0 12px #05080a}
+.tw-roof b::after {content:"";position:absolute;top:-5px;left:-2px;width:7px;height:7px;border-radius:50%;background:#ff4b36;box-shadow:0 0 16px 4px #ff4b3688;animation:tw-beacon 3.4s infinite}
+/* somebody's flight */
+.tw-roof u {position:absolute;top:34%;left:-20px;width:3px;height:3px;border-radius:50%;background:#fff;animation:tw-fly 90s 6s linear infinite}
+@keyframes tw-beacon {0%,56% {opacity:1}64%,92% {opacity:.12}}
+@keyframes tw-fly {to {transform:translate(calc(100vw + 40px),-42px)}}
+
+.tw-front {position:relative}
+.tw-glass {position:absolute;inset:0;width:100%;height:100%}
+/* The city in the glass stays where it is while the building goes by. */
+.tw-sheen {position:absolute;inset:0;overflow:clip;pointer-events:none}
+.tw-sheen::before {content:"";position:sticky;top:0;display:block;height:100dvh;
+  background:linear-gradient(112deg,#0000 18%,#a9c6d412 18.2% 31%,#0000 31.2% 36%,#a9c6d40b 36.2% 41%,#0000 41.2% 70%,#a9c6d40d 70.2% 88%,#0000 88.2%)}
+.tw-odd {position:absolute;pointer-events:none}
+.tw-odd svg {display:block;width:100%;font-family:var(--wide)}
+.tw-cat {width:34px;height:30px;translate:0 -32px}
+.tw-tail {transform-origin:24px 27px;animation:tw-tail 4.6s ease-in-out infinite}@keyframes tw-tail {0%,40%,100% {rotate:0deg}55% {rotate:-22deg}70% {rotate:9deg}}
+.tw-wires {position:absolute;z-index:1;inset:auto 0 4px;height:78px;pointer-events:none}
+.tw-wires>svg:first-child {width:100%;height:100%}
+.tw-maya {position:absolute;width:15px}
+.tw-win {position:absolute;list-style:none}
+.tw-win a {display:block;position:relative;color:inherit}
+.tw-front .tw-win a {height:calc(var(--h) + var(--l))}
+.tw-pane {display:block;position:relative;height:var(--h);padding:3px;background:#030506;overflow:hidden;transition:box-shadow .3s}
+.tw-pane::after {content:"";position:absolute;inset:3px;background:linear-gradient(90deg,#030506 0 0) 50%/3px 100% no-repeat,linear-gradient(112deg,#ffffff26,#fff0 32%);pointer-events:none}
+.story .tw-pane::after {background:linear-gradient(90deg,#030506 0 0) 33.3%/3px 100% no-repeat,linear-gradient(90deg,#030506 0 0) 66.6%/3px 100% no-repeat,linear-gradient(112deg,#ffffff26,#fff0 32%)}
+.tw-pane .sc {display:block;width:100%;height:100%}
+.tw-win:not([data-done]) .tw-pane {box-shadow:0 0 46px -6px #f3e6b94d}
+.tw-win a:hover .tw-pane,.tw-win a:focus-visible .tw-pane {box-shadow:0 0 0 2px var(--tube),0 0 60px 2px #f9ecbf80}
+.tw-win a:focus-visible {outline:0}
+.tw-win a:focus-visible::after {content:"";position:absolute;z-index:2;inset:0;border:4px solid var(--bulb);box-shadow:inset 0 0 0 3px #05080a,0 0 0 3px #05080a;pointer-events:none}
+.tw-ground .tw-win a:focus-visible::after {inset:-7px}
+/* the dark pane under it, with who it is */
+.tw-label {display:block;position:relative;min-height:var(--l);padding:6px 9px 4px;font-size:14px;line-height:1.24}
+/* A long one comes up over the glass above. */
+.tw-front .tw-label {position:absolute;z-index:1;inset:auto 0 0}
+.tw-front .tw-label::before {content:"";position:absolute;z-index:-1;inset:0 3px calc(var(--l) - 2px);background:#0a1317e0}
+.tw-label i {margin-right:3px;font-style:normal;font-size:12px;font-weight:620;font-stretch:75%;letter-spacing:.05em;color:#b4c4c8}
+.tw-label b {font-weight:640}
+.story .tw-label b {margin-right:3px;font-size:17px;font-weight:700;font-stretch:114%;white-space:nowrap}
+.tw-label small {font-size:13px;white-space:nowrap;color:#b4c4c8}
+.tw-wrote {display:block;margin-top:1px;font-size:12.5px;line-height:1.22;font-stretch:90%;color:#a9babf}
+.tw-wrote[data-new] {color:#eaf3ea}
+.tw-wrote small {display:block;font-size:12px;white-space:normal;color:inherit;opacity:.8}
+/* asleep, but you can still see in */
+.sc[data-done] {filter:brightness(.34) saturate(.6)}
+.tw-win a:hover .sc[data-done],.tw-win a:focus-visible .sc[data-done] {filter:brightness(.7) saturate(.8)}
+/* You've just come out of this one. The light goes off behind you. */
+.tw-win[data-going] .sc {animation:tw-out 2.6s .5s steps(1) backwards}
+@keyframes tw-out {0%,58% {filter:none}62% {filter:brightness(.4)}66% {filter:brightness(1.1)}72% {filter:brightness(.6)}76% {filter:brightness(.9)}84%,100% {filter:brightness(.34) saturate(.6)}}
+/* the one that's still moving about */
+.tw-win[data-next] .tw-pane {animation:tw-next 5.5s steps(1) infinite}
+@keyframes tw-next {0%,70%,100% {filter:none}72% {filter:brightness(.35)}74% {filter:brightness(1.15)}76% {filter:brightness(.5)}79% {filter:none}}
+
+/* ---- street level ---- */
+.tw-ground {position:relative;padding:16px clamp(8px,3vw,46px) 0;border-top:12px solid #1d292e;box-shadow:inset 0 5px #04070860;
+  background:linear-gradient(90deg,#04070a 0 6px,#0000 0) 0/calc(100%/3) 100%,linear-gradient(118deg,#0000 30%,#a9c6d40a 30.2% 46%,#0000 46.2%),linear-gradient(#0e171b,#151d1f)}
+.tw-ground::before,.tw-street::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#8b8f8c,#97a6ad);opacity:calc(var(--dawn)*.3)}
+.tw-ground ul {position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;max-width:1420px;margin:auto}
+.tw-ground .tw-win {position:relative;--h:clamp(168px,44vw,210px)}
+.tw-ground .tw-win[data-id=kulang] {grid-column:1/-1;--h:clamp(168px,50vw,230px)}
+.tw-ground .tw-label {--l:44px;padding-inline:4px}
+/* Not a room. Four posts and the roof the barangay paid for. */
+.tw-ground .tw-win[data-id=barangay] {grid-column:1/-1;margin-top:20px;--h:clamp(200px,58vw,250px)}
+.tw-win[data-id=barangay] .tw-pane {overflow:visible;padding:0 5px;background:#28485a}
+.tw-win[data-id=barangay] .tw-pane::before {content:"";position:absolute;z-index:1;inset:-15px -8px auto;height:19px;background:repeating-linear-gradient(90deg,#fff1 0 1px,#0000 1px 9px),linear-gradient(#3a7396,#1e4259);clip-path:polygon(3% 0,97% 0,100% 100%,0 100%)}
+.tw-win[data-id=barangay] .tw-pane::after {display:none}
+@media(min-width:900px),(min-width:640px) and (max-height:499px) and (orientation:landscape) {
+  .tw-ground ul {grid-template-columns:1fr 1.2fr 1.2fr 1.1fr;gap:14px}
+  .tw-ground .tw-win,.tw-ground .tw-win[data-id] {grid-column:auto;--h:clamp(150px,17.5vw,250px)}
+}
+.tw-street {position:relative;height:210px;overflow:hidden;background:linear-gradient(#23292b,#1b2123 50px,#34403f 50px 52px,#0b0f11 53px 60px,#12181b 60px,#0a0d0f)}
+.tw-dog {position:absolute;top:8px;left:max(9%,calc(50% - 600px));width:78px}
+.tw-dog path:first-child {transform-origin:50% 100%;animation:tw-breath 4s ease-in-out infinite}@keyframes tw-breath {50% {transform:scaleY(1.05)}}
+/* the ground floor, upside down in the wet */
+.tw-wet {position:absolute;inset:61px clamp(8px,3vw,46px) 0;max-width:1420px;margin:auto;opacity:.62;filter:blur(3.5px) saturate(1.25);mask:linear-gradient(#000,#0000 97%),repeating-linear-gradient(91deg,#000 0 90px,#0009 130px 170px,#000 210px),repeating-linear-gradient(#000 0 3px,#0008 5px 7px,#000 9px 17px,#0006 20px 22px,#000 29px);mask-composite:intersect}
+.tw-wet div {display:none}
+.tw-wet [data-id=barangay] {display:block}
+.tw-wet .sc {display:block;width:100%;height:190px;transform:scaleY(-1)}
+.tw-wet .sc * {animation:none!important}
+@media(max-height:499px) and (orientation:landscape) {.tw-sky,.tw-roof {height:84px}.tw-roof b {height:62px}}
+@media(min-width:900px),(min-width:640px) and (max-height:499px) and (orientation:landscape) {.tw-wet {display:grid;grid-template-columns:1fr 1.2fr 1.2fr 1.1fr;gap:14px}.tw-wet div {display:block}}
+/* the last trip home */
+.tw-jeep {position:absolute;bottom:22px;left:-250px;width:190px;animation:tw-jeep 26s 1.5s linear infinite}
+.tw-jeep::before {content:"";position:absolute;left:97%;top:34%;width:170px;height:76px;background:radial-gradient(100% 50% at 0 36%,#fff2c8a0,#fff2c83a 40%,#fff2c800);clip-path:polygon(0 28%,100% 0,100% 100%,0 46%)}
+.tw-jeep::after {content:"";position:absolute;inset:92% 4% auto;height:14px;border-radius:50%;background:#000a;filter:blur(4px)}
+@keyframes tw-jeep {0% {transform:none}38%,100% {transform:translateX(calc(100vw + 460px))}}
+@media(prefers-reduced-motion:reduce) {.tw *,.tw *::before,.tw *::after {animation:none!important;transition:none!important}.tw-roof u {display:none}.tw-jeep {left:auto;right:8%}}
+
+/* ---- what you can't see keeps still, and so does its reflection ---- */
+[data-away] *,[data-away] *::before,[data-away] *::after {animation-play-state:paused!important}
+

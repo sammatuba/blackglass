@@ -44,10 +44,14 @@ export function rebuild(phone: CaseOS, saved: OSState): OSState {
   }
 }
 
-/** Which conversation you were in: the one waiting for you, else the last one anybody wrote in. */
+/** Which conversation you were in: the one waiting for you, else the one with a link you were
+    about to open, else the last one anybody wrote in. */
 export function whereYouWere(phone: CaseOS, s: OSState): string {
   const waiting = phone.replies.find((r) => !s.sentReplies.includes(r.id) && !(r.hideWhen && s.flags[r.hideWhen]) && !(r.requires && !s.flags[r.requires]))
   if (waiting) return waiting.threadId
+  const page = phone.rules.find(({ id, when }) => when.inspected && !s.inspected.includes(when.inspected) && !s.applied.includes(id) && (!when.flag || s.flags[when.flag]))?.when.inspected
+  const linked = page && Object.keys(s.inbox).find((t) => s.inbox[t].some((m) => m.pageId === page))
+  if (linked) return linked
   const wrote = s.applied.flatMap((id) => phone.rules.find((r) => r.id === id)?.push ?? []).at(-1)
   return wrote?.threadId ?? phone.moments?.find((m) => m.openThread)?.openThread ?? phone.threads[0].id
 }

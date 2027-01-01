@@ -25,31 +25,40 @@ Where visual assets come from, what each source is good for, and the rules for u
 ## 3. Typography & chrome
 
 - Fonts are **self-hosted** via @fontsource packages (no Google Fonts CDN — PWA offline requirement).
+- The three hands in Turnover's logbook are pen strokes traced from **Reenie Beanie**, **Covered By Your Grace** and **Patrick Hand** (all SIL Open Font License) with `scripts/hands/`. The fonts themselves aren't shipped.
 - Iconography: inline SVG in-repo (stroke icons, currentColor) — no icon-font dependency.
 - App icons/PWA art: generated locally by `scripts/make-icons.mjs` (zero-dep PNG writer).
 
-## 4. Dead Air paper illustrations
+## 4. The building: drawn in code
+
+Every window, room and person in the eight stories is an SVG drawn in the project: `src/tower/scenes.tsx` for the windows, and each story's own folder for what's behind them. No picture files, so there's nothing to license and they stay sharp on any screen.
+
+Voices, room tone and small sounds are listed take by take in `craft/night-voices/PROVENANCE.md`, and Dead Air's in `play/blackglass-phones/voice/PROVENANCE.md`. All of them are AI-generated. Nobody real was recorded or cloned.
+
+## 5. Dead Air paper illustrations (off the screen since January 2027)
+
+*Dead Air is drawn like the rest of the building now, so these aren't shown in it and nobody downloads them. The files are kept in `craft/dead-air/paper/`, and the paper version of its screens is in git before January 2027.*
 
 The requested paper style for Dead Air uses a limited exception to the catalog rule below, under the project owner's grant of creative freedom. The illustrations were generated for this episode with OpenAI image generation. They carry no claim of CC0 licensing. The family snapshot and the court image in the club post share the same visual language as the rest of the fiction. Neither is a test of whether a player can spot synthetic imagery. The existing synthetic voice, evidence and teaching materials retain their own provenance.
 
-| File in `public/` | Subject and source |
+| File | Subject and source |
 | --- | --- |
 | `paper-street.webp` | Original text prompt for the aunt in Manila at night. Establishes the character and palette. The cover. |
 | `paper-merly.webp` | The bottom scene of a second generation using the street illustration as reference. The background of the photo Merly sends from her shop. |
 | `paper-morning.webp` | Breakfast, from a third generation using the first two outputs as references. Always cropped so Renz and Tita aren't side by side: they're nephew and aunt, and the whole picture makes them look like a couple. |
 | `paper-pandesal-day.webp`, `paper-pandesal-dawn.webp` | The same window by day and at dawn, made from the picture below with `scripts/light-pictures.mjs`. The same script burnt the pandesal in `paper-morning.webp`. No credits spent. |
 | `paper-pandesal.webp` | The aunt's wallpaper: burnt pandesal and coffee on a windowsill. Made with `gpt-image-2.5-sunburst` through ElevenLabs on 2026-12-22, with `paper-morning.webp` as the style reference. |
-| `paper-fiber.svg`, `cut-*.svg` | Original SVG paper texture, silhouettes and masks authored in the project. |
+| `craft/dead-air/paper/` | The old paper-cut pictures, texture and masks, made for the project. Retired on 2027-01-01 and not shipped. |
 
 The WebP assets are local exports at quality 87. No outside reference photos were supplied. The image tool did not expose a model version or seed. See [desktop](work/dead-air-papercut/cover.webp), [mobile](work/dead-air-papercut/mobile.webp), [phone](work/dead-air-papercut/phone.webp) and [breakfast](work/dead-air-papercut/breakfast.webp) previews.
 
-Everything else in Dead Air and the six exercises is drawn in code as SVG: Merly's calendar, the barangay hall, the family's paper and kitchen. The one exception is `/look`, whose pictures are the generated artifacts from section 2, plus one real clip (`blazer.webm`: public-domain VOA footage, cut down to the jacket, with no face, name or sound).
+The six exercises are drawn in code too. The one exception is `/look`, whose pictures are the generated artifacts from section 2, plus one real clip (`blazer.webm`: public-domain VOA footage, cut down to the jacket, with no face, name or sound).
 
 ## Rules
 
 1. Every third-party asset ships with its license noted in an `ASSETS.md`-style manifest next to the files.
 2. Kitbitz SVGs may be recolored/scaled freely (CC0) — keep the original catalog `assetId` in metadata for provenance.
-3. Diegetic artifacts stay on the open-generation pipeline (hosted UI/API, agy CLI with Google AI Pro OAuth, or open local models — the distinction in `research/ai-visual-workflows-2026.md` is about register, not vendor); scene/decor art stays on Kitbitz/CC0 except for the original Dead Air artwork listed in section 4. Never swap them — the distinction *is* the pedagogy.
+3. Diegetic artifacts stay on the open-generation pipeline (hosted UI/API, agy CLI with Google AI Pro OAuth, or open local models — the distinction in `research/ai-visual-workflows-2026.md` is about register, not vendor); scene/decor art is drawn in code or comes from Kitbitz/CC0, except for the original Dead Air artwork listed in section 5. Never swap them — the distinction *is* the pedagogy.
 4. Every regenerated diegetic artifact records `model` + `seed` on its manifest entry (the 2026-09-06 chat-UI batch is recorded once, in the manifest's top-level `provenance` note — exact per-image model unrecorded).
 5. Tell survival is audited, not assumed: every regen ends with an E1 pass (`docs/tell-survival-baseline.md` method) before `npm run assets:sync`.
 

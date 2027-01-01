@@ -1,0 +1,55 @@
+/* One building at night. If it's lit, you can touch it. */
+
+:root {
+  --mullion:#05080a; --glass:#0b1317; --glass-2:#111c21; --glass-3:#1a282f; --edge:#283a43;
+  /* a room with the tube light on, and one with a bulb */
+  --tube:#e6f1e3; --tube-2:#cddfce; --bulb:#ffd28c; --ink:#0a1216;
+  --say:#e2ebe8; --quiet:#9db0b5; --alarm:#ff7a5e; --go:#4fd8a0;
+  --wide:'Archivo Variable',system-ui,sans-serif;
+}
+.rm {--w:100;position:relative;display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;background:var(--mullion);color:var(--say);
+  font:400 16px/1.42 var(--wide);font-stretch:100%;color-scheme:dark}
+.rm *,.rm *::before,.rm *::after {box-sizing:border-box}
+.rm button,.rm a {cursor:pointer;font-family:inherit}
+.rm :focus-visible {outline:3px solid var(--bulb);outline-offset:3px;border-radius:2px}
+.rm [tabindex="-1"]:focus-visible {outline:0}
+.rm small {display:block;font-size:.84em;font-weight:400;color:var(--quiet)}
+.rm[data-en=off] .en {display:none}
+
+/* ---- the frame ---- */
+.rm-top {flex:none;display:flex;align-items:center;gap:2px;height:52px;padding:0 max(6px,env(safe-area-inset-right)) 0 max(4px,env(safe-area-inset-left));z-index:20}
+.rm-top h1 {flex:1;min-width:0;display:flex;align-items:baseline;gap:9px;padding-left:6px;font-size:15px;font-weight:640;font-stretch:112%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm-top h1 i {font-style:normal;font-size:12px;font-weight:600;font-stretch:75%;letter-spacing:.06em;color:var(--quiet)}
+.rm-top button,.rm-top>a {display:grid;place-items:center;flex:none;min-width:44px;height:44px;padding:0 8px;border-radius:2px;color:var(--quiet);font-size:12px;font-weight:680;letter-spacing:.04em}
+.rm-top button:hover,.rm-top>a:hover {color:var(--tube)}
+.rm-top button[aria-pressed=true] {color:var(--tube)}
+.rm-top button[aria-pressed=false] {text-decoration:line-through;text-decoration-thickness:2px}
+.rm-top svg {width:22px;height:22px}
+.rm-home rect {fill:#40545d}
+.rm-home rect.lit {fill:var(--bulb)}
+.rm-body {position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+
+/* ---- answers: a row of lit windows ---- */
+.panes {flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:6px;padding:8px max(10px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.pane {position:relative;display:block;min-height:52px;padding:9px 15px 10px;text-align:left;border-radius:2px;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);
+  font-size:16px;font-weight:600;line-height:1.28;box-shadow:0 0 0 1px #000,0 0 26px -6px #e6f1e366;animation:pane-on .42s both;overflow-wrap:anywhere}
+.pane:nth-child(2) {animation-delay:.09s}.pane:nth-child(3) {animation-delay:.2s}.pane:nth-child(4) {animation-delay:.27s}
+.pane small {color:#33474c;font-size:13.5px;font-weight:440;margin-top:1px}
+.pane:hover {background:linear-gradient(#fff,#f3faef 14%,#dcebdb)}
+.pane:active {filter:brightness(.88)}
+.pane.warm {background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68)}
+.pane.warm small {color:#4d3a19}
+/* a tube light catching */
+@keyframes pane-on {0% {filter:brightness(.12)}22% {filter:brightness(.9)}30% {filter:brightness(.25)}46% {filter:brightness(1.12)}56% {filter:brightness(.6)}100% {filter:none}}
+
+/* ---- it's over ---- */
+.rm-over {position:absolute;inset:0;z-index:15;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#05080a00,#05080af2 46%,var(--mullion));animation:rm-dim 1.8s 1.8s both}
+.rm-over .panes {width:min(100%,46rem);margin-inline:auto;padding-bottom:calc(26px + env(safe-area-inset-bottom))}
+.rm-next {display:flex;align-items:baseline;gap:10px}
+.rm-next i {font-style:normal;font-size:13px;font-stretch:75%;font-weight:640;letter-spacing:.05em}
+.rm-again {min-height:52px;padding:0 15px;text-align:left;color:var(--quiet);font-size:15px;font-weight:580}
+.rm-again:hover {color:var(--tube)}
+/* The last thing stays lit for a moment. Nothing's there to touch until you can see it. */
+@keyframes rm-dim {from {opacity:0;visibility:hidden}}
+
+@media(prefers-reduced-motion:reduce) {.rm *,.rm *::before,.rm *::after {animation:none!important;transition:none!important}}

@@ -1,118 +1,147 @@
-// The Feed Dial. Bea's cardboard feed: scroll it, turn the knobs, roll it again.
-// What's on the roll and what it pays is in feed-story.ts and feed-model.ts.
-import '@fontsource-variable/fraunces/wght-italic.css'
-import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+// The Feed Dial. Bea's five weeks on a borrowed test unit: scroll it, turn the dial,
+// scroll it again, hand it back. What's on it and what it pays is in feed-story.ts and
+// feed-model.ts. What's said is in feed-words.ts and feed-posts.ts. The dial is in dial.tsx.
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { scaled } from '../../engine/os/pacing'
 import { Avatar, Chat, Ending, Room, Words, type Msg } from '../../family/kit'
-import type { Line } from '../../family/people'
 import { finish, forget, useKeep, useSaved } from '../../family/store'
-import { News, still, useLanding } from './bits'
-import type { FeedDialInputs, FeedGenre } from './feed-model'
-import { dates, deal, goodbye, likes, perWeek, rent, replies, result, same, spoken, start, step, time, valid, weekPays, weeks, type Action, type Knob, type Said, type Slip, type State } from './feed-story'
+import { hit, useRoomTone } from '../../stories/sound'
+import { News, still, useHeld, useLanding } from './bits'
+import { Dial, Knob } from './dial'
+import type { FeedGenre } from './feed-model'
+import { angle, canGive, dates, likes, perWeek, replies, run, spoken, start, step, stops, time, valid, weekPays, type Action, type Said, type Slip, type State } from './feed-story'
+import { kinds, labels as say, madeUp } from './feed-words'
 import { formatPeso } from './format'
 import './glassbox.css'
+import './feed.css'
 
 const id='feed'
 type Do = (a:Action)=>void
-const knobs:{knob:Knob; kind:FeedGenre; label:Line; name:string}[]=[
-  {knob:'outrageWeight',kind:'outrage',label:{tl:'Away',en:'Fighting'},name:'Fighting'},
-  {knob:'noveltyWeight',kind:'novelty',label:{tl:'Bago',en:'New'},name:'New'},
-  {knob:'groundingWeight',kind:'grounding',label:{tl:'Paliwanag',en:'Explaining'},name:'Explaining'},
-]
 
 export default function TheFeedDial() {
-  const [run,setRun]=useState(0)
-  return <Play key={run} again={()=>{forget(id);setRun(r=>r+1)}}/>
+  const [n,setN]=useState(0)
+  return <Play key={n} again={()=>{forget(id);setN(r=>r+1)}}/>
 }
 
 function Play({again}:{again:()=>void}) {
   const saved=useSaved<State>(id,start,valid)
   const [s,act]=useReducer(step,saved.state)
-  const over=s.at==='last' || s.at==='end'
+  const over=s.at==='last' || s.at==='end', closing=s.log[s.log.length-1]
   useKeep(id,s,s.at==='end')
-  useEffect(()=>{if(over) {const {tl,en}=goodbye(s);finish(id,{tl,en})}},[over]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(()=>{if(over) finish(id,{tl:closing.tl,en:closing.en})},[over,closing])
+  useRoomTone('city',s.at==='end' ? 0 : .08)
   const land=useLanding(s.at,s.focus)
   const go:Do=a=>{land();act(a)}
+  const {log,quiet}=useHeld(s.log,saved.resumed)
 
-  if(s.at==='end') return <div className="gb"><Ending question="What has your feed been teaching you to say?" again={again}>
-    <figure className="fd-end"><Receipt run={s.runs[s.given!]} real={s.given===0}/>
-      <figcaption><Avatar who="bea"/><span><Words {...goodbye(s)}/></span></figcaption></figure>
-    <p className="gb-small">The numbers are made up. The raisins are real.</p>
+  if(s.at==='end') return <div className="gb"><Ending id="feed" again={again}>
+    <div className="fd-end"><Knob stop={s.given!} seen={s.runs} lit={false}/></div>
+    <p className="gb-text"><Avatar who="bea"/><span><Words tl={closing.tl} en={closing.en}/></span></p>
+    <p className="gb-small"><Words {...madeUp}/></p>
   </Ending></div>
 
-  const turned=JSON.stringify(s.dials)
-  return <div className="gb gb-feed"><Room who="bea" time={time(s)} focus={s.focus} onFocus={over || s.at==='given' ? undefined : to=>go({type:'focus',to})} peek={{en:'The box'}}
-    chat={<Chat log={s.log.map(m=>message(m,s))} resumed={saved.resumed} replies={replies(s)} onReply={r=>go({type:'say',id:r})}>
-      {(s.at==='first' || s.at==='knobs') && <div className="gb-turn"><button className="fam-button" onClick={()=>go({type:'focus',to:'table'})}>
-        <Words {...(s.at==='first' ? {tl:'Buksan ang karton',en:'Open the box'} : {tl:'Pihitin',en:'Turn them'})}/></button></div>}
-      {s.at==='last' && <div className="gb-down"><button className="fam-button" onClick={()=>act({type:'end'})}><Words tl="Ibaba ang phone" en="Put the phone down"/></button></div>}
+  return <div className="gb gb-feed"><Room who="bea" time={time(log)} focus={s.focus} onFocus={over || s.at==='given' ? undefined : to=>go({type:'focus',to})} peek={{tl:'Unit',en:'Unit'}}
+    chat={<Chat log={log.map(m=>message(m,s))} resumed={saved.resumed} replies={quiet ? [] : replies(s)} onReply={r=>go({type:'say',id:r})}>
+      {!quiet && (s.at==='first' || s.at==='dial') && <div className="panes gb-turn"><button className="pane warm" onClick={()=>go({type:'focus',to:'table'})}>
+        <Words {...(s.at==='first' ? say.get : say.turn)}/></button></div>}
+      {!quiet && s.at==='last' && <Leave on={()=>act({type:'end'})}/>}
     </Chat>}>
-    <div className="fd-table">
-      <div className="fd-over"><News log={s.log} focus={s.focus} what={turned} open={()=>go({type:'focus',to:'chat'})}/></div>
-      <Box s={s} act={act} go={go}/>
-      {s.at!=='first' && <section className="fd-runs" aria-label="Every feed so far">{s.runs.map((run,i)=>
-        <Receipt key={i} run={run} real={!i} picked={s.given===i} give={s.at==='knobs' && s.runs.length>1 ? ()=>go({type:'give',run:i}) : undefined}/>).reverse()}</section>}
-      <p className="sr-only" role="status">{s.runs.length>1 && s.at==='knobs' ? spoken(result(s.runs[s.runs.length-1])) : ''}</p>
-      <Bowl/>
+    <div className="fd-table" data-at={s.at}>
+      <div className="fd-over"><News log={log} focus={s.focus} what={String(s.stop)} open={()=>go({type:'focus',to:'chat'})}/></div>
+      {/* It went back on Monday. */}
+      {s.at==='last' ? <Bare/>
+        // Until she's said it's yours, the dial stays dark.
+        : <Unit s={s} act={act} go={go} mine={s.at==='dial' && !quiet}/>}
+      <Water/>
+      <p className="sr-only" role="status">{s.at==='dial' && s.runs.length>1 && s.runs.includes(s.stop) ? spoken(run(s.stop)) : ''}</p>
     </div>
   </Room></div>
+}
+
+/** That's all she wrote. Nobody has to hang up on her. */
+function Leave({on}:{on:()=>void}) {
+  const go=useRef(on)
+  useEffect(()=>{const t=setTimeout(()=>go.current(),scaled(8000));return ()=>clearTimeout(t)},[])
+  return null
 }
 
 const made=new WeakMap<Said,Msg>()
 function message(m:Said,s:State):Msg {
   if(!m.card) return m
-  if(!made.has(m)) made.set(m,{from:m.from,tl:m.tl,en:m.en,card:m.card==='box' ? <SmallBox/> : <Receipt run={s.runs[s.given!]} real={s.given===0}/>})
+  if(!made.has(m)) made.set(m,{from:m.from,tl:m.tl,en:m.en,card:<SmallUnit stop={m.from ? stops.length-3 : s.given ?? s.stop}/>})
   return made.get(m)!
 }
 
-/* ---- the roll ---- */
+/* ---- the feed ---- */
 
 const Icon=({kind}:{kind:FeedGenre})=><svg className="fd-icon" viewBox="0 0 24 24" aria-hidden="true">{
   kind==='outrage' ? <path d="M13 1 3 14h7l-2 9 12-14h-8z"/>
   : kind==='novelty' ? <path d="m12 1 3 7.4 8 .6-6.1 5.2 1.9 7.8L12 17.8 5.2 22l1.9-7.8L1 9l8-.6z"/>
   : <path d="M3 4h18v3H3zM3 10.500h18v3H3zM3 17h11v3H3z"/>}</svg>
 const Heart=()=><svg className="fd-heart" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C-6 9 5-3 12 5c7-8 18 4 0 16z"/></svg>
-const said:Record<FeedGenre,string>={outrage:'Fighting',novelty:'New',grounding:'Explaining'}
 
+/** How loud it's set in type is how much it's paid. */
 const Post=({p}:{p:Slip})=><article className="fd-post" data-kind={p.kind} data-mine={!!p.mine}>
-  <header>{p.mine && <Avatar who="bea"/>}<b>{p.by}</b><span className="sr-only">{said[p.kind]}</span><Icon kind={p.kind}/></header>
+  <header>{p.mine && <Avatar who="bea"/>}<b>{p.by}</b><span className="sr-only">{kinds[p.kind].en}</span><Icon kind={p.kind}/></header>
   <p><Words tl={p.tl} en={p.en}/></p>
   <footer><Heart/>{likes(p.likes)}<span className="sr-only"> hearts</span></footer>
   {p.merly && <div className="fd-merly" data-heart={p.merly==='heart'}><Avatar who="merly"/><span><b>Merly Santos</b>{p.merly==='heart' ? <><Heart/><span className="sr-only">hearted this</span></> : <Words {...p.merly}/>}</span></div>}
 </article>
 
-/** The whole roll seen from the side. It changes colour while you're still turning. */
+/** All twenty posts as little lamps down the side. They change while you're still turning. */
 const Edge=({roll,at}:{roll:Slip[];at?:number})=><div className="fd-edge" aria-hidden="true">{roll.map((p,i)=><i key={i} data-kind={p.kind} data-mine={!!p.mine} data-here={at!==undefined && i<=at && i>at-3}/>)}</div>
 
-function Box({s,act,go}:{s:State;act:Do;go:Do}) {
-  const roll=useMemo(()=>deal(s.dials),[s.dials])
-  const box=useRef<HTMLDivElement>(null), crank=useRef<HTMLElement>(null), moving=useRef(0), headed=useRef(0)
+const weekly=(roll:Slip[])=>dates.map((date,w)=>({date,posts:roll.slice(w*perWeek,(w+1)*perWeek)}))
+
+function Unit({s,act,go,mine}:{s:State;act:Do;go:Do;mine:boolean}) {
+  const {roll,kind}=run(s.stop), first=s.at==='first'
+  const box=useRef<HTMLDivElement>(null), list=useRef<HTMLDivElement>(null), moving=useRef(0), headed=useRef(0)
   const [spot,setSpot]=useState(s.spot), [rolling,setRolling]=useState(false)
   const slip=useCallback((i:number)=>box.current?.querySelector<HTMLElement>(`[data-slip="${i}"]`),[])
-  const topOf=useCallback((i:number)=>{const el=box.current, li=slip(i); return el && li ? li.offsetTop+li.offsetHeight+12-el.clientHeight : 0},[slip])
+  const topOf=useCallback((i:number)=>{const el=box.current, li=slip(i); return el && li ? li.offsetTop+li.offsetHeight+16-el.clientHeight : 0},[slip])
 
-  // Turn a knob and it's a different roll, so it starts from the top. Coming back
-  // to it, you're where you left it, even if the box was out of sight till now.
-  const placed=useRef<FeedDialInputs|undefined>(undefined)
+  // Turn the dial and it's a different feed, so it starts from the top. Coming back to
+  // it, you're where you left it, even if it was out of sight till now.
+  const placed=useRef<number|undefined>(undefined)
   useLayoutEffect(()=>{
     const el=box.current
-    if(!el || !el.clientHeight || placed.current===s.dials) return
-    el.scrollTop=!placed.current && s.spot>2 ? topOf(s.spot) : 0
-    if(placed.current) setSpot(2)
-    placed.current=s.dials
-  },[s.dials,s.focus,s.spot,topOf])
+    if(!el || !el.clientHeight || placed.current===s.stop) return
+    const from=placed.current
+    el.scrollTop=from===undefined && s.spot>2 ? topOf(s.spot) : 0
+    if(from!==undefined) {
+      setSpot(2)
+      // Everything in between goes by with it.
+      if(!still()) {
+        const way=s.stop>from ? 1 : -1
+        list.current?.animate([{transform:`translateY(${way*190}px) scaleY(1.7)`,opacity:.12},{transform:`translateY(${way*30}px) scaleY(1.16)`,opacity:.7,offset:.6},{transform:'none',opacity:1}],{duration:210,easing:'cubic-bezier(.15,.7,.3,1)'})
+        el.parentElement?.querySelector('.fd-streak')?.animate([{transform:`translateY(${way*55}%)`,opacity:0},{opacity:.95,offset:.18},{transform:`translateY(${way*-55}%)`,opacity:0}],{duration:200})
+      }
+    }
+    placed.current=s.stop
+  },[s.stop,s.focus,s.spot,topOf])
   useEffect(()=>()=>cancelAnimationFrame(moving.current),[])
   useEffect(()=>{const timer=setTimeout(()=>act({type:'spot',value:spot}),250);return ()=>clearTimeout(timer)},[spot,act])
+
+  // The unit keeps count of where you stop. It starts when you do, and looking away doesn't count.
+  const resting=useRef({i:0,since:0})
+  const moved=()=>{const r=resting.current;if(r.since) act({type:'stay',id:roll[r.i].id,ms:performance.now()-r.since})}
+  useEffect(()=>{
+    const away=()=>{resting.current.since=0}
+    away();document.addEventListener('visibilitychange',away)
+    return ()=>document.removeEventListener('visibilitychange',away)
+  },[s.stop,s.focus])
 
   const scrolled=()=>{
     const el=box.current
     if(!el || !el.clientHeight) return
-    crank.current?.style.setProperty('--crank',el.scrollTop*.9+'deg')
-    const low=el.scrollTop+el.clientHeight
-    let i=0
+    const low=el.scrollTop+el.clientHeight, middle=el.scrollTop+el.clientHeight/2
+    let i=0, m=0
     while(i<roll.length-1 && (slip(i+1)?.offsetTop ?? 0)+30<low) i++
+    while(m<roll.length-1 && (slip(m+1)?.offsetTop ?? 0)<middle) m++
     setSpot(i)
-    if(el.scrollHeight-low<10 && el.scrollTop>0) act({type:'rolled'})
+    const end=el.scrollHeight-low<10 && el.scrollTop>0
+    if(end || m!==resting.current.i || !resting.current.since) {moved();resting.current={i:m,since:end ? 0 : performance.now()}}
+    if(end) act({type:'rolled'})
   }
   const wind=(to:number,ms:number)=>{
     const el=box.current
@@ -130,97 +159,67 @@ function Box({s,act,go}:{s:State;act:Do;go:Do}) {
     })
   }
   const stop=()=>{if(rolling) {cancelAnimationFrame(moving.current);setRolling(false)}}
-  const crankIt=()=>{
+  const more=()=>{
     const el=box.current
     if(!el) return
     // Tap it again and it hurries up.
     if(rolling) {stop();el.scrollTop=headed.current;return}
-    // The first time, a week at a time. After that you know how it goes.
-    if(s.at==='first') {const low=el.scrollTop+el.clientHeight, next=roll.findIndex((p,i)=>p.mine && (slip(i)?.offsetTop ?? 0)+(slip(i)?.offsetHeight ?? 0)>low);return wind(topOf(next<0 ? roll.length-1 : next),1500)}
+    hit('detent',.12)
+    // Hers, a week at a time. After that you know how it goes.
+    if(first) {const low=el.scrollTop+el.clientHeight, next=roll.findIndex((p,i)=>p.mine && (slip(i)?.offsetTop ?? 0)+(slip(i)?.offsetHeight ?? 0)>low);return wind(topOf(next<0 ? roll.length-1 : next),1500)}
     if(el.scrollHeight-el.scrollTop-el.clientHeight<10) el.scrollTop=0
     wind(el.scrollHeight-el.clientHeight,5200)
   }
 
-  const week=roll[Math.min(spot,roll.length-1)].week, pay=weekPays(s.dials,week), taped=s.at==='first' || s.at==='seen', fresh=!s.runs.some(r=>same(r,s.dials))
-  return <div className="fd-box gb-top" tabIndex={-1}>
-    <div className="fd-flaps" aria-hidden="true"/>
-    <p className="fd-title"><span lang="fil">feed ni bea</span><small>bea’s feed</small></p>
-    <div className="fd-screen">
-      <div className="fd-window" ref={box} tabIndex={0} role="region" aria-label="Bea’s feed, five weeks" onScroll={scrolled} onPointerDown={stop} onWheel={stop}>
-        <ol>{roll.map((p,i)=><li key={i} data-slip={i}>{i%perWeek===0 && <h2>{dates[p.week]}</h2>}<Post p={p}/></li>)}</ol>
+  // With the talk beside it there's no key to answer with, so the keyboard goes over there.
+  const answer=useRef<HTMLButtonElement>(null)
+  useEffect(()=>{
+    const key=answer.current
+    if(s.at==='seen' && key && key===document.activeElement && getComputedStyle(key).visibility==='hidden') document.querySelector<HTMLElement>('.fam-log')?.focus({preventScroll:true})
+  },[s.at])
+
+  const week=roll[Math.min(spot,roll.length-1)].week
+  return <div className="fd-unit gb-top" tabIndex={-1} data-kind={kind} data-mine={mine}>
+    <div className="fd-dock"><Scuffs/>
+      <div className="fd-screen">
+        <div className="fd-window" ref={box} tabIndex={0} role="region" aria-label="Bea’s feed, five weeks" onScroll={scrolled} onPointerDown={stop} onWheel={stop}>
+          <div ref={list}>{weekly(roll).map(({date,posts},w)=><section key={w}><h2>{date}</h2><ol>{posts.map((p,i)=><li key={i} data-slip={w*perWeek+i}><Post p={p}/></li>)}</ol></section>)}</div>
+        </div>
+        <i className="fd-streak" aria-hidden="true"/>
+        <Edge roll={roll} at={spot}/>
       </div>
-      <Edge roll={roll} at={spot}/>
+      <div className="fd-front">
+        <p className="fd-meter"><span><Words {...say.pay}/></span><b>{formatPeso(weekPays(stops[s.stop],week))}</b></p>
+        {s.at==='seen' ? <button ref={answer} className="pane warm fd-key fd-answer" onClick={()=>go({type:'focus',to:'chat'})}><Words {...say.answer}/></button>
+          : <button ref={answer} className={'pane fd-key'+(first || !s.runs.includes(s.stop) ? ' warm' : '')} disabled={s.at==='given'} onClick={more}><Words {...say.more}/></button>}
+      </div>
+      <Tag/>
+      <Dial stop={s.stop} seen={s.runs} off={!mine} onTurn={value=>{stop();act({type:'turn',value})}}/>
     </div>
-    <div className="fd-front">
-      <p className="fd-meter"><span><Words tl="Kita ni Bea" en="Bea earns"/></span><b>{formatPeso(pay)}</b>
-        {/* Week one is always short. Nobody knows about the rent until the roll runs out. */}
-        <em data-short={pay<rent} data-wait={s.at==='knobs' && week<weeks-1}>{pay<rent ? <Words tl={`kulang ng ${formatPeso(rent-pay)} sa upa`} en={`${formatPeso(rent-pay)} short on rent`}/> : <Words tl="bayad ang upa" en="rent’s paid"/>}</em></p>
-      {s.at==='seen' ? <button className="fam-button fd-answer" onClick={()=>go({type:'focus',to:'chat'})}><Words tl="Sagutin si Bea" en="Answer Bea"/></button>
-        : <button className="fam-button fd-crank" data-fresh={fresh || s.at==='first'} onClick={crankIt}><Crank turn={crank}/><span><Words tl="Ikutin" en="Turn the crank"/></span></button>}
-    </div>
-    <div className="fd-knobs" data-taped={taped}>
-      {knobs.map(k=><KnobCap key={k.knob} {...k} value={s.dials[k.knob]} off={taped || s.at!=='knobs'} onTurn={value=>{stop();act({type:'turn',knob:k.knob,value})}}/>)}
-      <p className="fd-tape" aria-hidden={!taped}><span lang="fil">mamaya na ’to, tita</span><small>not yet, tita</small></p>
-    </div>
-  </div>
-}
-const Crank=({turn}:{turn:React.RefObject<HTMLElement|null>})=><i className="fd-handle" ref={turn} aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="7" fill="#fff6e5"/><path stroke="#fff6e5" strokeWidth="5" strokeLinecap="round" d="M20 20 33 9"/><circle cx="33" cy="9" r="6" fill="#e9a13b"/></svg></i>
-
-/** A bottle cap. It points at your finger; tap the middle and it goes up a notch.
-    Underneath is a plain range input, for the arrow keys and for being read aloud. */
-const teeth=Array.from({length:42},(_,i)=>{const r=i%2 ? 43 : 48.5, a=i*Math.PI/21;return `${(50+Math.cos(a)*r).toFixed(1)},${(50+Math.sin(a)*r).toFixed(1)}`}).join(' ')
-const angle=(v:number)=>-135+v/3*270
-function KnobCap({knob,kind,label,name,value,off,onTurn}:{knob:Knob;kind:FeedGenre;label:Line;name:string;value:number;off:boolean;onTurn:(v:number)=>void}) {
-  const from=useRef<{x:number;y:number;held:boolean}|undefined>(undefined)
-  const aim=(e:React.PointerEvent<HTMLDivElement>)=>{
-    const at=e.currentTarget.getBoundingClientRect(), x=e.clientX-at.left-at.width/2, y=e.clientY-at.top-at.height/2
-    if(Math.hypot(x,y)<at.width*.17) return
-    const turned=Math.atan2(x,-y)*180/Math.PI
-    // The gap at the bottom belongs to whichever end you came from.
-    const to=Math.abs(turned)>135 ? (value>1.5 ? 3 : 0) : Math.round((turned+135)/270*15)/5
-    if(from.current?.held && Math.abs(to-value)>1.8) return
-    if(to!==value) onTurn(to)
-  }
-  return <div className="fd-knob" data-kind={kind}>
-    <div className="fd-grip" data-knob={knob} data-off={off}
-      onPointerDown={e=>{if(off) return;from.current={x:e.clientX,y:e.clientY,held:false};e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.querySelector('input')?.focus({preventScroll:true});e.preventDefault()}}
-      onPointerMove={e=>{const f=from.current;if(!f || !f.held && Math.hypot(e.clientX-f.x,e.clientY-f.y)<5) return;aim(e);f.held=true}}
-      onPointerUp={e=>{const f=from.current, at=e.currentTarget.getBoundingClientRect();if(f && !f.held) {if(Math.hypot(e.clientX-at.left-at.width/2,e.clientY-at.top-at.height/2)<at.width*.3) onTurn(value>=3 ? 0 : Math.min(3,Math.round((value+1)*5)/5));else aim(e)};from.current=undefined}}
-      onPointerCancel={()=>{from.current=undefined}}><svg viewBox="-12 -12 124 124" aria-hidden="true">
-      {[0,1,2,3].map(n=><circle key={n} cx={50+Math.sin(angle(n)*Math.PI/180)*57} cy={50-Math.cos(angle(n)*Math.PI/180)*57} r="3.2" fill="#6b4520"/>)}
-      <g style={{rotate:angle(value)+'deg',transformOrigin:'50px 50px'}} className="fd-cap"><polygon points={teeth}/><circle cx="50" cy="50" r="36"/><path stroke="#122e3b" strokeWidth="7" strokeLinecap="round" d="M50 26V8"/></g></svg>
-      <Icon kind={kind}/>
-      <input id={knob} type="range" min={0} max={3} step={.2} value={value} disabled={off} aria-label={name} aria-valuetext={`${value.toFixed(1)} of 3`} onChange={e=>onTurn(Number(e.target.value))}/></div>
-    <label htmlFor={knob}><Words {...label}/></label>
+    {mine && <button className="pane warm fd-give" disabled={!canGive(s)} onClick={()=>{hit('slide',.4);go({type:'give'})}}><Words {...say.give}/></button>}
   </div>
 }
 
-/* ---- what each feed came to ---- */
+/* ---- the thing it's in, and the table it's on ---- */
 
-function Receipt({run,real,give,picked}:{run:FeedDialInputs;real:boolean;give?:()=>void;picked?:boolean}) {
-  const r=useMemo(()=>result(run),[run]), last=r.roll[r.roll.length-1]
-  return <div className="fd-receipt" data-picked={picked}>
-    <p className="sr-only">{real ? 'The real feed. ' : ''}{spoken(r)}</p>
-    <div aria-hidden="true">
-      <header>{knobs.map(k=><svg key={k.knob} viewBox="0 0 24 24" data-kind={k.kind}><circle cx="12" cy="12" r="10.5"/><path d="M12 12V4" style={{rotate:angle(run[k.knob])+'deg',transformOrigin:'12px 12px'}}/></svg>)}
-        <b>{formatPeso(r.pay)}</b></header>
-      <Edge roll={r.roll}/>
-      <p className="fd-quote"><span lang="fil">“{last.tl}”</span><small>{last.en}</small></p>
-      <p className="fd-rent" data-short={!!r.short}>{r.short ? <Words tl={`kulang ng ${formatPeso(r.short)} sa upa`} en={`${formatPeso(r.short)} short on rent`}/> : <Words tl="bayad ang upa" en="rent’s paid"/>}</p>
-      {real && <span className="fd-real">’yung totoo<small>the real one</small></span>}
-    </div>
-    {give && <button className="fd-give" onClick={give}><Words tl="Ito, Bea" en="This one, Bea"/></button>}
-  </div>
+/** Somebody at the company has dropped it. More than once. */
+const Scuffs=()=><svg className="fd-scuffs" viewBox="0 0 400 700" preserveAspectRatio="none" aria-hidden="true"><path stroke="#ffffff30" d="M12 640l34-16M20 652l22-8M352 676l30-22M340 684l16-10M6 210l3 60M396 420l-2 34M150 694l60-3M301 8l44-2"/><path stroke="#ffffff17" d="M30 560q40 30 90 34M260 640q50 8 96-30M60 688q30-20 70-10M388 120l-6 60M330 500l40 26"/></svg>
+/** Whose it is. */
+const Tag=()=><svg className="fd-tag" viewBox="0 0 96 52" aria-hidden="true"><path fill="#a3adac" d="M2 3l92-1 1 40-9 8H3z"/><path fill="#7f8a8a" d="M95 42l-9 8-1-7z"/><path stroke="#161d20" strokeWidth="1.600" d="M10 9v20M13 9v20M15 9v20M20 9v20M22 9v20M27 9v20M31 9v20M33 9v20M35 9v20M41 9v20M44 9v20M46 9v20M51 9v20M56 9v20M58 9v20M63 9v20M66 9v20M71 9v20M73 9v20M78 9v20M82 9v20M85 9v20"/><text x="10" y="45" fontSize="15" fontWeight="650" fill="#161d20" letterSpacing="1.500">0417-T</text></svg>
+/** She did ask you not to get it wet. */
+const Water=()=><svg className="fd-water" viewBox="0 0 150 230" aria-hidden="true"><ellipse cx="76" cy="206" rx="58" ry="14" fill="#0007"/><path d="M26 22l10 176q40 16 80 0l10-176z" fill="#a9c6cc" opacity=".1"/><path d="M31 92l6 104q39 16 78 0l6-104q-45 14-90 0z" fill="#8fb6c2" opacity=".22"/><ellipse cx="76" cy="92" rx="45" ry="9" fill="#cfe5ea" opacity=".3"/><ellipse cx="76" cy="22" rx="50" ry="10" fill="none" stroke="#cfe0e2" strokeWidth="1.800" opacity=".55"/><path d="M37 40l8 146" stroke="#ffd9a0" strokeWidth="4" strokeLinecap="round" opacity=".42"/><path d="M113 50l-5 90" stroke="#dcebee" strokeWidth="1.600" strokeLinecap="round" opacity=".4"/></svg>
+/** Where it was, and the sticker that came off it. */
+const Bare=()=><div className="fd-bare gb-top" tabIndex={-1} aria-hidden="true"><svg viewBox="0 0 440 600"><defs><filter id="fd-soft" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.6"/></filter></defs>
+  {/* a month of dust, and a clean bit */}
+  <g fill="#ffe2b0">{Array.from({length:150},(_,i)=>{const a=i*2.399, r=250+i*7919%150;return <circle key={i} cx={220+Math.cos(a)*r*.96} cy={300+Math.sin(a)*r*1.18} r={.6+i%5*.3} opacity={.1+i%4*.06}/>})}</g>
+  <rect x="26" y="20" width="388" height="560" rx="16" fill="#070403" opacity=".55" filter="url(#fd-soft)"/>{[[58,52],[382,52],[58,548],[382,548]].map(([x,y])=><circle key={x+'-'+y} cx={x} cy={y} r="11" fill="#000" opacity=".4"/>)}</svg><Tag/><i className="moth"><i/></i></div>
+
+/** The unit as a picture in the chat: what's on it, and where the dial is. */
+function SmallUnit({stop}:{stop:number}) {
+  const {roll}=run(stop)
+  return <svg className="fd-small" viewBox="0 0 132 176" aria-hidden="true"><path fill="#0c1214" stroke="#37474e" d="M4 4h124v168H4z"/><path fill="#05080a" d="M12 12h100v88H12z"/>
+    {roll.slice(-5).map((p,i)=><g key={i} fill={ink[p.kind]} opacity={p.mine ? 1 : .55}><path d={`M18 ${18+i*16}h${p.kind==='outrage' ? 86 : p.kind==='novelty' ? 60 : 44}v${p.kind==='outrage' ? 7 : 4}h-${p.kind==='outrage' ? 86 : p.kind==='novelty' ? 60 : 44}z`}/><path d={`M18 ${27+i*16}h28v2h-28z`} opacity=".5"/></g>)}
+    {roll.map((p,i)=><rect key={i} x="117" y={13+i*4.350} width={p.mine ? 6 : 4} height="2.600" fill={ink[p.kind]}/>)}
+    <circle cx="66" cy="136" r="27" fill="#1f2a2f" stroke="#5e727b"/><circle cx="66" cy="136" r="20" fill="#2c3a40"/><path stroke="#e9e3cf" strokeWidth="3.500" d="M66 124v-13" style={{rotate:angle(stop)+'deg',transformOrigin:'66px 136px'}}/></svg>
 }
-/** The thing they're all fighting about. */
-const Bowl=()=><svg className="fd-bowl" viewBox="0 0 320 250" aria-hidden="true">
-  <ellipse cx="160" cy="142" rx="150" ry="100" fill="#44322233"/><ellipse cx="156" cy="126" rx="148" ry="104" fill="#fffdf7"/><ellipse cx="156" cy="126" rx="148" ry="104" fill="none" stroke="#255b9a" strokeWidth="5" strokeDasharray="13 9" transform="translate(156 126) scale(.93) translate(-156 -126)"/>
-  <ellipse cx="156" cy="124" rx="112" ry="76" fill="#8e3014"/><ellipse cx="156" cy="128" rx="106" ry="69" fill="#c5532a"/>
-  <g fill="#f0b957"><path d="m92 98 26-9 9 22-25 9zM176 84l24 4-4 22-25-4zM134 148l25-8 8 21-24 9zM206 136l22-9 9 20-22 10z"/></g>
-  <g fill="#e27a24"><path d="m136 92 18-6 6 15-18 6zM84 134l19 3-3 16-19-3zM186 156l17-7 7 15-17 7z"/></g>
-  <g fill="#7c3a20"><path d="m108 118 22 5-5 19-23-5zM158 112l23 2-2 20-22-3zM204 104l20 7-8 17-19-7zM112 164l19 5-6 14-18-6z"/></g>
-  <g fill="#3a1d2c"><ellipse cx="146" cy="126" rx="7" ry="5" transform="rotate(20 146 126)"/><ellipse cx="190" cy="138" rx="7" ry="5" transform="rotate(-30 190 138)"/><ellipse cx="120" cy="80" rx="7" ry="5"/><ellipse cx="236" cy="122" rx="7" ry="5" transform="rotate(50 236 122)"/><ellipse cx="170" cy="180" rx="7" ry="5" transform="rotate(12 170 180)"/><ellipse cx="74" cy="118" rx="6" ry="5"/></g>
-  <path fill="#aab9b8" d="M224 66c12-16 34-20 41-10s-4 30-22 36c-8 3-12 9-18 17l-10-7c5-9 4-26 9-36z" transform="translate(16 -26) rotate(14 240 90)"/><path stroke="#aab9b8" strokeWidth="11" strokeLinecap="round" d="M276 42l36-34"/></svg>
-const SmallBox=()=><svg className="fd-small" viewBox="0 0 190 130" aria-hidden="true"><path fill="#a97a43" d="M22 30 8 12h70l8 18zM168 30l14-18h-70l-8 18z"/><path fill="#c99a5f" d="M20 28h150v98H20z"/><path fill="#122e3b" d="M34 38h92v62H34z"/>
-  <path fill="#f6b9a0" d="M40 42h80v16H40z"/><path fill="#ffdf85" d="M40 61h80v16H40z"/><path fill="#cfe8de" d="M40 80h80v16H40z"/><circle cx="148" cy="48" r="9" fill="#d9603a"/><circle cx="148" cy="72" r="9" fill="#e9a13b"/><circle cx="148" cy="96" r="9" fill="#4d9a83"/><path fill="#e9c98b" d="M132 106h34v12h-34zM60 24h54v11H60z"/></svg>
-
+const ink:Record<FeedGenre,string>={outrage:'#ff7a5e',novelty:'#ffd28c',grounding:'#a9cfc4'}

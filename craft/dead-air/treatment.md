@@ -29,7 +29,7 @@ The same habit protects your money on the first night and brings Renz home on th
 
 ## The story, about 12 minutes
 
-### 1. Before (9:32 PM, 2 min)
+### 1. Before (7:32 PM, 2 min)
 
 The family chat is being itself. Renz sends his bakery message. Merly loves it.
 
@@ -97,7 +97,7 @@ The line drops. He didn't ask for money, but that proves nothing. A scammer coul
 
 Now your promise is tested, and it isn't enough on its own:
 
-- **Call back:** his phone is dead. You get the same cheerful voicemail as the first night.
+- **Call back:** his phone is dead. All you get is the network, saying he can't be reached.
 - **The word:** he never said it. He was scared and he forgot.
 - **Go to him:** go where? All you have is what an unknown caller told you.
 

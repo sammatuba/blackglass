@@ -1,197 +1,197 @@
-/* A kitchen table after Sunday lunch: oilcloth, calendar pages, ten phones. */
-.ph {--cloth:#f6e6bd;--check:#dfae5a45;--case:#122e3b;display:flex;flex-direction:column;min-height:100dvh;background:var(--cloth)}
-.ph-top button,.ph-cloth button {font:inherit;color:inherit}
-.ph-top {display:flex;align-items:center;gap:10px;min-height:52px;padding:4px max(14px,env(safe-area-inset-right)) 4px 6px;padding-top:max(4px,env(safe-area-inset-top));background:var(--card);border-bottom:1px solid var(--line);z-index:3}
-.ph-top>a {display:grid;place-items:center;width:44px;height:44px;color:var(--teal)}
-.ph-top svg {width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.ph-top h1 {flex:1;min-width:0;font-size:17px;font-weight:680;line-height:1.2;outline:0}
-.ph-top time {font-size:13px;font-weight:600;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Merly's kitchen, 10:48 at night. One bulb, a plastic cloth, and ten screens. */
+.ph {--gold:#ffd28c;--maya:#8fd0b4;--bea:#b9dcff;--papa:#ffd9a6;--pen:#2a3f8f;position:relative;display:flex;flex-direction:column;height:100dvh;min-height:0;overflow:hidden;background:var(--mullion)}
+.ph-home {display:flex;flex-direction:column;flex:1;min-height:0}
+.ph h1 b small.en {display:inline;margin-left:8px;font-size:13px;font-weight:460;font-stretch:88%;color:var(--quiet)}
 
-/* ---- the oilcloth ---- */
-.ph-cloth {position:relative;flex:1;display:grid;isolation:isolate;overflow:hidden;padding:16px 14px calc(16px + env(safe-area-inset-bottom));gap:12px;
-  grid-template:"days days" auto "phones phones" minmax(0,1fr) "sink mine" auto/minmax(0,1fr) 88px;
-  background:repeating-linear-gradient(90deg,var(--check) 0 22px,#0000 22px 44px),repeating-linear-gradient(0deg,var(--check) 0 22px,#0000 22px 44px),var(--cloth)}
-.ph-cloth::after {content:"";position:absolute;inset:0;z-index:-1;background:url('/paper-fiber.svg');pointer-events:none}
-/* four panes of afternoon, sliding across the table as the dishes get done */
-.ph-sun {position:absolute;z-index:-1;inset:0;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:14px;width:min(74vw,860px);height:78%;top:6%;left:calc(-6% + var(--n)*2.4%);transform:skew(-19deg,5deg);transition:left 1.2s ease-out}
-.ph-sun i {background:#fff8;}
+/* the kitchen goes quiet behind whatever you've picked up */
+.ph-home>.rm-top {transition:opacity .3s}
+[data-away=true]>.ph-home>.rm-top {opacity:0}
 
-/* ---- the calendar ---- */
-.ph-days {grid-area:days;display:flex;align-items:flex-end;gap:8px}
-.ph-leaf {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;width:52px;height:62px;padding:8px 2px 3px;background:var(--card);box-shadow:0 1px 0 #0002,1px 3px 6px #4432222e;color:var(--ink);line-height:1;
-  clip-path:none;transition:transform .2s ease-out}
-.ph-leaf::before {content:"";position:absolute;inset:0 0 auto;height:7px;background:radial-gradient(circle at 4px 1px,var(--cloth) 2.4px,#0000 2.8px) 0 0/9px 7px repeat-x;}
-.ph-leaf b {font:640 26px/1 var(--font-display);letter-spacing:-.04em}
-.ph-leaf small {display:none;font-size:12px;font-weight:640;color:var(--soft)}
-.ph-leaf[data-red=true] b {color:var(--rust)}
-.ph-leaf:nth-child(2) {rotate:1.6deg}.ph-leaf:nth-child(3) {rotate:-2deg}.ph-leaf:nth-child(4) {rotate:1deg}
-.ph-leaf[data-here=true] {width:104px;height:112px;padding:12px 4px 8px;rotate:-1.2deg;gap:3px}
-.ph-leaf[data-here=true] b {font-size:56px}
-.ph-leaf[data-here=true] small {display:block}
-button.ph-leaf:hover {transform:translateY(-3px)}
-.ph-scrawl {display:grid;gap:6px;width:70%;padding-top:4px}
-.ph-scrawl i {height:2px;border-radius:2px;background:#1d4488;opacity:.75}
-.ph-scrawl i:nth-child(2) {width:84%}.ph-scrawl i:nth-child(4) {width:52%}
-.ph-leaf[data-here=true] .ph-scrawl {gap:11px}
-/* every phone from that day is face down, so the page has come loose */
-.ph-leaf[data-loose]::after {content:"";position:absolute;right:0;bottom:0;width:34px;height:34px;background:#e9dcbe;clip-path:polygon(0 100%,100% 0,18% 18%);box-shadow:-2px -2px 3px #0003}
-.ph-leaf[data-loose] {clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),calc(100% - 34px) 100%,0 100%);animation:ph-lift 1.9s ease-in-out infinite}
+/* ---- the picture. --u is one unit of the drawing ---- */
+.ph-room {position:relative;flex:1;min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none;container-type:size;background:#05080a}
+.ph-stage {--u:min(calc(100cqw/390),max(calc(100cqh/690),.8px));position:relative;width:calc(var(--w)*var(--u));height:calc(var(--h)*var(--u));margin-inline:auto;overflow-y:clip;transform-origin:0 0;transition:transform 1.5s cubic-bezier(.5,0,.15,1)}
+.ph-room i {font-style:normal}
+.ph-wall {position:absolute;left:50%;top:calc(var(--top)*var(--u));width:calc(1800*var(--u));height:calc(1000*var(--u));margin:calc(-300*var(--u)) 0 0 calc(-900*var(--u));pointer-events:none}
+.ph-table {position:absolute;left:0;top:calc(var(--top)*var(--u));width:100%;height:calc(var(--deep)*var(--u));transform-origin:50% 0;transform:perspective(calc(2600*var(--u))) rotateX(30deg)}
+.ph-cloth {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+@media(min-aspect-ratio:1/1) {
+  .ph-stage {--u:min(calc(100cqw/1280),max(calc(100cqh/748),.66px))}
+  .ph-table {transform:perspective(calc(1500*var(--u))) rotateX(40deg)}
+}
 
-/* ---- the phones ---- */
-.ph-phones {grid-area:phones;display:flex;align-items:center;justify-content:center;gap:clamp(9px,3.2vw,22px);--w:min(27.5vw,140px,24dvh)}
-.ph-phones[data-many=false] {--w:min(42vw,170px,27dvh)}
-.ph-spot {position:relative;display:grid;justify-items:center;gap:10px;animation:ph-lay .45s ease-out backwards}
-.ph-spot:nth-child(2) {margin-top:26px;animation-delay:.07s}.ph-spot:nth-child(3) {margin-top:-12px;animation-delay:.14s}
-.ph-phone {position:relative;display:block;width:var(--w);aspect-ratio:120/244;border-radius:16% / 8%;filter:drop-shadow(1px 2px 1px #44322255) drop-shadow(3px 9px 9px #4432223d);transition:transform .22s ease-out}
-.ph-spot:nth-child(1) .ph-phone {rotate:-5deg}.ph-spot:nth-child(2) .ph-phone {rotate:3deg}.ph-spot:nth-child(3) .ph-phone {rotate:-2deg}
-.ph-spot[data-held=true]:nth-child(1) .ph-phone {rotate:7deg}.ph-spot[data-held=true]:nth-child(2) .ph-phone {rotate:-8deg}.ph-spot[data-held=true]:nth-child(3) .ph-phone {rotate:5deg}
-button.ph-phone:hover {transform:translateY(-6px)}
-.ph-art {display:block;width:100%;height:100%}
-.ph-glass {position:absolute;inset:11% 9% 6%;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff}
-.ph-glass>b {font:620 calc(var(--w)*.25)/1 var(--font-ui);letter-spacing:-.05em;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #0006}
-.ph-note {margin-top:auto;width:100%;padding:6px 7px 7px;border-radius:9px;background:#fffdf7;color:var(--ink);text-align:left;font-size:12px;font-weight:500;line-height:1.25;overflow-wrap:break-word;hyphens:manual}
-.ph-note i {display:block;font-style:normal;font-weight:720}
-[data-next] .ph-note {animation:ph-buzz 2.6s ease-in-out infinite}
-.ph-tape {padding:3px 14px 4px;background:#f3e0a9;color:var(--ink);font:560 15px/1.2 var(--font-display);font-style:italic;rotate:-2deg;box-shadow:0 1px 2px #0002;clip-path:polygon(0 8%,4% 0,8% 10%,100% 0,97% 34%,100% 60%,97% 100%,3% 96%,0 70%,3% 40%)}
-.ph-spot:nth-child(2) .ph-tape {rotate:1.6deg}
-.ph-beside {position:absolute;z-index:-1;width:calc(var(--w)*.62);top:-13%;right:-22%;filter:drop-shadow(1px 2px 1px #4432224d);animation:ph-lay .5s .2s ease-out backwards}
-.ph-spot:nth-child(2) .ph-beside {top:auto;bottom:4%;right:auto;left:-24%}
-.ph-flan {display:none;position:absolute;z-index:-1;left:22%;bottom:138px;width:132px;rotate:-6deg;filter:drop-shadow(1px 3px 3px #4432222e)}
-@media(min-height:760px) {.ph-flan {display:block}}
+/* ---- the window ---- */
+.ph-rain {position:absolute;left:calc(50% - 170*var(--u));top:calc((var(--top) - 300)*var(--u));width:calc(134*var(--u));height:calc(256*var(--u));overflow:hidden;
+  background:radial-gradient(circle at 22% 71%,#ffcf88b0 0 2px,#0000 9px),radial-gradient(circle at 74% 80%,#d8efe4a0 0 2px,#0000 8px),radial-gradient(circle at 60% 62%,#ff7a5e90 0 1.5px,#0000 7px),radial-gradient(circle at 88% 66%,#ffcf8880 0 1.5px,#0000 6px),radial-gradient(90% 40% at 50% 100%,#3b4a4c,#0000),linear-gradient(#0c161c,#1c2c34 70%,#2b3a3d)}
+.ph-rain i {position:absolute;inset:-60% -10%;opacity:.5;background:repeating-linear-gradient(97deg,#0000 0 9px,#cfe3e84d 9px 10px,#0000 10px 23px),repeating-linear-gradient(97deg,#0000 0 15px,#cfe3e833 15px 16px,#0000 16px 31px);
+  mask:repeating-linear-gradient(#000 0 13px,#0000 26px 60px);animation:ph-rain .62s linear infinite}
+.ph-rain i+i {opacity:.32;mask:repeating-linear-gradient(#0000 0 21px,#000 30px 44px,#0000 60px 90px);animation-duration:1.05s}
+@keyframes ph-rain {from {transform:translateY(-90px)}to {transform:translateY(90px)}}
 
-/* ---- yours, and her voice ---- */
-.ph-mine {grid-area:mine;--w:72px;display:grid;justify-items:center;gap:4px;align-self:end}
-.ph-mine .ph-phone {rotate:4deg}
-.ph-mine .ph-tape {font-size:14px;padding:2px 10px 3px}
-.ph-sink {grid-area:sink;align-self:end;max-width:430px;padding:12px 16px 14px;background:var(--card);box-shadow:0 1px 0 #0002,2px 4px 9px #44322226;clip-path:polygon(0 4px,18% 0,42% 4px,71% 1px,100% 5px,99.4% 100%,64% calc(100% - 3px),33% 100%,0 calc(100% - 4px));font-size:17px;line-height:1.32}
-.ph-sink p {animation:fam-in .4s ease-out}
-.ph-sink small {display:block;margin-top:2px;font-size:14px;color:var(--soft)}
-.ph-who {display:block;margin-bottom:2px;font-size:13px;font-weight:680;color:#a5401c}
-@keyframes ph-lay {from {opacity:0;transform:translateY(-14px) rotate(3deg)}}
-@keyframes ph-lift {0%,60%,100% {transform:none}30% {transform:translateY(-4px) rotate(1.4deg)}}
-@keyframes ph-buzz {0%,8%,100% {transform:none}2%,6% {transform:translateX(-1.5px)}4% {transform:translateX(1.5px)}}
+/* ---- the bulb ---- */
+.ph-lamp {position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--top)*var(--u));width:0;height:0;transform-origin:0 calc(-420*var(--u));animation:ph-sway 9s ease-in-out infinite}
+.ph-shade {position:absolute;width:calc(140*var(--u));height:calc(420*var(--u));left:calc(-70*var(--u));top:calc(-400*var(--u));pointer-events:none}
+.ph-halo {position:absolute;width:calc(560*var(--u));height:calc(400*var(--u));left:calc(-280*var(--u));top:calc(-250*var(--u));pointer-events:none;background:radial-gradient(closest-side,#ffe2a570,#ffcb7c26 32%,#0000)}
+.ph-still {animation:none}
+@keyframes ph-sway {0%,100% {transform:rotate(-.55deg)}50% {transform:rotate(.55deg)}}
+.ph-string {position:absolute;left:-30px;top:calc(-96*var(--u));width:60px;height:calc(148*var(--u));margin-left:calc(26*var(--side)*var(--u))}
+.ph-thread {position:absolute;left:50%;top:0;width:1.6px;height:calc(118*var(--u));background:linear-gradient(#ffeab8,#b9a679 40%,#8d8263);transform:translateY(calc(var(--by)*1px));transition:transform .5s cubic-bezier(.2,2.4,.4,1)}
+[data-held=true]>.ph-thread {transition:none}
+.ph-thread::before {content:"";position:absolute;left:0;bottom:100%;width:100%;height:36px;background:#ffeab8}
+/* it's off a shirt */
+.ph-thread::after {content:"";position:absolute;left:50%;top:99%;width:calc(17*var(--u));height:calc(17*var(--u));translate:-50%;border-radius:50%;background:radial-gradient(circle at 38% 38%,#3a3527 0 8%,#0000 10%),radial-gradient(circle at 62% 38%,#3a3527 0 8%,#0000 10%),radial-gradient(circle at 38% 62%,#3a3527 0 8%,#0000 10%),radial-gradient(circle at 62% 62%,#3a3527 0 8%,#0000 10%),radial-gradient(circle,#b8ae90 0 48%,#ded3b0 54% 66%,#8e8568)}
+button.ph-string {touch-action:none}
+button.ph-string .ph-thread {background:linear-gradient(#fff2cc,#ffe2a5)}
+button.ph-string .ph-thread::after {width:calc(23*var(--u));height:calc(23*var(--u));box-shadow:0 0 0 1px #fff3cf,0 0 0 calc(5*var(--u)) #ffd28c40,0 0 38px 14px #ffd28cb8;animation:ph-ask 2.6s ease-in-out infinite}
 
-/* the light over a phone that rings */
-.ph-phone[data-next] {filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 16px #fff) drop-shadow(3px 9px 9px #4432223d)}
+/* ---- the calendar the hardware store gives away ---- */
+.ph-days,.ph-phones {position:absolute;inset:0;margin:0;padding:0;list-style:none;pointer-events:none}
+.ph-days button,.ph-phones button {pointer-events:auto}
+.ph-phones {clip-path:inset(calc(-40*var(--u)) calc((var(--w) - var(--x1))*var(--u)) calc(-300*var(--u)) calc(var(--x0)*var(--u)))}
+.ph-leaf,.ph-pin {position:absolute;left:0;top:0;width:calc(88*var(--u));height:calc(106*var(--u));margin:calc(-53*var(--u)) 0 0 calc(-44*var(--u));transform:translate(calc(var(--x)*var(--u)),calc(var(--y)*var(--u))) rotate(var(--r))}
+.ph-leaf {background:linear-gradient(170deg,#c3b796,#a89c7b);color:#191a16;box-shadow:1px 2px 0 #7e7459,3px 7px 10px #020506b0;line-height:1}
+.ph-leaf,.ph-leaf button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(3*var(--u))}
+.ph .ph-leaf:is([data-is=here],[data-is=loose]) {padding:calc(17*var(--u)) 0 0}
+.ph-leaf button::before {content:"";position:absolute;inset:0}
+.ph-leaf button {width:100%;height:100%;padding-inline:0;color:inherit}
+.ph-leaf b {font:860 calc(54*var(--u))/.92 var(--wide);font-stretch:68%;letter-spacing:-.02em}
+.ph-leaf small {font-size:max(12px,calc(12*var(--u)));font-weight:640;font-stretch:72%;letter-spacing:.02em}
+.ph-leaf[data-red] {color:#8c2415}
+.ph-leaf[data-is=dark] {background:linear-gradient(170deg,#9d9274,#857b60)}
+/* everybody's been read, so it's come loose */
+.ph-leaf[data-is=loose] {background:none;box-shadow:none}
+.ph-leaf[data-is=loose]::before {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(170deg,#fff1c8,#e6d3a0 74%,#c9b27c);box-shadow:0 0 0 1px #fff6d8,0 0 34px 6px #ffd28c80,4px 12px 16px #020506c0}
+.ph-leaf[data-is=loose]::after {content:"";position:absolute;right:0;bottom:0;width:calc(17*var(--u));height:calc(17*var(--u));transform-origin:100% 100%;background:linear-gradient(315deg,#23392f 0 50%,#9b8858 51%,#f6e6b8 78%);box-shadow:-2px -2px 5px #0005;pointer-events:none;animation:ph-curl 2.6s ease-in-out infinite}
+@keyframes ph-curl {0%,100% {transform:none}50% {transform:scale(1.4)}}
+.ph-leaf[data-held] {opacity:0}
+.ph-pin {z-index:12;pointer-events:none}
+.ph-pin::before {content:"";position:absolute;left:50%;top:calc(-31*var(--u));width:calc(13*var(--u));height:calc(44*var(--u));translate:-50%;border-radius:2px;background:linear-gradient(90deg,#c89f63 0 42%,#4a3318 42% 50%,#a37b45 50%);box-shadow:2px 4px 5px #0009}
+.ph-pin::after {content:"";position:absolute;left:50%;top:calc(-12*var(--u));width:calc(17*var(--u));height:calc(4*var(--u));translate:-50%;background:#c9cfc9;box-shadow:0 1px 1px #0008}
+.ph-leaf[data-is=laid] {align-items:stretch;justify-content:start;padding:calc(8*var(--u)) calc(7*var(--u));background:linear-gradient(165deg,#a99e80,#8b8168);overflow:hidden}
+.ph-jots {margin:0;padding:0;list-style:none;font-family:'Reenie Beanie',cursive;color:var(--pen)}
+.ph-leaf[data-just] {animation:ph-settle .5s cubic-bezier(.3,.7,.3,1) both}
+@keyframes ph-settle {from {opacity:0;scale:1.9;translate:calc(150*var(--u)) calc(60*var(--u));rotate:-9deg}30% {opacity:1}}
+.ph-leaf .ph-jots {font-size:max(14px,calc(16*var(--u)));line-height:.98;white-space:nowrap;-webkit-text-stroke:.3px}
+.ph-leaf .ph-jots small {display:none}
+
+/* ---- the phones: what they give off. The rest of each is in art.tsx ---- */
+.ph-spot {--pw:calc(96*var(--k)*var(--u));--ph:calc(194*var(--k)*var(--u));position:absolute;left:0;top:0;width:0;height:0;transform:translate(calc(var(--x)*var(--u)),calc(var(--y)*var(--u)));pointer-events:none}
+.ph-spot[data-owner=merly] {--lit:var(--gold)}.ph-spot[data-owner=maya] {--lit:var(--maya)}.ph-spot[data-owner=bea] {--lit:var(--bea)}.ph-spot[data-owner=yours] {--lit:var(--papa)}
+.ph-phone {position:absolute;display:block;width:var(--pw);height:var(--ph);left:calc(var(--pw)/-2);top:calc(var(--ph)/-2);transform:rotate(var(--r));border-radius:calc(15*var(--k)*var(--u));text-align:left}
+button.ph-phone {pointer-events:auto}
+.ph-spill {position:absolute;width:calc(400*var(--k)*var(--u));height:calc(440*var(--k)*var(--u));left:calc(-200*var(--k)*var(--u));top:calc(-220*var(--k)*var(--u));background:radial-gradient(closest-side,color-mix(in oklab,var(--lit) 62%,#0000),color-mix(in oklab,var(--lit) 22%,#0000) 46%,#0000);opacity:0;transition:opacity .8s}
+.ph-spot[data-is=lit] .ph-spill {opacity:.55}.ph-spot[data-is=left] .ph-spill {opacity:.3}
+.ph-spot:has([data-next]) .ph-spill {opacity:1}
+.ph-spot:has([data-next]) {z-index:2}
+
+.ph-glass {--in:4.2%;position:absolute;inset:2.4% 4.4%;display:flex;flex-direction:column;overflow:hidden;border-radius:calc(11*var(--k)*var(--u));padding:calc(17*var(--k)*var(--u)) calc(5*var(--k)*var(--u)) calc(6*var(--k)*var(--u));color:#fff;animation:ph-wake .7s calc(var(--n,0)*.34s) both}
+.ph-glass>i {position:absolute;inset:0;z-index:-1}
+.ph-glass {isolation:isolate}
+.ph-glass>b {text-align:center;font:560 calc(27*var(--k)*var(--u))/1 var(--wide);font-stretch:84%;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #0008}
+[data-owner=merly] .ph-glass {inset:10.8% 8.3% 12.4%;border-radius:2px;padding-top:calc(8*var(--k)*var(--u))}
+[data-owner=merly] .ph-glass>b {font-size:calc(35*var(--k)*var(--u));font-weight:720;font-stretch:76%}
+[data-owner=bea] .ph-glass>b {color:#12293b;text-shadow:none}
+[data-owner=yours] .ph-glass>i {background:linear-gradient(170deg,#23424f,#101d26)}
+.ph-note {margin-top:auto;padding:calc(5*var(--u)) calc(6*var(--u)) calc(6*var(--u));border-radius:3px;background:#0b1317e0;color:#f1f5f0;font-size:max(12px,calc(12.500*var(--u)));font-weight:560;font-stretch:80%;line-height:1.16;overflow-wrap:anywhere}
+.ph .ph-note>* {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.ph .ph-note>i {-webkit-line-clamp:1;font-weight:720;color:var(--lit)}
+.ph-note small {margin-top:1px;font-size:inherit;font-weight:440;color:#b9c8ca}
+[data-owner=merly] .ph-note {background:#fff8e6;color:#22190c}[data-owner=merly] .ph-note>i {color:#7a4a10}[data-owner=merly] .ph-note small {color:#5b4d35}
+[data-owner=bea] .ph-note {background:#f4f8fb;color:#101a22}[data-owner=bea] .ph-note>i {color:#0d5a99}[data-owner=bea] .ph-note small {color:#475865}
+/* lit, but not the one that's asking */
+.ph-glass::after {content:"";position:absolute;inset:0;background:#05080a;opacity:.26;transition:opacity .5s;pointer-events:none}
+[data-next] .ph-glass::after {opacity:0}
+.ph-spot[data-is=left] .ph-glass::after {opacity:.42}
+[data-next]>.ph-glass {box-shadow:0 0 0 1px color-mix(in oklab,var(--lit) 70%,#fff),0 0 calc(34*var(--u)) calc(5*var(--u)) color-mix(in oklab,var(--lit) 72%,#0000)}
+/* It's buzzing on the table. */
+.ph-phone[data-next] {animation:ph-buzz 4.2s steps(1) infinite}
+@keyframes ph-buzz {0%,86%,100% {translate:0}87.5%,90.5%,93.5% {translate:-1.3px .5px}89%,92%,95% {translate:1.3px -.5px}}
+button.ph-phone:hover .ph-glass::after {opacity:0}
+/* on its face */
+.ph-spot[data-is=down] .ph-phone::before {content:"";position:absolute;inset:0 0 -2.4%;border-radius:inherit;box-shadow:0 0 0 1px color-mix(in oklab,var(--lit) 80%,#fff),0 0 7px 1px color-mix(in oklab,var(--lit) 80%,#0000),0 2px 26px 3px color-mix(in oklab,var(--lit) 34%,#0000)}
+.ph-spot[data-is=held] :is(.ph-phone,.ph-spill) {opacity:0}
+/* put down: the light gets squeezed out from under it, and then there's only the line */
+.ph-spot[data-is=down][data-just] .ph-spill {animation:ph-gasp 1.1s cubic-bezier(.1,.7,.3,1) both}
+.ph-spot[data-is=down][data-just] .ph-phone::before {animation:ph-land 1.1s cubic-bezier(.1,.7,.3,1) both}
+@keyframes ph-gasp {0% {opacity:1;transform:scale(.7)}100% {opacity:0;transform:scale(1.25)}}
+@keyframes ph-land {0% {opacity:.1;transform:scale(1.12)}16% {opacity:1;transform:scale(.99)}30% {transform:none}100% {opacity:1}}
+@keyframes ph-wake {0% {opacity:0}30% {opacity:.9}42% {opacity:.25}60%,100% {opacity:1}}
+@keyframes ph-ask {0%,100% {opacity:1}50% {opacity:.72}}
+
+/* ---- cake ---- */
+.ph-dim {position:absolute;inset:-2% -40%;background:#05080a;opacity:0;pointer-events:none;transition:opacity 1.6s}
+[data-quiet=true] .ph-dim {opacity:.42}
+.ph-side {position:absolute;left:calc(var(--x)*var(--u));top:calc(var(--y)*var(--u));width:0;height:0}
+.ph-cakes {position:absolute;width:calc(230*var(--u));height:calc(160*var(--u));left:calc(-150*var(--u));top:calc(-92*var(--u));overflow:visible;pointer-events:none}
+.ph-dome {transform:translate(var(--off),-6px) rotate(-9deg) scale(.82);transition:transform .52s cubic-bezier(.5,0,.3,1)}
+[data-covered=true] .ph-dome {transform:translate(0,2px)}
+.ph-cover {position:absolute;left:calc(-70*var(--u));top:calc(-44*var(--u));width:calc(140*var(--u));height:calc(110*var(--u))}
+.ph-side:has(.ph-cover)::before {content:"";position:absolute;inset:calc(-120*var(--u)) calc(-170*var(--u));background:radial-gradient(closest-side,#ffd28c8c,#ffd28c26 60%,#0000);animation:ph-ask 2.6s ease-in-out infinite}
+.ph-ants g {animation:ph-ant 11s linear infinite;animation-delay:calc(var(--i)*-1.05s)}
+[data-covered=true] .ph-ants {opacity:0;transition:opacity 1.4s 1.2s}
+@keyframes ph-ant {0% {transform:translate(84px,58px) rotate(200deg)}22% {transform:translate(58px,46px) rotate(214deg)}44% {transform:translate(40px,30px) rotate(188deg)}60% {transform:translate(26px,46px) rotate(150deg)}78% {transform:translate(52px,52px) rotate(20deg)}100% {transform:translate(88px,64px) rotate(24deg)}}
+
+/* ---- Merly, through the door ---- */
+.ph-door {position:absolute;left:0;right:0;top:52px;margin:0;padding:12px 18px 46px;pointer-events:none;font-size:17px;font-weight:520;line-height:1.3;text-align:center;text-shadow:0 1px 6px #000}
+.ph-door>span {display:block;max-width:31rem;margin:auto;animation:ph-hear .8s .9s both}
+.ph-door:has(span) {background:linear-gradient(#05080af2,#05080ab8 55%,#05080a00)}
+.ph-door small {margin-top:2px;font-size:14px;color:#b9c8c6}
+@keyframes ph-hear {from {opacity:0}}
+@media(max-aspect-ratio:1/1) {.ph-cakes {scale:.88}}
+@media(min-aspect-ratio:1/1) {.ph-door {left:auto;right:3vw;width:min(24rem,34vw);padding-top:20px;text-align:left;background:none!important}
+  .ph-door:has(span)::before {content:"";position:absolute;inset:-60px -50px 0 -70px;z-index:-1;background:radial-gradient(closest-side,#05080af0,#05080ab0 60%,#0000);animation:ph-hear .8s .9s both}}
+
+/* ---- the string's been pulled ---- */
+.ph-wall,.ph-cloth,.ph-on,.ph-halo,.ph-leaf,.ph-pin,.ph-cakes,.ph-shade,.ph-thread,.ph-rain {transition-property:opacity,transform;transition-duration:.12s,.5s}
+[data-out=true] :is(.ph-wall,.ph-cloth,.ph-halo,.ph-leaf,.ph-pin,.ph-cakes,.ph-shade,.ph-thread) {opacity:0}
+[data-out=true] .ph-rain {opacity:.0}
+[data-dark=true] .rm-top,[data-dark=true] .ph-door {opacity:0;transition:opacity .3s}
+[data-out=true] .ph-phones {clip-path:none}
+/* your eyes get used to it. Then they go, one after another, and yours is last */
+[data-out=true] .ph-phone::before {box-shadow:0 0 0 1.4px color-mix(in oklab,var(--lit) 74%,#fff),0 0 9px 1.5px color-mix(in oklab,var(--lit) 78%,#0000),0 3px 54px 8px color-mix(in oklab,var(--lit) 42%,#0000)!important;animation:ph-see 1.7s .9s both,ph-end .3s calc(4.6s + var(--late,0)*.3s) forwards}
+@keyframes ph-see {from {opacity:0}}
+@keyframes ph-end {0% {opacity:1}40% {opacity:.3}55% {opacity:.8}100% {opacity:0}}
 
 /* ---- the back of a page ---- */
-.ph-reading .ph-cloth {display:grid;grid-template:none;place-items:center;padding:26px 16px 34px;overflow:auto}
-.ph-back {position:relative;width:min(100%,600px);padding:34px clamp(20px,5vw,46px) 30px;background:var(--card) url('/paper-fiber.svg');box-shadow:0 1px 1px #6e442d33,4px 10px 26px #4432223d;rotate:-.4deg;overflow:hidden;animation:ph-turn .5s ease-out}
-.ph-back::before {content:"";position:absolute;inset:0 0 auto;height:9px;background:radial-gradient(circle at 6px 1px,var(--cloth) 3.4px,#0000 3.8px) 0 0/13px 9px repeat-x}
-/* the big number, showing through from the front */
-.ph-ghost {position:absolute;top:0;right:12px;font:640 clamp(220px,46vw,340px)/1 var(--font-display);letter-spacing:-.06em;transform:scaleX(-1);color:var(--ink);opacity:.05;pointer-events:none}
-.ph-back[data-red=true] .ph-ghost {color:var(--rust);opacity:.09}
-.ph-back h1 {font:italic 560 clamp(24px,5vw,31px)/1.1 var(--font-display);letter-spacing:-.02em;color:#1d4488;outline:0}
-.ph-back ol {margin:20px 0 0;display:grid;gap:15px}
-.ph-back li {display:grid;grid-template-columns:62px 1fr;gap:4px;align-items:baseline}
-.ph-back time {font:italic 520 16px/1.3 var(--font-display);color:#1d4488;font-variant-numeric:tabular-nums}
-.ph-back li p {font:440 17px/1.42 var(--font-display)}
-.ph-back li b {font-weight:680}
-.ph-last {margin-top:22px;padding-left:66px;font:italic 520 18px/1.42 var(--font-display);color:#1d4488}
-.ph-back .fam-button {margin:26px 0 4px 66px;color:#fff}
-@keyframes ph-turn {from {opacity:0;transform:perspective(900px) rotateY(-70deg)}}
+.ph-reading {position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 18px;overflow:auto;background:radial-gradient(70% 60% at 50% 34%,#05080a99,#05080aeb)}
+.ph-back {position:relative;flex:none;width:min(100%,350px);min-height:min(430px,64dvh);padding:48px 26px 100px 38px;background:linear-gradient(168deg,#cbc0a0,#b3a887 70%,#9c9173);box-shadow:0 30px 60px -10px #000,0 0 90px #ffd28c1f;rotate:-1.4deg;overflow:hidden;animation:ph-turn .62s cubic-bezier(.3,.1,.2,1) both;
+  clip-path:polygon(0 9px,4% 3px,9% 10px,15% 4px,22% 9px,29% 2px,37% 8px,45% 3px,52% 10px,60% 4px,67% 9px,75% 3px,83% 10px,91% 4px,100% 8px,100% 100%,0 100%)}
+.ph-ghost {position:absolute;right:16px;top:64px;font:860 290px/.8 var(--wide);font-stretch:68%;transform:scaleX(-1);color:#1b1c17;opacity:.055}
+[data-red] .ph-ghost {color:#8c2415;opacity:.1}
+.ph-back .ph-jots {position:relative;display:grid;gap:9px;font-size:35px;line-height:.86;-webkit-text-stroke:.5px}
+.ph-back .ph-jots small {margin-top:3px;font:480 13px/1.2 var(--wide);font-stretch:88%;color:#2a2719;-webkit-text-stroke:0}
+.ph-jots s {text-decoration:none}.ph-jots s>:first-child {text-decoration:line-through 2px}
+.ph-back .ph-jots :is(li,s) {display:grid}
+.ph-thumb {position:absolute;right:0;bottom:0;width:104px;transform:scaleX(-1)}
+.ph-lay {flex:none;width:min(100%,350px)}
+@keyframes ph-turn {from {transform:translate(var(--fx,0),var(--fy,40px)) perspective(900px) rotateY(-178deg) scale(var(--fs,.3))}}
 
-/* ---- in your hand ---- */
-.ph-hand {height:100dvh;min-height:0;overflow:hidden;background:repeating-linear-gradient(90deg,var(--check) 0 40px,#0000 40px 80px),repeating-linear-gradient(0deg,var(--check) 0 40px,#0000 40px 80px),var(--cloth)}
-.ph-hand .ph-top button {display:inline-flex;align-items:center;gap:2px;min-height:44px;padding-right:12px;color:var(--teal);font-weight:660}
-.ph-hand .ph-top h1 {text-align:center;white-space:nowrap;font-size:16px}
-.ph-hand .stage-root {flex:1;min-height:0;height:auto;justify-content:center;background:none;transition:transform .6s ease-in,opacity .6s ease-in;animation:ph-up .4s ease-out}
-.ph-hand[data-down=true] .stage-root {transform:translateY(34px) scale(.86) rotate(-5deg);opacity:0}
-.ph-hand .stage-root::before,.ph-hand .stage-root::after,.ph-hand .stage-surface,.ph-hand .stage-glow,.ph-hand .stage-sheen,.ph-hand .stage-shadow,.ph-hand .pov-chrome {display:none!important}
-.ph-hand .stage-body {transform:none;will-change:auto}
-.ph-hand .stage-sheen {display:none}
-.ph-hand .os-narr {--ph-quiet:color-mix(in srgb,var(--os-ink) 72%,var(--os-bg))}
-.ph-hand [data-from=you] .text-2xs {color:var(--ph-quiet)}
-/* white on Bea’s blue, and Merly’s small print, are both too faint to read */
-.ph-hand .theme-bea {--os-bub-out:#0b69ad}
-.ph-hand .theme-tita {--os-dim:#6b6051;--os-faint:#6b6051}
-.ph-hand .stage-body .device-frame {box-shadow:0 2px 2px #44322266,8px 22px 34px #44322259}
-.ph-hand[data-over=true] .os-app-body .border-t.px-3 {min-height:118px;border-color:transparent}
-/* It floats over a finished conversation and nothing else. Anywhere else on the phone, the one at the top lights up. */
-.ph-hand:has(.os-safe-moment,[aria-modal=true]) .ph-done,.ph-hand:not(:has(.os-app-body .border-t.px-3)) .ph-done {display:none}
-.ph-hand[data-over=true]:not(:has(.os-app-body .border-t.px-3)) .ph-top button {background:var(--teal);color:#fff6e5;border-radius:3px}
-.ph-done {position:fixed!important;left:50%;bottom:calc(56px + env(safe-area-inset-bottom));translate:-50%;z-index:60;min-width:220px;color:#fff!important;animation:fam-in .4s ease-out}
-/* on this table the phone reads like the rest of the family’s messages */
-.ph-hand .os-skin {--os-narr:var(--font-display)}
-.ph-hand .os-narr {white-space:pre-line}
-.ph-hand [data-msg] .rounded-2xl {white-space:pre-line;font-size:15px;line-height:1.42}
-::highlight(ph-en) {color:var(--ph-quiet)}
-.ph-hand [data-msg] {--ph-quiet:color-mix(in srgb,var(--os-ink) 70%,var(--os-bub-in))}
-.ph-hand [data-from=you] {--ph-quiet:color-mix(in srgb,var(--os-bub-out-ink) 80%,var(--os-bub-out))}
-/* two lines of a banner is enough to know who and what */
-.ph-hand [data-banner] .uppercase {display:none}
-.ph-hand [data-banner] .line-clamp-2 {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:pre-line}
-.ph-hand .os-app-body [role=group] button>span:first-child {font-size:15px}
-.ph-hand .os-app-body [role=group] button>span+span {font-size:13px}
-.ph-hand .text-2xs,.ph-hand [class*='text-[10'],.ph-hand [class*='text-[11'] {font-size:12px}
-.ph-hand .os-narr:not([role=dialog] *) {font-size:16px;line-height:1.5}
-.ph-hand [role=dialog] .os-narr {font-size:19px;line-height:1.5}
-.ph-hand .os-app-body .border-t.px-3>div.rounded-full {visibility:hidden}
-.ph-hand [data-msg] button {position:relative}
-.ph-hand [data-msg] button::after {content:'';position:absolute;inset:-11px -3px}
-/* what somebody did, next to what somebody said */
-.ph-hand [data-act] {justify-content:flex-end}
-.ph-hand [data-act] .rounded-2xl {padding:2px 4px;background:none;color:var(--os-dim);font-style:italic;text-align:right}
-.ph-hand [data-act]+span {display:none}
-/* a link looks like a link: no warning sign on it, and nothing to do with it but open it */
-.ph-hand [data-msg] .rounded-xl {color:var(--os-ink)}
-.ph-hand [data-msg] .bg-amber-400\/90 {display:none}
-.ph-hand [data-msg] .gap-3>button+button {display:none}
-.ph-hand .theme-bea [data-msg] button[class*='os-accent'] {color:#0b69ad}
-.ph-hand [aria-label=Sources] .uppercase.pl-4,.ph-hand [aria-label=Sources] .h-2.w-2 {display:none}
-/* the engine talks about itself in a few places. Not on this table. */
-.ph-hand .os-safe-lock button.pov-only,.ph-hand .os-app-body .border-t.px-3>div.rounded-xl.text-center {display:none}
-@keyframes ph-up {from {opacity:0;transform:translateY(46px) scale(.8) rotate(-5deg)}}
-
-/* …and in Settings, where it explains what an app can get wrong and that none of this is real */
-.ph-hand .os-app-body>div:has(#brightness)>:nth-last-child(-n+2),
-.ph-hand .os-app-body>div:has(#brightness)>div:nth-last-child(3):not(:has([role=radiogroup])),
-.ph-hand .os-app-body>div:has(#brightness)>h3:has(+div:nth-last-child(3):not(:has([role=radiogroup]))) {display:none}
-
-/* ---- all the pages, side by side ---- */
-.ph-row {display:grid;gap:14px;max-width:620px;margin:auto}
-.ph-row li {display:grid;grid-template-columns:92px 1fr;align-items:center;background:var(--card) url('/paper-fiber.svg');box-shadow:0 1px 1px #6e442d33,2px 5px 14px #4432221f}
-.ph-row li:nth-child(odd) {rotate:-.5deg}.ph-row li:nth-child(even) {rotate:.6deg}
-.ph-row h2 {display:grid;justify-items:center;padding:12px 6px;border-right:1px dashed var(--line);line-height:1}
-.ph-row h2 b {font:640 40px/1 var(--font-display);letter-spacing:-.04em}
-.ph-row [data-red=true] h2 b {color:var(--rust)}
-.ph-row small {font-size:12px;font-weight:640;color:var(--soft)}
-.ph-row div {display:grid;gap:8px;padding:14px 18px;font:440 17px/1.4 var(--font-display)}
-
-@media(max-width:899px) and (max-height:700px) {
-  .ph-cloth {gap:8px;padding-top:10px;grid-template-columns:minmax(0,1fr) 66px}
-  .ph-leaf {width:46px;height:54px}.ph-leaf b {font-size:23px}
-  .ph-leaf[data-here=true] {width:88px;height:92px;gap:1px}.ph-leaf[data-here=true] b {font-size:44px}
-  .ph-mine {--w:56px;gap:2px}
-  .ph-sink {font-size:16px;padding:9px 13px 11px}.ph-sink small {font-size:13px}
+/* ---- the last thing on your own phone ---- */
+.ph-mine .fam-win {display:none}
+.ph-mine .fam-table {padding:0;overflow:hidden;background:var(--mullion)}
+.ph-mine .ph {height:100%}
+@media(min-width:860px) {.ph-mine .ph-stage {--u:max(calc(100cqw/1280),calc(100cqh/748));left:50%;translate:calc(-50% - 74*var(--u))}}
+/* on a phone the kitchen's behind the talk, and goes back into the dark as it fills up */
+@media(max-width:859px) {
+  .ph-mine .fam-room .fam-table {display:block;grid-area:2/1;height:min(52%,420px);mask-image:linear-gradient(#000 60%,#0000);transition:opacity 1.2s}
+  .ph-mine .fam-side {grid-area:2/1;z-index:1;background:none}
+  .ph-mine .fam-room:has(.fam-msg~.fam-msg~.fam-msg~.fam-msg) .fam-table {opacity:.34}
 }
-@media(min-width:900px) {
-  .ph-cloth {grid-template:"days phones flan" auto "sink phones mine" 1fr/minmax(270px,310px) minmax(0,1fr) minmax(190px,250px);padding:clamp(24px,4vh,48px) clamp(24px,3.4vw,72px);gap:24px clamp(20px,3vw,60px)}
-  .ph-cloth {background-size:auto}
-  .ph-days {flex-wrap:wrap;align-content:flex-start;align-items:flex-start;gap:14px;max-width:310px}
-  .ph-leaf {width:78px;height:92px}
-  .ph-leaf b {font-size:38px}
-  .ph-leaf[data-here=true] {order:-1;flex:none;width:250px;height:252px;margin-bottom:8px}
-  .ph-leaf[data-here=true] b {font-size:148px}
-  .ph-leaf[data-here=true] small {font-size:17px}
-  .ph-leaf[data-here=true] .ph-scrawl {gap:24px}
-  .ph-phones {--w:min(14.5vw,252px,31dvh);gap:clamp(20px,2.4vw,46px)}
-  .ph-phones[data-many=false] {--w:min(18vw,300px,35dvh)}
-  .ph-note {font-size:14px;padding:9px 11px 10px;border-radius:12px}
-  .ph-tape {font-size:18px}
-  .ph-flan {grid-area:flan;display:block;position:static;width:min(100%,250px);justify-self:center;rotate:-8deg;filter:drop-shadow(2px 5px 5px #4432222e)}
-  .ph-mine {--w:min(9vw,140px,17dvh);align-self:end}
-  .ph-mine .ph-note {font-size:13px;padding:6px 7px}
-  .ph-sink {align-self:end;font-size:19px}
-  .ph-reading .ph-cloth {grid-template:none}
-  .ph-hand .stage-body .os-skin {height:min(calc(100dvh - 108px),880px);max-height:none;min-height:0;clip-path:inset(0 round 44px)}
-  .ph-hand .os-app-body .border-t.px-3 {padding-bottom:36px}
+.fam-end section:has(.ph-last) {padding-block:0;overflow:hidden;justify-content:end}
+.ph-last {position:relative;display:grid;align-content:center;gap:2px;width:min(100%,20.5rem);height:min(44dvh,24rem);padding:0 24px;font-size:18px;isolation:isolate;animation:ph-hear 1.6s both}
+/* the last line of light is round your own */
+.ph-last::before {content:"";position:absolute;inset:4px 4px -120px;z-index:-1;border-radius:34px;background:linear-gradient(#0b1216,#05080a 70%);box-shadow:0 0 0 1.4px #ffe9c8,0 0 10px 1px #ffd9a6a0,0 0 70px 6px #ffd9a62e}
+.ph-last b {font-size:14px;font-weight:660;color:var(--papa,#ffd9a6)}
+.ph-last small {font-size:15px;color:#a9bbc0}
+.ph-reading {justify-content:safe center}
+@media(max-width:359px) {.ph h1 b small.en {display:none}}
+@media(max-height:500px) {
+  .ph-reading {flex-direction:row;justify-content:center;align-items:safe center;padding-block:12px}
+  .ph-back {min-height:0;padding:34px 26px 34px 34px}
+  .ph-back .ph-jots {gap:6px;font-size:28px}
+  .ph-lay {width:210px}
+  .ph-door {left:0;right:0;width:auto;padding:10px 18px 34px;text-align:center;background:linear-gradient(#05080af2,#05080ab8 55%,#05080a00)!important}
+  .ph-door::before {display:none}
+  .ph-door:not(:has(span)) {display:none}
+  .ph-last {height:36dvh}
 }
-@media(max-width:899px) {.ph-hand .stage-body>.relative,.ph-hand .device-frame,.ph-hand .device-frame .os-skin {height:100%}}
-@media(prefers-reduced-motion:reduce) {.ph-hand .stage-root,.ph-sun {transition:none;animation:none}}
-/* the engine's smaller buttons, made big enough for a thumb */
-.ph-hand button[aria-label="Back to conversations"] {width:44px;height:44px}
-.ph-hand .os-app-body button.font-medium {display:inline-flex;align-items:center;min-height:44px}
-.ph-hand [role=dialog][aria-label^="Photo:"] button {min-height:44px}
-.ph-hand .os-app-body input:not([type=range],[type=radio],[type=checkbox]) {min-height:44px}
-.ph-hand button[aria-label="Clear search"] {right:0;width:44px;height:44px}
+@media(prefers-reduced-motion:reduce) {.ph-stage {transition:none}}

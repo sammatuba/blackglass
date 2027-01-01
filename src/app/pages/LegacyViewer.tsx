@@ -18,7 +18,7 @@ export default function LegacyViewer() {
   const title=Object.hasOwn(first,app) ? first[app] : undefined
   useEffect(()=>{document.title=(title ?? 'Nothing here')+' · Blackglass'},[title])
   return <main className="fam fam-old">
-    <header><Link to="/messages">‹ Messages</Link><h1>{title ?? 'There’s nothing at this link.'}</h1></header>
+    <header><Link to="/">‹ Blackglass</Link><h1>{title ?? 'There’s nothing at this link.'}</h1></header>
     {title && <iframe src={`${import.meta.env.BASE_URL}legacy/play/${app}/index.html`} title={title}/>}
   </main>
 }

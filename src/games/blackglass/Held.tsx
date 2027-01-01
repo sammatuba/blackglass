@@ -1,9 +1,13 @@
 // One phone, in your hand. The engine runs it. This only picks it up, keeps its
 // place, and lets you put it down when you're ready instead of when it is.
-import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { GlassOS } from '../../engine/os/Device'
 import { sfx } from '../../engine/os/sound'
 import type { OSState } from '../../engine/os/types'
+import { Switches, Words } from '../../family/kit'
+import { useEnglish } from '../../stories/words'
+import { Grip } from './art'
+import { DO } from './content/house'
 import { over as finished, pickUpAgain } from './resume'
 import { anchorProgress, useBlackglass } from './state'
 import { caseFor, lockedIt, names, owners } from './table'
@@ -42,8 +46,19 @@ function useQuietEnglish(root: RefObject<HTMLElement | null>) {
   }, [root])
 }
 
-export function Held({ day, date, phone, onHeld, onDown }: {
-  day: AnthologyAnchor; date: string; phone: string; onHeld: (state: OSState) => void; onDown: () => void
+/** How far it is from where it was lying to the middle of the screen. */
+export const arrive = (from?: DOMRect) => (from && typeof innerWidth === 'number' ? {
+  '--fx': Math.round(from.x + from.width / 2 - innerWidth / 2) + 'px', '--fy': Math.round(from.y + from.height / 2 - innerHeight / 2 - 26) + 'px', '--fs': (from.height / (innerHeight - 60)).toFixed(3),
+} : {}) as CSSProperties
+
+/** Just what was typed, without the line under it. Ask writes in paragraphs, and those stay. */
+export const asTyped = (text: string) => {
+  const at = text.indexOf('\n')
+  return at < 0 || text[at + 1] === '\n' ? text : text.slice(0, at)
+}
+
+export function Held({ day, date, phone, from, onHeld, onDown }: {
+  day: AnthologyAnchor; date: string; phone: string; from?: DOMRect; onHeld: (state: OSState) => void; onDown: () => void
 }) {
   // Worked out once, when you pick it up. Saving as you go mustn’t restart the conversation.
   const [{ phone: caseDef, state: left, again }] = useState(() => {
@@ -55,10 +70,11 @@ export function Held({ day, date, phone, onHeld, onDown }: {
   })
   const [over, setOver] = useState(false)
   const [down, setDown] = useState(false)
+  const [way, setWay] = useState(from)
   const latest = useRef({ onHeld, onDown })
   latest.current = { onHeld, onDown }
   const who = names[owners[phone]]
-  const hand = useRef<HTMLElement>(null)
+  const hand = useRef<HTMLDivElement>(null)
   const head = useRef<HTMLHeadingElement>(null)
   useQuietEnglish(hand)
   useEffect(() => {
@@ -69,7 +85,12 @@ export function Held({ day, date, phone, onHeld, onDown }: {
   const keep = useCallback((s: OSState) => {
     if (!again) useBlackglass.getState().saveLive(day.id, phone, s)
   }, [day.id, phone, again])
-  const putDown = useCallback(() => { sfx.open(); setDown(true) }, [])
+  const putDown = useCallback(() => {
+    sfx.open()
+    // Back to where it was. The table may have been turned round since.
+    setWay(document.querySelector(`[data-key="${day.id}/${phone}"] .ph-phone`)?.getBoundingClientRect())
+    setDown(true)
+  }, [day.id, phone])
   const ended = useCallback((s: OSState) => {
     // Looking back changes nothing.
     if (again) return setOver(true)
@@ -93,13 +114,16 @@ export function Held({ day, date, phone, onHeld, onDown }: {
     return () => clearTimeout(t)
   }, [down])
 
-  return <main className="fam ph ph-hand" data-down={down} data-over={over} ref={hand}>
-    <header className="ph-top">
-      <button onClick={putDown} disabled={down}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Put it down</button>
-      <h1 ref={head} tabIndex={-1}>{who}’s phone</h1>
-      <time>{date}</time>
+  const english = useEnglish()
+  return <div className="ph-hand" data-down={down} data-over={over} data-owner={owners[phone]} ref={hand} style={arrive(way)}>
+    <div className="ph-wash" aria-hidden="true"/>
+    <header className="rm-top">
+      <button onClick={putDown} disabled={down} aria-label="Put it down"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button>
+      <h1 ref={head} tabIndex={-1}>{who}’s phone<i>{date}</i></h1>
+      <Switches/>
     </header>
-    <GlassOS caseDef={caseDef} initialState={left} onStateChange={keep} onExit={putDown} onComplete={ended}/>
-    {over && !down && <button className="fam-button ph-done" onClick={putDown}>Put it down</button>}
-  </main>
+    <Grip/>
+    <GlassOS caseDef={caseDef} initialState={left} onStateChange={keep} onExit={putDown} onComplete={ended} words={english ? undefined : asTyped}/>
+    {over && !down && <button className="pane warm ph-done" onClick={putDown}><Words {...DO.lay}/></button>}
+  </div>
 }

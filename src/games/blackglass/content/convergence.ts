@@ -1,137 +1,95 @@
-import type { FlagValue } from '../../../engine/os/types'
 import type { Line } from '../../../family/people'
-import { did } from '../../../family/store'
-import { choiceText, findChoice, type Runs } from '../progress'
-import type { TimelineEvent } from '../types'
+import { findChoice, type Runs } from '../progress'
 
-/* The end. The tap stops, your own phone lights up, and it’s Merly, from the
-   next room. On the table: all the pages, one line for what each day came down to. */
+/* The end. Your own phone lights up and it says Papa, but he’s asleep, and he doesn’t type
+   like that. It’s Merly, from the next room. Hers is on the table with the others. */
 
 const l = (tl: string, en: string): Line => ({ tl, en })
 
-export interface Leaf { weekday: string; date: string; month: string; lines: Pick<TimelineEvent, 'text' | 'dynamic'>[] }
-
-const by = (key: string, fallback: string, map: Record<string, string>) => ({ text: fallback, dynamic: { key, fallback, map } })
-
-export const LEAVES: Leaf[] = [
-  { weekday: 'Saturday', date: '13', month: 'July', lines: [
-    by('maya_choice', 'Maya knew. Nobody heard her know it.', {
-      tapped: 'Maya opened it and said nothing. Nothing sounded like “okay lang.”',
-      asked: 'Maya asked where it came from. It had already gone out.',
-      hearted: 'Maya sent a ❤️. Merly took it for a yes.',
-      filed: 'Maya saved it to show Renz. It’s still in her photos.',
-    }),
-  ] },
-  // Dead Air's night. The pages around it are the ones on this table.
-  { weekday: 'Tuesday', date: '16', month: 'July', lines: [{ text: '9:46 PM. Renz called me, then Merly. Renz was playing badminton.' }] },
-  { weekday: 'Sunday', date: '21', month: 'July', lines: [
-    by('df_tita_act', 'Merly believed the face she’d had dinner with for thirty years.', {
-      register: 'Merly started signing up, with the name that’s on her ID.',
-      pool: 'Merly asked everybody for ₱5,000. It was for Papa.',
-    }),
-  ] },
-  { weekday: 'Tuesday', date: '30', month: 'July', lines: [
-    by('avt_act', 'Merly’s phone said yes in four seconds.', {
-      follow: 'Papa asked what the doctor said. Nobody had asked the doctor.',
-      clinic: 'The first one who told Merly to wait was a recording.',
-      gc: 'Merly told us about the old bottle. I saw it, and went to bed.',
-    }),
-    by('avm_act', 'Maya’s study didn’t exist.', {
-      fix: 'Maya’s study didn’t exist. Neither did the nicer one.',
-      ship: 'Maya’s study didn’t exist. She sent it, at 1:12 AM.',
-      rewrite: 'Maya’s study didn’t exist. She took it out, and put in a dog.',
-    }),
-  ] },
-  { weekday: 'Sunday', date: '4', month: 'August', lines: [
-    by('w4', 'Bea has 4,812 new followers and one person she used to argue with.', {
-      muted: 'Bea has 4,812 new followers. Janine is still on mute.',
-      unmuted: 'Bea took Janine off mute. Janine had been right since week two.',
-    }),
-  ] },
-]
-/** One more line for July 16, if you've lived it. */
-function whatYouDidThatNight() {
-  const how = did()['first-call']
-  return how === 'paid' ? ['I sent him ₱18,500. It wasn’t him.'] : how ? ['I didn’t send it. I wanted to.'] : []
-}
-
-export const leafLines = (leaf: Leaf, runs: Runs) => [
-  ...leaf.lines.map((line) => choiceText(line, runs) ?? line.text),
-  ...(leaf.date === '16' ? whatYouDidThatNight() : []),
-]
-
-/* ---- what the inbox says ---- */
-
-export const firstLine = l('Merly: Bunso, kanino ’yung tumunog?', 'Merly: Bunso, whose was that ringing?')
-const lastLines: Record<string, Line> = {
-  tell: l('Merly: Sinabi ko na kay Maya. Binasa niya rin pala ’yung akin. 😂', 'Merly: I told Maya. Turns out she’d read mine too. 😂'),
-  leave: l('Merly: Nakuha na nila ’yung phones nila. Walang nagsalita. 😂', 'Merly: They got their phones back. Nobody said a word. 😂'),
-  mine: l('Merly: Lagyan mo na ng password ’yang phone mo, Bunso.', 'Merly: Put a password on that phone, Bunso.'),
-}
-export const lastLine = (said: string[]) => lastLines[said[1]] ?? lastLines.leave
-
-/* ---- what the two of you say ---- */
-
-type Said = Line & { from?: 'merly' }
+/** `wait`: how many seconds she takes before she starts typing. */
+export type Said = Line & { from?: 'papa'; wait?: number }
 export type Answer = Line & { id: string }
-const merly = (tl: string, en: string): Said => ({ from: 'merly', tl, en })
+const merly = (tl: string, en: string, wait?: number): Said => ({ from: 'papa', tl, en, ...(wait ? { wait } : {}) })
 
-/** What she found out from Maya’s phone, which is whatever you did with it. */
-const aboutMaya: Record<string, Said> = {
-  hearted: merly('’Yung ❤️ ni Maya sa kangkong, ’di pala niya binasa. Akala ko oo na ’yon.', 'That ❤️ Maya put on the kangkong thing, she never even read it. I thought that was a yes.'),
-  tapped: merly('Binuksan pala ni Maya ’yung sa kangkong. ’Di niya sinabi sa ’kin.', 'So Maya did open the kangkong thing. She never told me.'),
-  asked: merly('Tinanong pala talaga ako ni Maya kung saan galing. ’Di ko na nasagot.', 'So Maya really did ask me where it came from. I never answered her.'),
-  filed: merly('Nasa phone pa ni Maya ’yung sa kangkong. Ipapakita raw niya kay Renz. Tatlong linggo na.', 'Maya still has the kangkong thing on her phone. To show Renz. It’s been three weeks.'),
+const OPENING: Said[] = [
+  merly('Bunso si Ate to.. phone to ni Papa nandyan sayo yung akin', 'Bunso it’s Ate.. this is Papa’s phone you have mine out there'),
+  merly('gising ka pa.. rinig ko yung silya', 'you’re still up.. I can hear the chair', 2),
+  merly('nag away ba si Maya at yung kaibigan nya.. buong tanghalian di nag usap yung dalawa di man lang naubos yung kare kare', 'did Maya and that friend of hers fight.. the two of them didn’t talk all through lunch the kare kare didn’t even get finished', 3),
+]
+const READING_THEM = merly('binabasa mo ba yang mga phone nila', 'are you reading their phones', 4)
+
+/** It’s about money, and it isn’t only hers. */
+const ABOUT_LINA: Record<string, Said> = {
+  register: merly('nakita mo yung kay Linda.. wag mong sasabihin kay Lina yung five thousand', 'you saw the one with Linda.. don’t tell Lina about the five thousand', 3),
+  pool: merly('si Lina naglagay din.. di ko pa nasasabi sa kanya na wala na', 'Lina put in too.. I haven’t told her yet that it’s gone', 3),
+}
+const NOT_SAID = merly('wag mo na lang sasabihin kay Lina yung nabasa mo dyan', 'just don’t tell Lina what you read in there', 3)
+
+const ANSWERS: Record<string, Answer> = {
+  dunno: { id: 'dunno', ...l('Hindi ko alam, Ate.', 'I don’t know, Ate.') },
+  renz: { id: 'renz', ...l('Naikwento yata ni Bea sa iba ’yung kay Renz.', 'I think Bea told someone else about what happened with Renz.') },
+  yes: { id: 'yes', ...l('Oo.', 'Yes.') },
+  charge: { id: 'charge', ...l('Chine-check ko lang kung full na.', 'Just checking if they’re charged.') },
+  keep: { id: 'keep', ...l('Sige, hindi ko sasabihin.', 'All right, I won’t tell her.') },
+  you: { id: 'you', ...l('Ikaw ang magsabi sa kanya, Ate.', 'You should be the one to tell her, Ate.') },
+  sorry: { id: 'sorry', ...l('Binasa ko, Ate.', 'I read them, Ate.') },
+  full: { id: 'full', ...l('Full na nga, Ate.', 'They are full, Ate.') },
 }
 
-const first: Answer[] = [
-  { id: 'no', ...l('’Di ah. Pinunasan ko lang.', 'No! I was just wiping them down.') },
-  { id: 'all', ...l('Lahat.', 'All of them.') },
-]
-const second: Answer[] = [
-  { id: 'tell', ...l('Sabihin mo sa kanya.', 'Tell her.') },
-  { id: 'leave', ...l('Hayaan mo na, Ate.', 'Let it go, Ate.') },
-  { id: 'mine', ...l('Teka. Binasa mo rin ’yung akin?', 'Wait. Did you read mine too?') },
-]
-const third: Answer[] = [{ id: 'flan', ...l('Andiyan na.', 'Coming.') }]
-
-const replies: Record<string, Said[]> = {
-  no: [merly('Bunso. 44 ka na, ’di ka pa rin marunong magsinungaling.', 'Bunso. You’re 44 and you still can’t lie.')],
-  all: [merly('Buti ka pa, umaamin.', 'Well, at least you admit it.')],
-  tell: [merly('Sasabihin ko ring binasa ko ’yung phone niya?', 'And do I tell her I went through her phone?'), merly('Sige na nga.', 'Fine. I will.')],
-  leave: [merly('Sige. Pero ’di ko na bibilangin ’yung mga ❤️ niya.', 'Okay. But I’m not counting her ❤️s anymore.')],
-  mine: [
-    merly('Wala kang password eh.', 'You don’t have a password.'),
-    merly('Umabot ako sa July 16, 9:46. Tapos binaba ko na.', 'I got as far as July 16, 9:46. Then I put it down.'),
-  ],
+function hers(id: string, runs: Runs): Said[] {
+  switch (id) {
+    case 'dunno':
+      return [merly('di ko rin matanong si Maya.. ok lang daw sya ok lang daw palagi', 'I can’t ask Maya either.. she says she’s ok she’s always ok', 2), READING_THEM]
+    case 'renz':
+      return [merly('pano mo nalaman', 'how do you know that', 4), READING_THEM]
+    case 'yes':
+      // The longest anybody takes to answer, anywhere on this table.
+      return [merly('pati yung akin', 'mine too', 16), ABOUT_LINA[String(findChoice(runs, 'df_tita_act'))] ?? NOT_SAID]
+    case 'charge':
+      return [merly('anong percent na yung akin', 'what percent is mine', 5), merly('full na yan bago ako nahiga', 'it was full before I went to bed', 6)]
+    case 'keep':
+      return [merly('ako na magsasabi.. pag nabayaran na ko ni Aling Luz', 'I’ll tell her myself.. when Aling Luz pays me', 3), merly('yung cake pala nasa labas pa yata.. takpan mo ha nilalanggam', 'oh the cake I think it’s still out.. cover it okay it gets ants', 3)]
+    case 'you':
+      return [merly('di mo dapat binabasa yan', 'you shouldn’t be reading those', 6), merly('takpan mo yung cake', 'cover the cake', 5)]
+    case 'sorry':
+      return [merly('bukas na tayo mag usap', 'we’ll talk tomorrow', 7), merly('yung cake nilalanggam.. takpan mo', 'there’s ants on the cake.. cover it', 3)]
+    case 'full':
+      return [merly('sige', 'ok', 6), merly('takpan mo yung cake bago ka matulog', 'cover the cake before you sleep', 4)]
+  }
+  return []
 }
 
+function next(said: string[]): Answer[] {
+  const a = ANSWERS
+  if (!said.length) return [a.dunno, a.renz]
+  if (said.length === 1) return [a.yes, a.charge]
+  if (said.length === 2) return said[1] === 'yes' ? [a.keep, a.you] : [a.sorry, a.full]
+  return []
+}
+
+/** Could this conversation have happened? Anything else in a save is turned away. */
 export const picksOk = (said: unknown): said is string[] =>
-  Array.isArray(said) && said.length <= 3 && said.every((id, i) => [first, second, third][i].some((a) => a.id === id))
+  Array.isArray(said) && said.every((id, i) => next(said.slice(0, i)).some((a) => a.id === id))
 
-/** The whole conversation so far, and what you can say next. */
-export function talk(said: string[], maya: FlagValue | undefined): { log: Said[]; answers: Answer[] } {
-  const steps = [first, second, third]
-  const log: Said[] = [merly('Binasa mo, ’no?', 'You read them, didn’t you?')]
-  said.forEach((id, i) => {
-    const mine = steps[i].find((a) => a.id === id)
-    if (!mine) return
-    // She can only stop counting hearts if there were any.
-    const back = id === 'leave' && maya !== 'hearted' ? [merly('Sige. Pero sa susunod, siya muna ang tatanungin ko.', 'Okay. But next time I’m asking her first.')] : replies[id]
-    log.push({ tl: mine.tl, en: mine.en }, ...(back ?? []))
-    if (i === 0) log.push(
-      merly('Ako rin. 😂', 'Me too. 😂'),
-      merly('Kanina, habang nagsasandok kayo.', 'Earlier, while you were all getting food.'),
-      aboutMaya[String(maya)] ?? aboutMaya.hearted,
-      merly('Sasabihin ko ba sa kanya?', 'Should I tell her?'),
-    )
-    if (i === 1) log.push(merly('Halika na dito. Ubusin natin ’tong leche flan.', 'Come here. Let’s finish the leche flan.'))
-  })
-  return { log, answers: steps[said.length] ?? [] }
+/** The whole conversation so far, and what you can say next. Nothing left to say means it’s over. */
+export function talk(said: string[], runs: Runs): { log: Said[]; answers: Answer[] } {
+  const log: Said[] = [...OPENING]
+  for (const id of said) {
+    const { tl, en } = ANSWERS[id]
+    log.push({ tl, en }, ...hers(id, runs))
+  }
+  return { log, answers: next(said) }
 }
 
-export const mayaDid = (runs: Runs) => findChoice(runs, 'maya_choice')
+/** How many of these can be on the screen by now, if `given` already are. It stops at the next
+    one she makes you wait for. */
+export const upTo = (log: Said[], given: number) => {
+  const stop = log.findIndex((m, i) => i >= given && m.wait)
+  return stop < 0 ? log.length : stop
+}
 
-/** About something you did, not something you might have done. Everybody’s read “Mamaya ko titingnan.” */
-export const question = (maya: FlagValue | undefined) =>
-  maya === 'hearted' ? 'Who took your ❤️ for a yes this week?' : 'What did you tell somebody you’d look at later?'
+/** The last thing she writes. Her window keeps it. */
+export const lastLine = (said: string[], runs: Runs): Line => {
+  const { tl, en } = talk(said, runs).log.at(-1)!
+  return { tl, en }
+}

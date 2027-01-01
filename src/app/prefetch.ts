@@ -12,8 +12,15 @@
    once when the browser goes idle. */
 
 const loaders: Record<string, () => Promise<unknown>> = {
+  tower: () => import('../tower/Tower'),
+  mahal: () => import('../stories/mahal'),
+  counter: () => import('../stories/counter'),
+  malamig: () => import('../stories/malamig'),
+  turnover: () => import('../stories/turnover'),
+  kulang: () => import('../stories/kulang'),
+  siyete: () => import('../stories/siyete'),
+  tuldok: () => import('../stories/tuldok'),
   'dead-air': () => import('../dead-air'),
-  messages: () => import('../family/Inbox'),
   groups: () => import('../family/groups'),
   legit: () => import('../family/legit'),
   sources: () => import('../family/sources'),

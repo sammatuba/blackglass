@@ -10,7 +10,7 @@
 - **Ate Lina, the nagger.** Renz's mother. If she's scolding you, she's worried.
 - **Joel, the barkada.** Very polite to titas. Not at all polite to Renz.
 
-## 1. The family chat, 9:32 PM
+## 1. The family chat, 7:32 PM
 
 **Merly:** Gising pa ba kayo? May ipapakiusap lang sana ako 🙏
 *Still up? I have a little favor to ask.*
@@ -38,7 +38,7 @@
 
 It has his "naku". It has his "sorry ha". There is nothing in it to catch.
 
-## 4. Renz's voicemail
+## 4. Renz's voicemail (retired 1 January 2027: phones here just ring out)
 
 > Hi, si Renz 'to! 'Di ko masagot, baka naglalaro ako. Text mo na lang ako. 'Pag importante, si Joel ang tawagan mo, lagi 'yung nakatutok sa phone niya. Bye!
 

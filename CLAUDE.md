@@ -12,19 +12,22 @@ Both stand on their own. Together they compound: the fiction handles what knowle
 
 Project names are provisional. Describe by essence, not title.
 
-**Current milestone: one family, one inbox (December 2026).** Everything is rebuilt around the story that works. **Dead Air** is the front door (`/`): the same call comes twice, the first time it's a lie, the second time it's Renz. After it, **Messages** (`/messages`) is the menu: six exercises, two explorables and the other phones, each opened because someone in the family needs you. The plan, the canon and the rules every piece follows are in `docs/work/one-family.md`. What's playable is in `docs/GAMES.md`. The hub, radio desk, library, Scam Radar, Tell Exam and the forms version of Dead Air are retired (in git, and `/legacy` links still work). Earlier milestones: `archive/milestones-2026.md`.
+**Current milestone: one building at night (January 2027).** Blackglass is a set of short stories about different ways of being fooled, all behind the lit windows of one tower. **The building** (`/`) is the front page and the only menu. Eight stories stand alone: **Dead Air** (the same call comes twice, the first time it's a lie, the second time it's Renz) and seven new ones. The Santos family's six exercises, two explorables and ten phones each have a window too. Nothing has to connect. A cameo is enough. The plan, the writing laws and the look are in `docs/work/short-stories.md`, the family's canon in `docs/work/one-family.md`, and what's playable in `docs/GAMES.md`. The Messages menu, hub, radio desk, library, Scam Radar, Tell Exam and the forms version of Dead Air are retired (in git, and `/legacy` links still work). Earlier milestones: `archive/milestones-2026.md`.
 
 **How the user wants it:**
 - *Show, don't state.* No explaining text, taglines, how-tos, scores or lessons on screen. Use a control or a moment.
 - Calls are dialogue, voice messages are short, and everyone talks like a real Filipino family. No robotic voices, ever.
-- Every screen has an obvious next thing to do.
+- Every screen has an obvious next thing to do. If it's lit, you can touch it. If it isn't, you can't.
+- Real accounts first, then the story. The user can hear "AI tics": buttons on every ending, everyone equally witty, instant forgiveness, running gags, the theme said aloud. The laws in `short-stories.md` are there to stop them.
+- Dialogue goes through Gemini (`agy`, on the command line) for natural Taglish, and an editor decides what to take.
 - Tita and Renz are aunt and nephew. Never let a picture make them look like a couple.
 - The user picks every voice by ear, from three or four samples at most.
 
 **Working on it:**
+- A new story is a generator in `src/stories/<id>/story.ts`, run by `tell.ts` and `useTale.ts`. `all.test.ts` walks every way through each one. `src/stories/BUILDING.md` is the guide for its screens.
 - Dead Air's plot is a pure reducer (`src/dead-air/calls/story.ts`) and every conversation is data (`talk.ts`). `ways.test.ts` walks thousands of nights and fails if anyone is ever left with nothing to do.
 - A line without a recording plays in timed subtitles, so the story always works. Recordings: `play/blackglass-phones/voice/PROVENANCE.md`, cut with `scripts/cut-voices.sh`, copied with `npm run assets:sync`.
-- Browser checks against a running build, all at once with `scripts/smoke-suite.sh`: `calls-smoke.mjs` (Dead Air), `phones-smoke.mjs` (each of the ten phones, read to its end), `fidget-smoke.mjs` (messages arrive while you're tapping), `family-smoke.mjs` (every exercise and both explorables played to their ends, and a walk over the phones). `KEYS=1` plays by keyboard, `LEAVE=1` keeps closing the page and coming back, `JOBS=2` is for a busy computer. A crashed browser or a timeout proves nothing either way.
+- Browser checks against a running build, all at once with `scripts/smoke-suite.sh`: `calls-smoke.mjs` (Dead Air), `phones-smoke.mjs` (each of the ten phones, read to its end), `fidget-smoke.mjs` (messages arrive while you're tapping), `family-smoke.mjs` (every story, every family piece and both explorables played to their ends, and a walk over the phones). `KEYS=1` plays by keyboard, `LEAVE=1` keeps closing the page and coming back, `JOBS=2` is for a busy computer. A crashed browser or a timeout proves nothing either way.
 - Deploy with `bash scripts/deploy.sh`, only when the user asks.
 
 ---
@@ -46,13 +49,15 @@ Pipeline flows down: research → world → craft → play. Each layer expands w
 ### Where things are
 
 **docs/**
-- `work/one-family.md` — the current plan, canon and rules. Start here
+- `work/short-stories.md` — the current plan, the writing laws and the look. Start here
+- `work/one-family.md` — the Santos family: who they are and what happened when
 - `VISION.md` — why it exists and the principles
 - `GLASSBOX.md` — the two explorables: what you do, what you find out, the models
 - `GAMES.md` — what's playable, how to add one, and the idea backlog
-- `ASSETS.md` — asset sources (Kitbitz CC0 catalog, Gemini diegetic pipeline) and rules
+- `ASSETS.md` — where every picture, voice and sound came from, and rules
 
 **research/**
+- `true-accounts.md` — what really happened to people, behind each story
 - `ai-literacy-safety-standards.md` — UNESCO, OECD, NIST, EU AI Act framework analysis
 - `gamified-ai-literacy-education.md` — pedagogical theory, gamification research
 - `card-game-brainstorming.md` — 14 game concepts evaluated with scoring framework
@@ -62,6 +67,7 @@ Pipeline flows down: research → world → craft → play. Each layer expands w
 
 **craft/**
 - `dead-air/` — the treatment, the family's voices, the auditions
+- `night-voices/` — the takes for the newer stories, and where each voice and sound came from
 - `family/briefs.md` — the design of each exercise
 - `maya/` — the earlier long-form IF
   - `arc.md` — the polished full-narrative reading layer (12 scenes, ~15K words)
@@ -77,8 +83,10 @@ Pipeline flows down: research → world → craft → play. Each layer expands w
 - `human-in-the-loop/`, `bias-bounty-lite/`, `hallucination-hunt/`, `risk-assessment-protocol/` — the four literacy games
 
 **src/** — the platform (Vite + React + TypeScript)
-- `dead-air/` — the story and the front door
-- `family/` — Messages (`Inbox.tsx`, `threads.ts`), the six exercises, the page for groups, and what they share (`kit.tsx`, `people.ts`, `store.ts`)
+- `tower/` — the building: its windows (`windows.ts`), what's behind them (`scenes.tsx`), the front page
+- `stories/` — the seven newer stories, how a story runs (`tell.ts`, `useTale.ts`) and the frame they share (`room.tsx`, `night.css`, `sound.ts`)
+- `dead-air/` — the two calls
+- `family/` — the six exercises, the page for groups, and what they share (`kit.tsx`, `people.ts`, `store.ts`)
 - `games/blackglass/` — the other phones · `games/glassbox/` — One in a Thousand, The Feed Dial
 - `engine/` — the phone itself (glassOS), pacing and sound
 - `app/` — route loading and the viewer for old `/legacy` links
@@ -178,10 +186,10 @@ Makes craft touchable. Builds interfaces, wires game logic, handles deployment.
 
 **Conventions:**
 - Platform (`src/`): Vite + React + TypeScript strict, Tailwind v4 tokens, CSS for animation, Zustand for game state
-- Every surface is a lazy-loaded route chunk, including Dead Air and Messages
+- Every surface is a lazy-loaded route chunk, including the building
 - localStorage keeps the `cgAI_` prefix (`cgAI_<game>_v<N>`)
 - Legacy apps in `play/` stay vanilla and untouched (except copy fixes); they ship verbatim to `dist/legacy/` and load in iframes
-- New exercises use `src/family/kit.tsx`: a pure model file with tests, and a separate screen
+- New stories use `src/stories/room.tsx`: a pure script file with tests, and separate screens. Family pieces use `src/family/kit.tsx`
 
 **Boundary:** Does not invent mechanics, rewrite narrative, or add unspecified features.
 

@@ -1,29 +1,40 @@
 // How everyone talks, and how a thing on the table looks. Every exercise is one
 // person's thread plus one thing you can put your hands on.
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { scaled } from '../engine/os/pacing'
-import { sfx } from '../engine/os/sound'
+import { setMuted, sfx } from '../engine/os/sound'
+import { prefetchRoute } from '../app/prefetch'
+import { Home } from '../stories/room'
+import { useMuted } from '../stories/sound'
+import { setEnglish, useEnglish } from '../stories/words'
+import { Scene } from '../tower/scenes'
+import { after, windows, type WindowId } from '../tower/windows'
 import { useArrive, useKeepPlace } from '../ui/keepPlace'
+import { useOneTap } from '../ui/oneTap'
 import { people, type Line, type Person } from './people'
+import { finished } from './store'
+import '../stories/night.css'
 import './kit.css'
 
-/** One message. No `from` means it's yours. `note` is the small grey line a phone writes by itself. */
-export type Msg = Line & {from?:Person; note?:true; card?:ReactNode}
-export type Reply = Line & {id:string}
+/** One message. No `from` means it's yours. `note` is the small grey line a phone writes by itself.
+    `gap` is the seconds before it lands, when how long somebody took is the point. */
+export type Msg = Line & {from?:Person; note?:true; card?:ReactNode; gap?:number}
+/** `as:'do'` is something you do, not something you say, and it's lit like a bulb. */
+export type Reply = Line & {id:string;as?:string}
 
 export function Words({tl,en}:Line) {
-  return <>{tl && <span lang="fil">{tl}</span>}{!tl ? en : tl!==en && <small>{en}</small>}</>
+  return <>{tl && <span lang="fil">{tl}</span>}{!tl ? en : tl!==en && <small className="en">{en}</small>}</>
 }
 
+/** Whose window it is. */
 export function Avatar({who}:{who:Person}) {
-  return <i className="fam-face" style={{background:people[who].tint}} aria-hidden="true">
-    {who==='unknown' ? '?' : who==='family' ? 'S' : people[who].name.replace(/^Ate /,'')[0]}</i>
+  return <i className="fam-face" style={{'--lit':people[who].tint} as React.CSSProperties} aria-hidden="true"/>
 }
 
 const still=()=>typeof matchMedia==='function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 /** How long someone takes to type this. */
-const beat=(m:Msg)=>scaled(m.note ? 700 : m.from ? Math.min(2600,700+(m.tl ?? m.en).length*26) : 350)
+const beat=(m:Msg)=>scaled(m.gap!==undefined ? m.gap*1000 : m.note ? 700 : m.from ? Math.min(2600,700+(m.tl ?? m.en).length*26) : 350)
 
 /** A conversation that arrives the way people type. Put every message in `log`.
     New ones show up one at a time, and `replies` appear once they've finished.
@@ -53,7 +64,7 @@ export function Chat({log,replies,onReply,resumed,children,group}:{
     // Coming back opens at the newest message. Only what's new after that slides in.
     if(el) el.scrollTo({top:el.scrollHeight,behavior:still()||!settled.current ? 'auto' : 'smooth'})
     settled.current=true
-  },[count,!!next,replies?.length])
+  },[count,!!next,replies?.length,!!children])
   // On a phone the talk is hidden behind the table while people keep writing.
   useEffect(()=>{
     const el=box.current
@@ -70,16 +81,28 @@ export function Chat({log,replies,onReply,resumed,children,group}:{
     <div className="fam-log" ref={box} role="log" aria-label="Messages" tabIndex={0} onClick={()=>{if(next) setShown(count+1)}}>
       {log.slice(0,count).map((m,i)=>m.note ? <p key={i} className="fam-note"><Words {...m}/></p>
         : <div key={i} className={'fam-msg'+(m.from?'':' mine')}>
-          {group && m.from && log[i-1]?.from!==m.from && <b className="fam-who" style={{color:people[m.from].tint}}>{people[m.from].name}</b>}
+          {group && m.from && log[i-1]?.from!==m.from && <b className="fam-who" style={{color:`color-mix(in oklab,${people[m.from].tint} 45%,#fff)`}}>{people[m.from].name}</b>}
           {m.card}
           {(m.tl||m.en) && <div className="fam-bubble"><Words {...m}/></div>}
         </div>)}
       {next?.from && <div className="fam-typing"><span className="sr-only">{people[next.from].name} is typing</span><i/><i/><i/></div>}
     </div>
     {!next && children}
-    {!next && !!replies?.length && <div className="fam-replies">{replies.map(r=>
-      <button key={r.id} onClick={()=>{sfx.send();onReply?.(r.id)}}><Words {...r}/></button>)}</div>}
+    {!next && !!replies?.length && <div className="fam-replies panes">{replies.map(r=>
+      <button key={r.id} className={'pane'+(r.as==='do' ? ' warm' : '')} onClick={()=>{sfx.send();onReply?.(r.id)}}><Words {...r}/></button>)}</div>}
   </div>
+}
+
+/** English under everything, and sound. The same two switches on every page. */
+export function Switches() {
+  const muted=useMuted(), english=useEnglish()
+  return <>
+    <button aria-pressed={english} aria-label="English" onClick={()=>setEnglish(!english)}>EN</button>
+    <button aria-pressed={!muted} aria-label="Sound" onClick={()=>setMuted(!muted)}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/>{muted ? <path d="m16 9.5 5 5m0-5-5 5"/> : <path d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>}</svg>
+    </button>
+  </>
 }
 
 /** The page: whose thread this is, what time it is, the talk, and the thing on the table.
@@ -87,25 +110,27 @@ export function Chat({log,replies,onReply,resumed,children,group}:{
 export function Room({who,time,chat,children,focus='chat',onFocus,peek}:{
   who:Person; time:string; chat:ReactNode; children?:ReactNode
   focus?:'chat'|'table'; onFocus?:(to:'chat'|'table')=>void
-  /** what the button to the table says, e.g. {en:'The report'} */
+  /** what the button to the table says, e.g. {tl:'Mesa',en:'The table'} */
   peek?:Line
 }) {
   const p=people[who]
   const main=useRef<HTMLElement>(null)
   useKeepPlace(main,'.fam-log,.fam-table')
+  useOneTap(main)
   const name=useRef<HTMLHeadingElement>(null)
   useArrive(name)
+  const english=useEnglish(), here=useLocation().pathname, win=windows.find(w=>w.to===here)
   useEffect(()=>{document.title=p.name+' · Blackglass'},[p.name])
-  return <main ref={main} className="fam fam-room" data-focus={children ? focus : 'chat'} data-table={!!children}>
-    <header>
-      <Link to="/messages" aria-label="Back to Messages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></Link>
+  return <main ref={main} className="fam fam-room" data-en={english ? 'on' : 'off'} data-focus={children ? focus : 'chat'} data-table={!!children}>
+    <header className="rm-top">
+      <Link to="/" aria-label="Back to the building" onPointerEnter={()=>prefetchRoute('tower')}><Home/></Link>
       <Avatar who={who}/>
-      <h1 ref={name} tabIndex={-1}>{p.name}<small>{p.note}</small></h1>
-      <time>{time}</time>
+      <h1 ref={name} tabIndex={-1}><b>{p.name}</b><time>{win && <i>{win.unit}</i>}{time}</time></h1>
       {children && onFocus && <button className="fam-turn" onClick={()=>onFocus(focus==='chat'?'table':'chat')}>
-        {focus==='chat' ? peek?.en ?? 'Look' : 'Chat'}</button>}
+        {focus==='chat' ? <Words {...(peek ?? {tl:'Mesa',en:'The table'})}/> : 'Chat'}</button>}
+      <Switches/>
     </header>
-    <section className="fam-side" aria-label="Conversation">{chat}</section>
+    <section className="fam-side" aria-label="Conversation">{win && <div className="fam-win" aria-hidden="true"><Scene id={win.id} done={false}/></div>}{chat}</section>
     {children && <section className="fam-table" tabIndex={0} aria-label={peek?.en}>{children}</section>}
   </main>
 }
@@ -130,19 +155,18 @@ export function Sheet({children,tape,className='',...rest}:{children:ReactNode;t
   return <div className={'fam-sheet '+(tape?'fam-tape ':'')+className} {...rest}>{children}</div>
 }
 
-/** The end: something small to take home. No summary, no score. */
-export function Ending({question,again,children}:{question:string;again:()=>void;children?:ReactNode}) {
-  const head=useRef<HTMLHeadingElement>(null)
-  useEffect(()=>{head.current?.focus({preventScroll:true});window.scrollTo(0,0)},[])
-  return <main className="fam fam-end">
-    <div className="fam-dawn" aria-hidden="true"/>
-    <section>
-      {children}
-      <h1 ref={head} tabIndex={-1}>{question}</h1>
-      <div>
-        <Link className="fam-go" to="/messages">Back to Messages</Link>
-        <button onClick={again}>Try it another way</button>
-      </div>
-    </section>
+/** The end: the last thing they left you with, and the next window that's still on. Nobody says what it meant. */
+export function Ending({id,again,children}:{id:WindowId;again:()=>void;children?:ReactNode}) {
+  const [next]=useState(()=>after(id,[...Object.keys(finished()),id])), first=useRef<HTMLAnchorElement>(null), english=useEnglish(), w=windows.find(w=>w.id===id)!
+  useEffect(()=>{document.title=w.title+' · Blackglass'},[w.title])
+  useEffect(()=>{first.current?.focus({preventScroll:true});window.scrollTo(0,0);prefetchRoute(next?.id ?? 'tower')},[next])
+  return <main className="fam fam-end" data-en={english ? 'on' : 'off'}>
+    <header className="rm-top"><Link to="/" aria-label="Back to the building"><Home/></Link><h1>{w.title}<i>{w.unit}</i></h1><Switches/></header>
+    <section>{children}</section>
+    <nav className="panes" aria-label="After">
+      <Link ref={first} className="pane" to={next?.to ?? '/'}>{next ? <span className="rm-next"><i>{next.unit}</i>{next.title}</span> : <span>Blackglass</span>}</Link>
+      {next && <Link className="pane warm" to="/"><span className="rm-next">Blackglass</span></Link>}
+      <button className="rm-again" onClick={again}><span lang="fil">Ulit</span><small className="en">Again</small></button>
+    </nav>
   </main>
 }

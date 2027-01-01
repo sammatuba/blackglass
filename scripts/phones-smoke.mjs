@@ -7,10 +7,11 @@
 // JOBS=2 for a busy computer. SHOTS=<folder> saves a picture of each ending.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { enter } from './front-door.mjs'
 
 const url=process.env.STORY_URL ?? 'http://127.0.0.1:4173/blackglass/'
 const jobs=Number(process.env.JOBS ?? 4), shots=process.env.SHOTS
-const nights=[['Saturday, July 13',['Maya','Merly','Bea']],['Sunday, July 21',['Merly','Maya','Bea']],['Tuesday, July 30',['Merly','Maya','Bea']],['Sunday, August 4',['Bea']]]
+const nights=[['July 13',['Maya','Merly','Bea']],['July 21',['Merly','Maya','Bea']],['July 30',['Merly','Maya','Bea']],['August 4',['Bea']]]
 const sizes=[{name:'phone',width:360,height:740},{name:'desk',width:1440,height:900}]
 const browser=await chromium.launch(), problems=[]
 
@@ -20,16 +21,19 @@ async function play(night,who,size,nth) {
   page.setDefaultTimeout(30000)
   page.on('pageerror',e=>problems.push(at+': '+e))
   try {
-    await page.goto(url+'blackglass')
-    // The first night is the page that's already open.
-    if(night!==nights[0][0]) await page.getByRole('navigation',{name:'Calendar'}).getByRole('button',{name:night}).click()
-    await page.getByRole('button',{name:new RegExp(`^${who}’s phone\\. `)}).click()
+    // A day's phones light up once the page before it has been torn off.
+    const turned=nights.findIndex(n=>n[0]===night)
+    await page.addInitScript(t=>{localStorage.cgAI_family_phones_v1??=JSON.stringify({v:2,turned:t,open:null,said:[],covered:false,dark:false})},turned)
+    await enter(page,url,'blackglass')
+    await page.getByRole('button',{name:new RegExp(`^${who}’s phone, ${night}\\. `)}).click()
     const swipe=page.getByRole('button',{name:'Swipe up to open'}), card=page.locator('.os-safe-moment button'), done=page.locator('.ph-done')
-    const laid=page.getByRole('button',{name:new RegExp(`^${who}’s phone, face down`)})
+    const laid=page.getByRole('button',{name:new RegExp(`^${who}’s phone, ${night}, face down`)})
     const answers=page.locator('.os-app-body .border-t.px-3 button:enabled'), link=page.getByText('Tap to open in Browser'), back=page.getByRole('button',{name:'Back to Messages'})
     const up=l=>l.isVisible().catch(()=>false)
+    // It's face down on the table underneath before you've let go of it.
+    const down=async()=>!await page.locator('.ph-hand').count() && await up(laid)
     const opened=new Set();let answered=0,cards=0,quiet=Date.now()
-    while(!await up(laid)) {
+    while(!await down()) {
       let did=true
       if(await up(done)) await done.click()
       else if(await up(card.first())) {cards++;await card.first().click({timeout:5000}).catch(()=>{})}

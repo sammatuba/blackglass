@@ -19,18 +19,23 @@ export function steady() {
 
 const here=()=>location.pathname.slice(import.meta.env.BASE_URL.length).replace(/\/$/,'')
 /** Where each page keeps your place. What you've finished is kept somewhere else, and stays. */
-const saves=(path:string)=>!path || path==='dead-air' ? /^cgAI_dead_air/ : path==='blackglass' ? /^cgAI_(blackglass|family_phones)/
-  : new RegExp('^cgAI_family_'+(path==='glassbox/the-feed-dial' ? 'feed' : path.startsWith('glassbox') ? 'ledger' : path)+'_v')
+const stories:Record<string,string>={mahal:'mahal',susunod:'counter',malamig:'malamig',turnover:'turnover',kulang:'kulang','alas-siyete':'siyete',tuldok:'tuldok'}
+const saves=(path:string)=>path==='dead-air' ? /^cgAI_dead_air/ : path==='blackglass' ? /^cgAI_(blackglass|family_phones)/
+  : stories[path] ? new RegExp('^cgAI_story_'+stories[path]+'_v') : !path ? /^$/ : new RegExp('^cgAI_family_'+(path==='glassbox/the-feed-dial' ? 'feed' : path.startsWith('glassbox') ? 'ledger' : path)+'_v')
 const kept=()=>{try {return Object.keys(localStorage).filter(key=>saves(here()).test(key))} catch {return []}}
 function startOver() {
   for(const key of kept()) localStorage.removeItem(key)
   location.reload()
 }
 
-type State = {broken:boolean; missing?:boolean; stuck?:boolean}
-export default class Stumble extends Component<{children:ReactNode},State> {
-  state:State={broken:false}
-  static getDerivedStateFromError(error:unknown):State {
+type State = {at:string; broken:boolean; missing?:boolean; stuck?:boolean}
+export default class Stumble extends Component<{at:string;children:ReactNode},State> {
+  state:State={at:this.props.at,broken:false}
+  // Going back takes you out of it.
+  static getDerivedStateFromProps({at}:{at:string},state:State):State|null {
+    return at===state.at ? null : {at,broken:false,missing:false,stuck:false}
+  }
+  static getDerivedStateFromError(error:unknown):Partial<State> {
     return {broken:true,missing:/import|module|preload/i.test(String(error))}
   }
   componentDidCatch() {
@@ -43,7 +48,7 @@ export default class Stumble extends Component<{children:ReactNode},State> {
     return <main className="stumble">
       <button onClick={()=>location.reload()} autoFocus>Try again <span aria-hidden="true">↻</span></button>
       {kept().length>0 && <button onClick={startOver}>Start this one over</button>}
-      {here()!=='messages' && <a href={import.meta.env.BASE_URL+'messages'}>‹ Messages</a>}
+      {here()!=='' && <a href={import.meta.env.BASE_URL}>Blackglass</a>}
     </main>
   }
 }

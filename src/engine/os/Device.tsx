@@ -50,8 +50,11 @@ export function GlassOS({
   onStateChange,
   onExit,
   onComplete,
+  words,
 }: {
   caseDef: CaseOS
+  /** how a message is shown, when that isn't how it's written. What's saved is never changed. */
+  words?: (text: string) => string
   /** resume a saved run — the phone wakes on the lock screen, world as it was left */
   initialState?: OSState
   /** called with the live state as it changes (debounced); enables resume */
@@ -486,6 +489,12 @@ export function GlassOS({
 
   /* ---------- derived ---------- */
 
+  const shown = useMemo(
+    () => words ? { ...os, inbox: Object.fromEntries(Object.entries(os.inbox).map(([id, all]) => [id, all.map((m) => m.text ? { ...m, text: words(m.text) } : m)])) } : os,
+    [os, words],
+  )
+  const shownLog = useMemo(() => words ? bannerLog.map((b) => ({ ...b, text: words(b.text) })) : bannerLog, [bannerLog, words])
+
   const device = useMemo(
     () => (
       <DeviceFrame
@@ -506,7 +515,7 @@ export function GlassOS({
         galleryPhotoId={galleryPhotoId}
         backApp={returnTo?.app ?? null}
         onGoBack={goBack}
-        os={os}
+        os={shown}
         typingIn={typingIn}
         onOpenApp={openApp}
         onOpenThread={(tid) => openApp('messages', { threadId: tid })}
@@ -553,7 +562,7 @@ export function GlassOS({
         onAcceptCall={acceptCall}
         onEndCall={endCall}
         onDismissMoment={dismissMoment}
-        bannerLog={bannerLog}
+        bannerLog={shownLog}
         shadeOpen={shadeOpen}
         unread={unread}
         onOpenShade={openShade}
@@ -561,7 +570,7 @@ export function GlassOS({
         onClearLog={() => setBannerLog([])}
       />
     ),
-    [caseDef, locked, returning, brightness, unlock, lockPhone, app, threadId, browserPage, galleryPhotoId, returnTo, goBack, os, typingIn, openApp, goHome, onExit, acceptCall, endCall, dismissMoment, bump, pushBanner, bannerLog, shadeOpen, controlCenter, unread, openShade],
+    [caseDef, locked, returning, brightness, unlock, lockPhone, app, threadId, browserPage, galleryPhotoId, returnTo, goBack, shown, typingIn, openApp, goHome, onExit, acceptCall, endCall, dismissMoment, bump, pushBanner, shownLog, shadeOpen, controlCenter, unread, openShade],
   )
 
   const ringing = os.call?.phase === 'incoming'
@@ -614,7 +623,7 @@ export function GlassOS({
                   <span className="mt-0.5 block text-2xs font-bold tracking-wide text-[var(--os-faint)] uppercase">
                     {b.app}
                   </span>
-                  <span className="line-clamp-2 block text-[12.5px] leading-snug text-[var(--os-dim)]">{b.text}</span>
+                  <span className="line-clamp-2 block text-[12.5px] leading-snug text-[var(--os-dim)]">{words ? words(b.text) : b.text}</span>
                 </span>
               </button>
             ))}

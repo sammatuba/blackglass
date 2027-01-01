@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { allHeld, allRuns, choiceText, dayHeld, findChoice, held, howManyHeld } from './progress'
+import { allRuns, dayHeld, findChoice, held, howManyHeld } from './progress'
 import { anchorProgress, type AnchorProgress } from './state'
 import type { AnthologyAnchor } from './types'
 
@@ -17,14 +17,6 @@ describe('what was done with each phone', () => {
     expect(findChoice(runs, 'w1')).toBe('sharp')
     expect(findChoice(runs, 'missing')).toBeUndefined()
   })
-
-  it('writes a line from the choice, or the plain one', () => {
-    const event = { dynamic: { key: 'k', fallback: 'plain', map: { x: 'x happened' } } }
-    expect(choiceText({}, {})).toBeUndefined()
-    expect(choiceText(event, {})).toBe('plain')
-    expect(choiceText(event, { a: { k: 'x' } })).toBe('x happened')
-    expect(choiceText(event, { a: { k: 'never written' } })).toBe('plain')
-  })
 })
 
 describe('who’s been held', () => {
@@ -36,8 +28,7 @@ describe('who’s been held', () => {
     expect(held(some, 'one', 'a')).toBe(true)
     expect(held(some, 'two', 'c')).toBe(false)
     expect(dayHeld(days[0], some)).toBe(true)
-    expect(allHeld(days, some)).toBe(false)
-    expect(allHeld(days, { ...some, two: progress({ completed: { c: true } }) })).toBe(true)
+    expect(dayHeld(days[1], some)).toBe(false)
   })
 
   it('never counts a day that isn’t on the calendar any more', () => {

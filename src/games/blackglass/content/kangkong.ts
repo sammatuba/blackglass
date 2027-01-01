@@ -1,12 +1,17 @@
-import type { CaseOS, OSPage, OSPush } from '../../../engine/os/types'
+import type { OSPage, OSPush } from '../../../engine/os/types'
 import { artifactUrl, artifactVideo } from '../artifacts'
-import type { AnthologyAnchor } from '../types'
+import type { AnthologyAnchor, Phone } from '../types'
 import { link, myLink, narr, no, photo, plain, sys, them, you } from './lines'
 
-/* Saturday, July 13. A link about a vegetable, on three phones. Merly passes it
-   on, Maya sees it, Bea kills it, and what Bea kills it with goes back to Merly. */
+/* Saturday, July 13. A link about a vegetable, on three phones. Merly wants to borrow
+   a sewing machine, Maya wants to go back to sleep, and Bea has a story about a fish.
 
-const TITLE = 'EXPOSED: The Vegetable They Don’t Want You to Eat — Filipino Doctors Are Staying Silent'
+   How they type. Merly: one long one, with .. in it, and it wanders off. Lina: three
+   short ones, and the last corrects the one before. When she’s angry the capitals go.
+   Maya and Bea: small letters. Bea’s the one who’s trying to be funny. Ofel: short, and
+   she can take things back. Papa isn’t in here. He’s asleep. */
+
+const TITLE = 'EXPOSED: What They Don’t Want You to Know About This Vegetable — Filipino Doctors Are Staying Silent'
 
 const kkPage = (): OSPage => ({
   id: 'kangkong',
@@ -52,9 +57,30 @@ const anitaPage = (): OSPage => ({
   evidence: 'ev-anita',
 })
 
-/* ---- Maya, 6:47. Dark mode, a dropped phone, a folder called no. ---- */
+/* What was said in the family GC that morning. Two phones show it, so it’s written once. */
+const MORNING = 'Good morning! Blessed Saturday sa lahat 🌅🙏'
+const READ_THIS = 'Basahin nyo to ha galing sa pinsan ni Ofel nars yon dati.. yung isa nilang pinsan nasa Dubai na pala\nRead this okay it’s from Ofel’s cousin she used to be a nurse.. their other cousin’s in Dubai now it turns out'
+const UMBRELLA = 'Ate, nandito pa yung payong mo.\nAte, your umbrella’s still here.'
+// Her phone thinks payong is English.
+const RAINING = 'Ay oo nga yung paying.. dalhin mo na lang pag umulan\nOh right the paying.. just bring it when it rains'
+const ASKS = 'tita san po galing yung link 😊\ntita where’s the link from 😊'
+const THANKS_MAYA = 'Salamat Maya.. ipapasa ko na rin sa mga customer ko\nThank you Maya.. I’ll send it to my customers too'
+type Timed = [text: string, at: string]
+const LINA_THANKS: Timed[] = [
+  ['Salamat Ate\nThank you Ate', '6:47 AM'],
+  ['Ise-share ko sa bible study mamaya\nI’ll share it at bible study later', '6:47 AM'],
+  ['Bukas pa pala ’yon\nThat’s tomorrow, actually', '6:48 AM'],
+]
+const LINA_TELLS_HER_OFF: Timed[] = [
+  ['kay ofel nga sinabi na kanina\nfrom ofel she already said', '6:58 AM'],
+  ['nars ’yon\nshe’s a nurse', '6:58 AM'],
+  ['basahin mo muna kasi bago ka magtanong\nread it first before you ask', '6:59 AM'],
+]
+const lina = (as: 'Mama' | 'Lina', said: Timed[]) => said.map(([text, at]) => them('gc', `${as}: ${text}`, at))
 
-const MAYA: CaseOS = {
+/* ---- Maya, 6:47. She makes thumbnails, and this one’s late. ---- */
+
+const MAYA: Phone = {
   ...plain,
   id: 'kk-maya',
   title: 'Maya',
@@ -74,46 +100,31 @@ const MAYA: CaseOS = {
   ],
   cadence: { gc: 'burst', bea: 'responsive' },
   opening: [
-    them('gc', 'Tita Merly: Good morning! Blessed Saturday sa lahat 🌅🙏', '6:01 AM'),
-    them('gc', 'Tita Merly: Basahin n’yo ’to ha. ’Yung pinsan ni Ofel, nars.\nRead this, okay? Ofel’s cousin is a nurse.', '6:03 AM'),
+    them('gc', `Tita Merly: ${MORNING}`, '6:01 AM'),
+    them('gc', `Tita Merly: ${READ_THIS}`, '6:03 AM'),
     link('gc', 'kangkong', '6:03 AM'),
-    them('gc', 'Tita Bunso: Amen. May pandesal pa ba diyan? ’Yung sunog.\nAmen. Any pandesal left over there? The burnt ones.', '6:05 AM'),
-    them('bea', 'weird question before you’re fully awake. tuloy tayo mamaya?\nare we still on for tonight?', '6:12 AM'),
+    them('gc', `Tita Bunso: ${UMBRELLA}`, '6:05 AM'),
+    them('gc', `Tita Merly: ${RAINING}`, '6:06 AM'),
+    them('bea', 'gising ka na ba. tuloy tayo mamaya?\nare you up. are we still on for tonight?', '6:12 AM'),
     them('bea', 'no rush. good morning ☀️', '6:12 AM'),
-    them('jigs', 'Morning! Client wants the thumbnail “louder.” Their word.', '6:31 AM'),
+    them('jigs', 'Morning! Mas “loud” daw sabi ni client\nMorning! Client says louder', '6:31 AM'),
+    them('jigs', 'Like the one in June. With the red circle', '6:32 AM'),
   ],
   ambient: [
-    them('jigs', 'Update. “Louder, but not loud.” Good luck to us.'),
-    them('gc', 'Mama: Maya, kumain ka na?\nMaya, have you eaten?', '6:51 AM'),
-    them('bea', 'approved na ng council ’yung outfit ko. 7pm. may dala akong kwento tungkol sa tinapa, mahaba\nthe council approved my outfit. 7pm. i’m bringing a story about smoked fish, it’s long'),
-    them('gc', 'Renz: Ma pa-load 🙏\nMa, phone credit please 🙏', '6:58 AM'),
-    them('bea', 'hindi pala siya tungkol sa tinapa\nturns out it’s not about the fish'),
+    them('gc', 'Renz: ma pa load 🙏\nma, phone credit 🙏'),
   ],
   photos: [],
   pages: [kkPage()],
   notes: [{ title: 'saturday', body: 'thumbnail v2 (louder) · load ni mama · bea 7pm · matulog' }],
   replies: [
-    { id: 'm-tap', threadId: 'gc', label: '(open it, say nothing)', set: { maya_choice: 'tapped' } },
-    { id: 'm-ask', threadId: 'gc', label: 'Tita, san n’yo po nakuha ’yung link? 😊', sub: 'Tita, where did you get the link? 😊', set: { maya_choice: 'asked' } },
-    { id: 'm-heart', threadId: 'gc', label: '❤️', set: { maya_choice: 'hearted' } },
-    { id: 'm-file', threadId: 'gc', label: '(screenshot it for Renz, later)', set: { maya_choice: 'filed' } },
+    { id: 'm-tap', requires: 'maya_read', threadId: 'gc', label: '(open it, say nothing)', set: { maya_choice: 'tapped' } },
+    { id: 'm-ask', requires: 'maya_read', threadId: 'gc', label: 'tita san po galing yung link 😊', sub: 'tita where’s the link from 😊', set: { maya_choice: 'asked' } },
+    { id: 'm-heart', requires: 'maya_read', threadId: 'gc', label: '❤️', set: { maya_choice: 'hearted' } },
+    { id: 'm-file', requires: 'maya_read', threadId: 'gc', label: '(screenshot it for Renz, later)', set: { maya_choice: 'filed' } },
   ],
   moments: [
-    {
-      id: 'maya-wake',
-      label: 'Open the family GC',
-      openThread: 'gc',
-      text: [
-        'Maya’s hand finds the phone before her eyes do.',
-        'She told Bea she doesn’t look until nine on Saturdays. It’s 6:47.',
-        'There’s a folder called later and a folder called no. The family GC isn’t in either one.',
-      ],
-    },
-    {
-      id: 'maya-end',
-      label: 'Lock the phone',
-      text: ['The kettle’s boiling.', 'She makes these for a living. She knew from the red circle.', 'Downstairs, Mama’s already telling the neighbor.'],
-    },
+    { id: 'maya-wake', label: 'Open the family GC', openThread: 'gc', text: ['Maya’s on her side in the dark, with the phone over her face.'] },
+    { id: 'maya-end', label: 'Open Bea', openThread: 'bea', text: ['She’s up, waiting for the kettle.'] },
   ],
   rules: [
     { id: 'may-wake', when: { flag: 'os_unlocked' }, moment: 'maya-wake' },
@@ -121,40 +132,47 @@ const MAYA: CaseOS = {
       id: 'may-stop',
       when: { flag: 'dismissed:maya-wake' },
       set: { maya_seen: true },
-      push: [
-        narr('gc', 'EXPOSED, all caps. A red circle. Last month Maya charged a client ₱4,000 for one just like it.'),
-        them('gc', 'Mama: Salamat Ate 🙏 Ise-share ko sa bible study. Si Papa pa naman, may altapresyon.\nThank you, Ate 🙏 I’ll share it with bible study. And Papa has high blood pressure.', '6:21 AM'),
-        them('gc', 'Tita Bunso: Nag-sinigang ako kagabi, may kangkong. Buhay pa ako.\nI had sinigang last night, with kangkong. Still alive.', '6:24 AM'),
-        them('gc', 'Mama: Bunso, seryoso ’to.\nBunso, this is serious.', '6:24 AM'),
-        narr('gc', 'Lolo has kangkong for breakfast. Lolo has always had kangkong for breakfast.'),
-      ],
+      push: lina('Mama', LINA_THANKS),
     },
+    { id: 'may-read', when: { flag: 'maya_seen' }, set: { maya_read: true } },
     {
       id: 'may-tap',
       when: { replySent: 'm-tap' },
       set: { maya_decided: true },
-      push: [narr('gc', 'No name on the doctor. A pop-up selling slippers.'), narr('gc', 'She closes it. In the GC it says: Seen.')],
+      push: [narr('gc', 'It opens a second page by itself, for slippers.')],
     },
+    // Merly’s seen it. It’s Lina who answers, nine minutes later.
+    { id: 'may-ask', when: { replySent: 'm-ask' }, set: { maya_asked: true }, push: [sys('gc', 'Seen by Tita Merly')] },
     {
-      id: 'may-ask',
-      when: { replySent: 'm-ask' },
+      id: 'may-ofel',
+      when: { flag: 'maya_asked' },
+      hush: 9,
       set: { maya_decided: true },
-      push: [narr('gc', 'She’d taken the smiley out. She put it back.'), narr('gc', 'Tita Merly is typing. Tita Merly stops typing.')],
+      push: lina('Mama', LINA_TELLS_HER_OFF),
     },
     {
       id: 'may-heart',
       when: { replySent: 'm-heart' },
       set: { maya_decided: true },
-      push: [sys('gc', 'You reacted ❤️ to Tita Merly’s message.'), narr('gc', 'It’s a good-morning heart. It lands on the link.')],
+      push: [sys('gc', 'You reacted ❤️ to Tita Merly’s message.'), them('gc', `Tita Merly: ${THANKS_MAYA}`, '6:50 AM')],
     },
+    { id: 'may-file', when: { replySent: 'm-file' }, set: { maya_decided: true }, push: [sys('gc', 'Screenshot saved.')] },
     {
-      id: 'may-file',
-      when: { replySent: 'm-file' },
-      set: { maya_decided: true },
-      push: [sys('gc', 'Screenshot saved.'), narr('gc', 'It goes in with the eleven other things she’s going to show Renz.')],
+      id: 'may-jigs',
+      when: { flag: 'maya_decided' },
+      set: { maya_late: true },
+      push: [them('jigs', 'Hi! 9am pala yung meeting nila. Kaya?\nHi! Turns out their meeting’s at 9. Can you?', '7:01 AM')],
     },
-    { id: 'may-coda', when: { flag: 'maya_decided' }, moment: 'maya-end' },
-    { id: 'may-done', when: { flag: 'dismissed:maya-end' }, set: { maya_done: true } },
+    { id: 'may-coda', when: { flag: 'maya_late' }, moment: 'maya-end' },
+    {
+      id: 'may-bea',
+      when: { flag: 'dismissed:maya-end' },
+      set: { maya_done: true },
+      push: [
+        them('bea', 'approved na ng council yung outfit ko. 7pm. may dala akong kwento tungkol sa tinapa, mahaba\nthe council approved my outfit. 7pm. i’m bringing a story about smoked fish, it’s long', '7:04 AM'),
+        you('bea', 'may tatapusin pa ako ng 9. pero oo\ni have something to finish by 9. but yes', '7:05 AM'),
+      ],
+    },
   ],
   evidenceLabels: { 'ev-kk-page': 'healthtruthph.click, opened 6:49 AM' },
   endFlag: 'maya_done',
@@ -165,29 +183,19 @@ const MAYA: CaseOS = {
 /** What Merly sees of what Maya did. It’s never the whole of it. */
 export const MAYA_IN_THE_GC: Record<string, OSPush[]> = {
   asked: [
-    them('gc', 'Maya: Tita, san n’yo po nakuha ’yung link? 😊\nTita, where did you get the link? 😊', '6:49 AM'),
-    narr('gc', 'She types “sa kaibigan.” From a friend. She deletes it.'),
-    narr('gc', 'It’s a very polite smiley.'),
+    them('gc', `Maya: ${ASKS}`, '6:49 AM'),
+    narr('gc', 'She types “sa kaibigan,” from a friend. She deletes it.'),
+    ...lina('Lina', LINA_TELLS_HER_OFF),
   ],
-  hearted: [
-    sys('gc', 'Maya reacted ❤️ to your message.'),
-    narr('gc', 'Maya knows computers. If there was something wrong with it, Maya wouldn’t heart it.'),
-    narr('gc', 'Merly sends it to the shop’s customers too.'),
-  ],
-  tapped: [
-    sys('gc', 'Seen by Lina, Bunso and Maya'),
-    narr('gc', 'Maya’s read it, and Maya knows computers. She’d say something.'),
-  ],
-  filed: [
-    sys('gc', 'Seen by Lina, Bunso and Maya'),
-    narr('gc', 'Maya’s seen it, and Maya knows computers. She’d say something.'),
-  ],
+  hearted: [sys('gc', 'Maya reacted ❤️ to your message.'), you('gc', THANKS_MAYA, '6:50 AM')],
+  tapped: [sys('gc', 'Seen by Lina, Bunso and Maya')],
+  filed: [sys('gc', 'Seen by Lina, Bunso and Maya')],
 }
 
-const TITA: CaseOS = {
+const TITA: Phone = {
   ...plain,
   id: 'kk-tita',
-  title: 'Ate Merly',
+  title: 'Merly',
   phone: { wallpaper: 'lastsupper', time: '5:43', meridiem: 'AM', day: 'Saturday, July 13', battery: 64, theme: 'tita' },
   contacts: [
     { id: 'joy', name: 'Ofel', number: no('4410'), relation: 'katahi ko dati' },
@@ -200,114 +208,95 @@ const TITA: CaseOS = {
     { id: 'joy', service: 'sms', name: 'Ofel', hue: 20 },
     { id: 'gc', service: 'sms', name: 'Santos Family GC 🏠', hue: 260 },
   ],
-  cadence: { joy: 'burst', gc: 'burst' },
+  cadence: { joy: 'responsive', gc: 'burst' },
   opening: [
-    them('joy', 'Merly, basahin mo ’to. Galing sa pinsan ko. Tinatago raw ng mga doktor.\nMerly, read this. It’s from my cousin. The doctors are hiding it, she says.', '5:41 AM'),
-    link('joy', 'kangkong', '5:41 AM'),
+    you('joy', 'Mare gising ka na ba.. hihiramin ko sana yung edging mo mamaya dalawang barong lang\nMare are you up.. I was hoping to borrow your edging machine later it’s only two barongs', '5:32 AM'),
+    them('joy', 'Oo sige, after lunch\nOkay sure, after lunch', '5:40 AM'),
+    them('joy', 'Basahin mo muna to. Sa pinsan ko galing, tinatago daw ng mga doctor\nRead this first. It’s from my cousin, the doctors are hiding it she says', '5:42 AM'),
+    link('joy', 'kangkong', '5:42 AM'),
   ],
   ambient: [
-    them('gc', 'Renz: Tita maglalaro kami ni Joel diyan sa court. may almusal po ba 😁\nTita, Joel and I are playing at the court near you. is there breakfast 😁', '5:52 AM'),
-    them('gc', 'Lina: Renz! Kumain ka muna rito.\nRenz! Eat here first.', '5:53 AM'),
-    them('joy', 'Kumusta na pala ’yung tuhod mo?\nHow’s your knee, by the way?'),
-    them('joy', 'Ise-share ko rin sa choir mamaya.\nI’m sharing it with choir later too.'),
+    them('gc', 'Renz: tita laro kmi ni joel jan sa court. may almusal ba\ntita me n joel r playing at the court there. is there breakfast'),
+    them('gc', 'Lina: Renz kumain ka muna rito\nRenz eat here first'),
+    them('gc', 'Lina: May itlog\nThere’s egg'),
   ],
   photos: [],
   pages: [kkPage()],
-  notes: [{ title: 'Palengke', body: 'kangkong ₱20 · tuyo · GAMOT NI PAPA!!' }],
+  notes: [{ title: 'Palengke', body: 'kangkong ₱20 · tuyo · butones · gamot ni Papa' }],
   replies: [
-    { hideWhen: 'tita_confirmed', id: 't-open', threadId: 'joy', label: '(open it and read)', set: { tita_choice: 'opened' } },
-    { hideWhen: 'tita_confirmed', id: 't-fwd', threadId: 'joy', label: '(send it to the family right away)', set: { tita_choice: 'forward' } },
-    { hideWhen: 'tita_confirmed', id: 't-voice', threadId: 'joy', label: 'Nars ba talaga ’yung pinsan mo?', sub: 'Is your cousin really a nurse?', set: { tita_choice: 'voicenote' } },
+    { requires: 'tita_told', hideWhen: 'tita_confirmed', id: 't-open', threadId: 'joy', label: '(open it and read)', set: { tita_choice: 'opened' } },
+    { requires: 'tita_told', hideWhen: 'tita_confirmed', id: 't-fwd', threadId: 'joy', label: '(send it to the family right away)', set: { tita_choice: 'forward' } },
+    { requires: 'tita_told', hideWhen: 'tita_confirmed', id: 't-voice', threadId: 'joy', label: 'Nars ba talaga yung pinsan mo', sub: 'Is your cousin really a nurse', set: { tita_choice: 'voicenote' } },
   ],
   moments: [
     {
       id: 'tita-kitchen',
       label: 'Pick up the phone',
       openThread: 'joy',
-      text: [
-        'The tuyo’s in the pan. The window over the sink is just turning blue.',
-        'Papa’s still asleep. Merly can tell by the electric fan. It clicks, and between the clicks he’s breathing.',
-      ],
+      text: ['The rice is on, and Papa’s still asleep.', 'The electric fan’s on in his room. It clicks, and between the clicks he’s breathing.'],
     },
-    {
-      id: 'tita-gc',
-      label: 'Open the family GC',
-      openThread: 'gc',
-      text: ['A link by itself looks like a bill. She types something nice around it.'],
-    },
-    {
-      id: 'tita-kitchen2',
-      label: 'Wake Papa',
-      text: [
-        'Rice, tuyo, a glass of water, a paper towel folded for his hands.',
-        'There was going to be kangkong. She looks at it, and puts it back in the ref.',
-      ],
-    },
+    { id: 'tita-gc', label: 'Open the family GC', openThread: 'gc', text: ['6:01. She turns the tuyo over.'] },
+    { id: 'tita-kitchen2', label: 'Wake Papa', text: ['Rice, tuyo, a glass of water. She looks at the kangkong, and puts it back in the ref.'] },
   ],
   rules: [
     { id: 'tit-open', when: { flag: 'os_unlocked' }, moment: 'tita-kitchen' },
     {
       id: 'tit-read',
       when: { flag: 'dismissed:tita-kitchen' },
-      typingIn: 'joy',
       set: { tita_read: true },
-      push: [
-        narr('joy', 'Kangkong. She bought a bunch on Thursday. Twenty pesos.'),
-        them('joy', 'Nars ’yung pinsan ko dati, sa ospital talaga. Marami raw silang alam na ’di sinasabi.\nMy cousin used to be a nurse, in a real hospital. They know a lot they don’t say, she says.', '5:44 AM'),
-        narr('joy', 'The week Merly’s knee was bad, Ofel brought soup every day. Ofel doesn’t send nonsense.'),
-      ],
+      push: [them('joy', 'Nars yun dati, sa ospital talaga\nShe used to be a nurse, in a real hospital', '5:44 AM')],
     },
+    { id: 'tit-told', when: { flag: 'tita_read' }, set: { tita_told: true } },
     {
       id: 'tit-opened',
       when: { replySent: 't-open' },
       set: { tita_confirmed: true },
-      push: [narr('joy', 'It loads slowly. White coats, red letters. She gets as far as “hospitals know it,” and looks at Papa’s door.')],
+      push: [narr('joy', 'It loads slowly. She holds it at arm’s length.')],
     },
-    {
-      id: 'tit-fwd',
-      when: { replySent: 't-fwd' },
-      set: { tita_confirmed: true },
-      push: [narr('joy', 'Before Lina starts cooking.')],
-    },
+    { id: 'tit-fwd', when: { replySent: 't-fwd' }, set: { tita_confirmed: true } },
     {
       id: 'tit-voice',
       when: { replySent: 't-voice' },
       set: { tita_confirmed: true },
       push: [
-        them('joy', 'Oo naman. Bakit naman siya magsisinungaling?\nOf course. Why would she lie?', '5:51 AM'),
-        narr('joy', 'Merly can’t think of a reason.'),
+        them('joy', 'Ay Merly\nReally Merly', '5:51 AM'),
+        them('joy', 'Di na nga ako magpapasa sayo\nI won’t send you anything anymore', '5:51 AM'),
+        you('joy', 'Hindi mare nagtatanong lang.. ipapasa ko na nga sa pamilya\nNo mare I was only asking.. look I’m sending it to the family', '5:53 AM'),
+        them('joy', 'Yung edging pala, di ko sure kung pwede mamaya\nAbout the edging machine, I’m not sure about later', '5:58 AM'),
       ],
     },
     { id: 'tit-compose', when: { flag: 'tita_confirmed' }, set: { tita_composing: true }, moment: 'tita-gc' },
     {
       id: 'tit-send',
-      when: { flag: 'tita_composing' },
+      when: { flag: 'dismissed:tita-gc' },
       set: { tita_forwarded: true },
       push: [
-        you('gc', 'Good morning! Blessed Saturday sa lahat 🌅🙏', '6:01 AM'),
-        you('gc', 'Basahin n’yo ’to ha. ’Yung pinsan ni Ofel, nars.\nRead this, okay? Ofel’s cousin is a nurse.', '6:03 AM'),
+        you('gc', MORNING, '6:01 AM'),
+        you('gc', READ_THIS, '6:03 AM'),
         myLink('gc', 'kangkong', '6:03 AM'),
-        narr('gc', 'She wants to add “for Papa.” But Papa reads the GC. He’s never once answered, but he reads it.'),
-        them('gc', 'Bunso: Amen. May pandesal pa ba diyan? ’Yung sunog.\nAmen. Any pandesal left over there? The burnt ones.', '6:05 AM'),
+        them('gc', `Bunso: ${UMBRELLA}`, '6:05 AM'),
+        you('gc', RAINING, '6:06 AM'),
       ],
     },
     { id: 'tit-coda', when: { flag: 'tita_forwarded' }, moment: 'tita-kitchen2' },
-    { id: 'tit-recog', when: { allFlags: ['dismissed:tita-kitchen2', 'done_maya'], notFlag: 'tita_done' }, set: { tita_recog: true }, push: MAYA_IN_THE_GC.tapped },
+    { id: 'tit-thanks', when: { flag: 'dismissed:tita-kitchen2' }, set: { tita_thanked: true }, push: lina('Lina', LINA_THANKS) },
+    { id: 'tit-recog', when: { allFlags: ['tita_thanked', 'done_maya'], notFlag: 'tita_done' }, set: { tita_recog: true }, push: MAYA_IN_THE_GC.tapped },
     { id: 'tit-done-recog', when: { flag: 'tita_recog' }, set: { tita_done: true } },
-    { id: 'tit-done-plain', when: { allFlags: ['dismissed:tita-kitchen2'], notFlag: 'done_maya' }, set: { tita_done: true } },
+    { id: 'tit-done-plain', when: { allFlags: ['tita_thanked'], notFlag: 'done_maya' }, set: { tita_done: true } },
   ],
-  evidenceLabels: { 'ev-kk-page': 'Kangkong!!' },
+  evidenceLabels: { 'ev-kk-page': 'Kangkong' },
   endFlag: 'tita_done',
 }
 
-/* ---- Bea, 7:14. Awake since six. She’s right about all of it. ---- */
+/* ---- Bea, 7:14. She’s right about all of it. ---- */
 
-const SAME = 'Same red circle. Same doctors. Different vegetable.'
+// Nobody has to say what the two pictures have in common.
+const SAME = ''
 const shot = (id: string, vegetable: string, extra: object = {}) => ({
   id: `kk-${id}`, title: vegetable, kind: 'screenshot' as const, emoji: '📱', src: artifactUrl(`${vegetable.toLowerCase()}-clickbait`), series: { id: 'healthtruthph', note: SAME }, ...extra,
 })
 
-const BEA: CaseOS = {
+const BEA: Phone = {
   ...plain,
   id: 'kk-bea',
   title: 'Bea',
@@ -326,16 +315,14 @@ const BEA: CaseOS = {
   ],
   cadence: { maya4ever: 'responsive' },
   opening: [
-    them('girlswork', 'Camille: guys totoo ba ’to?? ’yung ampalaya?? 😭\nguys is this true?? the ampalaya one??', '7:09 AM'),
+    them('girlswork', 'Camille: guys totoo ba to yung ampalaya 😭\nguys is this true the ampalaya one 😭', '7:09 AM'),
     link('girlswork', 'ampalaya', '7:09 AM'),
     photo('maya4ever', 'kk-shot', 'bes. eto na naman. nasa fam gc na (bes. here we go again. it’s in the fam gc now)', '7:12 AM'),
     sys('foryou', '@tama.ba.ito liked your comment'),
   ],
   ambient: [
-    sys('foryou', '“One habit that changed my mornings” · 2.1M views'),
-    them('girlswork', 'Priya: GUYS APPROVED NA ’YUNG REBRAND 🎉 drinks friday bawal umayaw\nGUYS THEY APPROVED THE REBRAND 🎉 drinks friday, no excuses'),
-    them('council', 'Japs: can someone stop Ivo from sending 40-page pdfs at 7am. i’m begging'),
-    them('maya4ever', 'ano na nangyari sa tinapa. sabihin mo na ngayon\nwhat happened with the fish. tell me now'),
+    them('girlswork', 'Priya: Hi girls, approved na yung rebrand 🎉 Drinks on Friday?\nHi girls, the rebrand’s approved 🎉 Drinks on Friday?'),
+    them('council', 'Japs: pakisabi kay ivo tama na yung pdf\nsomebody tell ivo to stop with the pdfs'),
   ],
   photos: [
     shot('shot', 'Kangkong', { evidence: 'ev-kk-shot' }),
@@ -345,51 +332,41 @@ const BEA: CaseOS = {
   pages: [ampalayaPage(), anitaPage()],
   notes: [{ title: 'deck, slide 4', body: 'EXPOSED + they don’t want you to ______ + [doctors / nurses / teachers] are staying silent' }],
   replies: [
-    { hideWhen: 'bea_consulted', id: 'b-tiktok', threadId: 'maya4ever', label: '(see what For You has)', set: { bea_choice: 'tiktok' } },
-    { hideWhen: 'bea_consulted', id: 'b-snopes', threadId: 'maya4ever', label: '(the fact-check tab she’s had open for six days)', set: { bea_choice: 'snopes' } },
-    { hideWhen: 'bea_consulted', id: 'b-council', threadId: 'maya4ever', label: '(send it to the council)', set: { bea_choice: 'council' } },
+    { requires: 'bea_talked', hideWhen: 'bea_consulted', id: 'b-tiktok', threadId: 'maya4ever', label: '(see what For You has)', set: { bea_choice: 'tiktok' } },
+    { requires: 'bea_talked', hideWhen: 'bea_consulted', id: 'b-snopes', threadId: 'maya4ever', label: '(the fact-check tab from Monday)', set: { bea_choice: 'snopes' } },
+    { requires: 'bea_talked', hideWhen: 'bea_consulted', id: 'b-council', threadId: 'maya4ever', label: '(send it to the council)', set: { bea_choice: 'council' } },
   ],
   moments: [
-    {
-      id: 'bea-awake',
-      label: 'Open Maya first',
-      openThread: 'maya4ever',
-      text: ['Bea’s been up since six. One coffee, a documentary she’d already seen, two arguments with strangers. She won both.', 'Then Maya.'],
-    },
-    { id: 'bea-feed', label: 'Open For You', openThread: 'foryou', text: ['Her thumb gets there before she does.'] },
-    {
-      id: 'bea-posting',
-      label: 'Post it',
-      openThread: 'threadspost',
-      text: ['She says everything Bea just said to Maya. Better lighting.', 'Bea doesn’t look at her hands.'],
-    },
-    {
-      id: 'bea-afterglow',
-      label: 'Five more minutes',
-      text: ['She puts the phone on her chest.', '340,200 people before breakfast. One of them’s hers.'],
-    },
+    { id: 'bea-awake', label: 'Open Maya', openThread: 'maya4ever', text: ['Second coffee.'] },
+    { id: 'bea-feed', label: 'Open For You', openThread: 'foryou', text: ['The coffee’s too hot to drink.'] },
+    { id: 'bea-posting', label: 'Send it to Maya', openThread: 'maya4ever', text: ['It’s still too hot.'] },
   ],
   rules: [
     { id: 'bea-wake', when: { flag: 'os_unlocked' }, moment: 'bea-awake' },
-    { id: 'bea-openmaya', when: { flag: 'dismissed:bea-awake' }, set: { bea_seen: true }, push: [narr('maya4ever', 'It takes her four seconds.')] },
     {
       id: 'bea-fast',
       when: { flag: 'dismissed:bea-awake' },
-      set: { bea_fast: true },
+      set: { bea_seen: true, bea_fast: true },
       push: [
-        you('maya4ever', 'ok una sa lahat. .click. healthtruthph DOT CLICK. hindi ’yan ospital bes\nok first of all. that’s not a hospital, bes', '7:14 AM'),
-        you('maya4ever', '“EXPOSED” + “they don’t want you to” + mga doktor na tahimik. fill in the blanks lang ’yan. may slide ako niyan\nplus some doctors being quiet. it’s fill in the blanks. i have a slide on it', '7:14 AM'),
-        narr('maya4ever', 'The one in her work chat is ampalaya. The rest of the page is the same, down to the comma.'),
-        you('maya4ever', 'may ampalaya na rin. tsaka malunggay. batch batch sila 😭\nthere’s an ampalaya one too. and malunggay. they do these in batches 😭', '7:15 AM'),
+        you('maya4ever', 'una sa lahat, .click. hindi yan ospital bes\nfirst of all, .click. that’s not a hospital bes', '7:14 AM'),
+        you('maya4ever', '“EXPOSED” + “they don’t want you to” + mga doktor na tahimik. fill in the blanks lang yan. may slide ako niyan\nplus some doctors being quiet. it’s fill in the blanks. i have a slide on it', '7:14 AM'),
+        you('maya4ever', 'may ampalaya na rin. tsaka malunggay\nthere’s an ampalaya one too. and malunggay', '7:15 AM'),
+        them('maya4ever', 'alam ko. ako gumagawa niyan eh\ni know. i make those', '7:15 AM'),
+        you('maya4ever', 'edi sabihin mo sa kanila\nso tell them', '7:15 AM'),
+        them('maya4ever', 'sabado ngayon\nit’s saturday', '7:16 AM'),
       ],
     },
+    { id: 'bea-talked', when: { flag: 'bea_fast' }, set: { bea_talked: true } },
     { id: 'bea-tiktok', when: { replySent: 'b-tiktok' }, set: { bea_consulted: true } },
-    { id: 'bea-snopes', when: { replySent: 'b-snopes' }, set: { bea_consulted: true }, push: [narr('maya4ever', 'She doesn’t read it. She likes knowing it’s open.')] },
+    { id: 'bea-snopes', when: { replySent: 'b-snopes' }, set: { bea_consulted: true }, push: [narr('maya4ever', 'It wants her to log in again.')] },
     {
       id: 'bea-council',
       when: { replySent: 'b-council' },
       set: { bea_consulted: true },
-      push: [you('council', 'bagong gulay 👆\nnew vegetable just dropped 👆', '7:16 AM'), narr('maya4ever', 'Four people type “ugh” at the same time.')],
+      push: [
+        you('council', 'bagong gulay 👆\nnew vegetable 👆', '7:16 AM'),
+        them('council', 'Kat: sinendan din ako ni mama niyan kahapon\nmy mom sent me that yesterday too', '7:16 AM'),
+      ],
     },
     {
       id: 'bea-trap',
@@ -397,7 +374,7 @@ const BEA: CaseOS = {
       set: { bea_watching: true },
       moment: 'bea-feed',
       push: [
-        narr('foryou', 'Third one down. A woman in a blazer, DEBUNKED across the bottom, already talking about kangkong.'),
+        sys('foryou', '“One habit that changed my mornings” · 2.1M views'),
         link('foryou', 'anita', '7:16 AM', 'Dr. Anita V.: That “EXPOSED” vegetable link'),
       ],
     },
@@ -406,10 +383,14 @@ const BEA: CaseOS = {
       id: 'bea-won',
       when: { flag: 'bea_watching', inspected: 'anita' },
       set: { bea_convinced: true },
-      push: [
-        narr('foryou', 'The .click. The red circle. The doctors being quiet. It’s everything Bea typed two minutes ago, in the same order.'),
-        narr('foryou', 'She’d have used the same words. She did use the same words. It’s nice, being agreed with this early in the morning.'),
-      ],
+      push: [sys('foryou', 'You followed @dr.anitav')],
+    },
+    // Maya’s still there, if she takes too long to look.
+    {
+      id: 'bea-bes',
+      when: { flag: 'bea_watching', notFlag: 'bea_convinced' },
+      hush: 10,
+      push: [them('maya4ever', 'bes?', '7:17 AM')],
     },
     {
       id: 'bea-post',
@@ -417,48 +398,65 @@ const BEA: CaseOS = {
       set: { bea_posted: true },
       moment: 'bea-posting',
       push: [
-        you('threadspost', 'cleanest explainer i’ve seen on the gulay batch. kung may “EXPOSED” sa family gc n’yo this week, ito na ’yun 🧵\nif there’s an “EXPOSED” in your family gc this week, this is the one 🧵', '7:18 AM'),
+        you('threadspost', 'kung may “EXPOSED” sa family gc nyo ngayon, ito na yun 🧵\nif there’s an “EXPOSED” in your family gc today, this is the one 🧵', '7:18 AM'),
         sys('threadspost', 'Attached: Dr. Anita V. · 340.2K views'),
       ],
     },
     {
       id: 'bea-share',
-      when: { flag: 'bea_posted' },
+      when: { flag: 'dismissed:bea-posting' },
       set: { bea_shared: true },
       push: [
         you('maya4ever', 'eto may gumawa na ng explainer. send mo kay tita\nhere, someone made an explainer. send it to your tita', '7:18 AM'),
-        them('maya4ever', 'ang galing nito. ba’t ang bilis mo\nthis is so good. how are you this fast', '7:19 AM'),
-        you('maya4ever', 'trabaho ko ’to bes. tsaka inabot lang sa ’kin ng feed lol\nit’s my job bes. also the feed just handed it to me lol', '7:19 AM'),
+        them('maya4ever', 'ang galing nito. bat ang bilis mo\nthis is so good. how are you this fast', '7:19 AM'),
+        you('maya4ever', 'trabaho ko to bes\nit’s my job bes', '7:19 AM'),
+        them('threadspost', 'teacher.maricel: Salamat po dito. Ise-share ko po sa GC ng mga parents.\nThank you for this. I’ll share it in the parents’ group chat.', '7:21 AM'),
       ],
     },
-    { id: 'bea-coda', when: { flag: 'bea_shared' }, moment: 'bea-afterglow' },
+    { id: 'bea-recog', when: { flag: 'bea_shared' }, set: { bea_recog: true }, push: [them('maya4ever', 'sinend ko na sa fam gc\nsent it to the fam gc', '7:23 AM')] },
+    // What she’d done at 6:49, if you’ve already seen her do it.
     {
-      id: 'bea-recog',
-      when: { allFlags: ['dismissed:bea-afterglow', 'done_maya'], notFlag: 'bea_done' },
-      set: { bea_recog: true },
-      push: [
-        sys('threadspost', '14 likes · 3 reposts · 1 reply'),
-        them('threadspost', 'teacher.maricel: Salamat dito! I-share ko sa GC ng parents, kailangan nila ’to 🙏\nThank you for this! Sharing it with my class parents, they need it 🙏', '7:21 AM'),
-        narr('threadspost', 'Sixty parents.'),
-      ],
+      id: 'bea-recog-asked',
+      when: { allFlags: ['bea_recog', 'saw_maya_asked'] },
+      push: [them('maya4ever', 'nagtanong lang ako kanina, napagalitan pa ako\ni only asked a question earlier and i got told off', '7:23 AM')],
+    },
+    {
+      id: 'bea-recog-hearted',
+      when: { allFlags: ['bea_recog', 'saw_maya_hearted'] },
+      push: [them('maya4ever', 'na-heart ko pa naman yung una\nand i’d put a heart on the first one', '7:23 AM')],
     },
     {
       id: 'bea-recog2',
       when: { flag: 'bea_recog' },
-      set: { bea_done: true },
+      hush: 6,
+      set: { bea_asked: true },
       push: [
-        them('maya4ever', 'sinend ko na sa fam gc. let’s see lol\nsent it to the fam gc. let’s see lol', '7:23 AM'),
-        sys('foryou', 'New from Dr. Anita V.: “That AMPALAYA link in your family GC”'),
-        narr('threadspost', 'Dr. Anita has a new one up. Same blazer, same smile. This one’s ampalaya.'),
+        sys('foryou', 'New from Dr. Anita V.: “That ampalaya link in your family GC”'),
+        them('maya4ever', 'tanong ni tita bunso, bakit daw pareho yung suot ni dr. anita dun sa ampalaya\ntita bunso’s asking why dr. anita’s wearing the same thing in the ampalaya one', '8:12 AM'),
+        you('maya4ever', 'doktor yon bes. naka-uniform\nshe’s a doctor bes. it’s a uniform', '8:13 AM'),
+        them('maya4ever', 'ok', '8:13 AM'),
       ],
     },
-    { id: 'bea-done-plain', when: { allFlags: ['dismissed:bea-afterglow'], notFlag: 'done_maya' }, set: { bea_done: true } },
+    {
+      id: 'bea-fish',
+      when: { flag: 'bea_asked' },
+      hush: 4,
+      set: { bea_done: true },
+      push: [
+        them('maya4ever', 'ano na nangyari sa tinapa. sabihin mo na ngayon\nwhat happened with the fish. tell me now', '8:15 AM'),
+        you('maya4ever', 'yung nagtitinda ng tinapa sa ’min, binibigyan si daddy ng dalawa tuwing linggo. libre\nthe lady who sells tinapa on our street, she gives daddy two every sunday. for free', '8:15 AM'),
+        them('maya4ever', 'ang bait\nthat’s nice', '8:16 AM'),
+        you('maya4ever', 'hindi kumakain ng tinapa si daddy\ndaddy doesn’t eat tinapa', '8:16 AM'),
+        them('maya4ever', 'bes', '8:16 AM'),
+        you('maya4ever', 'mamaya na. 7\nlater. 7', '8:17 AM'),
+      ],
+    },
   ],
   evidenceLabels: {
     'ev-kk-shot': 'kangkong (from maya)',
     'ev-ampalaya': 'ampalaya (from camille)',
-    'ev-malunggay': 'malunggay (from everybody)',
-    'ev-anita': 'Dr. Anita V. SAVE FOR DECK',
+    'ev-malunggay': 'malunggay',
+    'ev-anita': 'Dr. Anita V. save for deck',
   },
   endFlag: 'bea_done',
 }
@@ -469,30 +467,4 @@ export const KANGKONG: AnthologyAnchor = {
   entry: 'maya',
   order: ['maya', 'tita', 'bea'],
   phones: { maya: MAYA, tita: TITA, bea: BEA },
-  timeline: {
-    events: [
-      { time: '5:41', who: 'ofel', label: 'Ofel', text: 'sends Merly a link. Her cousin was a nurse.' },
-      { time: '6:03', who: 'tita', label: 'Merly', text: 'sends it to all of us, and puts the kangkong back in the ref.' },
-      {
-        time: '6:49',
-        who: 'maya',
-        label: 'Maya',
-        text: 'knows what it is. Nobody hears her say so.',
-        dynamic: {
-          key: 'maya_choice',
-          fallback: 'knows what it is. Nobody hears her say so.',
-          map: {
-            tapped: 'opens it, closes it, and doesn’t say.',
-            asked: 'asks where it came from. Merly starts typing, and stops.',
-            hearted: 'sends a ❤️. Merly sends it to her customers.',
-            filed: 'saves it to show Renz.',
-          },
-        },
-      },
-      { time: '7:14', who: 'bea', label: 'Bea', text: 'calls it fake in four seconds, and passes on a doctor who agrees with her.' },
-      { time: '7:23', who: 'maya', label: 'Maya', text: 'sends the doctor to all of us. Nobody’s ever met that doctor.' },
-      { time: '8:10', who: 'tita', label: 'Merly', text: 'watches it twice. “O, kita n’yo? Pati doktor, kangkong ang usapan.” See? Even the doctor’s talking about kangkong.' },
-    ],
-    close: ['I had kangkong for dinner.'],
-  },
 }

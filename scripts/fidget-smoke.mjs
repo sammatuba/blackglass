@@ -3,13 +3,14 @@
 //   STORY_URL=http://127.0.0.1:4173/blackglass/ node scripts/fidget-smoke.mjs
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { enter } from './front-door.mjs'
 
 const url=process.env.STORY_URL ?? 'http://127.0.0.1:4173/blackglass/'
 const browser=await chromium.launch(), late=[]
 try {
   for(const id of ['sources','denied','app-says','barangay','look','glassbox/the-feed-dial','glassbox/one-in-a-thousand']) {
     const context=await browser.newContext({viewport:{width:360,height:740},serviceWorkers:'block'}), page=await context.newPage()
-    await page.goto(url+id);await page.locator('.fam-typing').waitFor({state:'attached',timeout:40000})
+    await enter(page,url,id);await page.locator('.fam-typing').waitFor({state:'attached',timeout:40000})
     const arrived=()=>page.locator('.fam-log>*:not(.fam-typing)').count(), before=await arrived(), start=Date.now()
     // Three taps a second on whatever's first, which on a phone turns you to the table and back.
     let taps=0

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="600" viewBox="0 0 420 600">
+<path fill="#d9d8cd" d="M0 0H420V588l-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9-14 9-14-9Z"/>
+<path fill="#c9c7b9" d="M0 0H26V592l-12 5L0 588ZM300 0h34l-20 590-14-4Z" opacity=".5"/>
+<g fill="#4c4947" font-family="ui-monospace,Consolas,'Liberation Mono',monospace" opacity=".78">
+<text x="210" y="66" font-size="24" text-anchor="middle" font-weight="700">WATER STATION</text>
+<text x="210" y="94" font-size="16" text-anchor="middle">DELIVERY RECEIPT</text>
+<text x="34" y="150" font-size="17">07/19/2030</text><text x="386" y="150" font-size="17" text-anchor="end">No. 02284</text>
+<text x="34" y="214" font-size="19">SLIM 5 GAL</text>
+<g opacity=".5"><text x="34" y="244" font-size="19">31 x 28.00</text></g>
+<text x="34" y="324" font-size="22">TOTAL</text>
+<text x="34" y="482" font-size="17">CHARGE</text>
+<text x="34" y="530" font-size="17">Delivered by: Obet</text>
+</g><path d="M34 118H386" stroke="#5d5a58" stroke-width="1.6" stroke-dasharray="5 5" opacity=".55"/><path d="M34 286H386" stroke="#5d5a58" stroke-width="1.6" stroke-dasharray="5 5" opacity=".55"/><path d="M34 446H386" stroke="#5d5a58" stroke-width="1.6" stroke-dasharray="5 5" opacity=".55"/>
+<g fill="none" stroke-linecap="round" stroke-width="6.2"><path stroke="#3d3a39" d="M156.7 378.0h0M163.4 378.0h0M170.2 378.0h0M150.0 385.6h0M150.0 393.1h0M156.7 400.7h0M163.4 400.7h0M170.2 400.7h0M176.9 408.2h0M176.9 415.8h0M156.7 423.3h0M163.4 423.3h0M170.2 423.3h0M197.7 378.0h0M204.4 378.0h0M211.2 378.0h0M191.0 385.6h0M191.0 393.1h0M197.7 400.7h0M204.4 400.7h0M211.2 400.7h0M217.9 408.2h0M217.9 415.8h0M197.7 423.3h0M204.4 423.3h0M211.2 423.3h0M238.7 378.0h0M245.4 378.0h0M252.2 378.0h0M232.0 385.6h0M232.0 393.1h0M238.7 400.7h0M245.4 400.7h0M252.2 400.7h0M232.0 408.2h0M258.9 408.2h0M232.0 415.8h0M258.9 415.8h0M238.7 423.3h0M245.4 423.3h0M252.2 423.3h0M279.7 415.8h0M286.4 415.8h0M279.7 423.3h0M286.4 423.3h0M306.7 378.0h0M313.4 378.0h0M320.2 378.0h0M300.0 385.6h0M326.9 385.6h0M300.0 393.1h0M326.9 393.1h0M300.0 400.7h0M326.9 400.7h0M300.0 408.2h0M326.9 408.2h0M300.0 415.8h0M326.9 415.8h0M306.7 423.3h0M313.4 423.3h0M320.2 423.3h0M347.7 378.0h0M354.4 378.0h0M361.2 378.0h0M341.0 385.6h0M367.9 385.6h0M341.0 393.1h0M367.9 393.1h0M341.0 400.7h0M367.9 400.7h0M341.0 408.2h0M367.9 408.2h0M341.0 415.8h0M367.9 415.8h0M347.7 423.3h0M354.4 423.3h0M361.2 423.3h0"/><path stroke="#3d3a39" opacity=".1" d="M176.9 385.6h0M176.9 393.1h0M150.0 408.2h0M150.0 415.8h0M191.0 400.7h0M191.0 408.2h0M191.0 415.8h0M258.9 385.6h0M258.9 393.1h0"/></g>
+</svg>

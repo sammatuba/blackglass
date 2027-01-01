@@ -1,20 +1,24 @@
 {
-  "work_id": "one-family",
+  "work_id": "short-stories",
   "phase": "implement",
   "status": "in_progress",
-  "intent": "Rebuild every surface of Blackglass around one family and one inbox, with immersive play and invisible teaching.",
+  "intent": "Turn Blackglass into one building at night: standalone short stories about different scams, each drawn from real accounts, in one coherent look, with the Santos family's pieces re-edited to match.",
   "scope_boundary": [
-    "Local dead-air branch only. No push or deploy.",
-    "Leave the uncommitted M8.4a Messages reskin (src/engine/os/apps/index.tsx) alone.",
-    "play/ stays as it is. Games are ported, not edited."
+    "Local dead-air branch only. No push or deploy, and no commit until the user asks.",
+    "Leave the user's uncommitted src/engine/os/apps/index.tsx and docs/work/blackglass-m84a-messages-phone.json alone.",
+    "play/ stays as it is, apart from provenance and the shortened table-next recording."
   ],
   "observable_checks": [
-    "The checklist in docs/work/one-family.md"
+    "npx vitest run",
+    "npm run build and npm run assets:budget",
+    "bash scripts/smoke-suite.sh",
+    "The laws in docs/work/short-stories.md, checked by a cold reader"
   ],
   "references": [
+    "docs/work/short-stories.md",
     "docs/work/one-family.md",
-    "craft/dead-air/treatment.md",
+    "research/true-accounts.md",
     "world/guardrails.md"
   ],
-  "next_action": "Build the shared kit and inbox, then the exercises, then finish Dead Air."
+  "next_action": "Committed for push and a GitHub Pages deploy on 1 January 2027, when the user asked to wrap up. Open: the user picks the new voices by ear (craft/night-voices/auditions/index.html); Gemini hasn't read the last dialogue parts (barangay 2 and 4, sources 2, threads, the explorables' posts and words, the ten phones); main's licences and credits commit (b358bde) isn't merged here, and blackglass.sammatuba.com is a separate Cloudflare deploy."
 }

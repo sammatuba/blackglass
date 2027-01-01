@@ -1,135 +1,109 @@
-/* The two calls. Shares the phone with phone.css. */
-.tc-cover p {max-width:32em}
-.da-feature .tc-sound {display:grid;place-items:center;width:52px;height:52px;padding:0;flex:none;border-radius:50%;border:1.5px solid #17494b66;color:#17494b;background:#fffaf0b8}
-.tc-sound svg {width:25px;height:25px}
-.tc-sound[aria-pressed=false] {color:#5b6f6c}
-@media(prefers-reduced-motion:no-preference) {
-  .tc-sound[data-heard=true] path+path {animation:tc-wave 1.5s ease-in-out infinite}
-  .tc-sound[data-heard=true] path+path+path {animation-delay:.22s}
-}
-@keyframes tc-wave {50% {opacity:.25}}
-.da-feature .da-cover>p.tc-small {margin-top:20px;font-size:14px;color:#405854}
-.tc-end .da-scene h1 {text-wrap:balance}
-@media(max-aspect-ratio:11/10),(max-width:760px) and (min-height:521px) {
-  .tc-cover.da-feature .da-cover,.tc-end .da-scene {margin-top:var(--art-height)}
-}
-
-/* The lock screen's own exit reads like a story choice. The story has its own. */
-.tc-stage .os-safe-lock .pov-only {display:none}
+/* The two calls. The phone itself is in phone.css. */
+.tc-stage :is(.os-safe-lock,.os-safe-call) .pov-only {display:none}
 .tc-home {justify-content:flex-end;gap:22px}
-.ph-home .tc-leave {position:absolute;top:calc(58px + env(safe-area-inset-top));left:12px;min-height:44px;padding:0 12px;font-size:15px;font-weight:600}
-@media(min-width:900px) {.ph-home .tc-leave {display:none}}
-/* Room for a banner opens at once, so the newest message is never left behind it. */
-.tc-stage .ph-app {transition:none}
-.tc-more {display:flex;gap:22px;margin-top:10px}
-.tc-more button {min-height:44px;color:#17494b;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .tc-home .ph-exit {margin:0 auto}
 .tc-home .ph-exit span,.tc-home .ph-exit small {display:block}
-.tc-home .ph-exit small {margin-top:1px;font-size:12.5px;color:#d5dfe0}
-.tc-dot {width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none}
-.tc-stage .bubble>span[lang],.tc-stage .bubble small {display:block}
-.tc-stage .bubble small {margin-top:3px;font-size:13px}
-.tc-stage .bubble.mine small {color:#cfeae4}
-.tc-stage .ph-content .tc-block {color:#9c2f1c;border:0;font-size:14px}
-.tc-stage .ph-app header {grid-template-columns:96px 1fr 96px}
-.tc-stage .ph-app header>button {justify-self:start;width:48px}
-.tc-stage .ph-app header>span {display:flex;justify-content:flex-end}
-.tc-stage .ph-app header>span button {width:46px;display:grid;place-items:center}
-.tc-stage .ph-composer .tc-ways button {display:flex;align-items:center;gap:12px}
-.tc-ways b {font-weight:inherit}
-.tc-clip>*+* {margin-top:6px}
-.tc-stage .ph-composer .tc-choices {max-height:min(52dvh,380px)}
-.tc-choices span,.tc-choices small {display:block}
-.tc-choices small {margin-top:2px;font-weight:450;font-size:13px}
+.tc-home .ph-exit small {font-size:13px;font-weight:440}
+/* Something you do. What you say is white. */
+.tc-home .ph-exit,.ph-attach .tc-do {background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68)}
+.tc-home .ph-exit small,.ph-attach .tc-do small {color:#4d3a19}
+.tc-dot {width:10px;height:10px;background:var(--bulb);flex:none;box-shadow:0 0 10px var(--bulb)}
+.ph-content .tc-block {min-height:48px;border:0;font-size:14.5px;color:var(--alarm)}
 
-/* The call fills the screen, and End call never leaves it. */
+/* A call fills the screen, and End call never leaves it. */
 .tc-stage .episode-phone .os-safe-call,.tc-stage .os-safe-call {overflow:hidden}
 .tc-stage .episode-phone .os-safe-call>.tc-call {flex:1 1 0;min-height:0}
-.tc-call {width:100%;max-width:340px;margin-block:14px;display:flex;flex-direction:column;gap:10px;font-size:14px}
-.tc-transcript {flex:0 1 auto;min-height:64px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:start;scrollbar-width:thin;scrollbar-color:#ffffff40 transparent}
-.tc-transcript .tc-mine {background:#1d5f5c;margin-left:15%}
-.tc-state {text-align:center;color:#d4e6e2;margin-top:14px}
-.tc-asks {display:grid;gap:8px;margin-top:auto;flex:none}
-.tc-asks button {min-height:46px;border-radius:16px;border:1px solid #9ad2c880;padding:6px 14px;text-align:left}
-.tc-asks button:hover {background:#ffffff14}
+.tc-call {width:100%;max-width:352px;margin-block:12px;display:flex;flex-direction:column;gap:10px;font-size:15.5px}
+.tc-transcript {flex:0 1 auto;min-height:64px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;align-content:start;scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+.tc-transcript .tc-mine {background:var(--mine);margin-left:15%}
+.tc-transcript .tc-mine small {color:#cbd6bd}
+.tc-state {text-align:center;color:var(--quiet);margin-top:14px}
+.tc-asks {display:grid;gap:6px;margin-top:auto;flex:none}
+.tc-asks button {min-height:46px;padding:6px 13px 7px;border-radius:2px;text-align:left;font-size:15px;font-weight:600;line-height:1.28;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);box-shadow:0 0 0 1px #000,0 0 26px -6px #e6f1e366}
+.tc-asks button:hover {background:#fff}
 .tc-asks span,.tc-asks small {display:block}
-.tc-asks small {color:#b9d6d1;font-size:12.5px}
-.tc-pay {background:#fff;color:#122e3b;border-radius:16px;padding:12px 14px 4px;display:grid;gap:6px;font-size:14px;flex:none;border:1px solid #8cbfb4}
+.tc-asks small {color:#33474c;font-size:12.5px;font-weight:440}
+.tc-pay {flex:none;display:grid;gap:6px;padding:11px 13px 0;border-radius:2px;border-left:3px solid var(--alarm);background:#000;font-size:14.5px}
 .tc-pay span,.tc-pay small {display:block}
-.tc-pay small {color:#475d63}
-.tc-pay>button {display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:650;border-top:1px solid #15394230}
+.tc-pay>button {display:flex;justify-content:space-between;align-items:center;min-height:46px;font-weight:650;border-top:1px solid var(--line)}
 .tc-pay>button:only-child {border:0}
-.tc-pay>button span {color:#075962}
-.tc-pay div>span {display:flex;gap:10px;margin-block:8px}
-.tc-pay div button {flex:1;min-height:44px;border-radius:22px;border:1px solid #abcfc5;font-weight:650}
-.tc-pay .tc-send {background:#075962;color:#fff}
-@media(max-width:899px) {
-  .tc-stage .episode-phone .device-frame,.tc-stage .episode-phone .os-skin {height:100dvh}
-}
+.tc-pay>button span {color:var(--alarm)}
+.tc-pay div>span {display:flex;gap:8px;margin-block:9px 11px}
+.tc-pay div button {flex:1;min-height:46px;border-radius:2px;border:1px solid var(--edge);font-weight:650}
+.tc-pay .tc-send {background:var(--alarm);border-color:var(--alarm);color:#1c0602}
 @media(max-height:760px) {
   .tc-stage .os-safe-call .font-display,.tc-stage .os-safe-call>[aria-hidden=true] {display:none}
-  .tc-call {margin-block:8px;gap:8px}
-  .tc-stage .ph-transcript p {padding:6px 12px}
+  .tc-call {margin-block:6px;gap:8px}
 }
 @media(max-height:640px) {
   .tc-asks {grid-template-columns:1fr 1fr}
-  .tc-asks button {padding:4px 10px;font-size:13px;line-height:1.3}
+  .tc-asks button {padding:4px 10px;font-size:13.5px;line-height:1.25}
   .tc-asks small {font-size:12px}
-  .tc-transcript {min-height:48px}
+  .tc-transcript {min-height:44px}
   .tc-pay {padding-top:8px;font-size:13px}
   .tc-pay small {font-size:12px}
 }
-
-/* ---- breakfast, and the plastic chair ---- */
-.tc-table {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:0;min-height:100dvh}
-.tc-cloth {position:absolute;inset:0 50% 0 0;z-index:-1;overflow:hidden;background:#7a4526}
-.tc-cloth::before {content:"";position:absolute;inset:0;background:url('/paper-morning.webp') 47% 100%/auto 236% no-repeat}
-.tc-late .tc-cloth::before {background:url('/paper-fiber.svg');opacity:.5;mix-blend-mode:multiply;z-index:1}
-.tc-hall {position:absolute;inset:0;width:100%;height:100%}
-.tc-cut {filter:drop-shadow(1px 4px 4px #04161c73)}
-.tc-table>section {grid-column:2;display:flex;flex-direction:column;gap:18px;height:100dvh;width:min(100%,560px);margin-inline:auto;padding:clamp(20px,5vh,56px) clamp(18px,4vw,56px)}
-.tc-table h1 {font:620 clamp(26px,2.6vw,40px)/1 var(--font-display);letter-spacing:-.04em;outline:0}
-.tc-table .tc-transcript {flex:1 1 0;display:flex;flex-direction:column;gap:10px;outline-offset:4px}
-@media(min-width:860px) {.tc-table>section {justify-content:center}.tc-table .tc-transcript {flex:0 1 auto}}
-@media(max-width:859px) {.tc-table .tc-transcript>:first-child {margin-top:auto}}
-.tc-table .tc-transcript p {background:#fff;color:var(--ink);border-radius:18px 18px 18px 5px;width:fit-content;max-width:92%;padding:11px 16px;font-size:17px;box-shadow:0 1px 1px #6e442d2b;animation:enter .25s ease-out}
-.tc-table .tc-transcript span,.tc-table .tc-transcript small {display:block}
-.tc-table .tc-transcript small {font-size:14px;color:#475d63;margin-top:2px}
-.tc-table .tc-transcript .tc-mine {align-self:flex-end;margin:0;background:var(--teal);color:#fff;border-radius:18px 18px 5px 18px}
-.tc-table .tc-transcript .tc-mine small {color:#cfeae4}
-.tc-table .tc-transcript .tc-buzz {align-self:center;border-radius:20px;border:1px solid #a8c8be;box-shadow:0 6px 24px #052b2829;font-size:15px}
-.tc-buzz b {font-size:13px}
-.tc-tapes {display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#17232b;border-radius:22px;padding:16px;rotate:-1.2deg;box-shadow:0 10px 26px #2a14084d}
-.da .tc-tapes button {justify-content:center;min-height:76px;border-radius:14px;background:#22363f;color:#eaf6f2;font:620 30px var(--font-display);gap:12px}
-.da .tc-tapes button:hover {color:#fff;background:#2c4650}
-.da .tc-tapes button[data-on=true] {background:#0d6d6d;color:#fff}
-.da .tc-tapes button:disabled {cursor:default}
-.tc-tapes svg {width:26px}
-.tc-say {display:grid;gap:10px}
-.da .tc-say button {display:block;text-align:left;min-height:52px;padding:10px 18px;border-radius:17px;background:#e2f4ef;color:#085247;font-weight:600}
-.da .tc-say button:hover {background:#cfeae1;color:#085247}
-.tc-say span,.tc-say small {display:block}
-.tc-say small {font-weight:450;font-size:13.5px;color:#3f5d5c}
-.da .tc-away {align-self:flex-start;font-size:14px;font-weight:620;color:var(--teal)}
-@media(max-width:859px) {
-  .tc-table {grid-template:30dvh minmax(0,1fr)/1fr}
-  .tc-cloth {inset:0 0 auto;height:31dvh}
-  .tc-cloth::before {background-size:auto 240%;background-position:54% 100%}
-  .tc-late {grid-template-rows:44dvh minmax(0,1fr)}
-  .tc-late .tc-cloth {height:45dvh}
-  .tc-table>section {grid-area:2/1;height:auto;min-height:0;gap:12px;padding:14px 18px calc(10px + env(safe-area-inset-bottom));background:var(--stock)}
-  .tc-table {height:100dvh;overflow:hidden}
-  .da .tc-tapes button {min-height:58px}
+/* a phone on its side: what he says on the left, what you can do about it on the right */
+@media(max-height:500px) and (min-width:560px) {
+  .tc-stage :is(.episode-phone,.episode-phone .device-shell) {width:100%;max-width:760px}
+  .tc-stage .os-safe-call:has(.tc-call) {display:grid;grid-template:72px minmax(0,1fr)/minmax(0,1fr) 92px;gap:0 14px;padding:14px 16px 20px}
+  .tc-stage .os-safe-call:has(.tc-call)>:first-child {display:none}
+  .tc-stage .os-safe-call>.tc-call {grid-area:1/1/-1/2;max-width:none;margin:0;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1fr);gap:8px 14px;min-height:0}
+  .tc-call>* {grid-column:2}
+  /* However much he's said, it scrolls. It never pushes your answers off. */
+  .tc-call>.tc-transcript {grid-area:1/1/-1/2;align-self:stretch;min-height:0;contain:size}
+  .tc-call>.tc-state {grid-column:1/-1}
+  .tc-call>.tc-pay {align-self:start}
+  .tc-call>.tc-asks {grid-row:2;grid-template-columns:minmax(0,1fr)}
+  .tc-stage .os-safe-call:has(.tc-call)>.text-center {grid-area:1/2;margin:0}
+  .tc-stage .os-safe-call:has(.tc-call)>.text-center .text-xl {font-size:14px;line-height:1.2}
+  .tc-stage .os-safe-call:has(.tc-call)>.mt-auto {grid-area:2/2;align-self:end}
 }
 
+/* ---- breakfast, and the plastic chair ---- */
+.tc-table {flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.tc-cloth {position:relative;isolation:isolate;container-type:size;overflow:hidden;background:#05080a}
+.tc-hall {position:absolute;inset:0;width:100%;height:100%}
+.tc-table>section {min-height:0;display:flex;flex-direction:column;gap:14px;width:min(100%,560px);margin-inline:auto;padding:18px clamp(12px,3vw,40px) 0}
+.tc-time {font-size:13px;font-weight:600;font-stretch:88%;color:var(--quiet);font-variant-numeric:tabular-nums;text-align:center}
+.tc-table .tc-transcript {flex:1 1 0;display:flex;flex-direction:column;gap:8px;outline-offset:4px}
+.tc-table .tc-transcript>:first-child {margin-top:auto}
+.tc-table .tc-transcript p {width:fit-content;max-width:90%;padding:9px 14px 10px;font-size:17px}
+.tc-table .tc-transcript small {font-size:14px}
+.tc-table .tc-transcript .tc-mine {align-self:flex-end;margin:0}
+.tc-table .tc-transcript .tc-buzz {align-self:center;font-size:15px}
+.tc-buzz b {font-size:13px;color:var(--bulb)}
+.tc-tapes {display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+.tc-tapes button {display:flex;align-items:center;justify-content:center;gap:12px;min-height:76px;border-radius:2px;font-size:28px;font-weight:640;font-stretch:112%;color:var(--ink);background:linear-gradient(#ffe9bd,var(--bulb) 16%,#f3bb68);box-shadow:0 0 0 1px #000,0 0 26px -6px var(--bulb)}
+.tc-tapes button[data-heard=true]:not([data-on=true]) {background:var(--tube-2);box-shadow:0 0 0 1px #000}
+.tc-tapes button:disabled:not([data-on=true]) {opacity:.42;cursor:default}
+.tc-tapes svg {width:26px}
+.tc-table .panes {padding-inline:0}
+@media(max-width:859px) {
+  .tc-table {grid-template:minmax(0,34%) minmax(0,1fr)/minmax(0,1fr)}
+  .tc-late {grid-template-rows:minmax(0,46%) minmax(0,1fr)}
+  .tc-table>section {gap:10px;padding:10px 12px 0}
+  .tc-tapes button {min-height:58px}
+}
+
+/* the only thing anyone says after it's over */
+.tc-made {margin:auto auto 20px;max-width:30em;padding:0 16px;text-align:center;font-size:15px;color:var(--quiet)}
+.tc-made span {display:block}
+
 /* ---- Merly's photo ---- */
-.tc-post {display:block;width:min(100%,250px);border-radius:14px;overflow:hidden;margin-bottom:6px}
-.tc-photo {position:relative;display:block;aspect-ratio:1;overflow:hidden;background:#173c46}
-.tc-photo>i {position:absolute;inset:0;background:url('/paper-merly.webp') 0 50%/auto 100% no-repeat}
-.tc-photo .tc-calendar {position:absolute;right:5%;top:9%;width:31%;rotate:1.4deg;filter:drop-shadow(1px 3px 3px #0008)}
-.tc-view {margin:auto;padding:0;border:0;background:none;width:min(94vw,86dvh,620px);max-height:100dvh;overflow:visible}
-.tc-view::backdrop {background:#061418e0}
-.tc-view .tc-photo {border-radius:8px}
+.tc-post {display:block;width:min(100%,250px);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.tc-photo {position:relative;isolation:isolate;display:block;aspect-ratio:1;overflow:hidden;background:#1a110b}
+.ts-shot {display:block;width:100%;height:100%}
+.tc-photo .ar-grain {opacity:.3}
+/* the lens was on the thread */
+.tc-post .tc-calendar {filter:blur(1.200px) brightness(.8) saturate(.8)}
+.tc-view {margin:auto;padding:0;border:0;background:none;width:min(94vw,540px,(100dvh - 124px)*.75);max-width:none;max-height:100dvh;overflow:visible}
+.tc-view .tc-photo {aspect-ratio:3/4}
+@media(max-height:500px) {
+  .tc-view {width:min(94vw,(100dvh - 118px)*1.3)}
+  .tc-view .tc-photo {aspect-ratio:1.3}
+}
+.tc-view::backdrop {background:#040708eb}
 .tc-shut {display:grid;place-items:center;width:46px;height:46px;margin-left:auto;color:#fff}
 .tc-shut svg {width:26px}
-.tc-number {display:block;margin:16px auto 0;min-height:50px;padding:0 26px;border-radius:25px;background:#fff6e5;color:#122e3b;font-weight:680}
+.tc-number {display:block;margin:14px auto 0;min-height:50px;padding:0 26px;border-radius:2px;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);font-weight:680;box-shadow:0 0 26px -6px #e6f1e366}

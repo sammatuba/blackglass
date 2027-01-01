@@ -4,7 +4,12 @@ import type { FlagValue, OSState } from '../../engine/os/types'
 
 /* What’s been done with each phone, by day. Saves made before the table came in
    are still read: they may hold a day that’s gone (voiceclone) and old scores,
-   and neither is ever looked at. */
+   and neither is ever looked at.
+
+   VERSION goes up when the words on the phones change so much that a conversation half read
+   in the old ones can’t be finished in the new. What you’d held and what you chose stays. The
+   conversations themselves are let go of, so an old phone starts from its lock screen. */
+export const VERSION = 1
 
 export interface AnchorProgress {
   /** phoneId -> held to the end */
@@ -42,6 +47,11 @@ export const fromSaved = (saved: unknown): Record<string, AnchorProgress> => {
   return anchors && typeof anchors === 'object' ? (anchors as Record<string, AnchorProgress>) : {}
 }
 
+/** a save from before VERSION: the same phones held, the same choices, no half-read conversations */
+export const letGo = (saved: unknown) => ({
+  anchors: Object.fromEntries(Object.entries(fromSaved(saved)).map(([day, p]) => [day, { ...anchorProgress(p), live: {} }])),
+})
+
 export const useBlackglass = create<BlackglassState>()(
   persist(
     (set) => {
@@ -65,6 +75,6 @@ export const useBlackglass = create<BlackglassState>()(
         reset: () => set({ anchors: {} }),
       }
     },
-    { name: 'cgAI_blackglass_v2', merge: (saved, now) => ({ ...now, anchors: fromSaved(saved) }) },
+    { name: 'cgAI_blackglass_v2', version: VERSION, migrate: letGo, merge: (saved, now) => ({ ...now, anchors: fromSaved(saved) }) },
   ),
 )

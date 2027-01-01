@@ -1,240 +1,279 @@
 import { describe, expect, it } from 'vitest'
-import { threads } from '../threads'
-import { begin, evening, now, step, valid, type State } from './week'
-import { alt, days, night, week, type Way } from './words'
+import { alt, cards, type Answer, type M } from './story'
+import { begin, calling, first, given, last, release, room, says, step, tell, valid, type State } from './week'
 
-const ways=['follow','check','own'] as const
-type Plan = {way:Way; turn?:boolean}
 const act=(s:State,...steps:Parameters<typeof step>[1][])=>steps.reduce(step,s)
+/** Answer in order. An id with * after it means you turned the card over first. */
+const live=(...ids:string[])=>ids.reduce((s,id)=>{
+  const {day}=tell(s.did), turn=id.endsWith('*')
+  if(turn) s=act(s,{type:'turn',day:day!})
+  const next=act(s,{type:'pick',id:id.replace('*','')})
+  expect(next.did.length,id+' isn’t an answer here').toBe(s.did.length+1)
+  return next
+},begin())
+const log=(...ids:string[])=>tell(live(...ids).did).log
+const text=(ms:M[])=>ms.map(m=>m.en).join('\n')
+const from=(ms:M[],day:string)=>ms.slice(ms.findIndex(m=>m.en.startsWith(day) && m.clock))
 
-/** Live the six days, stopping on Sunday night. */
-function live(plan:Plan[]) {
-  return plan.reduce((s,{way,turn})=>{
-    if(turn && !s.seen) s=act(s,{type:'turn'})
-    s=act(s,{type:'say',way})
-    return act(s,{type:'type',id:now(s).replies[0].id})
-  },begin())
-}
-const all=(way:Way,turn=false)=>live(days.slice(0,6).map(()=>({way,turn})))
-/** Answer whatever's asked until it's over. */
-function finish(s:State,pick=0) {
-  for(let i=0;i<6 && !s.over;i++) {
-    if(now(s).end) {s=act(s,{type:'down'});break}
-    const n=now(s)
-    s=n.ask.length ? act(s,{type:'say',way:n.ask[pick].way}) : act(s,{type:'type',id:n.replies[pick].id})
+/** Every way through it, turning any card over or not. */
+const all:{s:State;log:M[]}[]=[], places:State[]=[]
+;(function walk(s:State) {
+  const t=tell(s.did)
+  expect(t.ok).toBe(true)
+  places.push(s)
+  if(t.end) {all.push({s,log:t.log});return}
+  expect(t.replies.length+t.ask.length).toBeGreaterThan(1)
+  for(const o of [...t.replies,...t.ask]) {
+    walk(act(s,{type:'pick',id:o.id}))
+    if('back' in o && o.back && !s.seen.includes(t.day!)) walk(act(s,{type:'turn',day:t.day!},{type:'pick',id:o.id}))
   }
-  return s
-}
-const costs=(s:State)=>days.slice(0,6).flatMap(d=>week[d as 'tue'].ways[s.said[d] as Way].cost ?? [])
-const words=(s:State)=>now(s).log.map(m=>m.en).join('\n')
+})(begin())
+const plain=all.map(a=>text(a.log))
+// Thirteen shares no factor with any fork in it, so this is still every kind of ending.
+const some=all.filter((_,i)=>i%13===0)
+const fell=/bathroom floor/
 
-describe('the week', ()=>{
-  it('opens on the message you saw in your inbox',()=>{
-    const n=now(begin())
-    expect(n.log.find(m=>m.from)).toMatchObject(threads.find(t=>t.id==='app-says')!.first)
-    expect(n.ask).toHaveLength(3)
-  })
-
-  it('doesn’t keep the careful answer in the same place',()=>{
-    let s=begin()
-    const places=new Set<number>()
-    for(let i=0;i<30 && !now(s).end;i++) {
-      const n=now(s)
-      if(n.ask.some(a=>a.way==='check')) places.add(n.ask.findIndex(a=>a.way==='check'))
-      s=n.ask.length ? act(s,{type:'say',way:n.ask[0].way}) : act(s,{type:'type',id:n.replies[0].id})
+describe('every way through',()=>{
+  it('ends, with something to do all the way there',()=>{
+    expect(all.length).toBeGreaterThan(500)
+    for(const {s} of some) {
+      expect(act(s,{type:'down'}).over).toBe(true)
+      expect(act(s,{type:'pick',id:'in'}).did).toEqual(s.did)
     }
-    expect(places.size).toBe(3)
+    expect(act(begin(),{type:'down'}).over).toBe(false)
   })
-
-  it('shows what you wrote last before you put the phone down',()=>{
-    const s=finish(all('own')), before=act(s.over ? {...s,over:false} : s)
-    expect(now(before).end).toBe(true)
-    expect(now(before).log.at(-1)?.from).toBeUndefined()
-    expect(valid(before)).toBe(true)
-  })
-
-  it('always gives you something to do, and always ends',()=>{
-    const turns=[[],[3],[0,1,2]]
-    const lasts=new Set<string>()
-    const walk=(s:State,plan:number[])=>{
-      if(s.at===6) {
-        for(const pick of [0,1]) {
-          const end=finish(s,pick)
-          expect(end.over).toBe(true)
-          lasts.add(now(end).last!.en)
-        }
-        return
-      }
-      if(plan.includes(s.at) && !s.seen) s=act(s,{type:'turn'})
-      expect(now(s).ask).toHaveLength(3)
-      for(const way of ways) {
-        const said=act(s,{type:'say',way})
-        expect(now(said).replies.length).toBeGreaterThan(0)
-        walk(act(said,{type:'type',id:now(said).replies[1].id}),plan)
-      }
+  it('ends more than one way',()=>expect(new Set(all.map(a=>last(a.log)!.en)).size).toBeGreaterThan(6))
+  it('only ever adds to what’s been said',()=>{
+    for(const {s,log} of some.slice(0,80)) for(let i=0;i<s.did.length;i++) {
+      const before=tell(s.did.slice(0,i)).log
+      expect(log.slice(0,before.length)).toEqual(before)
+      expect(tell(s.did.slice(0,i+1)).log.length).toBeGreaterThan(before.length)
     }
-    turns.forEach(plan=>walk(begin(),plan))
-    expect(lasts.size).toBe(3)
-  },60_000)
-
-  it('only ever adds to the conversation',()=>{
-    let s=begin(), before=now(s).log
-    for(let i=0;i<30 && !s.over;i++) {
-      if(now(s).end) {s=act(s,{type:'down'});break}
-      const n=now(s)
-      if(i%3===0 && n.card) s=act(s,{type:'turn'})
-      s=n.ask.length ? act(s,{type:'say',way:n.ask[i%n.ask.length].way}) : act(s,{type:'type',id:n.replies[0].id})
-      const after=now(s).log
-      expect(after.slice(0,before.length)).toEqual(before)
-      expect(after.length).toBeGreaterThan(before.length)
-      before=after
-    }
-    expect(s.over).toBe(true)
-  })
-
-  it('tears off one page a day, and none on Sunday night',()=>{
-    let s=begin()
-    const pages:number[]=[now(s).date[1]]
-    for(let i=0;i<30 && !s.over;i++) {
-      if(now(s).end) {s=act(s,{type:'down'});break}
-      const n=now(s), {torn}=n
-      if(torn) expect(torn[1]).not.toBe(n.date[1])
-      if(pages.at(-1)!==n.date[1]) pages.push(n.date[1])
-      if(n.day==='eve' && n.date[2]==='Sunday') expect(torn).toBeUndefined()
-      s=n.ask.length ? act(s,{type:'say',way:'own'}) : act(s,{type:'type',id:n.replies[0].id})
-    }
-    expect(pages).toEqual([30,31,1,2,3,4,5])
   })
   it('comes back from a saved place exactly as it was',()=>{
-    let s=begin()
-    for(let i=0;i<30 && !s.over;i++) {
-      if(now(s).end) {s=act(s,{type:'down'});break}
+    for(const s of places.filter((_,i)=>i%53===0)) {
       const back=JSON.parse(JSON.stringify(s)) as State
       expect(valid(back)).toBe(true)
-      expect(now(back)).toEqual(now(s))
-      const n=now(s)
-      s=n.ask.length ? act(s,{type:'turn'},{type:'say',way:n.ask[0].way}) : act(s,{type:'type',id:n.replies[0].id})
+      expect(tell(back.did)).toEqual(tell(s.did))
     }
-    expect(valid(s)).toBe(false)
-    for(const junk of [{},{at:9},{at:2,shown:'x'},{at:3,shown:[],said:{},typed:{}}]) expect(valid(junk as unknown as State)).toBe(false)
+  })
+  it('turns away the six-day version, and anything else',()=>{
+    const old={at:3,back:true,seen:true,said:{tue:'own',wed:'follow',thu:'check'},shown:['tue'],typed:{tue:['sorry'],wed:['since'],thu:['read']},look:'chat',over:false}
+    const s=begin()
+    for(const junk of [old,{},null,{...s,v:1},{...s,did:[{id:'nope'}]},{...s,did:'x'},{...s,seen:['thu']},{...s,cue:undefined},{...s,cue:{open:99,thread:'lina'}},{...s,cue:{open:0,thread:'kap'}},{...s,back:null},{...s,over:true},{...s,did:[...all[0].s.did,{id:'ok'}]}])
+      expect(valid(junk as unknown as State)).toBe(false)
   })
 })
 
-describe('what it costs', ()=>{
-  it('doing everything it says',()=>{
-    const s=all('follow')
-    expect(costs(s)).toEqual(expect.arrayContaining(['late fee','papa','his hand']))
-    expect(words(s)).toMatch(/LATE FEE/)
-    expect(words(s)).toMatch(/bathroom floor/)
+describe('how it reaches you',()=>{
+  /** The chat as the screen runs it: it starts again whenever somebody else’s opens. */
+  function hear(log:M[],cue=first) {
+    const heard:M[]=[], moves:string[]=[]
+    let shown=cue.open ? given(log,cue).chat.length : 0, guard=0
+    for(;;) {
+      expect(++guard).toBeLessThan(400)
+      const g=given(log,cue)
+      expect(g.chat.every(m=>m.with===cue.thread)).toBe(true)
+      heard.push(...g.chat.slice(shown))
+      shown=g.chat.length
+      if(!g.next) return {heard,cue,moves}
+      const to=release(log,cue)
+      expect(to).not.toEqual(cue)
+      if(to.due) {
+        // Their name is lit, and the chat you're in stays as it is.
+        expect(calling(log,{...to,open:g.upto})?.from).toBe(log[g.upto].with)
+        expect(given(log,to)).toEqual(g)
+      }
+      if(to.thread!==cue.thread) {
+        expect(cue.due || log[g.upto].went).toBe(true)
+        moves.push(to.thread)
+        // What was in there already is there at once. The new one isn't yet.
+        const opened=given(log,to).chat
+        expect(opened).not.toContain(log[to.open])
+        shown=opened.length
+      }
+      cue=to
+    }
+  }
+  it('everything arrives once, in order, in the chat it was written in',()=>{
+    for(const {log} of some) {
+      const all=log.filter(m=>!m.past), {heard}=hear(log)
+      expect(heard.length).toBe(all.length)
+      expect(heard.every((m,i)=>m===all[i])).toBe(true)
+    }
+  },30000)
+  it('leaves you in the chat you’re being asked in, there and after a reload',()=>{
+    for(const s of places.filter((_,i)=>i%53===0)) {
+      // Somebody who closes the page between any two messages still hears all of them.
+      let on=s
+      for(let i=0;i<200 && given(tell(on.did).log,on.cue).next;i++) {
+        on=act(JSON.parse(JSON.stringify(on)) as State,{type:'next'})
+        expect(valid(on)).toBe(true)
+      }
+      const {log}=tell(s.did), g=given(log,on.cue)
+      expect(g.next).toBeUndefined()
+      expect(on.cue).toEqual(hear(log).cue)
+      expect(g.chat.at(-1)).toMatchObject({en:log.findLast(m=>!m.past)!.en})
+    }
+  },30000)
+  it('only takes you to somebody else’s chat if you’ve tapped it, or it was your idea',()=>{
+    expect(hear(log('in','late','yes','give','tell','er')).moves).toEqual(['merly','lina','merly','lina','renz'])
+    expect(hear(log('in','late','yes','ate','call','had')).moves).toEqual(['merly','lina','merly','lina','renz'])
   })
-  it('never listening to it',()=>{
-    const s=all('own')
-    expect(costs(s)).toEqual(expect.arrayContaining(['blankets','bangus','31,500']))
-    expect(words(s)).toMatch(/soaked/)
-    expect(words(s)).toMatch(/Six times/)
+  it('opens Ate Merly’s on something about scissors, and Renz’s on an arm',()=>{
+    const s=log('in','late','yes','give'), i=s.findIndex(m=>m.with==='merly' && !m.past)
+    const opened=given(s,{open:i,thread:'merly',there:true}).chat
+    expect(text(opened)).toMatch(/scissors/)
+    expect(text(opened)).not.toMatch(fell)
   })
-  it('asking somebody else every single time',()=>{
-    const s=all('check')
-    expect(costs(s)).toHaveLength(6)
-    expect(words(s)).toMatch(/don’t tell me to call anyone/)
+  it('has fifteen seconds in it when nothing happens but the clock',()=>{
+    for(const {log} of all) {
+      const quiet=log.filter(m=>(m.wait ?? 0)>=15)
+      if(quiet.length!==1 || quiet[0].ticks!.length<3) expect(text(log)).toBe('quiet once')
+    }
   })
-  it('no way of answering is free all week, and none is always the dearest',()=>{
-    for(const way of ways) expect(costs(all(way)).length).toBeGreaterThanOrEqual(4)
-    // It really was right on three of the days.
-    expect(week.tue.ways.follow.cost).toBeUndefined()
-    expect(week.wed.ways.follow.cost).toBeUndefined()
-    expect(week.fri.ways.follow.cost).toBe('papa')
+  it('never lets the clock or the calendar go backwards',()=>{
+    const order=['Tuesday','Wednesday','Friday','Saturday','Sunday'], mins=(t:string)=>{const [,h,m,x]=/(\d+):(\d+) (\w)/.exec(t)!; return (+h%12+(x==='P' ? 12 : 0))*60+ +m}
+    for(const {log} of some.filter((_,i)=>i%5===0)) {
+      let was=0
+      for(let i=1;i<=log.length;i++) {
+        const {time,date}=room(log.slice(0,i)), at=order.indexOf(date[2])*1440+mins(time)
+        expect(at,log[i-1].en).toBeGreaterThanOrEqual(was)
+        was=at
+      }
+    }
+  })
+  it('puts each card on the table when she sends it',()=>{
+    const ids=log('in','late','yes','give')
+    expect(room(ids.slice(0,3)).card).toBeUndefined()
+    for(const day of ['tue','wed','fri'] as const) expect(room(ids.slice(0,ids.findIndex(m=>m.lay===day)+1)).card).toBe(day)
   })
 })
 
-describe('the other side of the card', ()=>{
-  it('changes what you say, and she sees it',()=>{
-    const plain=begin(), seen=act(begin(),{type:'turn'})
-    expect(now(seen).ask.map(a=>a.line.en)).not.toEqual(now(plain).ask.map(a=>a.line.en))
-    const said=act(seen,{type:'say',way:'follow'})
-    expect(now(said).log.find(m=>!m.from && !m.note)?.face).toEqual({day:'tue',side:'back'})
-    expect(words(said)).toMatch(/a BACK/)
-    expect(words(act(plain,{type:'say',way:'follow'}))).not.toMatch(/a BACK/)
+describe('the other side of a card',()=>{
+  it('changes what you say, and she gets to see it',()=>{
+    const ask=tell([]).ask[1]
+    expect(says(ask,true)).not.toEqual(says(ask,false))
+    expect(log('in*').find(m=>!m.from && !m.note)?.face).toEqual({day:'tue',side:'back'})
+    expect(text(log('in*'))).toMatch(/What did you press/)
+    expect(text(log('in'))).not.toMatch(/What did you press/)
   })
-  it('still counts if you turned it face up again',()=>{
-    expect(act(begin(),{type:'turn'},{type:'turn'},{type:'say',way:'own'}).shown).toEqual(['tue'])
+  it('still counts if you turned it face up again, and doesn’t if you only looked afterwards',()=>{
+    expect(act(begin(),{type:'turn',day:'tue'},{type:'turn',day:'tue'},{type:'pick',id:'in'}).did).toEqual([{id:'in',back:true}])
+    expect(act(begin(),{type:'pick',id:'in'},{type:'turn',day:'tue'}).did).toEqual([{id:'in'}])
+    expect(act(begin(),{type:'turn',day:'sun'})).toEqual(begin())
   })
-  it('doesn’t count if you only look after you’ve answered',()=>{
-    expect(act(begin(),{type:'say',way:'own'},{type:'turn'}).shown).toEqual([])
-  })
-  it('surprises her once',()=>{
-    expect(words(all('follow',true)).match(/a BACK/g)).toHaveLength(1)
+  it('surprises her once at most',()=>{
+    for(const t of plain) expect((t.match(/what did you press/gi) ?? []).length).toBeLessThan(2)
   })
   it('has nothing on it on Friday but her own question',()=>{
-    expect(week.fri.back.en).toBe('Your question')
-    expect(week.fri.back.list).toBeUndefined()
+    expect(cards.fri.back.en).toBe('Your question')
+    expect(cards.fri.back.list).toBeUndefined()
   })
 })
 
-describe('Sunday night', ()=>{
-  const plan=(turned:number,way:Way='follow')=>live(days.slice(0,6).map((_,i)=>({way,turn:i<turned})))
-
-  it('depends on what you showed her, with the very same answers',()=>{
-    expect(evening(plan(0,'check'))).toBe('asks')
-    expect(evening(plan(1,'check'))).toBe('asks')
-    expect(evening(plan(3,'check'))).toBe('turns')
-    expect(evening(plan(0))).toBe('lets')
-    const lasts=[plan(0),plan(3,'check')].map(s=>now(finish(s)).last!.en)
-    expect(new Set(lasts).size).toBe(2)
+describe('the four days',()=>{
+  it('Tuesday: it rains whatever you say',()=>{
+    expect(text(log('in'))).toMatch(/It did rain/)
+    expect(text(log('out','sorry'))).toMatch(/everything’s wet/)
+    // Being sorry gets you nothing.
+    expect(log('out','sorry').filter(m=>m.from).length).toBe(log('out','fan').filter(m=>m.from).length-1)
   })
-  it('turning it over and doing as it says anyway doesn’t teach her to',()=>{
-    expect(evening(plan(6))).toBe('asks')
+  it('Wednesday: nothing you say changes anything after it',()=>{
+    const rest=['ate','call','had'], a=log('in','late','yes',...rest)
+    for(const [w,r] of [['nice','yes'],['late','cold'],['nice','cold']]) expect(from(log('in',w,r,...rest),'Friday')).toEqual(from(a,'Friday'))
   })
-  it('she finds the back by accident if you never showed her, and it’s the first she’s seen of it',()=>{
-    const s=plan(0,'check')
-    expect(now(s).log.filter(m=>m.face?.side==='turns')).toHaveLength(1)
-    expect(words(s)).toMatch(/That thing has a BACK/)
-    expect(s.seen).toBe(true)
-  })
-  it('she turns it over by herself once she’s seen you do it',()=>{
-    const s=plan(3,'check')
-    expect(now(s).ask).toEqual([])
-    expect(now(s).log.some(m=>m.face?.side==='turns')).toBe(true)
-    // She was already doing it that morning.
-    expect(words(s)).toMatch(/I turned it over before I asked you/)
-  })
-  it('she switches it off if all you ever said was no',()=>{
-    const s=plan(0,'own')
-    expect(evening(s)).toBe('off')
-    expect(now(s).card).toBeUndefined()
-    expect(now(finish(s)).last!.en).toMatch(/Kap’s forehead/)
-  })
-  it('she asks you if she’s used to asking',()=>{
-    const s=plan(0,'check')
-    expect(evening(s)).toBe('asks')
-    expect(now(finish(s,0)).last).toMatchObject({en:night.ends.rice.last.en})
-    expect(now(finish(s,1)).last).toMatchObject({en:night.ends.wall.last.en})
-  })
-})
-
-describe('the words', ()=>{
-  const lines:{tl?:string; en:string; where:string}[]=[]
-  const collect=(x:unknown,where:string)=>{
-    if(!x || typeof x!=='object') return
-    const o=x as Record<string,unknown>
-    if(typeof o.en==='string') lines.push({tl:o.tl as string|undefined,en:o.en,where})
-    for(const [k,v] of Object.entries(o)) collect(v,where+'.'+k)
-  }
-  collect(week,'week'); collect(night,'night')
-  for(const plan of [all('follow',true),all('own'),all('check')]) now(plan).log.forEach((m,i)=>m.en && collect(m,'log'+i))
-
-  it('are curly, and never the name of an idea',()=>{
-    for(const {tl='',en,where} of lines) {
-      expect(tl+en,where).not.toMatch(/['"]/)
-      expect(tl+' '+en,where).not.toMatch(/\b(bias|halluc|calibrat|red flag|verify|literacy|algorithm|AI)\b/i)
-      expect(en.length,where).toBeGreaterThan(0)
+  it('Wednesday: she’d sent it before you answered, and tells you what came of it on Friday',()=>{
+    for(const w of ['late','nice']) {
+      const wed=from(log('in',w),'Wednesday'), mine=wed.findIndex(m=>!m.from && !m.note)
+      expect(wed[mine+1].en).toBe('I already sent it')
+      expect(text(wed)).not.toMatch(/late fee/)
+      expect(text(from(log('in',w,'yes'),'Friday'))).toMatch(/back on wednesday[\s\S]*late fee/)
     }
   })
-  it('are never more than two sentences when a person types them',()=>{
-    for(const {tl='',en,where} of lines.filter(l=>!/front|back/.test(l.where)))
-      for(const text of [tl,en]) expect(text.replace(/Mr\./g,'Mr').split(/[.?!]+[”]?(?:\s|$)/).filter(Boolean).length,where+': '+text).toBeLessThanOrEqual(2)
+  it('Friday: if he falls, it’s Ate Merly who tells you, and Lina never does',()=>{
+    expect(all.flatMap(a=>a.log.filter(m=>m.from==='lina' && /floor|dizzy|drip/.test(m.en)))).toEqual([])
+    expect(plain.filter(t=>fell.test(t)).length).toBeGreaterThan(0)
   })
-  it('describe every picture',()=>{
-    for(const [k,v] of Object.entries(alt)) expect(v,k).not.toBe('')
+  it('Friday: he told her the truth, and it doesn’t help',()=>{
+    const s=log('in','late','yes','papa','give')
+    expect(text(s)).toMatch(/He says he’s had it/)
+    expect(text(s)).toMatch(fell)
   })
+  it('Friday: if you call, he’s all right, and she doesn’t ask you about Renz',()=>{
+    const s=live('in','late','yes','ate','call','sorry'), t=tell(s.did)
+    expect(text(t.log)).not.toMatch(fell)
+    expect(t.log.filter(m=>m.lay==='sun')).toHaveLength(0)
+    expect(t.log.at(-1)?.with).toBe('renz')
+    // and she answers you two days later
+    expect(text(from(t.log,'Sunday 8:45'))).toMatch(/^Sunday 8:45 PM\nfine/)
+  })
+  it('Friday: the hospital always finds out he had two',()=>{
+    for(const t of plain.filter(t=>fell.test(t))) expect(t).toMatch(/tonight too|Two, Ate|i told her/)
+  })
+})
+
+describe('Sunday',()=>{
+  const fri=['give','er','lina']
+  it('she asks you, if you’ve never shown her a card and she isn’t angry',()=>{
+    expect(tell(live('in','late','yes',...fri).did).day).toBe('sun')
+    expect(tell(live('in*','late','yes',...fri).did).day).toBe('sun')
+  })
+  it('she turns it over herself once she’s seen you do it twice, angry or not',()=>{
+    for(const ids of [['in*','late*','yes',...fri],['in*','nice','yes','give*','tell','er'],['in*','late*','yes','ate','call','had']]) {
+      const t=tell(live(...ids).did)
+      expect(t.log.filter(m=>m.face?.side==='turns')).toHaveLength(1)
+      expect(t.ask).toEqual([])
+      expect(text(t.log)).toMatch(/using his left/)
+      expect(room(t.log).turned).toBe(true)
+    }
+  })
+  it('she doesn’t ask you if you told, and you hear it from Renz',()=>{
+    for(const ids of [['give','tell','sorry'],['give','er','two','er']]) {
+      const t=tell(live('in','nice','yes',...ids).did)
+      expect(t.log.at(-1)?.from).toBe('renz')
+      expect(t.replies.map(r=>r.id)).toEqual(['come','ask'])
+    }
+  })
+})
+
+describe('the words',()=>{
+  const lines=new Map<string,M>()
+  for(const {log} of all) for(const m of log) lines.set(m.with+m.from+m.tl+m.en,m)
+  const said=[...lines.values()], options=new Map<string,{tl?:string;en:string}>()
+  for(const s of places.filter((_,i)=>i%7===0)) for(const o of [...tell(s.did).replies,...tell(s.did).ask]) {options.set(o.en,o); const {back}=o as Answer; if(back) options.set(back.en,back)}
+  const app=Object.values(cards).flatMap(({front:{asked,hi,text,offer},back})=>[asked,hi,text,offer,{tl:back.tl,en:back.en},back.quote,...back.list ?? []].filter(x=>!!x))
+  const everything=[...said,...options.values(),...app]
+
+  it('all have a subtitle, and curly marks',()=>{
+    for(const {tl,en} of everything) {
+      expect(en.length).toBeGreaterThan(0)
+      expect((tl ?? '')+en).not.toMatch(/['"]/)
+    }
+    for(const m of said) if(!m.note) expect(m.tl,m.en).toBeTruthy()
+  })
+  it('never name the idea, a family joke or a machine’s favourite number',()=>{
+    for(const {tl='',en} of everything) {
+      expect(tl+' '+en).not.toMatch(/\b(bias|halluc\w*|calibrat\w*|red flag|verify|literacy|algorithm|AI|trust)\b/i)
+      expect(tl+' '+en).not.toMatch(/duster|house dress|pandesal|sunog|burnt|kangkong|sling|sinulid|okay lang/i)
+      expect(tl+' '+en).not.toMatch(/\b(41|eleven|labing-isa|twenty)\b/i)
+    }
+  })
+  it('are shouted once',()=>{
+    const loud=(s='')=>s.replace(/\b(ER|AM|PM|JUL|AUG)\b/g,'').match(/\b[A-Z]{3,}\b/g) ?? []
+    for(const {log} of some) expect(log.flatMap(m=>loud(m.tl))).toEqual(['KAILAN'])
+    expect(said.flatMap(m=>loud(m.tl))).toEqual(['KAILAN'])
+    for(const x of [...options.values(),...app]) expect(loud(x.tl)).toEqual([])
+  })
+  it('are typed by the person who’s typing',()=>{
+    for(const m of said.filter(m=>m.from==='renz')) expect(m.tl).toBe(m.tl!.toLowerCase())
+    const merly=said.filter(m=>m.from==='merly'), lina=said.filter(m=>m.from==='lina')
+    expect(merly.filter(m=>m.tl!.length>60).every(m=>/\.\./.test(m.tl!))).toBe(true)
+    expect(lina.some(m=>/\.\./.test(m.tl!))).toBe(false)
+    const mean=(ms:M[])=>ms.reduce((n,m)=>n+m.tl!.length,0)/ms.length
+    expect(mean(merly)).toBeGreaterThan(mean(lina)*2)
+    // When she's angry the marks go with the capitals.
+    for(const m of lina.filter(m=>/^[a-z]/.test(m.tl!))) expect(m.tl).not.toMatch(/[?!’,.]/)
+  })
+  it('describe every picture',()=>{for(const v of Object.values(alt)) expect(v).not.toBe('')})
 })

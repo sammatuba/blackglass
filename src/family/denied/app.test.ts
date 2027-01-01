@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { answers, differ, fields, flood, learn, learned, mark, needle, options, passes, people, riders, score, weeks, type Field, type Form, type Whose } from './app'
+import { answers, differ, fields, flood, learn, learned, mark, needed, needle, options, passes, people, points, riders, score, weeks, type Field, type Form, type Whose } from './app'
 
 const joel=people.joel.form
 // Every form anybody could fill in. The essay is left alone, because the app never reads it.
@@ -35,12 +35,21 @@ describe('the app',()=>{
   it('likes nine years on the road no better than none',()=>{
     expect(score({...joel,years:'9'})).toBeLessThanOrEqual(score({...joel,years:'0'}))
   })
-  it('takes Renz with his arm in a sling and Paolo who is always late, not Dodong or Jessa',()=>{
+  it('takes Renz with his arm in a sling and Paolo who is always late, not Nards or Jessa',()=>{
     const taken=(who:Whose)=>passes(people[who].form)
-    expect([taken('renz'),taken('paolo'),taken('dodong'),taken('jessa')]).toEqual([true,true,false,false])
+    expect([taken('renz'),taken('paolo'),taken('nards'),taken('jessa')]).toEqual([true,true,false,false])
   })
   it('keeps the needle on the dial and on the right side of the mark',()=>{
     expect(every.filter(form=>needle(form)<-1e-9 || needle(form)>1+1e-9 || (needle(form)>=mark)!==passes(form))).toEqual([])
+  })
+  it('prints a whole number that never disagrees with the answer',()=>{
+    expect(every.filter(form=>(points(form)>=needed)!==passes(form)).map(points)).toEqual([])
+    expect(Math.min(...every.map(points))).toBe(0)
+    expect(Math.max(...every.map(points))).toBe(100)
+    // Whatever got him in, it still does with Renz's address on it.
+    expect(every.filter(form=>passes(form) && !passes({...form,barangay:'esmeralda'}))).toEqual([])
+    // Nine years and a blank page both score what he did.
+    for(const same of [{years:'9'},{essay:'blank'},{hour:'day'}]) expect(points({...joel,...same})).toBe(points(joel))
   })
   it('learned it from one week: everybody from San Roque stopped on the same one',()=>{
     const home=riders.filter(r=>r.barangay==='sanroque')

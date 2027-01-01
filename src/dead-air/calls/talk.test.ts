@@ -24,8 +24,23 @@ const talks:Kind[]=['lina','joel','pickup','merly']
 
 describe('a call is a conversation',()=>{
   it('never lets anyone talk for more than nine seconds at a time',()=>{
-    for(const kind of [...talks,'voicemail','fake','second'] as Kind[])
+    for(const kind of [...talks,'off','fake','second'] as Kind[])
       for(const v of clips(kind)) expect(v.seconds,v.file).toBeLessThan(9)
+  })
+  it('isn’t kept in time by a machine',()=>{
+    // Somebody talks over somebody, somebody can't find a word, and no two pauses are the rule.
+    for(const kind of ['lina','pickup','merly'] as Kind[]) {
+      const {said}=play(kind,undefined,kind==='merly' ? {dir:'out'} : {})
+      expect(said.some(t=>t.cuts),kind+' has no interruption').toBe(true)
+      const waits=said.slice(1).filter(t=>!t.cuts).map(t=>t.hush ?? 0)
+      expect(Math.max(...waits),kind+' never goes quiet').toBeGreaterThanOrEqual(900)
+      expect(Math.max(...waits)/Math.min(...waits),kind).toBeGreaterThan(3)
+    }
+  })
+  it('lets only the fake one talk over your questions',()=>{
+    const cut=(kind:Kind)=>play(kind,ids=>ids.find(id=>id==='back') ?? ids[0]).said.some((t,i,all)=>t.cuts && i>0 && 'tl' in all[i-1])
+    expect(cut('fake')).toBe(true)
+    expect(cut('second')).toBe(false)
   })
   it('gives you a line between theirs',()=>{
     for(const kind of talks) {
@@ -35,7 +50,7 @@ describe('a call is a conversation',()=>{
     }
   })
   it('has a recording for every line, yours included',()=>{
-    for(const kind of [...talks,'voicemail','fake','second'] as Kind[])
+    for(const kind of [...talks,'off','fake','second'] as Kind[])
       for(const v of clips(kind)) expect(VOICE_FILES).toContain(v.file+'.mp3')
   })
   it('has you say each line aloud, in the words on the screen',()=>{
@@ -54,7 +69,7 @@ describe('a call is a conversation',()=>{
     expect([...files].map(f=>f+'.mp3').sort()).toEqual(VOICE_FILES.filter(f=>f.startsWith('tita-')).sort())
   })
   it('keeps the subtitles inside the recording and in order',()=>{
-    for(const kind of [...talks,'voicemail','fake','second'] as Kind[])
+    for(const kind of [...talks,'off','fake','second'] as Kind[])
       for(const {file,seconds,lines} of clips(kind)) {
         expect(lines[0].at,file).toBe(0)
         for(const [i,l] of lines.entries()) if(i) expect(l.at>lines[i-1].at && l.at<seconds,file).toBe(true)
@@ -62,7 +77,7 @@ describe('a call is a conversation',()=>{
   })
   it('knows whether you already paid',()=>{
     const mine=(kind:Kind,about:About)=>play(kind,undefined,about).said.flatMap(t=>'tl' in t ? [t.en] : []).join(' ')
-    expect(mine('merly',{paid:true})).toContain('That’s why I sent mine')
+    expect(mine('merly',{paid:true})).toContain('That’s why I sent money')
     expect(mine('merly',{})).not.toContain('sent mine')
     expect(mine('pickup',{paid:true})).toContain('I even sent money')
     expect(mine('merly',{dir:'out'})).toContain('Ate, don’t!')
@@ -91,8 +106,8 @@ describe('the first call',()=>{
 describe('calling Renz back',()=>{
   const opens=(joel:boolean)=>play('pickup',undefined,{joel,dir:'out'}).said.find(t=>!('voice' in t))
   it('doesn’t ask what Joel has already answered',()=>{
-    expect(opens(false)).toMatchObject({en:'Renz! You were in a crash?!'})
-    expect(opens(true)).toMatchObject({en:'Renz! Someone called me and said you’d crashed!'})
+    expect(opens(false)).toMatchObject({en:'Renz! You hit someone?!'})
+    expect(opens(true)).toMatchObject({en:'Renz! Someone called me and said you’d hit somebody!'})
   })
 })
 

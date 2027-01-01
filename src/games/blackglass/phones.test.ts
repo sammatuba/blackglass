@@ -106,6 +106,9 @@ describe('ten phones', () => {
         const back = once.phone.moments?.at(-1)
         expect(c.threads.some((t) => t.id === back?.openThread)).toBe(true)
         expect(back?.text[0]).toBeTruthy()
+        // Nobody's waiting for an answer, but there's a link you were about to open: it opens there.
+        const page = c.rules.find((r) => r.when.inspected && !s.inspected.includes(r.when.inspected) && !s.applied.includes(r.id) && (!r.when.flag || s.flags[r.when.flag]))?.when.inspected
+        if (page && !offered(c, s).length) expect(s.inbox[back!.openThread!].some((m) => m.pageId === page)).toBe(true)
         // put it down again right after: the way back in is there again, and only once
         const again = pickUpAgain(c, { ...once.state, applied: [...once.state.applied, 'ph-back'], flags: { ...once.state.flags, 'dismissed:ph-back': true } })
         expect(again.state.applied).not.toContain('ph-back')

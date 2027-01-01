@@ -9,6 +9,7 @@ Scholarly foundations for AI literacy and safety education. Frameworks, pedagogy
 | `ai-literacy-safety-standards.md` | UNESCO, OECD, NIST, EU AI Act, Council of Europe framework synthesis |
 | `gamified-ai-literacy-education.md` | Pedagogical theory, gamification research, learning progression models |
 | `card-game-brainstorming.md` | 14 game concepts evaluated with 5-pillar scoring framework |
+| `true-accounts.md` | What really happened to people, story by story, with links and how much of each was read |
 
 ## How these were used
 

@@ -129,11 +129,11 @@ describe('nothing contradicts what you just did',()=>{
     s=step(s,{type:'pay'})
     for(const a of [...ring('lina'),...ring('renz')]) {s=step(s,a); if(a.type==='connected') s=step(s,{type:'end'}); if(s.call?.phase==='ended') s=step(s,{type:'end'})}
     expect(s.scene).toBe('merly')
-    expect(s.queue.filter(q=>q.msg?.thread==='renz')).toEqual([])
+    expect(s.queue.filter(q=>q.msg?.thread==='renz').map(q=>q.msg?.en)).toEqual(['Tita Merly’s line is busy, Tita. I’ll try again'])
     expect(s.clock.time).toBe('9:55')
   })
   it('the first night’s texts don’t follow you into the second',()=>{
-    const s=play(hungUp(),...ring('joel'),...ring('renz'),...say('family','stop'),{type:'answer'},{type:'connected'},...say('family','same'),...table3('callback'),...say('family','comfy'))
+    const s=play(hungUp(),...ring('joel'),...ring('renz'),...say('family','stop'),{type:'answer'},{type:'connected'},...say('family','same'),...table3('callback'),...say('family','busy'))
     expect(s.call?.kind).toBe('second')
     expect(s.unread).not.toContain('unknown')
     expect(s.msgs.filter(m=>m.day==='Tuesday, July 16')).toHaveLength(1)

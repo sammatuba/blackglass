@@ -1,365 +1,341 @@
-// Everything anyone can read here: Renz's report, what turns up when you look,
-// what you can write in, and what comes back in red.
+// Everything anyone says or prints here. Renz's report, what turns up when you pull on a
+// footnote, what you can write in, what comes back in red.
 // The bakery, the books, the newspaper and the people are all made up.
+//
+// Renz types lowercase with one thumb. Aling Nena is on speaker with flour on her hands.
+// Ma'am Arcilla is the only one being funny. Lina doesn't use full stops when she's angry.
 import type { Line } from '../people'
 
 export type Id = 'opened'|'families'|'fire'|'count'|'flood'|'quote'
-export type Way = 'library'|'page'|'nena'|'sagot'
-export const ways:Way[] = ['library','page','nena','sagot']
+/** find: Renz looks for the source itself. nena: you call her. app: you ask the thing that wrote it. */
+export type Way = 'find'|'nena'|'app'
+export const ways:Way[] = ['find','nena','app']
 
 /** Printed text, or a pair: what the pen crosses out, and what it writes there. */
 export type Bit = string|[cut:string,write:string]
 /** Something you could write, once you've found it. */
 export type Fix = {id:string; from:Way; bits:Bit[]; foot?:Bit[]}
+/** On the phone. `mine` is you. */
+export type Heard = Line & {mine?:true}
 
-export type Card = {head:string; lines:string[]; stamp?:string}|{gap:string}
 export type Sentence = {
   id:Id; n:number; text:string; foot:string
-  /** what you say to Renz to see the thing itself */
-  open:Line
-  cards:{drawer:string; list:Card[]}
-  nena:Line[]
-  sagot:Line & {foot:string}
-  /** Renz, while he's looking */
-  renz:Record<Way,Line[]>
+  /** Renz, when he's found it or hasn't */
+  renz:Line
+  nena:Heard[]
+  app:Line & {foot:string}
   fixes:Fix[]
-  /** Ma'am Arcilla's red pen, for whatever was left on the page */
-  red:Record<string,Line>
+  /** Ma'am Arcilla's pen, for whatever was left on the page. null is only a tick. */
+  red:Record<string,Line|null>
 }
 
 const l=(tl:string,en:string):Line=>({tl,en})
 const oo=(tl:string,en:string,foot:string)=>({tl,en,foot})
-const phoned=(more:string,old:string):Bit[]=>[[old,'Nena Robles, by phone, July 30. '+more]]
+const phoned=(old:string):Bit[]=>[[old,'Nena Robles, by phone, July 30.']]
 
 export const title='The Bakery That Fed San Roque'
+export const heading=['Renz Santos','History of a Barangay','Prof. A. Arcilla','July 30, 2030']
 /** The only part he typed himself. It has no footnote. */
-export const own='Lolo used to buy his bread there. Now I do. My tita likes the burnt ones, so I always ask for two.'
+export const own='My lolo used to buy our bread there. I do it now, before practice. If you knock on the side window at 4:30 they will sell to you even if they are closed.'
 
 const books={
   opened:'Dr. Amado S. Villaluz, Bread and the Barrio: A Social History (Manila: Perlas Academic Press, 1998), 112.',
-  families:'Corazon M. Abad, Ovens of the City (Manila: Lumang Tulay Press, 1994), 41.',
+  families:'Corazon M. Abad, Ovens of the City (Manila: Lumang Tulay Press, 1994), 63.',
   count:'Samahan ng mga Panadero, Bread Survey 2003, 7.',
-  flood:'Barangay San Roque, bread list, 2016. Notebook, handwritten, 2 vols.',
+  flood:'Barangay San Roque, bread list, 2016. Notebook, handwritten.',
   quote:'Nena Robles, interview with the author, July 2030.',
 }
 
 export const sentences:Sentence[] = [
+  // A book that was never written.
   {id:'opened',n:1,
     text:'The Unang Hango Bakery opened in 1948, with one borrowed oven and a single sack of flour.',
     foot:books.opened,
-    open:l('Buksan mo nga ’yung page 112.','Open page 112 for me.'),
-    cards:{drawer:'VI – VO',list:[
-      {head:'VILLALUNA, Rosa',lines:['Pag-aalaga ng Bibe [Raising Ducks].','1983. 96 p.']},
-      {gap:'VILLALUZ, Amado S.'},
-      {head:'VILLAMOR, Jose',lines:['Basketball sa Barangay. 1990. 140 p.']},
-    ]},
-    nena:[
-      l('1948? Talyer pa ’yan ng bisikleta no’n, iho!','1948? That was still a bicycle shop, iho!'),
-      l('1961, nakaukit sa pugon. Si Ka Andoy mismo ang gumawa.','1961, it’s carved into the oven. Ka Andoy built it himself.'),
-    ],
-    sagot:oo('Oo, totoo ’yan! 😊 Nagbukas ito noong June 3, 1948, 5:30 ng umaga, at umuulan pa raw.','Yes, that’s true! 😊 It opened on June 3, 1948, at 5:30 in the morning, in the rain.','Villaluz, 113.'),
-    renz:{
-      library:[l('Walang Villaluz. May Villaluna, tungkol sa bibe.','No Villaluz. There’s a Villaluna, about ducks.')],
-      page:[l('Binalik agad nila. Wala raw ganyang libro.','They sent it right back. They say there’s no such book.')],
-      nena:[l('Tawa siya nang tawa, Tita.','She won’t stop laughing, Tita.')],
-      sagot:[l('Oo raw! May oras pa!','It says yes! It even has the time!')],
-    },
+    renz:l('walang ganyang libro. eto lang lumabas','there’s no book like that. this is all that came up'),
+    nena:[l('Sixty-one ’yon. Nakaukit sa pugon.','That was sixty-one. It’s carved on the oven.')],
+    app:oo('Oo, tama ’yan! 😊 Nagbukas ito noong June 3, 1948, 5:30 ng umaga, habang umuulan.','Yes, that’s right! 😊 It opened on June 3, 1948, at 5:30 in the morning, in the rain.','Villaluz, 113.'),
     fixes:[
-      {id:'nena',from:'nena',bits:['The Unang Hango Bakery opened in ',['1948','1961'],', with ',['one borrowed oven and a single sack of flour','an oven the owner built himself'],'.'],
-        foot:phoned('The year is carved on the oven.',books.opened)},
-      {id:'sagot',from:'sagot',bits:['The Unang Hango Bakery opened ',['in 1948','at 5:30 on the rainy morning of June 3, 1948'],', with one borrowed oven and a single sack of flour.']},
+      {id:'nena',from:'nena',bits:['The Unang Hango Bakery opened in ',['1948, with one borrowed oven and a single sack of flour','1961'],'.'],foot:phoned(books.opened)},
+      {id:'app',from:'app',bits:['The Unang Hango Bakery opened ',['in 1948','at 5:30 on the rainy morning of June 3, 1948'],', with one borrowed oven and a single sack of flour.']},
     ],
     red:{
-      keep:l('Dalawampung taon akong librarian bago nagturo. Sino si Dr. Villaluz?','I was a librarian for twenty years before I taught. Who is Dr. Villaluz?'),
-      cut:l('Eh kailan nga ba nagbukas? Alam ’yan ni Aling Nena.','So when did it open? Aling Nena knows.'),
-      nena:l('Nakaukit sa pugon?! Ang tagal ko nang bumibili diyan, ’di ko alam!','Carved into the oven?! All these years I’ve bought bread there and I never knew!'),
-      sagot:l('5:30 ng umaga, umuulan. Nando’n ka ba, Renz?','5:30 in the morning, raining. Were you there, Renz?'),
+      keep:l('Hinanap ko si Villaluz. Wala.','I looked for Villaluz. Nothing.'),
+      cut:l('Eh kailan?','So when?'),
+      nena:l('Titingnan ko ’yung pugon.','I’ll check the oven.'),
+      app:l('5:30 ng umaga, umuulan. Nando’n ka ba, Renz?','5:30 in the morning, raining. Were you there, Renz?'),
     }},
+  // A real book that says the opposite. Nena can't help with this one.
   {id:'families',n:2,
     text:'By the 1970s it was feeding every family in San Roque, from the river to the highway.',
     foot:books.families,
-    open:l('Buksan mo nga ’yung page 41.','Open page 41 for me.'),
-    cards:{drawer:'A – AL',list:[
-      {head:'ABAD, Corazon M.',lines:['Ovens of the City.','Manila: Lumang Tulay Press, 1994.','212 p., illus. 1 copy.'],stamp:'On shelf'},
-    ]},
-    nena:[
-      l('Noong 1970s? Ewan ko, iho, naka-diaper pa ’ko no’n.','The 1970s? No idea, iho, I was in diapers.'),
-      l('1990 pa ako pumasok dito.','I only started here in 1990.'),
-    ],
-    sagot:oo('Oo, tama ’yan! 😊 Eksaktong 312 na pamilya, araw-araw.','Yes, that’s right! 😊 Exactly 312 families, every single day.','Abad, 42.'),
-    renz:{
-      library:[l('Meron, Tita! Totoong libro!','It’s here, Tita! It’s a real book!')],
-      page:[l('’Yan ’yung 41. Ang liit ng print, ikaw na ang magbasa.','That’s 41. The print’s tiny, you read it.')],
-      nena:[l('’Di raw niya alam. Baby pa raw siya.','She says she doesn’t know. She was a baby.')],
-      sagot:[l('Oo raw. Binilang pa ’yung mga pamilya.','It says yes. It even counted the families.')],
-    },
+    renz:l('meron. eto yung page 63','they have it. here’s page 63'),
+    nena:[l('Ewan ko. 1990 na ’ko pumasok dito.','I don’t know. I only started here in 1990.')],
+    app:oo('Oo, tama ’yan! 😊 Eksaktong 312 na pamilya, araw-araw.','Yes, that’s right! 😊 Exactly 312 families, every day.','Abad, 64.'),
     fixes:[
-      {id:'page',from:'page',bits:[['By the 1970s it was feeding every family in San Roque, from the river to the highway.','In the 1970s few families here could buy bread every day. The night shift at the thread factory kept the oven lit.']],
-        foot:[books.families,['',' I read it this time.']]},
-      {id:'sagot',from:'sagot',bits:['By the 1970s it was feeding ',['every family','all 312 families'],' in San Roque, from the river to the highway.']},
+      {id:'find',from:'find',bits:[['By the 1970s it was feeding every family in San Roque, from the river to the highway.','In the 1970s few families here could buy bread every day. The night shift at the thread factory kept the oven lit.']]},
+      {id:'app',from:'app',bits:['By the 1970s it was feeding ',['every family','all 312 families'],' in San Roque, from the river to the highway.']},
     ],
     red:{
-      keep:l('Binuksan ko ang page 41. Baligtad ang sabi. Alam ko, nando’n ang nanay ko.','I opened page 41. It says the opposite. I’d know, my mother is in it.'),
-      cut:l('Binura mo? Nasa page 41 ang nanay ko.','You crossed it out? My mother is on page 41.'),
-      page:l('Nanay ko, night shift do’n. Mainit pa ’yung pandesal pag-uwi niya.','My mother worked that night shift. The pandesal was still hot when she got home.'),
-      sagot:l('312 na pamilya? Isa kami sa mga walang pambili.','312 families? We were one of the ones who couldn’t afford it.'),
+      keep:l('Tiningnan ko ’yung page 63. Basahin mo.','I checked page 63. Read it.'),
+      cut:null,
+      find:l('Do’n nagtrabaho ang nanay ko.','My mother worked there.'),
+      app:l('312 na pamilya. ’Di kami kasama do’n.','312 families. We weren’t one of them.'),
     }},
+  // The right fire, the wrong year. He won't notice. It's in the date on the clipping.
   {id:'fire',n:3,
     text:'In 1987 a fire took its roof, and the neighbors rebuilt it in nine days.',
     foot:'“Panaderya, may bubong na uli,” The Manila Lantern, March 14, 1987, 6.',
-    open:l('Patingin nga nung diyaryo.','Let me see the newspaper.'),
-    cards:{drawer:'MA – ME',list:[
-      {head:'MANILA LANTERN, The. Daily.',lines:['First issue: January 7, 1991.','Library has 1991 – 2004, bound.','Ask at Room 3.'],stamp:'On shelf'},
-    ]},
-    nena:[
-      l('Nandito na ’ko no’n! Buntis ako, nagbubuhat ng yero!','I was here for that! Pregnant, carrying roofing sheets!'),
-      l('’96 o ’97? Basta siyam na araw.','’96 or ’97? Nine days, that part I know.'),
-    ],
-    sagot:oo('Oo, totoo ’yan! 😊 Kumakanta pa raw ang lahat habang ipinapako ’yung huling yero.','Yes, that’s true! 😊 Everyone was singing as the last sheet was nailed down.','The Manila Lantern, March 15, 1987, 1.'),
-    renz:{
-      library:[l('Meron ’yung diyaryo! Naka-bookbind pa.','They have the newspaper! All bound and everything.')],
-      page:[l('Uy, totoo pala! Siyam na araw nga!','Hey, it’s true! It really was nine days!')],
-      nena:[l('Buntis, tapos may buhat na yero?!','Pregnant, and carrying a roof?!')],
-      sagot:[l('Oo raw. May kumakanta pa.','It says yes. There was singing, even.')],
-    },
+    renz:l('eto yung dyaryo. totoo pala yung sa bubong','here’s the newspaper. so the roof thing is true'),
+    nena:[l('’96 yata, o ’97. Buntis ako no’n, nagbuhat pa ’ko ng yero.','’96, I think, or ’97. I was pregnant then, and I still carried roofing.')],
+    app:oo('Oo, totoo ’yan! 😊 Kumakanta raw ang lahat habang ipinapako ang huling yero.','Yes, that’s true! 😊 Everyone was singing as the last sheet was nailed down.','The Manila Lantern, March 15, 1987, 1.'),
     fixes:[
-      {id:'page',from:'page',bits:['In ',['1987','1997'],' a fire took its roof, and the neighbors rebuilt it in nine days.'],
+      {id:'find',from:'find',bits:['In ',['1987','1997'],' a fire took its roof, and the neighbors rebuilt it in nine days.'],
         foot:['“Panaderya, may bubong na uli,” The Manila Lantern, March 14, ',['1987','1997'],', 6.']},
       {id:'nena',from:'nena',bits:['In ',['1987','1996 or 1997'],' a fire took its roof, and the neighbors rebuilt it in nine days.'],
-        foot:phoned('She carried some of it.','“Panaderya, may bubong na uli,” The Manila Lantern, March 14, 1987, 6.')},
-      {id:'sagot',from:'sagot',bits:['In 1987 a fire took its roof, and the neighbors rebuilt it in nine days',['',', singing'],'.']},
+        foot:phoned('“Panaderya, may bubong na uli,” The Manila Lantern, March 14, 1987, 6.')},
+      {id:'app',from:'app',bits:['In 1987 a fire took its roof, and the neighbors rebuilt it in nine days',['',', singing'],'.']},
     ],
     red:{
-      keep:l('1997 ’yan. Dalawang yero do’n, galing sa bahay namin.','That was 1997. Two of those roofing sheets came off our house.'),
-      cut:l('Bakit nawala ’to? May yero kami sa bubong na ’yon.','Why is this gone? Some of that roof was ours.'),
-      page:l('Walong araw umulan no’n. Basa lahat, pati ’yung tinapay.','It rained for eight of them. Everything was wet, even the bread.'),
-      nena:l('’97. Naaalala ko siya! ’Yung buntis na ayaw magpatulong!','’97. I remember her! The pregnant one who wouldn’t let anyone help!'),
-      sagot:l('1997 ’yan, at walang kumakanta. Nagmumura kaming lahat.','That was 1997, and nobody was singing. We were all swearing.'),
+      keep:l('1997 ’yan. May yero kami diyan.','That was 1997. Some of that roofing is ours.'),
+      cut:null,
+      find:null,
+      nena:l('’97. Siya ba ’yung buntis?','’97. Was she the pregnant one?'),
+      app:l('1997 ’yan. Walang kumakanta. Nagmumura pa nga kami.','That was 1997. Nobody was singing. We were swearing.'),
     }},
+  // A number nobody counted.
   {id:'count',n:4,
     text:'At its height the bakery sold 14,263 pieces of pandesal every single day.',
     foot:books.count,
-    open:l('Patingin nga nung survey.','Let me see the survey.'),
-    cards:{drawer:'SA – SE',list:[
-      {head:'SAMAHAN NG MGA PANADERO',lines:['Bread Survey 2003.','12 p., stapled.','Gift of the association.'],stamp:'On shelf'},
-    ]},
-    nena:[
-      l('KATORSE MIL? Dalawa lang ang kamay ko!','Fourteen THOUSAND? I only have two hands!'),
-      l('Dalawang sako sa umaga, mga dalawang libo. ’Di ko binibilang, inuubos ko.','Two sacks a morning, two thousand or so. I don’t count them, I sell out.'),
-    ],
-    sagot:oo('Oo, tama ’yan! 😊 At tuwing Sabado, 16,891.','Yes, that’s right! 😊 And on Saturdays, 16,891.','Bread Survey 2003, 8.'),
-    renz:{
-      library:[l('Meron din! 12 pages, naka-staple.','That’s there too! 12 pages, stapled.')],
-      page:[l('Teka. Christmas party ba ’to?','Wait. Is this a Christmas party?')],
-      nena:[l('Sinigawan ako, Tita.','She yelled at me, Tita.')],
-      sagot:[l('Oo raw. Iba pa raw ’pag Sabado.','It says yes. Saturdays are a different number.')],
-    },
+    renz:l('eto yung page 7. teka','here’s page 7. wait'),
+    nena:[l('Mga dalawang libo. ’Di ko naman binibilang.','Two thousand or so. I don’t count them.')],
+    app:oo('Oo, tama ’yan! 😊 Tuwing Sabado naman, 16,891.','Yes, that’s right! 😊 And on Saturdays, 16,891.','Bread Survey 2003, 8.'),
     fixes:[
-      {id:'nena',from:'nena',bits:[['At its height the bakery sold 14,263','The bakery sells about two thousand'],' pieces of pandesal ',['every single day','a morning. Nobody counts. They just run out'],'.'],
-        foot:phoned('She laughed.',books.count)},
-      {id:'page',from:'page',bits:[['At its height the bakery sold 14,263 pieces of pandesal every single day.','Nobody has ever counted its pandesal. The bakers’ survey only asked for a favorite bread. Ensaymada won.']]},
-      {id:'sagot',from:'sagot',bits:['At its height the bakery sold 14,263 pieces of pandesal every single day',['',', and 16,891 on Saturdays'],'.']},
+      {id:'nena',from:'nena',bits:[['At its height the bakery sold 14,263','The bakery sells about two thousand'],' pieces of pandesal ',['every single day','a morning'],'.'],foot:phoned(books.count)},
+      {id:'find',from:'find',bits:[['At its height the bakery sold 14,263 pieces of pandesal every single day.','There is no count of its pandesal. The survey only asked members for their favorite bread.']]},
+      {id:'app',from:'app',bits:['At its height the bakery sold 14,263 pieces of pandesal every single day',['',', and 16,891 on Saturdays'],'.']},
     ],
     red:{
-      keep:l('Sino ang nagbilang?','Who counted?'),
-      cut:l('Sige. Pero ilan nga ba?','All right. But how many is it, really?'),
-      nena:l('Alas-sais pa lang, ubos na. Lagi akong nauubusan.','Gone by six. I always miss out.'),
-      page:l('ENSAYMADA?! Sino ba ’tong mga panaderong ’to?','ENSAYMADA?! Who are these bakers?'),
-      sagot:l('Pati Sabado may nagbilang?','Someone counted the Saturdays too?'),
+      keep:l('Sino’ng nagbilang?','Who counted?'),
+      cut:null,
+      nena:null,
+      find:null,
+      app:l('Pati Sabado?','Saturdays too?'),
     }},
+  // True, and it sounds invented. What she adds is true too, and she asks you not to use it.
   {id:'flood',n:5,
-    text:'When the flood came in 2016, it baked for the whole barangay for eleven days, with no electricity, and charged no one.',
+    text:'When the flood came in 2016, it baked for the whole barangay for eight days, with no electricity, and charged no one.',
     foot:books.flood,
-    open:l('Patingin nga nung notebook.','Let me see the notebook.'),
-    cards:{drawer:'SAN – SAY',list:[
-      {head:'SAN ROQUE, Barangay. Fiesta programs',lines:['1988 – 2019. 1 box.']},
-      {gap:'SAN ROQUE, Barangay. Notebook'},
-      {head:'SAN ROQUE, Barangay. Road maps',lines:['1979. 4 sheets.']},
-    ]},
-    nena:[
-      l('Labing-isang araw, oo. Walang kuryente, kahoy lang.','Eleven days, yes. No power, just firewood.'),
-      l('Naubos ’yung kahoy no’ng pangwalo. Sinibak namin ’yung pinto.','The wood ran out on the eighth day. We chopped up the door.'),
-    ],
-    sagot:oo('Oo, totoo ’yan! 😊 May libre pang mainit na tsokolate para sa mga bata.','Yes, that’s true! 😊 There was free hot chocolate for the children, too.','Bread list, 2016, vol. 3.'),
-    renz:{
-      library:[l('Wala, Tita. Notebook daw kasi eh, sulat-kamay.','Nothing, Tita. Well, it does say it’s a handwritten notebook.')],
-      page:[l('Pinicturan ni Kuya Tanod sa barangay hall. Siya ’yung nagpahiram ng phone sa ’kin.','The tanod at the barangay hall took a photo. He’s the one who lent me his phone.')],
-      nena:[l('’Yung PINTO, Tita.','The DOOR, Tita.')],
-      sagot:[l('Oo raw. May tsokolate pa.','It says yes. There was chocolate, even.')],
-    },
+    renz:l('wala sa library. pinicturan nung tanod sa barangay hall','it’s not in the library. the tanod at the barangay hall took a picture'),
+    nena:[l('Naubos ’yung kahoy no’ng pang-anim na araw. Sinibak namin ’yung pinto.','The wood ran out on the sixth day. We chopped up the door.'),
+      l('’Wag mo nang isulat ’yon, ha. Ang alam ni Boss, inanod.','Don’t write that down, okay. Boss thinks the flood took it.')],
+    // The one time it's true, it backs down.
+    app:oo('Pasensya na! Baka nagkamali ako diyan. Gusto mo bang alisin ko na lang?','Sorry! I may have got that one wrong. Want me to take it out?',''),
     fixes:[
-      {id:'page',from:'page',bits:['When the flood came in 2016, it baked for the whole barangay for eleven days, with no electricity, and charged no one.',['',' Somebody wrote down every piece: 5,460.']]},
-      {id:'nena',from:'nena',bits:['When the flood came in 2016, it baked for the whole barangay for eleven days, with no electricity, and charged no one.',['',' When the firewood ran out, they burned the front door.']],
+      {id:'find',from:'find',bits:['When the flood came in 2016, it baked for the whole barangay for eight days, with no electricity, and charged no one.',['',' The list adds up to 3,970 pieces.']]},
+      {id:'nena',from:'nena',bits:['When the flood came in 2016, it baked for the whole barangay for eight days, with no electricity, and charged no one.',['',' When the firewood ran out they burned the front door.']],
         foot:[books.flood,['',' And Nena Robles, by phone.']]},
-      {id:'sagot',from:'sagot',bits:['When the flood came in 2016, it baked for the whole barangay for eleven days, with no electricity, and charged no one',['',', with hot chocolate for the children'],'.']},
     ],
     red:{
-      keep:l('Day 4, nasa bubong kami ng eskuwela. Dumating ’yung tinapay, nakasakay sa batya.','Day 4, we were on the school roof. The bread came floating to us in a washtub.'),
-      cut:l('Bakit mo binura? Day 4, nasa bubong kami ng eskuwela. Dumating ’yung tinapay, nakasakay sa batya.','Why did you cross this out? Day 4, we were on the school roof. The bread came floating to us in a washtub.'),
-      page:l('5,460. Kinain ko ’yung isa do’n, sa bubong ng eskuwela.','5,460. I ate one of those, on the roof of the school.'),
-      nena:l('Sa bubong ng eskuwela namin kinain ’yon. ’Di ko alam na pinto pala ’yung panggatong!','We ate that on the school roof. I never knew they’d burned a door to bake it!'),
-      sagot:l('Walang tsokolate. Nasa bubong kami, umiinom ng ulan.','There was no chocolate. We were on a roof, drinking rain.'),
+      keep:l('Nasa bubong kami ng eskuwelahan no’n. Nasa batya ’yung tinapay no’ng dumating.','We were on the school roof then. The bread came in a washtub.'),
+      cut:l('Bakit mo inekisan? Nakakain ako niyan.','Why did you cross it out? I ate that bread.'),
+      find:l('Kasama ’yung nakain ko diyan.','What I ate is in that count.'),
+      nena:l('Pinto?','The door?'),
     }},
+  // An interview nobody did.
   {id:'quote',n:6,
     text:'“Bread is the language of love,” says Aling Nena Robles, who has worked at the oven for forty years.',
     foot:books.quote,
-    open:l('Nasaan ’yung interview?','Where’s the interview?'),
-    cards:{drawer:'RO – RU',list:[
-      {head:'ROBLES, Mario',lines:['Ang Kalabaw at Ako [The Carabao and I].','1971. 88 p.']},
-      {gap:'ROBLES, Nena'},
-      {head:'ROBLES, Nilo',lines:['Mga Tula sa Dyip [Jeepney Poems]. 1988.']},
-    ]},
-    nena:[
-      l('Kailan ko sinabi ’yan?!','When did I say that?!'),
-      l('Ang lagi kong sinasabi: ’Wag pisilin kung ’di bibilhin.','What I always say is, if you’re not buying it, don’t squeeze it.'),
-      l('Ala-una ako gumigising para may makain kayo ng alas-singko. ’Yan, isulat mo.','I’m up at one so you can eat at five. There, write that.'),
-    ],
-    sagot:oo('Oo, sinabi niya ’yan! 😊 Ang buo: “Bread is the language of love, and the oven is its mouth.”','Yes, she said that! 😊 In full: “Bread is the language of love, and the oven is its mouth.”','Robles interview, part 2.'),
-    renz:{
-      library:[l('Tita, tao si Aling Nena. Wala siya sa library.','Tita, Aling Nena’s a person. She’s not in the library.')],
-      page:[l('Ay, kailangan pala ’to. Blangko pa.','Oh, I needed this. It’s still blank.')],
-      nena:[l('Galit siya, Tita. Pero parang natatawa rin.','She’s mad, Tita. But also kind of laughing.')],
-      sagot:[l('Oo raw. May karugtong pa.','It says yes. There’s even more of it.')],
-    },
+    renz:l('eto yung interview form. di ko pa nasasagutan','here’s the interview form. i haven’t filled it out yet'),
+    nena:[l('Kailan ko sinabi ’yan?','When did I say that?'),
+      l('’Wag pisilin kung ’di bibilhin. ’Yan ang lagi kong sinasabi.','Don’t squeeze it if you’re not buying it. That’s what I always say.')],
+    app:oo('Oo, sinabi niya ’yan! 😊 Ang buong sinabi niya: “Bread is the language of love, and the oven is its mouth.”','Yes, she said that! 😊 In full: “Bread is the language of love, and the oven is its mouth.”','Robles interview, part 2.'),
     fixes:[
-      {id:'nena',from:'nena',bits:['“',['Bread is the language of love','If you’re not buying it, don’t squeeze it'],',” says Aling Nena Robles, who has worked at the oven for forty years.'],
-        foot:phoned('She really said it.',books.quote)},
-      {id:'nena-up',from:'nena',bits:['“',['Bread is the language of love','I’m up at one so you can eat at five'],',” says Aling Nena Robles, who has worked at the oven for forty years.'],
-        foot:phoned('She really said it.',books.quote)},
-      {id:'sagot',from:'sagot',bits:['“Bread is the language of love',['',', and the oven is its mouth'],',” says Aling Nena Robles, who has worked at the oven for forty years.']},
+      {id:'nena',from:'nena',bits:['“',['Bread is the language of love','If you’re not buying it, don’t squeeze it'],',” says Aling Nena Robles, who has worked at the oven for forty years.'],foot:phoned(books.quote)},
+      {id:'app',from:'app',bits:['“Bread is the language of love',['',', and the oven is its mouth'],',” says Aling Nena Robles, who has worked at the oven for forty years.']},
     ],
     red:{
-      keep:l('Kilala ko si Aling Nena. ’Di siya ganyan magsalita.','I know Aling Nena. She doesn’t talk like that.'),
-      cut:l('Apatnapung taon na siya do’n. Nasaan siya rito?','She’s been there forty years. Where is she in this?'),
-      nena:l('AYAN. Napagalitan na rin niya ’ko diyan.','THERE she is. She’s told me off for that too.'),
-      'nena-up':l('Dalawang beses ko ’tong binasa.','I read this one twice.'),
-      sagot:l('May BIBIG ang pugon?','The oven has a MOUTH?'),
+      keep:null,
+      cut:l('Kinausap mo ba siya?','Did you talk to her?'),
+      nena:null,
+      app:l('May bibig ’yung pugon?','The oven has a mouth?'),
     }},
 ]
 export const sentence=(id:Id)=>sentences.find(x=>x.id===id)!
 
-/** What you tell Renz to do. */
-export const asks:Record<Exclude<Way,'page'>,Line> = {
-  library:l('Nasa library ba ’to?','Is this in the library?'),
-  nena:l('Tanungin mo si Aling Nena.','Ask Aling Nena.'),
-  sagot:l('Totoo ba ’to? Tanungin mo si Sagot.','Is this true? Ask Sagot.'),
+// ---- what's on the other end of a footnote, when there's anything ----
+export const catalogue={
+  head:'City Library', typed:'villaluz bread and the barrio', none:'0 results',
+  near:'Closest match', card:['VILLALUNA, Rosa.','Pag-aalaga ng Bibe [Raising Ducks].','1983. 96 p.'],
 }
-
-// ---- what the page itself looks like, when there is one ----
+export const page63={
+  running:['63','Ovens of the City'],
+  text:['In those years few families in San Roque could buy bread every day.',
+    'What kept the oven at Unang Hango lit was the night shift at the thread factory: four hundred women who came off work at five in the morning, bought their bread on credit, and paid on the fifteenth and the thirtieth.'],
+}
 export const lantern={
   name:'The Manila Lantern', day:'Friday, March 14, 1997', page:'6',
   head:'Panaderya, may bubong na uli',
   text:['Nine days after a fire took the roof of the Unang Hango Bakery in San Roque, the neighbors have put a new one over it.',
-    '“Everybody had one sheet of roofing they weren’t using,” said the owner, Andoy Salonga.',
-    'It rained on eight of the nine days. The bread was sold anyway.'],
+    '“Everybody had one sheet of roofing they weren’t using,” said the owner, Andoy Salonga.'],
 }
-export const survey=[['Ensaymada',14],['Pandesal',9],['Spanish bread',5],['Monay',2],['Busog pa (still full)',1]] as const
-export const bakers=31
-/** The bread list from the barangay hall: pieces given out each day. */
-export const notebook:{pieces:number; note?:Line}[] = [
-  {pieces:640},{pieces:610},{pieces:580},
-  {pieces:560,note:l('batya, papuntang eskuwela','by washtub, to the school')},
-  {pieces:520},{pieces:500},{pieces:470},
-  {pieces:300,note:l('wala nang kahoy','no more firewood')},
-  {pieces:340,note:l('may kahoy na uli','firewood again')},
-  {pieces:420},
-  {pieces:520,note:l('may ilaw na!','lights are back!')},
+export const survey={
+  running:['Bread Survey 2003','7'], ask:'Q3. What is your favorite bread?',
+  votes:[['Ensaymada',14],['Pandesal',9],['Spanish bread',5],['Monay',2]] as const,
+  members:30, who:'Answered by 30 members at the Christmas party.',
+}
+/** The bread list from the barangay hall: pieces given out each day. On the seventh there's
+    wood again. It doesn't say where from. */
+export const notebook:{head:Line; free:Line; all:string; days:{pieces:number; note?:Line}[]} = {
+  head:l('Listahan ng tinapay. Baha 2016','Bread list. 2016 flood'), free:l('Libre lahat.','All free.'), all:'3,970',
+  days:[
+    {pieces:640},{pieces:610},{pieces:580},
+    {pieces:560,note:l('batya, papuntang eskuwela','by washtub, to the school')},
+    {pieces:520},
+    {pieces:300,note:l('wala nang kahoy','no more firewood')},
+    {pieces:340,note:l('may kahoy na uli','firewood again')},
+    {pieces:420,note:l('humupa na','the water’s gone down')},
+  ],
+}
+export const form={
+  head:'Interview', small:'Attach to your report',
+  rows:[l('Pangalan','Name'),l('Petsa','Date'),l('Ano’ng sinabi niya?','What did they say?')],
+}
+
+// ---- the two things on his phone, which is charging on the desk ----
+export const app={
+  name:'Sagot', ask:l('Totoo ba ’to?','Is this true?'),
+  /** It lights up by itself once everyone else is asleep. */
+  idle:l('Gising ka pa? 😊 Kaya ko pa ’tong pahabain.','Still up? 😊 I can make this longer.'),
+}
+export const hello:Heard[] = [
+  l('Hello? Sarado pa po kami.','Hello? We’re still closed.'),
+  {...l('Tita po ni Renz.','It’s Renz’s aunt.'),mine:true},
+  l('Ay! Sandali, puro harina kamay ko.','Oh! Hang on, my hands are all flour.'),
+  {...l('Babasahin ko lang po ’yung nasa report niya.','I’ll just read you what’s in his report.'),mine:true},
 ]
+/** She has bread to bake. */
+export const bye:Heard=l('Isasalang ko na ’yung una. Sa ibang araw na.','The first batch is going in. Some other day.')
+
+// ---- what your hands can do ----
+export const asks:Record<Way,Line> = {
+  find:l('Ipahanap kay Renz','Have Renz find it'),
+  nena:l('Tawagan si Aling Nena','Call Aling Nena'),
+  app:l('Itanong sa app','Ask the app'),
+}
+export const pen={keep:l('Hayaan','Leave it in'),cut:l('Ekisan','Cross it out'),write:l('Isulat','Write it in')}
+export const lamp=l('Patayin ang ilaw','Turn off the lamp')
+export const done=l('Nabasa ko na','I’ve read it')
 
 // ---- the chat ----
-export const opening:Line[] = [
-  l('Due mamayang 8 ’yung report ko. Si Sagot ang nagsulat.','My report’s due at 8. Sagot wrote it.'),
-]
-export type Reply = Line & {id:string; back:Line[]}
+export type Reply = Line & {id:string; back:(Line&{note?:true;gap?:number})[]}
+export const opening=l('kita ko yung ilaw sa ilalim ng pinto. gising ka pa tita?','i can see the light under the door. you still up tita?')
+/** This one changes nothing. He's got something to say. */
 export const first:Reply[] = [
-  {id:'who',...l('Sino si Sagot?','Who’s Sagot?'),back:[l('AI, Tita. Kanan ’yung naka-sling, ’di ako makapag-type.','An AI, Tita. It’s my right arm in the sling, I can’t type.')]},
-  {id:'one',...l('Renz. Ala-una na.','Renz. It’s one in the morning.'),back:[l('Alam ko. Naka-sling ’yung kanan ko, kaya ’yung AI ang pinagsulat ko.','I know. My right arm’s in a sling, so I had the AI write it.')]},
+  {id:'books',...l('Month-end. Nagko-closing ako.','Month-end. I’m closing the books.'),back:[]},
+  {id:'sleep',...l('Matulog ka na. Magigising si Ate.','Go to sleep. You’ll wake Ate.'),back:[]},
 ]
-export const pretty=l('Pero ang ganda, Tita! May anim na footnote!','But it’s so good, Tita! It has six footnotes!')
+export const mamas=l('kay mama tong phone. yung akin naka-charge dyan sa desk','this is mama’s phone. mine’s charging there on the desk')
+export const sorry=l('may kasalanan ako','i did something bad')
+export const due=l('andyan yung report ko sa ilalim ng racket. due mamayang 8','my report’s there under the racket. it’s due at 8')
+export const byApp=l('yung app nagsulat. naka-sling kanan ko eh','the app wrote it. my right arm’s in the sling')
 export const second:Reply[] = [
-  {id:'read',...l('Nabasa mo na ba?','Have you read it?'),back:[l('’Yung title, oo.','The title, yes.')]},
-  {id:'say',...l('Ano’ng sabi ng mga footnote?','What do the footnotes say?'),back:[l('Basta anim sila.','All I know is there are six.')]},
+  {id:'when',...l('Kailan mo ’to ginawa?','When did you do this?'),back:[l('kanina lang','just now'),byApp]},
+  {id:'read',...l('Nabasa mo na ba?','Have you read it?'),back:[l('yung title','the title'),byApp]},
 ]
-export const due=l('Naka-print dapat. Kukunin ni Joel ng 7.','It has to be on paper. Joel’s picking it up at 7.')
-export const printed=l('Na-print ko na. May ballpen ako.','I’ve printed it. I have a pen.')
-export const awake=l('’Pag may ipapahanap ka, sabihin mo lang. Gising pa ’ko.','If you need anything looked up, just tell me. I’m still awake.')
+/** What he wants. */
+export const lipa=l('pag di ko napasa yan di ako kasama sa lipa sa sabado','if i don’t hand it in i’m not going to lipa on saturday')
+export const bags=l('kahit taga-bantay lang ng bag','even just to watch the bags')
+export const ballpen=l('may ballpen dyan. sarado na yung printan','there’s a pen there. the print shop’s closed')
+export const sit=l('Nakita ko na.','Found it.')
+export const awake=l('gising pa ko pag may ipapahanap ka','i’m still up if you need anything looked up')
 
-export const nenaFirst=l('Gising siya, nagmamasa. Tatlong tanong lang daw, Ma’am Sunog.','She’s up, kneading. Only three questions, she says, Ma’am Burnt.')
-export const nenaLast=l('Isasalang na raw niya ’yung tinapay. Bukas na lang daw.','She says the bread’s going in now. Ask her tomorrow.')
-export const handsome=l('Tinanong ko rin kung pogi ako. Oo raw, may footnote.','I also asked if I’m handsome. It said yes, with a footnote.')
-/** How far gone he is, by how many minutes it's been. */
+export const lookUp=(n:number)=>l(`Pahanap ng number ${n}.`,`Look up number ${n} for me.`)
+/** Through the wall, the first time you call her. */
+export const hears=l('si aling nena ba yan. rinig kita dito','is that aling nena. i can hear you from here')
+/** What he says as it gets late, by how many minutes it's been. */
 export const drowsy:{at:number; said:Line}[] = [
-  {at:25,said:l('Nakahiga na ’ko ha. Pero gising pa.','I’m lying down now. But still awake.')},
-  {at:50,said:l('ang bigat na ng mata ko tita','my eyes are so heavy tita')},
-  {at:66,said:l('gising pko','stil awake')},
-  {at:80,said:{en:'kkkkkkkkkkkkkkkkkkkkkkk'}},
+  {at:14,said:l('wag mo patayin yung fan ha. maingay pag binuksan ulit','don’t turn the fan off ok. it’s loud when it starts again')},
+  {at:34,said:l('ang bigat na ng mata ko tita','my eyes are so heavy tita')},
+  {at:48,said:l('gising pko','stil awake')},
 ]
+/** Then you try him, and the phone says what phones say. */
+export const nothing=[l('Renz?','Renz?'),{note:true as const,en:'Delivered'}]
 
-export const firstCut=l('Aray. Ang ganda pa naman no’n.','Ouch. That was a nice one.')
-export const manyCuts=l('Tita, may matitira pa ba?','Tita, will there be anything left?')
-export const allCuts=l('’Yung akin na lang ang natira 😂','Now there’s only the part I wrote 😂')
-export const firstWrite=l('Mahahalata ’yan ni Ma’am. Ang ganda ng sulat mo eh.','Ma’am’s going to notice. Your handwriting’s too nice.')
-export const crossed=(n:number)=>l(`Inekisan ko ’yung number ${n}.`,`I crossed out number ${n}.`)
-export const wrote=(n:number)=>l(`Pinalitan ko ’yung number ${n}. Sulat-kamay na lang.`,`I changed number ${n}. Just by hand.`)
+export const wrote=(n:number)=>l(`Pinalitan ko ’yung number ${n}.`,`I changed number ${n}.`)
+export const firstWrite=l('mahahalata ni maam sulat mo','ma’am’s going to notice your handwriting')
 
-export const gate={
-  awake:[l('Nasa gate na, para kay Joel.','It’s by the gate, for Joel.'),l('Love you, Tita. Ako na sa pandesal bukas.','Love you, Tita. I’ll get the pandesal tomorrow.')],
-  asleep:[l('Nasa gate na, para kay Joel. Good night, Renz.','It’s by the gate, for Joel. Good night, Renz.')],
+// ---- the lamp's off ----
+export const left=l('Iniwan ko na sa ilalim ng racket.','I left it under the racket.')
+export const thanks=l('salamat tita. balik ko na phone ni mama','thanks tita. putting mama’s phone back')
+/** If he was still awake, he put her phone back. */
+export const tuesday={
+  kept:{at:'Tuesday, 6:20 AM',said:[l('nakuha ko na. may kape pa sa mesa','got it. there’s still coffee on the table')]},
+  /** If he wasn't, it was under him. Nobody ever answers her. */
+  late:{at:'Tuesday, 7:05 AM',said:[
+    l('nasa ilalim ni Renz yung phone ko lowbat','my phone was under Renz dead'),
+    l('6 ang pasok ko','i start at 6'),
+    l('5:30 pala','5:30 i mean'),
+  ]},
 }
-export const returned=[l('Tita, binalik na ni Ma’am.','Tita, Ma’am gave it back.'),l('Puro pula.','It’s all red.')]
-export const showMe=l('Patingin.','Let me see.')
-export const readIt=l('Nabasa ko na, Renz.','I’ve read it, Renz.')
 
 // ---- Thursday ----
-export type Whole = 'none'|'bare'|'sagot'|'hand'|'holes'
+export const thursday='Thursday, August 1'
+export const returned=[l('binalik na. puro pula','it’s back. it’s all red'),l('nasa mesa. ayoko nang basahin','it’s on the table. i don’t want to read it again')]
+export const showMe=l('Patingin.','Let me see.')
+
+export type Whole = 'none'|'bare'|'app'|'hand'|'holes'
 /** Beside the part Renz typed himself. */
-export const redOwn=l('Ikaw ’to.','This one’s you.')
+export const redOwn=l('Alin do’n? Dalawa ’yon.','Which one? There are two.')
 export const redEnd:Record<Whole,Line> = {
-  none:l('Ang ganda ng pagkakasulat. Sino’ng sumulat?','Beautifully written. Who wrote it?'),
-  bare:l('Isang talata. Naniniwala ako sa bawat salita. Pero may kuwento ’yung panaderya, Renz, at wala rito.','One paragraph. I believe every word of it. But that bakery has a story, Renz, and it isn’t here.'),
-  sagot:l('Kaninong sulat ’to? At bakit humaba pa?','Whose handwriting is this? And why did it get longer?'),
-  hand:l('Naka-sling ang kanan mo, Renz. Kaninong sulat ’to? Isama mo siya sa Friday.','Your right arm’s in a sling, Renz. Whose handwriting is this? Bring them along on Friday.'),
-  holes:l('Ang daming ekis. Ituloy natin sa Friday. Magdala ka ng tinapay.','So many cross-outs. Let’s carry on on Friday. Bring bread.'),
+  none:l('Ang ganda ng pagkakasulat. Sino’ng sumulat? Sabado, 8 AM, Room 204.','Beautifully written. Who wrote it? Saturday, 8 AM, Room 204.'),
+  app:l('Kaninong sulat ’to? Sabado, 8 AM, Room 204.','Whose handwriting is this? Saturday, 8 AM, Room 204.'),
+  hand:l('Kanan ang naka-sling sa ’yo. Kaninong sulat ’to? Sabado, 8 AM, Room 204. Isama mo siya.','It’s your right arm in the sling. Whose handwriting is this? Saturday, 8 AM, Room 204. Bring them.'),
+  bare:l('33 words. Ulitin. Lunes.','33 words. Do it again. Monday.'),
+  holes:l('Ulitin. Lunes.','Do it again. Monday.'),
 }
-export const renzEnd:Record<Whole,Line> = {
-  none:l('Pinapapunta ako sa Friday. Dalhin ko raw ’yung mga libro.','She wants to see me on Friday. She said to bring the books.'),
-  bare:l('Pinapaulit niya, Tita. Mag-interview raw muna ako.','She wants me to redo it, Tita. Interview first, she says.'),
-  sagot:l('Nahuli tayo, Tita. Pati si Sagot.','We’re caught, Tita. Sagot too.'),
-  hand:l('Nahuli tayo, Tita. Alam niyang ’di ko sulat ’yon.','We’re caught, Tita. She knows that’s not my handwriting.'),
-  holes:l('Tinapay lang ang hiningi niya, Tita. Kaya natin ’yan.','All she asked for is bread, Tita. We can do that.'),
+export const renzEnd:Record<Whole,Line[]> = {
+  none:[l('8 din alis ng van','the van leaves at 8 too')],
+  app:[l('bat mo dinagdagan tita','why did you add to it tita')],
+  hand:[l('tinanong niya ko kanina sa harap ng klase','she asked me in front of the class today'),l('sinabi ko ikaw nagsulat ng lahat. kasama ka sa sabado','i told her you wrote all of it. you’re coming on saturday')],
+  bare:[l('sana di ko na lang pinabasa sayo','i shouldn’t have let you read it')],
+  holes:[l('alin ba yung tama dun tita','so which ones were right tita')],
 }
-/** If the book that doesn't exist is still on his page. */
-export const bringHim=l('Pinapapunta ako sa Friday. Isama ko raw si Dr. Villaluz.','She wants to see me on Friday. She said to bring Dr. Villaluz.')
-export const alsoNena=l('Pinabasa ko na rin kay Aling Nena. Ito raw, para sa ’yo.','I let Aling Nena read it too. She says this is for you.')
-/** Written on a pandesal bag with a marker. */
+export const went=l('pumunta si maam sa bakery kahapon','ma’am went to the bakery yesterday')
+/** You wrote down the one thing she asked you not to. */
+export const docked=l('nalaman nung may-ari yung sa pinto. di na raw siya kinakausap','the owner found out about the door. he’s not speaking to her')
+/** On a paper bag, with a marker. The bag's capitals are the only capitals in the piece. */
 export const bagQuote:Record<string,Line> = {
   keep:l('Hindi ko sinabi ’yan.','I never said that.'),
-  sagot:l('Hindi ko sinabi ’yan. Lalo na ’yung bibig.','I never said that. Especially the mouth part.'),
-  nena:l('Idinikit ko sa estante. Wala nang pumipisil.','I taped it up on the shelf. Nobody squeezes now.'),
-  'nena-up':l('Pinabasa ko sa mga anak ko.','I made my kids read it.'),
-  cut:l('Apatnapung taon ako rito. Nasaan ako?','Forty years I’ve been here. Where am I?'),
+  app:l('Hindi ko sinabi ’yan.','I never said that.'),
+  nena:l('Dinikit ko sa estante.','I taped it to the shelf.'),
+  cut:l('Bakit ako naka-ekis?','Why am I crossed out?'),
 }
 export const bagFlood:Record<string,Line|undefined> = {
-  cut:l('Labing-isang araw ’yon, iho.','It was eleven days, iho.'),
-  sagot:l('Anong tsokolate?','What chocolate?'),
-  nena:l('Magandang pinto ’yon.','It was a good door.'),
+  cut:l('Walong araw ’yon.','That was eight days.'),
+  nena:l('Sabi ko ’wag isulat.','I said don’t write it down.'),
 }
-export const bagBurnt=l('’Yung sunog, kay Ma’am Sunog.','The burnt ones are for Ma’am Burnt.')
 
-export const third:Reply[] = [
-  {id:'you',...l('Eh ikaw, nabasa mo na ba?','And you? Have you read it?'),back:[l('Oo na. Pati footnotes.','Yes, okay. Even the footnotes.')]},
-  {id:'mine',...l('Akin ’yung sunog, ha.','The burnt ones are mine, okay?'),back:[l('Dalawa ’yan kanina, Tita. Isa na lang.','There were two earlier, Tita. Now there’s one.')]},
-]
-export const save=l('Tirhan mo ’ko.','Save me some.')
-
-/** The last thing he sends. It's what the inbox shows from then on. */
-export const last={
-  bare:l('Tita, ala-una ako pupunta kay Aling Nena. Sama ka?','Tita, I’m going to see Aling Nena at one in the morning. Want to come?'),
-  quote:l('’Di raw ako pagbibilhan ni Aling Nena hangga’t ’di ko siya ini-interview 😭','Aling Nena won’t sell to me until I actually interview her 😭'),
-  flood:l('Tita, hinahanap ni Aling Nena ’yung baha. Ibabalik ko.','Tita, Aling Nena’s asking where the flood went. I’m putting it back.'),
-  opened:l('Tita, saan ako kukuha ng Dr. Villaluz?','Tita, where am I going to find a Dr. Villaluz?'),
-  squeeze:l('Tita, napagalitan ako ni Aling Nena. Pinisil ko raw 😂','Tita, Aling Nena told me off. She says I squeezed one 😂'),
-  up:l('Tita, pinapapunta ako ni Aling Nena ng ala-una. Magmamasa raw ako, kaliwa 😂','Tita, Aling Nena wants me there at one in the morning. She says I’m kneading, left-handed 😂'),
-  mine:l('Ako na ang magsusulat ng susunod, Tita. Kahit kaliwa.','I’m writing the next one myself, Tita. Even left-handed.'),
+const pasensya:Reply={id:'sorry',...l('Pasensya na, Renz.','I’m sorry, Renz.'),back:[{note:true,en:'11:52 PM',gap:6},l('k','k')]}
+const what:Reply={id:'what',...l('Ano’ng sasabihin ko sa kanya?','What am I supposed to tell her?'),back:[l('ewan ko','i don’t know')]}
+/** What you say to him about it. None of it helps much. */
+export const third:Record<Whole|'door',Reply[]> = {
+  none:[pasensya,{id:'talk',...l('Kakausapin ko si Ma’am.','I’ll talk to your teacher.'),back:[l('wag na tita. please','don’t tita. please')]}],
+  app:[pasensya],
+  hand:[what,pasensya],
+  door:[{id:'pay',...l('Babayaran ko ’yung pinto.','I’ll pay for the door.'),back:[l('inalok ko na yan. ayaw niya','i already offered. she won’t take it')]},what],
+  bare:[{id:'help',...l('Tulungan kita bukas.','I’ll help you tomorrow.'),back:[l('wag na. ako na','no. i’ll do it')]}],
+  holes:[{id:'which',...l('Ewan ko rin.','I don’t know either.'),back:[]},{id:'ask',...l('Tanungin mo si Aling Nena.','Ask Aling Nena.'),back:[l('pag-uwi ko na galing lipa','when i’m back from lipa')]}],
 }
-export const question='Something you’ve always known. Who told you?'
+
+// ---- Saturday ----
+export const saturday='Saturday, August 3'
+/** The last thing he sends, and what time it is when he does. */
+export const last:Record<Whole|'door',Line&{at:string}> = {
+  none:{at:'9:04 AM',...l('wala pa si maam','ma’am’s still not here')},
+  app:{at:'7:55 AM',...l('tita ano sasabihin ko pag tinanong niya kung kaninong sulat','tita what do i say if she asks whose writing it is')},
+  hand:{at:'8:10 AM',...l('asan ka na. andito na siya','where are you. she’s here')},
+  door:{at:'8:10 AM',...l('andito na siya. wag ka na dumaan sa bakery tita','she’s here. don’t go past the bakery tita')},
+  bare:{at:'7:48 AM',...l('nasa van na. naiwan ko yung charger ko sa desk','in the van. i left my charger on the desk')},
+  holes:{at:'5:36 PM',...l('talo sila. pauwi na kami, may dala akong lomi','they lost. we’re on the way back, i’ve got lomi')},
+}
+export const putDown=l('Ilapag ang phone','Put the phone down')

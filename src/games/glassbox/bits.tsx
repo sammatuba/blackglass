@@ -1,6 +1,6 @@
-// What both paper machines are made of: something to pull, and a way to notice
-// a new message while you're busy pulling it.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+// What the two explorables share: a way to notice a new message while you're busy with
+// your hands, silences, and which way the keyboard goes.
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { scaled } from '../../engine/os/pacing'
 import { Avatar, Words } from '../../family/kit'
 import type { Line, Person } from '../../family/people'
@@ -17,6 +17,18 @@ export function useRest(act:()=>void,what:string) {
   },[what])
 }
 
+/** A message with `wait` holds back everything after it. Coming back, whatever was said is just there. */
+export function useHeld<T extends {wait?:number}>(log:T[],resumed:boolean) {
+  const [through,setThrough]=useState(resumed ? log.length : 0)
+  const at=log.findIndex((m,i)=>i>=through && !!m.wait), wait=log[at]?.wait ?? 0
+  useEffect(()=>{
+    if(!wait) return
+    const timer=setTimeout(()=>setThrough(at+1),scaled(wait*1000))
+    return ()=>clearTimeout(timer)
+  },[at,wait])
+  return {log:at<0 ? log : log.slice(0,at),quiet:at>=0}
+}
+
 /** When you turn from the talk to the table, or back, the keyboard comes with you. */
 export function useLanding(where:string,focus:'chat'|'table') {
   const moved=useRef(false)
@@ -30,20 +42,7 @@ export function useLanding(where:string,focus:'chat'|'table') {
   return ()=>{moved.current=true}
 }
 
-/** A tab of paper you pull along a slit. It's a plain range input underneath. */
-export function Pull({id,label,value,min,max,step,shown,say,under,off,onPull}:{
-  id:string; label:Line; value:number; min:number; max:number; step:number
-  shown:ReactNode; say:string; under?:ReactNode; off?:boolean; onPull:(value:number)=>void
-}) {
-  return <div className="gb-pull">
-    <label htmlFor={id}><Words {...label}/></label>
-    <output htmlFor={id}>{shown}{under && <small id={id+'-under'}>{under}</small>}</output>
-    <input id={id} type="range" min={min} max={max} step={step} value={value} disabled={off} aria-valuetext={say} aria-describedby={under ? id+'-under' : undefined}
-      onChange={e=>onPull(Number(e.target.value))}/>
-  </div>
-}
-
-/** On a phone the talk is out of sight, so new messages slide in over the table,
+/** On a phone the talk is out of sight, so new messages come in over the table,
     one at a time. They go away once you move something else. */
 export function News({log,focus,open,what}:{log:(Line & {from?:Person})[]; focus:'chat'|'table'; open:()=>void; what:string}) {
   const [read,setRead]=useState(log.length), here=useRef(0)

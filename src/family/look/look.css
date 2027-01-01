@@ -1,151 +1,275 @@
-/* A table at night, one lamp, and somebody's photographs. */
-.fam-table:has(>.look) {padding:0}
-.look {position:relative;isolation:isolate;min-height:100%;display:flex;flex-direction:column;overflow-x:clip;background:#17313b;container-type:inline-size}
-.look-lamp {position:absolute;inset:0;z-index:-1;width:100%;height:100%}
-.look-lamp path {filter:drop-shadow(0 3px 5px #00000052)}
-.look-lamp .l1 {fill:#1f414b}.look-lamp .l2 {fill:#3f5f5a}.look-lamp .l3 {fill:#b89a5c}.look-lamp .l4 {fill:#e2c07a}
-.look[data-day=true] {background:#c9d9d2}
-.look-lamp[data-day=true] .l1 {fill:#dbe5da}.look-lamp[data-day=true] .l2 {fill:#ecead6}.look-lamp[data-day=true] .l3 {fill:#f7e6c0}.look-lamp[data-day=true] .l4 {fill:#fbf0d2}
-.look-merienda {position:absolute;z-index:-1;left:6%;bottom:34px;width:min(38%,250px);filter:drop-shadow(0 4px 5px #0000005c)}
-.look:has(.look-dock) .look-merienda {display:none}
-.look-spool {position:absolute;left:-13px;top:-24px;width:44px;filter:drop-shadow(0 2px 3px #00000059)}
-.look-in {flex:1;display:grid;align-content:start;justify-items:center;gap:16px;padding:20px 14px 22px}
+/* A table with an oilcloth on it, late at night. Nothing here is properly lit except what's
+   under the glass, and whatever you can touch. */
+@import '@fontsource/covered-by-your-grace/latin-400.css';
 
-/* ---- a print ---- */
-/* A tall picture still leaves room for what's under it. */
-.look-print {position:relative;z-index:2;width:100%;display:grid;justify-items:center;--fit:max(230px,calc((100dvh - var(--rest,345px))*var(--shape,1.3)))}
-.look-paper {position:relative;z-index:1;width:min(100%,var(--fit,640px));background:#fffdf7;padding:9px 9px 0;box-shadow:0 1px 2px #0007,3px 9px 22px #0000005c;rotate:-.7deg;animation:look-turn .34s ease-out}
-.look-photo {position:relative;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
-.look-photo:focus-visible {outline:3px solid #c65124;outline-offset:3px}
-.look-shot {position:relative;display:block;overflow:hidden;background:#24323a}
+.fam-table:has(>.look) {padding:0;background:#04070a}
+.look {--room:clamp(100px,16.5dvh,148px);--foot:158px;--pad:14px;--high:calc(100dvh - 52px - var(--room) - var(--foot) - var(--more,0px) - 34px);--d:clamp(148px,45cqw,224px);
+  position:relative;isolation:isolate;overflow:clip;height:100%;display:grid;grid-template:var(--room) minmax(0,1fr) auto/minmax(0,1fr);
+  background:#04070a;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:#0000}
+.fam-table:has(>.look) {container-type:inline-size}
+
+/* ---- behind the table ---- */
+.look-room {position:relative;z-index:4;height:var(--room);background:#070c0f;pointer-events:none}
+.look-room::after {content:"";position:absolute;inset:auto 0 0;height:3px;background:radial-gradient(50% 100% at 50% 50%,#7d6a48,#1c2524 70%,#0b1113);transition:opacity 1s}
+.lr-pane {position:absolute;inset:0;width:100%;height:100%}
+.lr-sky {fill:#0a1216;transition:fill 2s}.lr-frame {fill:#05090b}
+.lr-city {opacity:.55;transition:opacity 2s}
+.lr-pass {fill:#ffe9bd;opacity:0;animation:look-car 19s 4s linear infinite}
+.look[data-light=day] .lr-pass {display:none}
+@keyframes look-car {from {opacity:0;transform:none}4% {opacity:.22}22% {opacity:.18;transform:translateX(1100px)}23%,to {opacity:0;transform:translateX(1100px)}}
+
+/* the cloth, and the light that gets as far as it */
+.look::before {content:"";position:absolute;z-index:0;inset:var(--room) 0 0;background:url('./cloth.svg') 0 calc(var(--room)*-1)/118px 118px}
+.look-dusk {position:absolute;z-index:2;inset:var(--room) 0 0;pointer-events:none}
+.look-dusk::before,.look-dusk::after {content:"";position:absolute;inset:0;transition:opacity 1.4s}
+.look-dusk::before {background:radial-gradient(130% 100% at 50% -6%,#0a0b0a61 0,#070a0c9e 28%,#05080bd4 62%,#04070ae8)}
+.look-dusk::after {background:radial-gradient(76% 54% at 50% -4%,#ffb75c3d,#ffa84714 55%,#ffa84700)}
+
+/* ---- the lamp ---- */
+.look-lamp {position:absolute;z-index:2;left:50%;bottom:-9px;width:260px;height:122px;margin-left:-130px;text-align:center}
+.ll-art {position:absolute;inset:0;width:100%;height:100%}
+.ll-cord {stroke:#20292b;stroke-width:3}.ll-lip {stroke:#ffe6b4;stroke-width:3;stroke-linecap:round}.ll-bulb {fill:#fffaf0}
+.ll-beam {opacity:.2;transition:opacity .5s}
+.look-lamp[data-lit] {pointer-events:auto;clip-path:polygon(26% 0,74% 0,74% 28%,100% 100%,0 100%,26% 28%)}
+.look-lamp[data-lit] .ll-beam {opacity:1}
+.look-lamp[data-lit] .ll-art {animation:pane-on .42s both}
+.look-lamp[data-lit]:hover .ll-art {filter:brightness(1.05)}
+.look-lamp[data-lit]:active .ll-art {filter:brightness(.88)}
+.ll-words {position:absolute;inset:50px 30px auto;color:#1a1206;font-size:16px;font-weight:640;line-height:1.2}
+.ll-words small {font-size:13px;color:#3f2c0d;margin-top:1px}
+
+/* ---- paper ---- */
+.look-place,.look-over {position:relative;z-index:1;grid-area:2/1;display:grid;justify-items:center;align-items:center;padding:16px 0 14px}
+.look-over {z-index:3;pointer-events:none}
+.look-paper {position:relative;grid-area:1/1;--w:min(100cqw - var(--pad)*2,var(--high)*var(--shape),580px);
+  width:var(--w);padding:calc(var(--w)*.04) calc(var(--w)*.04) calc(var(--w)*.06);background:#e6e7de;
+  box-shadow:0 1px 1px #000a,0 10px 18px -4px #000c,0 26px 50px -14px #000;animation:look-in .58s cubic-bezier(.2,.75,.25,1) both}
+.look-paper[data-plain=true] {--w:clamp(186px,(var(--high) + var(--foot) - 300px)*var(--shape),min(54cqw,290px));padding:0;background:none;box-shadow:none;filter:drop-shadow(0 8px 9px #000b)}
+/* it was folded once, to go in the envelope */
+.look-paper:not([data-plain=true])::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#0000 calc(50% - 5px),#0000001f calc(50% - 1px),#ffffff26 50%,#0000 calc(50% + 6px))}
+@keyframes look-in {from {transform:translate(-34%,86%) rotate(-19deg) scale(.82)}}
+.look-photo {position:relative;touch-action:none;cursor:grab}
+.look-photo:active {cursor:grabbing}
+.look-shot {position:relative;display:block;overflow:hidden}
 .look-shot>img,.look-shot>video {position:absolute;max-width:none;height:auto;pointer-events:none}
-.look-shot[data-tape=true] {background:#4a87a9}
-.look-broken {position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#f7ecd4}
-.look-caption {position:relative;min-height:54px;padding:7px 5px 9px;font:italic 560 17px/1.25 var(--font-display);color:#1d3a55}
-.look-caption>span {display:block}
-.look-caption>small {font:400 13px/1.35 var(--font-ui);color:var(--soft)}
-.look-caption[data-tape=true] {padding-right:86px}
-.look-caption>button {position:absolute;right:0;bottom:4px;min-width:72px;min-height:44px;padding-right:5px;font:620 14px/1.2 var(--font-ui);color:var(--teal);text-align:right}
-.look-caption>button small {font-size:12px}
-.look-under {position:absolute;z-index:0;top:14px;width:min(86%,520px);background:#fffdf7;padding:8px 8px 40px;rotate:4.5deg;translate:7% 0;box-shadow:0 2px 7px #0000004d}
-.look-facedown {position:relative;z-index:1;width:min(88%,430px);aspect-ratio:4/3;display:grid;place-items:center;background:#f3ead6 url('/paper-fiber.svg');box-shadow:0 1px 2px #0007,3px 9px 22px #0000005c;rotate:-2deg;transition:rotate .2s,translate .2s}
-.look-facedown>span {display:grid;gap:4px;rotate:-4deg;font:italic 500 17px/1.2 var(--font-display);color:#41566a}
-.look-facedown b {font-size:32px;font-weight:560;color:#1d3a55;letter-spacing:-.02em}
-.look-facedown[data-book=true] {width:min(62%,270px);aspect-ratio:320/392;background:#a53921;border-left:16px solid #7d2a18;border-radius:3px 7px 7px 3px}
-.look-facedown[data-book=true]>span {background:#fff6e5;padding:14px 24px;rotate:none;text-align:center}
-@keyframes look-turn {from {transform:perspective(900px) rotateY(80deg)}}
+.look-shot[data-tape=true] {background:#3b6c86}
+.look-broken {position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#1a282f;color:var(--say)}
+.look-marks {position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.look-place:has(.look-low),.look-over {padding-bottom:66px}
+.look-low {left:min(3%,22px);top:56px;animation-delay:.05s}
+/* the bit of the other one that's sticking out, with the lamp on it */
+.look-over>.look-paper {background:none;box-shadow:none;aspect-ratio:var(--shape);padding:0}
+.look-over>.look-paper::after {content:none}
+.look-behind {position:absolute;inset:auto 0 0;height:46px;overflow:hidden;background:#e9e2cd;pointer-events:auto;box-shadow:0 6px 26px -6px #ffd28c99;animation:pane-on .42s both}
+.look-behind::after {content:"";position:absolute;inset:0;background:linear-gradient(#04070af0,#04070a70 38%,#ffc47a24)}
+.look-behind .look-shot {position:absolute;inset:auto 4% calc(var(--w)*.06)}
 
-/* An old tape is flat and gray. This is only the contrast, on all of it. */
-.look-photo[data-tape=true] video,.look-photo[data-tape=true] canvas {filter:contrast(1.3)}
-.look-bed {gap:30px;padding-top:4vh}
-.look-pile {position:relative;width:min(80%,400px);aspect-ratio:1/1}
-.look-pile>div {position:absolute;width:56%;padding:6px 6px 17px;background:#fffdf7;box-shadow:0 2px 8px #0006}
-.look-pile .look-shot {aspect-ratio:4/3!important}
-.look-pile>div:nth-child(1) {left:0;top:4%;rotate:-9deg}.look-pile>div:nth-child(2) {right:0;top:0;rotate:7deg}.look-pile>div:nth-child(3) {left:6%;top:34%;rotate:5deg}
-.look-pile>div:nth-child(4) {right:-2%;top:33%;rotate:-6deg}.look-pile>div:nth-child(5) {left:-1%;bottom:0;rotate:-4deg}.look-pile>div:nth-child(6) {right:12%;bottom:-3%;rotate:8deg}
-.look-switch {position:relative;min-height:54px;padding:9px 26px;background:#fbeed3;color:var(--ink);font-weight:650;box-shadow:0 2px 0 #b79a63,0 5px 9px #0000004d;border-radius:2px}
-.look-switch small {font-size:13px;color:#4c5a58}
-.look-switch::before {content:"";position:absolute;left:50%;top:-30px;height:30px;border-left:2px solid #2d2a26}
-
-/* ---- what you've noticed ---- */
-.look-rings {position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:none;stroke-linecap:round;pointer-events:none}
-.look-rings path {vector-effect:non-scaling-stroke;stroke:#fffef4;stroke-width:3;stroke-dasharray:1600;animation:look-draw .9s ease-out}
-.look-rings path:first-child {stroke:#1b1b1bb0;stroke-width:6}
-@keyframes look-draw {from {stroke-dashoffset:1600}to {stroke-dashoffset:0}}
-.look-mutter {width:min(100%,var(--fit,640px));min-height:58px;margin-top:12px;position:relative;z-index:1}
-.look-mutter>span {display:block;width:fit-content;max-width:100%;padding:8px 16px 9px;background:#fff6e5;box-shadow:0 2px 5px #00000040;font:italic 520 17px/1.25 var(--font-display);color:var(--ink);rotate:.5deg;
-  clip-path:polygon(0 5%,34% 0,70% 4%,100% 0,99% 52%,100% 97%,63% 100%,28% 96%,1% 100%);animation:look-set .2s ease-out}
-.look-mutter small {font:400 13px/1.35 var(--font-ui);color:var(--soft)}
-@keyframes look-set {from {opacity:0;transform:translateY(4px)}}
+/* the account book it's all really about */
+.look[data-on=veg] {--more:52px}
+.look {--book:clamp(440px,min(150cqw,(100dvh - 142px - var(--room))*1.49),760px)}
+.look-ledger {position:absolute;top:max(12px,50% - var(--book)*.36);left:calc(50% - var(--book)*.745);width:var(--book);aspect-ratio:700/470;filter:drop-shadow(0 14px 18px #000d)}
+.look-ledger img {display:block;width:100%;height:100%}
 
 /* ---- the glass ---- */
-.look-glass {position:absolute;z-index:3;border-radius:50%;width:clamp(128px,40%,232px);aspect-ratio:1;translate:-50% -50%;cursor:grab;filter:drop-shadow(3px 7px 6px #00000059)}
-.look-photo:active .look-glass {cursor:grabbing}
-/* You can pick it up by the glass or the handle, not by the air in the corners. */
-.look-glass>svg {pointer-events:none}.look-glass>svg * {pointer-events:auto}
-.look-glass canvas {display:block;width:100%;height:100%;border-radius:50%}
-.look-glass>svg {position:absolute;inset:-2%;width:104%;height:104%;overflow:visible;fill:none;stroke-linecap:round}
-.g-rim {stroke:#2d2a26;stroke-width:9}.g-edge {stroke:#d9a441;stroke-width:3}.g-light {stroke:#ffffffb8;stroke-width:5}
-.g-neck {stroke:#d9a441;stroke-width:13}.g-grip {stroke:#7a2d1a;stroke-width:23}.g-shine {stroke:#b2553a;stroke-width:5}.g-shade {stroke:none}
-.look-glass[data-idle=true] {animation:look-here 1.5s ease-in-out .7s 2}
-@keyframes look-here {30% {transform:translate(-14%,-9%)}65% {transform:translate(11%,8%)}}
+.look-glass,.look-grip {position:absolute;left:0;top:0;width:var(--d);height:var(--d);margin:calc(var(--d)*-.5) 0 0 calc(var(--d)*-.5);border-radius:50%;will-change:transform}
+.look-grip {z-index:2;touch-action:none;cursor:grab}
+.look-grip:active {cursor:grabbing}
+.look-glass {z-index:6;pointer-events:none;transition:opacity .3s}
+.look-glass canvas {position:absolute;left:50%;top:50%;width:250%;height:250%;margin:-125% 0 0 -125%;max-width:none}
+[data-away=true] {visibility:hidden}
+/* where nothing can bend the light, it still has a glass's shine and throws some on the paper */
+.look[data-plain] .look-glass::before {content:"";position:absolute;inset:-70%;border-radius:50%;background:radial-gradient(closest-side,#0000 40%,#eaf6df42 42%,#eaf6df1c 62%,#0000);translate:-3% -4%}
+.look[data-plain] .g-body::before {content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#0000 72%,#0009),radial-gradient(60% 34% at 40% 12%,#fff5,#fff0)}
+.look[data-light=dark][data-plain] .look-glass::before {opacity:0}
+.g-body {position:absolute;inset:0;--rim:calc(var(--d)*.052)}
+.g-body i {position:absolute;display:block}
+.g-shade {inset:-9%;border-radius:50%;translate:3% 7%;background:radial-gradient(closest-side,#0000 81%,#000000b8 87%,#0006 93%,#0000)}
+/* dark nickel, worn bright where it's held */
+.g-rim {inset:calc(var(--rim)*-.8);border-radius:50%;background:conic-gradient(from -20deg,#e9cf9c,#8b7a5b 16deg,#2b2f30 44deg,#15191b 92deg,#30383a 128deg,#c8d8d0 156deg,#dfeee4 166deg,#5a6664 184deg,#14181a 224deg,#23292a 280deg,#4f4a3e 318deg,#a08a62 342deg,#e9cf9c);
+  mask:radial-gradient(closest-side,#0000 calc(100% - var(--rim) - .5px),#000 calc(100% - var(--rim) + .5px))}
+.g-rim::after {content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#0000 calc(100% - var(--rim)),#000c calc(100% - var(--rim)*.86),#fff3 calc(100% - var(--rim)*.6),#0000 calc(100% - var(--rim)*.42),#0009 calc(100% - 1px))}
+.g-neck,.g-handle,.g-lamp {left:50%;top:50%;transform-origin:0 50%}
+.g-neck {width:calc(var(--d)*.16);height:calc(var(--d)*.1);margin-top:calc(var(--d)*-.05);transform:rotate(45deg) translateX(calc(var(--d)*.51));background:linear-gradient(#5b6361,#dfe6dd 22%,#8d9791 38%,#262c2d 80%,#0c1011);border-radius:2px}
+.g-handle {width:calc(var(--d)*.86);height:calc(var(--d)*.155);margin-top:calc(var(--d)*-.0775);transform:rotate(45deg) translateX(calc(var(--d)*.64));border-radius:calc(var(--d)*.03) calc(var(--d)*.09) calc(var(--d)*.09) calc(var(--d)*.03);
+  background:linear-gradient(90deg,#0009 0,#0000 7%),linear-gradient(90deg,#0000 86%,#ffffff17 87%,#0000 89%),linear-gradient(#2c3437,#73817f 16%,#2a3234 34%,#0e1315 72%,#1d2426 92%,#07090a);box-shadow:calc(var(--d)*.05) calc(var(--d)*.01) calc(var(--d)*.07) #000b}
+/* the switch, pushed on */
+.g-handle::after {content:"";position:absolute;left:13%;top:34%;width:17%;height:30%;border-radius:2px;background:linear-gradient(90deg,#4fd8a0 0 34%,#aeb9b3 34%);box-shadow:0 0 0 1.5px #000a}
+.g-lamp {width:calc(var(--d)*.1);height:calc(var(--d)*.16);margin-top:calc(var(--d)*-.08);transform:rotate(45deg) translateX(calc(var(--d)*.455));border-radius:50% 4px 4px 50%/50% 4px 4px 50%;background:radial-gradient(circle at 24% 50%,#fff,#eefff0 22%,#8fa69a 46%,#1a2021 70%);box-shadow:calc(var(--d)*-.02) 0 calc(var(--d)*.09) #e8fff0b0}
 
-/* ---- the thread ---- */
-.look-thread {position:relative;z-index:1;width:min(100%,520px);display:grid;gap:12px;align-content:start;padding-left:34px}
-.look-thread::before {content:"";position:absolute;left:8px;top:22px;bottom:26px;border-left:3px dashed #c23a22}
-.look-thread ol {display:grid;gap:12px}
-.look-thread ol:empty {display:none}
-.look-tag {position:relative;padding:10px 16px 12px 30px;background:#fff6e5;box-shadow:0 2px 6px #0000004a;clip-path:polygon(16px 0,100% 0,100% 100%,16px 100%,0 calc(100% - 15px),0 15px);animation:look-pull .34s ease-out}
-.look-tag::before {content:"";position:absolute;left:9px;top:50%;width:11px;height:11px;margin-top:-6px;border-radius:50%;background:#c23a22;box-shadow:0 0 0 3px #e3cfa4}
-.look-tag b {display:block;font-size:13px;font-weight:680;color:var(--rust)}
-.look-tag small {font-size:13px;color:var(--soft);margin-top:2px}
-@keyframes look-pull {from {opacity:0;transform:translateX(-26px)}}
-.look-pull {display:flex;align-items:center;gap:12px;min-height:56px;width:fit-content;max-width:100%;padding:7px 20px 7px 0;margin-left:-22px;text-align:left}
-.look-pull>span {padding:8px 16px;background:#fffdf7;box-shadow:0 2px 0 #0000003d,0 3px 8px #00000040;font-weight:620;color:var(--teal);border-radius:2px}
-.look-pull small {font-size:13px;color:var(--soft)}
-.look-needle {flex:none;width:58px;overflow:visible;fill:none;transition:translate .2s}
-.n-thread {stroke:#c23a22;stroke-width:3;stroke-linecap:round}.n-steel {fill:#eef1ee;stroke:#4b565a;stroke-width:1.2}.n-eye {stroke:#4b565a;stroke-width:2;stroke-linecap:round}
-.look-knot {width:15px;height:13px;margin:4px 0 12px -26px;border-radius:55% 45% 60% 40%;background:#c23a22;box-shadow:5px 4px 0 -2px #a22d18}
-.look-trio {display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
-.look-trio .look-shot {outline:3px solid #fffdf7;box-shadow:0 2px 5px #0005}
-.look-whole {display:block;width:min(180px,58%);margin-top:9px;outline:4px solid #fffdf7;box-shadow:0 2px 8px #0006}
-.look-end {height:1px;scroll-margin-bottom:210px}
+/* ---- what's at your end of the table ---- */
+.look-hands {position:relative;z-index:4;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:0 max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left));pointer-events:none;transition:transform .5s cubic-bezier(.3,.6,.3,1)}
+.look-hands>* {pointer-events:auto}
+/* out of the way of the book */
+.look:has(.look-close) .look-hands {transform:translateY(calc(100% - 22px))}
+/* somebody's sent something, and it's the phone you're looking at */
+.look-hands:has(.look-phone[data-over=true]) {z-index:7}
+.look-env {position:relative;align-self:end;flex:0 1 230px;min-width:0;height:220px;margin-bottom:-52px;text-align:left;rotate:-4deg;transform-origin:0 100%;transition:translate .25s}
+.le-art {position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 -3px 12px #000a)}
+.look-env {--k1:#3f3122;--k2:#33271b;--k3:#1c1610;--k4:#2c2218;--s1:#4c4d47;--s2:#3a3b37}
+.look-env[data-lit] {--k1:#ffdfa6;--k2:#f3bc72;--k3:#b97f3f;--k4:#dba561;--s1:#f2f1e4;--s2:#cfcfc0}
+.k1 {stop-color:var(--k1)}.k2 {stop-color:var(--k2)}.k3 {stop-color:var(--k3)}.k4 {stop-color:var(--k4)}
+.le-in {fill:#0d0a07}.le-sheet {fill:var(--s2);stroke:#0008;stroke-width:1}.le-sheet.front {fill:var(--s1)}
+.le-fat {fill:#fff2cf;mix-blend-mode:soft-light}.le-gum {fill:none;stroke:#fff3;stroke-width:2}
+.le-over {filter:drop-shadow(0 4px 4px #0007)}.le-button {fill:#8e2f24;stroke:#0005}.le-string {fill:none;stroke:#d9c9a4;stroke-width:2.4}
+.le-to {fill:none;stroke:#171d2b;stroke-width:4.6;stroke-linecap:round;opacity:.8}
+.le-art[data-shut=true]+.le-words {top:49%}
+.look-env[data-lit] .le-art {animation:pane-on .42s both}
+.le-words {position:absolute;left:18px;right:16px;top:41%;color:#170f04;font-size:16px;font-weight:640;line-height:1.22}
+.le-words small {font-size:13px;color:#38260c;margin-top:2px}
+/* the back cover, sticking out from under the pages */
+.look-close {position:absolute;left:50.5%;top:calc(100% - 9px);width:49%;min-height:64px;padding:11px 20px 13px;text-align:left;font-size:17px;font-weight:640;color:#170f04;pointer-events:auto;
+  background:linear-gradient(#a96f33,#ffe0a4 9%,var(--bulb) 24%,#efb45f);clip-path:polygon(0 0,100% 0,100% calc(100% - 20px),calc(100% - 22px) 100%,0 100%);animation:pane-on .42s both}
+.look-close::after {content:"";position:absolute;right:0;bottom:0;width:22px;height:20px;background:linear-gradient(138deg,#8d2f24 50%,#0000 51%)}
+.look-close:hover {filter:brightness(1.06)}.look-close:active {filter:brightness(.88)}
+.look-close small {font-size:13.5px;color:#4d3a19}
+.look-over .look-ledger {filter:none}
+.look-over .look-ledger::before {content:"";position:absolute;left:50%;top:92%;width:50%;height:14%;background:radial-gradient(closest-side,#ffd28c40,#ffd28c00);scale:1.3 1.8}
 
-/* ---- what you do about it ---- */
-.look-dock {position:sticky;bottom:0;z-index:4;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#17313b;box-shadow:0 -2px 9px #00000059}
-.look[data-day=true] .look-dock {background:#aac2ba}
-.look-dock>button {position:relative;min-height:54px;padding:8px 10px;background:#fbeed3;color:var(--ink);font-weight:640;font-size:15px;line-height:1.25;border-radius:2px;box-shadow:0 2px 0 #b79a63,0 5px 9px #0000004d}
-.look-dock:not([data-talking])>button:nth-child(odd) {rotate:-.8deg}.look-dock:not([data-talking])>button:nth-child(2) {rotate:.7deg}
-.look-dock>button:active {transform:translateY(2px);box-shadow:none}
-.look-dock small {font-size:12.5px;line-height:1.3;color:#4c5a58;margin-top:2px}
-.look-dock[data-talking] {grid-template-columns:1fr;max-height:62dvh;overflow:auto}
-.look-dock[data-talking]>button {display:grid;align-content:center;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;text-align:left;padding:9px 16px}
-.look-dock[data-talking]>button>span,.look-dock[data-talking]>button>small {grid-column:1}
-.look-dock em {grid-area:1/2/3/3;align-self:center;max-width:92px;text-align:right;font-size:12px;line-height:1.25;font-weight:500;color:#6b4a1e}
-.look-dock>.look-back {background:none;box-shadow:none;justify-self:start;min-height:44px;color:#f7e6c0}
-.look-dock>.look-back small {color:#d3dcd3}
+/* your phone, face up */
+.look-phone {position:relative;align-self:end;flex:0 1 178px;min-width:0;min-height:230px;margin-bottom:-66px;padding:7px;border-radius:22px;background:linear-gradient(120deg,#3b464a,#12181b 12% 80%,#2b3438);box-shadow:0 16px 30px -6px #000,0 0 0 1px #000;rotate:3deg;transform-origin:50% 0;transition:transform .23s cubic-bezier(.5,0,.7,.4)}
+.look-phone[data-up=true] {transform:translate(-26%,-58%) rotate(-3deg) scale(1.9);z-index:9}
+.lp-screen {min-height:216px;border-radius:16px;overflow:hidden;background:linear-gradient(118deg,#141d21,#080d10 34%)}
+.look-phone[data-lit=true] .lp-screen {background:#0b1317}
+.look-phone[data-lit=true] {box-shadow:0 16px 30px -6px #000,0 0 0 1px #000,0 0 46px -6px #cfe6df73}
+.lp-news {display:grid;align-content:start;width:100%;min-height:216px;padding:16px 13px 70px;text-align:left;background:linear-gradient(#f4faf0,var(--tube) 14%,var(--tube-2));color:var(--ink);font-size:14.5px;font-weight:560;line-height:1.28;overflow-wrap:anywhere;animation:pane-on .42s both}
+.lp-news b {display:block;margin-bottom:5px;font-size:13px;font-weight:700;font-stretch:108%}
+.lp-news>span:not(.lp-draft),.lp-news small,.lp-draft>* {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.lp-news small {font-size:12.5px;font-weight:430;color:#33474c;margin-top:2px;-webkit-line-clamp:2}
+.lp-draft {display:block;padding:8px 10px;margin-inline:0 -4px;background:#46503f;color:#f6fbe9}
+.lp-draft small {color:#d6dfca}
+.lp-talk {padding:14px 13px 10px;color:var(--say);font-size:14.5px;line-height:1.32}
+.lp-talk>b {display:block;font-size:13px;font-weight:660;margin-bottom:6px;color:#b9c8ca}
+.lp-talk p {width:fit-content;max-width:90%;margin-top:5px;padding:7px 11px 8px;background:var(--glass-3)}
+.lp-talk p[data-mine=true] {margin-left:auto;background:#46503f;color:#f6fbe9}
+.lp-talk small {font-size:12.5px;color:#a9bbc0}.lp-talk p[data-mine=true] small {color:#cbd6bd}
+.look-phone .pane {width:100%;font-size:15px;padding-inline:13px}
+.look-phone .pane small {font-size:12.5px}
+.look-phone[data-how=talk] .lp-news {min-height:0;padding:10px 13px 11px}
+/* longer, and further onto the table, when there's an answer to give on it */
+.look-phone[data-how=talk] {flex:0 1 212px;margin-bottom:-20px}
+.look-env:not([data-lit])+.look-phone[data-how=talk] {flex:0 0 min(70cqw,300px)}
+.look-phone[data-how=talk] .lp-screen {padding-bottom:20px}
+.look-phone[data-how=photo] {flex:0 0 min(54cqw,250px);margin-bottom:-18px}
 
-/* ---- in the chat, and at the end ---- */
-.look-thumb {display:block;width:min(230px,62vw);margin-bottom:5px;padding:6px 6px 14px;background:#fffdf7;box-shadow:0 1px 5px #4432223d;rotate:-1deg}
-.look-cover {display:grid;place-items:center;height:120px;background:#a53921;color:#fff6e5;border-left:12px solid #7d2a18;font:italic 560 25px var(--font-display)}
-.look-page {width:min(74%,320px);filter:drop-shadow(2px 6px 9px #44322252);rotate:-1.2deg}
+/* ---- up to the lamp ---- */
+.look-against {position:absolute;z-index:5;inset:0;touch-action:none;cursor:grab;display:grid;place-items:center;padding-bottom:var(--foot);background:#050403;animation:look-lift .3s ease-out}
+.look-against:active {cursor:grabbing}
+.look-against:focus-visible {outline:0}.look-against:focus-visible .ls-pair {outline:3px solid var(--bulb);outline-offset:12px}
+@keyframes look-lift {from {opacity:0}}
+.ls-pair {position:relative;isolation:isolate;width:min(100cqw - 58px,560px,(100dvh - 52px - var(--foot) - 60px)*1.15)}
+.ls-bulb,.ls-through {position:absolute;display:block;left:50%;top:50%;width:200%;aspect-ratio:1;translate:-50% -52%;border-radius:50%}
+/* looking straight up into the shade */
+.ls-bulb {background:radial-gradient(closest-side,#fffdf2 0,#fff6da 15%,#ffe3a8 30%,#f2bd6a 45%,#d99a49 57%,#c08138 61.4%,#ffe9bd 61.8% 62.6%,#1a2c26 63% 65.5%,#6b431c 66%,#2c190b 76%,#0f0905 88%,#0000)}
+.ls-sheet {position:relative;padding:4% 4% 6%;background:#efe4c9;mix-blend-mode:multiply}
+.ls-front {position:absolute;inset:0;mix-blend-mode:multiply}
+.ls-through {mix-blend-mode:soft-light;background:radial-gradient(closest-side,#fff,#fff8 40%,#0000 74%);opacity:0;transition:opacity .5s}
+[data-home=true] .ls-through {opacity:.75}
+.ls-hand {position:absolute;left:-15%;top:44%;width:34%;pointer-events:none}
+.ls-hand svg {display:block;width:100%;overflow:visible}
+.ls-right {left:auto;right:-15%}
+.ls-right svg {scale:-1 1}
+.lh-skin {fill:#1c0f09}.lh-lit {fill:#4a2816}.lh-rim {fill:none;stroke:#e09a58;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.lh-nail {fill:#8a5535}
+.lh-through {fill:#2a1206;opacity:.38;filter:blur(5px)}
+.look[data-up=true] .look-hands {z-index:7}
+.look-down {flex:0 1 210px;align-self:end;margin-bottom:max(18px,env(safe-area-inset-bottom))}
+
+/* ---- lights out ---- */
+.look-dark {position:absolute;z-index:8;inset:0;outline:0;overflow:hidden;pointer-events:none}
+.look[data-light=dark] .look-dusk::before {opacity:1;background-color:#04070ad9}
+.look[data-light=dark] .look-dusk::after,.look[data-light=day] .look-dusk::after {opacity:0}
+.look[data-light=dark] .ll-beam,.look[data-light=day] .ll-beam {opacity:0}
+.look[data-light=dark] .look-room::after {opacity:.25}
+.look[data-light=dark] .ll-lip,.look[data-light=day] .ll-lip {stroke:#3d4a48}
+.look[data-light=dark] .ll-bulb {animation:look-ember 2.4s ease-out both}
+.look[data-light=day] .ll-bulb {fill:#28302f}
+@keyframes look-ember {from {fill:#ffd9a0}30% {fill:#d0602a}to {fill:#12181a}}
+.look[data-light=dark] .look-hands {opacity:.16;transition:opacity 1s}
+.look[data-light=dark] .g-lamp {background:radial-gradient(circle at 24% 50%,#6f7f79,#3c4845 40%,#141a1b 70%);box-shadow:none}
+.look[data-light=dark] .g-handle::after {background:linear-gradient(90deg,#4c5552 66%,#2b3332 66%)}
+.look[data-light=dark] .g-body {filter:brightness(.5)}
+/* a car goes by, and the glass throws its headlights across the table */
+.g-catch {position:absolute;left:50%;top:50%;width:0;height:0;opacity:0;mix-blend-mode:screen}
+.g-catch svg {position:absolute;left:calc(var(--d)*-.9);top:calc(var(--d)*-.9);width:calc(var(--d)*1.8);height:calc(var(--d)*3);overflow:visible}
+.gc-red {fill:#e08a62;opacity:.6}.gc-blue {fill:#8fc3df;opacity:.55}
+.look[data-light=dark] .g-catch {animation:look-catch 4.2s 3.1s ease-in-out both}
+.look[data-light=dark] .g-catch.two {animation:look-catch 5s 10.2s ease-in-out reverse both}
+@keyframes look-catch {from {opacity:0;transform:rotate(74deg)}22% {opacity:.25}50% {opacity:1}78% {opacity:.25}to {opacity:0;transform:rotate(-66deg)}}
+.ld-sweep {position:absolute;inset:-20% -60%;opacity:0;background:linear-gradient(104deg,#0000 38%,#ffe9bf1f 44%,#fff2d640 47%,#ffe9bf14 50%,#fff2d638 52%,#0000 60%);animation:look-pass 5.2s 2.6s ease-in-out both}
+.ld-sweep.two {animation:look-back 6.4s 9.6s ease-in-out both}
+@keyframes look-pass {from {opacity:0;transform:translateX(-46%)}30% {opacity:1}70% {opacity:.9}to {opacity:0;transform:translateX(46%)}}
+@keyframes look-back {from {opacity:0;transform:translateX(46%)}35% {opacity:.7}to {opacity:0;transform:translateX(-46%)}}
+
+/* ---- morning ---- */
+.look[data-light=day] .lr-sky {fill:#7f969b}
+.look[data-light=day] .lr-city {opacity:.1}
+.look[data-light=day] .look-dusk::before {opacity:.8}
+.look[data-light=day] .look-dusk {background:linear-gradient(#a9c4c838,#a9c4c800 46%)}
+
+/* ---- in the talk, and at the end ---- */
+.fam-replies.look-do {order:2;padding-top:0}
+.fam-replies.look-do:last-child {padding-top:8px}
+.fam-chat:has(.look-do)>.fam-replies:not(.look-do) {padding-bottom:6px}
+.look-ping b {display:block;font-size:13px;font-weight:700;font-stretch:108%;margin-bottom:1px}
+.look-thumb {display:block;width:min(232px,60vw);margin-bottom:5px;padding:6px 6px 12px;background:#cfd3c9;pointer-events:none}
+button.look-thumb {pointer-events:auto;background:linear-gradient(#f4faf0,var(--tube));box-shadow:0 0 26px -6px #e6f1e399}
+.look-thumb.page {padding:0;background:none}
 .look-notebook {display:block;width:100%;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.p-page {fill:#fff3c9}.p-rule {stroke:#8fb3b85c}.p-margin {stroke:#c23a2266}.p-hole {fill:#e6d6a5}
-.p-pen {stroke:#1d3a6b;stroke-width:1.8}.p-pen text {fill:#1d3a6b;stroke:none;font:italic 540 18px var(--font-display)}.p-pen text:first-child {font-size:25px}
-.p-paid {stroke:#a53921;stroke-width:2.4}.p-pen .p-red {fill:#a53921;font-size:19px;font-weight:700}
-.p-pencil {stroke:#4c4a46;stroke-width:1.7}.p-arrow {stroke:#a53921;stroke-width:2.2}
-.look-backs {margin-bottom:30px}
-.look-backs>div {display:flex;flex-wrap:wrap;gap:12px 0;padding-left:20px}
-.look-backs button {width:104px;min-height:84px;margin-left:-20px;padding:5px 5px 11px;background:#fffdf7;box-shadow:0 1px 6px #44322252;transition:translate .2s}
-.look-backs button:nth-child(odd) {rotate:-4deg}.look-backs button:nth-child(even) {rotate:3deg;margin-top:9px}
-.look-backs button:focus-visible {translate:0 -5px;z-index:2}
-.look-backs button .look-shot {aspect-ratio:4/3!important}
-.look-nobody {display:grid;padding-right:20px;place-items:center;aspect-ratio:4/3;font:italic 560 16px/1.15 var(--font-display);color:#41566a}
-.look-backs p {min-height:46px;margin-top:14px;font-size:15px;color:var(--soft)}
+.p-page {fill:#cdbf8d}.p-rule {stroke:#5f858c66}.p-margin {stroke:#a53a2466}.p-hole {fill:#3a2a1d}
+.p-pen {stroke:#1b2f63;stroke-width:1.8}.p-pen text {fill:#1b2f63;stroke:none;font:400 25px 'Covered By Your Grace',cursive}.p-pen .p-name {font-size:33px}
+.p-paid {stroke:#8d2a1b;stroke-width:2.4}.p-pen .p-red {fill:#8d2a1b;font-size:25px}
+.p-pencil {stroke:#3c3a36;stroke-width:1.8}.p-arrow {stroke:#8d2a1b;stroke-width:2.6}
+.look-credits {display:grid;justify-items:center;gap:calc(var(--d)*.52);--d:min(50vw,28dvh,230px);font-size:13px;line-height:1.5;text-align:center;color:var(--quiet)}
+.look-lens {position:relative;width:var(--d);aspect-ratio:1;translate:calc(var(--d)*-.14) 0}
+.look-lens>span {position:absolute;inset:0;border-radius:50%;overflow:hidden;background:#3b6c86;box-shadow:0 0 110px 14px #dff3e63d}
+.look-lens .look-shot {position:absolute;inset:0 auto 0 50%;height:112%;translate:-31% -4%}
+.look-lens>span::after {content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,#0000 66%,#0009),radial-gradient(60% 30% at 38% 9%,#ffffff3d,#fff0)}
+.look-lens i {position:absolute;display:block}
 
-/* A finger leaves the last thing it touched looking pressed. */
-@media (hover:hover) {
-  .look-facedown:hover {rotate:-.5deg;translate:0 -3px}
-  .look-switch:hover {background:#f1dcae}
-  .look-pull:hover>span {background:#e2f4ef}
-  .look-pull:hover .look-needle {translate:5px 0}
-  .look-dock>button:hover {background:#f1dcae}
-  .look-dock>.look-back:hover {background:#ffffff14}
-  .look-backs button:hover {translate:0 -5px;z-index:2}
+/* ---- room for both ---- */
+@container (min-width:640px) {
+  .look {--foot:176px;--pad:80px}
+  .look-hands {padding-inline:34px}
+  .look-env {flex-basis:330px;height:260px;margin-bottom:-74px}
+  .look-down {margin-inline:auto}
+  /* there's room for the phone beside the papers */
+  .look:has(.look-phone) .look-place {margin-right:calc(300px - 6cqw)}
+  .look-phone {position:absolute;right:30px;bottom:-26px;width:290px;margin:0;border-radius:30px;padding:9px;rotate:2deg}
+  .look-phone .lp-screen {border-radius:22px;min-height:430px}
+  .le-words {left:30px;font-size:17px}
+}
+/* a low window: the envelope goes beside the papers, and not under them */
+@media(max-height:720px) {
+  @container (min-width:640px) {
+    .look {--foot:104px;--d:clamp(148px,31dvh,210px)}
+    .look-env {flex-basis:270px;height:206px;margin-bottom:-52px}
+    .look-place,.look-over {margin-left:190px}
+    .look-ledger,.look:has(.look-phone) .look-place {margin-left:0}
+  }
+}
+/* a phone on its side: the paper gets the whole height, and the window's off to the right of it */
+@media(max-height:520px) {
+  @container (min-width:480px) {
+    .look {--room:92px;--pad:24px;--d:clamp(120px,min(40dvh,27cqw),190px);--high:calc(100dvh - 52px - var(--more,0px) - 30px);--book:clamp(380px,100dvh,540px);
+      grid-template:var(--room) minmax(0,1fr)/minmax(0,1.24fr) minmax(200px,1fr)}
+    .look::before {inset:0}.look-dusk {inset:0;}
+    .look-dusk::before {background:radial-gradient(130% 130% at 72% -6%,#0a0b0a61 0,#070a0c9e 32%,#05080bd4 66%,#04070ae8)}
+    .look-dusk::after {background:radial-gradient(60% 90% at 78% 6%,#ffb75c3d,#ffa84714 55%,#ffa84700)}
+    .look-room {grid-area:1/2;box-shadow:-3px 0 0 #1c2524}
+    .look:has(.look-phone) .look-place,.look-place,.look-over {grid-area:1/1/3/2;padding:10px 0 10px;margin:0}
+    .look-place:has(.look-low),.look-over {padding-bottom:56px}
+    .look-paper {--w:min(55cqw - var(--pad)*2,var(--high)*var(--shape))}
+    .look-paper[data-plain=true] {--w:calc((var(--high) - 34px)*var(--shape))}
+    .look-hands,.look:has(.look-close) .look-hands {grid-area:2/2;padding-inline:14px;transform:none}
+    .look-env {flex:0 1 230px;height:210px;margin-bottom:-22px}
+    .look-phone,.look-phone[data-how=photo],.look-phone[data-how=talk],.look-env:not([data-lit])+.look-phone[data-how=talk] {position:relative;right:auto;bottom:auto;flex:0 1 190px;width:auto;min-height:0;margin-bottom:-14px;padding:7px;border-radius:20px}
+    .look-phone[data-how=photo] {flex:0 0 min(56%,208px)}
+    .look-env:not([data-lit])+.look-phone[data-how=talk] {flex:0 0 min(88%,280px)}
+    .look-phone .lp-screen {min-height:200px;border-radius:14px}
+    .look-phone .lp-news {min-height:200px}
+    .look-down {margin:0 0 16px auto}
+    .look-against {padding:0 26% 0 0}
+    .ls-pair {width:min(48cqw,(100dvh - 120px)*1.2)}
+  }
 }
 
-@container (min-width:760px) {
-  .look-in {grid-template-columns:minmax(0,1.55fr) minmax(280px,1fr);column-gap:44px;padding:44px 48px 40px;align-items:start;max-width:1320px;width:100%;margin-inline:auto}
-  .look-in:has(.look-facedown),.look-in:has(.look-bed) {grid-template-columns:1fr;padding-top:9vh}
-  .look-print {--rest:300px}
-  .look-thread {padding-top:26px}
-  .look-spool {top:0}
-  .look-thread::before {top:50px}
-  .look-pull {padding-right:0}
-  .look-dock {grid-template-columns:repeat(3,minmax(0,220px));justify-content:center;gap:16px;padding-block:16px}
-  .look-dock[data-talking] {grid-template-columns:repeat(2,minmax(0,450px));gap:12px 16px}
-  .look-dock>.look-back {align-self:center}
-  .look-page {width:min(100%,330px)}
-  .look[data-day=true] .look-in:has(.look-page) {grid-template-columns:minmax(240px,340px) minmax(0,1fr)}
-  .look-end {scroll-margin-bottom:120px}
-}
+@media(prefers-reduced-motion:reduce) {.ld-sweep {display:none}}

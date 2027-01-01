@@ -1,0 +1,11 @@
+/* What moves in the rooms, wherever the rooms are drawn. */
+.sc-ring {animation:sc-ring 2.6s steps(1) infinite}@keyframes sc-ring {0%,100% {opacity:1}44% {opacity:.6}48%,92% {opacity:.25}}
+/* Screens cut, they don't fade. It also means nothing's drawn again until one does. */
+.sc-screen {animation:sc-screen 7s steps(1) infinite}@keyframes sc-screen {0%,100% {opacity:.95}47% {opacity:.6}53% {opacity:.9}81% {opacity:.55}84% {opacity:.95}}
+.sc-blink {animation:sc-screen 9s steps(1) infinite}
+.sc-needle {animation:sc-needle .16s 9 alternate,sc-needle .16s 4s infinite alternate}@keyframes sc-needle {to {transform:translateY(9px)}}
+.sc-steam {animation:sc-steam 3.4s linear infinite}@keyframes sc-steam {0% {opacity:0;transform:translateY(12px)}40% {opacity:.9}100% {opacity:0;transform:translateY(-26px)}}
+.sc-tv {fill:#3b86a8;animation:sc-tv 11s steps(1) infinite}@keyframes sc-tv {20% {fill:#5b9b62}43% {fill:#c77a48}61% {fill:#3f6fa8}80% {fill:#a85b86}}
+.sc-spin {animation:sc-spin 2.2s linear infinite}@keyframes sc-spin {to {transform:rotate(360deg)}}
+.sc-sway {animation:sc-sway 2.4s ease-in-out infinite alternate}@keyframes sc-sway {from {transform:translateX(-6px)}to {transform:translateX(8px)}}
+@media(prefers-reduced-motion:reduce) {.sc * {animation:none!important}}

@@ -20,10 +20,11 @@ export function prime() {
 }
 
 /** Plays once. If sound can't play, the subtitles keep the same time. */
-export function Spoken({voice,mine,done}:{voice:Voice;mine?:boolean;done:()=>void}) {
+export function Spoken({voice,mine,cut=0,done}:{voice:Voice;mine?:boolean;/** somebody's about to talk over the end of it, this many milliseconds early */cut?:number;done:()=>void}) {
   const [count,setCount]=useState(1)
-  const finish=useRef(done)
+  const finish=useRef(done), short=useRef(cut)
   finish.current=done
+  short.current=cut
   useEffect(()=>{
     const el=speaker!
     const {lines,seconds}=voice
@@ -36,7 +37,7 @@ export function Spoken({voice,mine,done}:{voice:Voice;mine?:boolean;done:()=>voi
       silent=true
       lines.slice(1).forEach((line,i)=>later(line.at*1000,()=>setCount(n=>Math.max(n,i+2))))
       // The sound may still turn up, late. Then let it finish.
-      later(seconds*1000,()=>{
+      later(seconds*1000-short.current,()=>{
         if(el.readyState<3 || el.paused || el.ended) return end()
         silent=false
         last=-1
@@ -48,6 +49,7 @@ export function Spoken({voice,mine,done}:{voice:Voice;mine?:boolean;done:()=>voi
     el.src=url
     el.ontimeupdate=()=>setCount(n=>Math.max(n,lineAt(lines,el.currentTime)+1))
     el.onended=end
+    el.onplaying=()=>{if(short.current) later(Math.max(0,(seconds-el.currentTime)*1000-short.current),end)}
     el.onerror=timed
     // A real call or another app can stop the sound. Pick it up again when they're back.
     const resume=()=>{
@@ -69,11 +71,11 @@ export function Spoken({voice,mine,done}:{voice:Voice;mine?:boolean;done:()=>voi
     return ()=>{
       over=true
       timers.forEach(clearTimeout)
-      el.ontimeupdate=el.onended=el.onerror=el.onpause=null
+      el.ontimeupdate=el.onended=el.onerror=el.onpause=el.onplaying=null
       el.pause()
     }
   },[voice])
-  return <>{voice.lines.slice(0,count).map(({tl,en})=><p key={en} className={mine?'tc-mine':undefined}>{tl && <span lang="fil">{tl}</span>}{tl!==en && <small>{en}</small>}</p>)}</>
+  return <>{voice.lines.slice(0,count).map(({tl,en})=><p key={en} className={mine?'tc-mine':undefined}>{tl && <span lang="fil">{tl}</span>}{tl!==en && <small className="en">{en}</small>}</p>)}</>
 }
 
 export function Transcript({children,follow}:{children:ReactNode;follow:unknown}) {
@@ -92,9 +94,9 @@ export function Transcript({children,follow}:{children:ReactNode;follow:unknown}
   return <div ref={box} role="log" aria-label="Call transcript" tabIndex={0} className="ph-transcript tc-transcript">{children}</div>
 }
 
-const rings:Partial<Record<Kind,number>>={voicemail:3,lina:2,joel:2,pickup:2,merly:1,sure:1,dead:1,noanswer:3}
+const rings:Partial<Record<Kind,number>>={unanswered:4,lina:2,joel:2,pickup:2,merly:1,sure:1,dead:1,noanswer:3}
 const nobody:Partial<Record<Kind,string>>={
-  busy:'Line busy', dead:'The number you dialed can’t be reached right now.', noanswer:'No answer',
+  busy:'Line busy', dead:'The number you dialed can’t be reached right now.', noanswer:'No answer', unanswered:'No answer',
 }
 
 export function LiveCall({call,about,send,children}:{call:Call;about:About;send:(a:Action)=>void;children?:ReactNode}) {
@@ -153,11 +155,11 @@ function Conversation({kind,about,send,children}:{kind:Kind;about:About;send:(a:
   },[broke,send])
   return <>
     <Transcript follow={said.length}>
-      {said.map((t,i)=><Spoken key={i} voice={sound(t)} mine={!('voice' in t)} done={()=>setTalking(false)}/>)}
+      {said.map((t,i)=><Spoken key={i} voice={sound(t)} mine={!('voice' in t)} cut={i===said.length-1 ? now.turn?.cuts : 0} done={()=>setTalking(false)}/>)}
     </Transcript>
     {children}
     {asks.length>0 && <div className="tc-asks">{asks.slice(0,children?2:3).map(({id,tl,en,aloud})=>
       <button key={id} onClick={()=>{send({type:'asked',id});say({tl,en,aloud,ask:id})}}>
-        <span lang="fil">{tl}</span><small>{en}</small></button>)}</div>}
+        <span lang="fil">{tl}</span><small className="en">{en}</small></button>)}</div>}
   </>
 }

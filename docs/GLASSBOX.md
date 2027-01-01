@@ -1,43 +1,43 @@
 # The two explorables
 
-An explorable is something you turn until it shows you how a thing works. There are two, and both arrive as messages from somebody, like everything else in the inbox. Rebuilt on December 23, 2026. The first versions were scrolling essays; they're in git before that date.
+An explorable is something you turn until it shows you how a thing works. There are two. Each has a window in the building, and both happen on the same night: Saturday, August 3, 2030. Rewritten in January 2027. The December versions and the scrolling essays before them are in git.
 
 What we kept from *The Evolution of Trust* and explorabl.es: you play with the machine before anyone names it, and the surprise is yours.
 
 ## One in a Thousand
 
-`/glassbox/one-in-a-thousand` · `src/games/glassbox/OneInAThousand.tsx`, `ledger-story.ts`, `town.ts`, `model.ts`
+`/glassbox/one-in-a-thousand` · 18F · `src/games/glassbox/OneInAThousand.tsx`, words `ledger-words.ts`, story `ledger-story.ts`, town `town.ts`, sums `model.ts`
 
-**Who needs you.** Nobody. The crew that called you sends tomorrow's sheet to the wrong number. He thinks you're Ma'am.
+**Who's on the phone.** Somebody known only as 1322. He sends tomorrow's calling sheet to his boss, on the wrong number: yours.
 
-**What you do.** Pull their sliders, and he politely puts them back. Swap the voice (Pandesal) for a person (Rommel). Cross your family off the list, one name at a time, and watch the total fall by ₱18. Then pick what Merly's note says, and slide it down the road, from your gate to the whole town. There are a thousand windows, and each one stands for 25 homes, so one careful home costs them the same ₱18 as one name off the list.
+**What you do.** Pull his numbers around, and watch him put every one back. Swap the made voice (Boses) for a person (Rommel). Cross somebody you love off the list, and he goes looking for the missing ₱18. Then pick what Merly's note says, and slide it down the road, from your gate to the whole town. There are a thousand windows, and each one stands for 25 homes.
 
-**What you find out.** A call that fails 999 times in 1,000 still pays ₱450,000 a day when calls cost fifty centavos. Being careful one at a time costs them nothing. Rommel quits when about 14% of homes hang up and call back. Pandesal needs about 98%.
+**What you find out.** A call that fails 999 times in 1,000 still pays ₱450,000 a day when calls cost fifty centavos. Being careful one at a time costs them ₱18. Rommel quits when about 14% of homes hang up and call back. Boses needs about 98%.
 
-**What comes back.** "Mag-ingat sa scammer!" changes almost nothing. "Don't pick up if you don't know the number" works on them, and also on Renz, who was calling from Joel's phone. "Hang up first. Then we call" is the one that costs the family nothing.
+**What comes back.** Four weeks later, on August 31. "Mag-ingat sa scammer!" changes almost nothing. "Don't pick up if you don't know the number" works on them, and also on somebody who really needed you. Then his thread, unread all month, and the town going dark one window at a time. Whoever paid stays lit.
 
 **The model.** `profit = calls × (pick up × pay × ask − cost of a call)`. One in ten who pick up pays. Calling back stops 99 of 100 payments.
 
 ## The Feed Dial
 
-`/glassbox/the-feed-dial` · `src/games/glassbox/TheFeedDial.tsx`, `feed-story.ts`, `feed-posts.ts`, `feed-model.ts`
+`/glassbox/the-feed-dial` · 6D · `src/games/glassbox/TheFeedDial.tsx`, words `feed-words.ts`, posts `feed-posts.ts`, story `feed-story.ts`, sums `feed-model.ts`
 
-**Who needs you.** Bea. "Tita, am I the problem?" She posted something cruel about people who fall for voices, and Merly hearted it.
+**Who's asking.** Bea. She's left a borrowed test unit at your door with five weeks of her feed on it. It goes back on Monday.
 
-**What you do.** Crank five weeks of her feed out of a cardboard box. Then turn its three knobs (fighting, new, explaining), crank again, and hand her one of the receipts.
+**What you do.** Scroll her feed to the bottom. The last post is about Tita Merly, who hearted it. Then the unit's one dial lights up: thirteen clicks, from explaining, through new, to fighting. Turn it, read what comes, and hand it back set to the August you want her to have.
 
-**What you find out.** Nobody told her to be cruel. The feed paid for it and she slid. Turn the knobs and a different Bea comes out, usually short on rent.
+**What you find out.** Nobody told her to be cruel. The feed paid for it and she slid. Every click towards fighting pays more, and the rent only fits at the angry end.
 
-**What it holds back.** While you turn the knobs, the paper shows what week one pays, never whether it covers the rent, because week one is always short. The rent shows when the roll runs out.
+**What it holds back.** The meter says what a week pays, never whether it's enough. The rent is Bea's to say. On Monday she knows which post your thumb stayed on longest, and nothing on the screen ever said it was counting.
 
 **The model.** Three kinds of post with fixed click rates (22%, 13%, 6%). Every day what people post moves 12% of the way toward what paid best. Thirty-five days.
 
 ## Rules for both
 
-- The numbers are made up, round on purpose, and the last screen says so in one line.
+- The numbers are made up and round on purpose.
 - Crowds and pesos only. Nothing here says how a call is made, what's said on it, or what to buy.
 - The models leave out reporting, bank holds and takedowns. All of those make the real sums better for us.
-- They end on a question to take home, not a summary.
+- They end on a person, not a summary.
 
 ## Checks
 

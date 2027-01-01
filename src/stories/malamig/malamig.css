@@ -1,0 +1,193 @@
+/* The loud half is a television. The quiet half is the dark with one light in it. */
+.malamig {--b:#4db8ff;--g:#ff7cc4;--osd:#ffe94a}
+.malamig .rm-top {background:#05080a}
+.ml-mal {position:relative;flex:1;min-height:0;display:flex;flex-direction:column;container:ml/size;overflow:hidden;user-select:none;-webkit-tap-highlight-color:#0000}
+.ml-mal .ml-hands {position:relative;margin-top:auto;z-index:6;flex:none;display:flex;flex-direction:column;justify-content:flex-end;width:min(100%,64rem);min-height:136px;margin-inline:auto}
+@container ml (max-height:540px) {.ml-mal .ml-hands {min-height:88px}}
+
+/* ---- the television ---- */
+.ml-tv {position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.ml-tape,.ml-tube,.ml-glass {position:absolute;inset:0}
+/* the picture runs under your hands as well */
+.ml-tape,.ml-tube {bottom:-60vh;height:100cqh}
+.ml-tape {background:#0d1a94;overflow:hidden;animation:ml-tv-on .5s both}
+.ml-tape canvas {display:block;width:100%;height:100%}
+.ml-tube {z-index:5;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#00000026 2px 3px);border-radius:clamp(20px,5cqw,46px)/clamp(20px,5cqh,40px);box-shadow:0 0 0 60px #05080a,inset 0 0 0 2px #0b1114,inset 0 0 60px #000c}
+@keyframes ml-tv-on {0% {transform:scaleY(.004);filter:brightness(9)}40% {transform:scaleY(.03);filter:brightness(6)}100% {transform:none;filter:none}}
+.ml-glass {inset:auto 0 27%;width:100%;height:58%;mix-blend-mode:screen;overflow:visible;opacity:.8;filter:blur(.9px) saturate(.62) brightness(.86);mask:linear-gradient(#000 74%,#0000);transition:opacity .9s}
+.ml-glass[data-song] {opacity:.09}
+.ml-glass[data-held] {opacity:1}
+@container ml (min-aspect-ratio:1/1) {.ml-glass {bottom:10%;height:74%;mask:linear-gradient(#000 80%,#0000)}.ml-glass .ml-stands {transform:translateX(var(--aside))}}
+.ml-glass .ml-one {opacity:.6;transition:opacity .25s}
+.ml-glass .ml-one[data-on] {opacity:1;animation:ml-speak .4s steps(3) 14 alternate}
+.ml-glass .ml-one[data-laughs] {opacity:1;animation:ml-speak .13s steps(2) 13 alternate}
+.ml-ringing {animation:ml-blink 1s steps(2,jump-none) infinite}
+@keyframes ml-speak {to {transform:translateY(-3px)}}
+@keyframes ml-blink {from {opacity:1}to {opacity:.25}}
+
+.ml-osd,.ml-phone-bar,.ml-cap b,.ml-cap .en {text-shadow:0 0 2px #03050c,1.5px 1.5px 0 #03050c,-1.5px 1.5px 0 #03050c,1.5px -1.5px 0 #03050c,-1.5px -1.5px 0 #03050c,0 2.5px 0 #03050c}
+.ml-machine {position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:2px 12px;padding:clamp(14px,3.4cqh,30px) clamp(16px,3.6cqw,44px) 0;font-weight:680}
+.ml-osd {display:flex;align-items:baseline;gap:10px;min-width:0;min-height:42px;font-size:clamp(15px,2.3cqw,24px);line-height:1.12}
+.ml-osd b {color:var(--osd);font-size:1.3em;font-weight:800;font-stretch:80%;letter-spacing:.03em}
+.ml-osd span {min-width:0;overflow:hidden;padding:0 2px 3px;animation:ml-osd 6s both}
+.ml-osd small {color:#e9f1ff;font-size:max(12px,.66em);font-weight:560}
+.ml-osd[data-dial] b {font-size:2.3em;line-height:.9}
+.ml-osd[data-dial] i {font-style:normal;animation:ml-tick .01s both}
+@keyframes ml-osd {from {clip-path:inset(0 100% 0 0)}9%,to {clip-path:inset(0 -9px 0 0)}}
+@keyframes ml-tick {from {opacity:0}}
+.ml-phone-bar {display:flex;align-items:center;gap:8px;font-size:clamp(13px,1.6cqw,17px);line-height:1.2}
+.ml-cell {position:relative;display:inline-grid;place-items:center;width:38px;height:18px;border:2px solid #fff;outline:1.5px solid #03050c;background:#0a1020}
+.ml-cell::after {content:"";position:absolute;right:-6px;top:4px;width:3px;height:6px;background:#fff}
+.ml-cell i {position:absolute;inset:0 auto 0 0;background:#1f9d5c;transition:width 1s}
+.ml-cell[data-low] i {background:#d8351f}
+.ml-cell em {position:relative;font-style:normal;font-size:12px;font-weight:760;text-shadow:0 0 2px #000,0 0 2px #000}
+.ml-ice {grid-column:2;justify-self:end;display:flex;gap:1px;margin-top:5px;filter:drop-shadow(0 1.5px 0 #03050c)}
+.ml-ice svg {width:clamp(20px,2.4cqw,28px);height:auto}
+.ml-ice .ml-cube {transform-origin:12px 24px;transition:transform 1.6s,opacity 1.6s}
+.ml-ice .ml-wet {opacity:0;transition:opacity 1s .5s}
+.ml-ice svg:not([data-in]) .ml-cube {transform:scale(.7,0);opacity:0}
+.ml-ice svg:not([data-in]) .ml-wet {opacity:.55}
+
+.ml-score {position:absolute;z-index:2;inset:0 0 34%;display:grid;place-items:center}
+.ml-score b {grid-area:1/1;position:relative;font-size:clamp(118px,min(52cqw,44cqh),360px);line-height:.8;font-weight:900;font-stretch:100%;letter-spacing:-.05em;color:#0000;background:linear-gradient(#fff 12%,#ffe94a 40%,#ff9d1e 52%,#e7271c 56%,#ffb13c 88%);background-clip:text;-webkit-background-clip:text}
+.ml-score b[data-full] {font-size:clamp(100px,min(41cqw,42cqh),330px)}
+.ml-score b::before {content:attr(data-n);position:absolute;inset:0;z-index:-1;color:#12062e;-webkit-text-stroke:.13em #12062e;filter:drop-shadow(0 .035em 0 #ff5fb4)}
+.ml-score s {position:absolute;left:50%;top:50%;width:150cqmax;height:150cqmax;margin:-75cqmax;background:repeating-conic-gradient(#ff4fae 0 9deg,#3b5cff 9deg 18deg);mask:radial-gradient(#000b,#0000 38%);animation:ml-sun 16s linear infinite}
+.ml-score[data-in] b {animation:ml-land .5s cubic-bezier(.2,2.2,.4,1)}
+@keyframes ml-sun {to {transform:rotate(360deg)}}
+@keyframes ml-land {from {transform:scale(1.5)}}
+
+.ml-drop-in {position:relative;z-index:6;padding:10px clamp(10px,3cqw,36px) 0}
+.ml-banner {position:relative;display:block;width:min(100%,46rem);margin-inline:auto;padding:11px 40px 12px 16px;text-align:left;color:#0b1216;background:#f1f7f0;border-left:7px solid #2f7de0;box-shadow:0 0 0 2px #03050c,0 0 40px #eaf6ff73;font-size:clamp(17px,min(2.6cqw,4.6cqh),27px);font-weight:560;line-height:1.24;touch-action:pan-y;transform:translateX(var(--x));transition:transform .26s ease-out;animation:ml-drop .34s cubic-bezier(.2,1.5,.5,1) backwards}
+.ml-banner[data-held] {transition:none}
+.ml-banner b {display:block;font-size:max(13px,.7em);font-weight:760;color:#1c4f94}
+.rm .ml-banner small {color:#33474c;font-size:max(14px,.74em)}
+.ml-banner i {position:absolute;right:13px;top:50%;width:13px;height:13px;margin-top:-7px;border:solid #1c4f94;border-width:3px 3px 0 0;transform:rotate(45deg)}
+.ml-banner:disabled i {display:none}
+.ml-banner[data-open] i {animation:ml-push 1.3s infinite}
+.ml-banner[data-open]:not([data-held]) {animation:ml-drop .34s cubic-bezier(.2,1.5,.5,1) backwards,ml-nudge 2.6s .9s ease-in-out infinite}
+.ml-banner[data-out] {transition:transform .34s ease-in;animation:none!important}
+.ml-banner[data-out=up] {transform:translateY(-60cqh)}
+/* once it's gone it doesn't hold a place */
+.ml-drop-in:has([data-out]) {height:0}
+@keyframes ml-drop {from {transform:translateY(-130%)}}
+@keyframes ml-push {0% {transform:translateX(-7px) rotate(45deg);opacity:.2}60%,100% {transform:translateX(2px) rotate(45deg);opacity:1}}
+@keyframes ml-nudge {0%,74%,100% {transform:none}84% {transform:translateX(17px)}}
+
+/* From the bottom up, and an old line there's no room for goes round the side, out of sight. */
+.ml-caps {position:relative;z-index:3;flex:1 1 0;min-height:0;width:min(100%,62rem);margin-inline:auto;padding:0 clamp(14px,4cqw,48px) clamp(6px,1.4cqh,14px);display:flex;flex-flow:column-reverse wrap;align-content:flex-start;gap:clamp(5px,1.3cqh,13px) 60px;overflow:hidden;font-size:clamp(23px,min(7.5cqw,6.7cqh),50px)}
+.ml-cap {--c:var(--b);width:100%;text-align:center;line-height:1.09;font-weight:860;font-stretch:96%;word-spacing:.13em;text-wrap:balance;padding-inline:0 6%}
+.ml-cap[data-side=g] {--c:var(--g);padding-inline:6% 0}
+.ml-cap[data-side=all] {padding-inline:0}
+.ml-cap b {display:block;margin-bottom:.12em;font-size:max(13px,.36em);word-spacing:0;font-weight:760;color:var(--c)}
+.ml-cap-t {position:relative;display:inline-block;max-width:100%;text-align:center}
+.ml-cap-t i {position:absolute;inset:0;font-style:normal;color:#070a1c;-webkit-text-stroke:.24em #070a1c;stroke-linejoin:round;filter:drop-shadow(0 .05em 0 #070a1c)}
+/* White until it's sung. A line that wraps fills one row and then the next. */
+.ml-cap-t span {position:relative;color:#0000;background:linear-gradient(var(--c),var(--c)) 0 0/100% 100% no-repeat,#fff;background-clip:text;-webkit-background-clip:text;animation:ml-wipe var(--wipe) var(--breath) backwards}
+.ml-cap[data-side=all] .ml-cap-t span {background-image:linear-gradient(var(--b) 52%,var(--g) 52%)}
+.ml-cap[data-old] {font-size:.72em}
+.ml-cap[data-old] .ml-cap-t span {animation:none}
+.ml-cap .en {margin-top:.22em;font-size:max(15px,.44em);line-height:1.2;font-weight:600;word-spacing:0;color:#fff}
+.ml-cap[data-old] .en {font-size:max(14px,.5em)}
+@keyframes ml-wipe {from {background-size:0% 100%,auto}}
+[data-loud] .ml-caps {font-size:clamp(38px,min(12.5cqw,13cqh),104px);padding-bottom:3cqh}
+[data-loud] .ml-cap {padding-inline:0;font-weight:900}
+
+/* ---- the songbook ---- */
+.rm .ml-book {display:block;margin:0 clamp(6px,2cqw,20px);padding:0 0 max(0px,env(safe-area-inset-bottom)) 30px;background:#15242b;box-shadow:0 0 0 2px #04070a,0 -10px 40px #000a;transform-origin:50% 120%;animation:ml-page .32s ease-out backwards;overflow:hidden}
+.ml-book::after {content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(104deg,#0000 22%,#ffffff14 24% 31%,#0000 33% 58%,#ffffff0d 60% 62%,#0000 64%)}
+.ml-rings {position:absolute;left:0;top:0;bottom:0;width:30px;background:radial-gradient(circle at 15px 15px,#04070a 5.5px,#4d6670 6px 7.5px,#0000 8px) 0 8px/30px 46px,#0e191e}
+.ml-page p,.ml-song {display:grid;grid-template-columns:3.4em minmax(0,1fr) auto;align-items:baseline;gap:10px;width:100%}
+.ml-page p {padding:5px 14px;font-size:13px;line-height:1.3;color:#8ea5ad;border-bottom:1px solid #22363f;white-space:nowrap}
+.ml-page b {font-weight:760;font-stretch:84%;letter-spacing:.04em}
+.ml-page i {font-style:normal;font-size:12px}
+.ml-page span {min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pane.song {min-height:56px;padding:9px 14px;border-radius:0;font-size:18px;align-items:center}
+.pane.song b {font-size:21px}
+.pane.song i {font-size:13px;font-weight:520;color:#33474c}
+.ml-coded {display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.ml-coded b {font-size:21px;font-weight:760;font-stretch:84%;letter-spacing:.04em}
+@keyframes ml-page {from {transform:translateY(46px) rotate(1.4deg);opacity:0}}
+@container ml (max-width:460px) {.ml-page p,.pane.song {grid-template-columns:3em minmax(0,1fr)}.ml-page i {display:none}}
+@container ml (max-height:600px) {.ml-page p:nth-of-type(n+2) {display:none}}
+
+/* ---- everywhere else ---- */
+.ml-place {position:absolute;inset:0;overflow:hidden;background:#05080a;animation:ml-come .7s both}
+@keyframes ml-come {from {opacity:0}}
+.ml-drawn {position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.ml-drawn text {font-family:var(--wide)}
+.ml-when {position:absolute;left:14px;top:4px;z-index:2;font-size:13px;font-weight:560;color:#a9bac0;text-shadow:0 0 6px #05080a,0 0 3px #05080a}
+.ml-said {position:absolute;z-index:2;display:flex;flex-flow:column-reverse wrap;align-content:flex-start;gap:9px 40px;overflow:hidden}
+.ml-said p {--in:max(16px,100% - 20.5rem);width:100%;padding:0 var(--in) 0 16px;font-size:17px;line-height:1.34;font-weight:520;color:#f0f5f0;text-shadow:0 0 3px #05080a,0 0 8px #05080a,0 0 16px #05080a,0 1px 1px #05080a;text-wrap:pretty;animation:ml-come .35s both}
+.ml-said p[data-side=r] {padding:0 16px 0 var(--in);text-align:right}
+.ml-said p[data-side=c] {padding:0 calc(var(--in)/2);text-align:center}
+.ml-said b {display:block;font-size:12.5px;font-weight:640;color:#a9bac0}
+.ml-said .en {margin-top:1px;font-size:14.5px;color:#bac8cb}
+/* a phone on its side: one long line, not three short ones */
+.ml-said[data-low] p {--in:16px;font-size:15px;line-height:1.28}
+.ml-said[data-low] .en {font-size:13.5px}
+.ml-said[data-low] b {line-height:1.1}
+.ml-said p[data-old] {color:#c6d1d2;font-weight:460}
+.ml-said p[data-old] .en {color:#a9b8bc}
+.ml-said.far p {padding:0;font-size:15.5px;color:#ffdf9f}
+.ml-said p[data-k=sing] {font-style:italic}
+.ml-said p[data-k=gc] {font-size:16px}
+.ml-said p[data-k=dm] {padding-left:34px;background:linear-gradient(var(--bulb) 0 0) 18px 0/4px 100% no-repeat;color:var(--bulb);font-weight:620}
+.ml-heart {margin-left:6px;font-style:normal;font-size:15px}
+.ml-standby {position:absolute;left:50%;bottom:22%;width:6px;height:6px;border-radius:50%;background:#ff3b22;box-shadow:0 0 18px 4px #ff3b2270;animation:ml-standby 2.6s ease-in-out infinite}
+/* what an old screen does when you switch it off */
+.ml-out {position:absolute;left:0;right:0;top:46%;height:3px;border-radius:50%;background:#eaf4ff;box-shadow:0 0 26px 6px #b9d8ff;opacity:0;animation:ml-out .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes ml-out {0% {opacity:1;transform:scaleY(60)}18% {opacity:1;transform:none}55% {opacity:1;transform:scaleX(.02)}100% {opacity:0;transform:scaleX(.01)}}
+@keyframes ml-standby {50% {opacity:.25}}
+
+.ml-telly {animation:ml-telly 5.3s steps(1) infinite}
+@keyframes ml-telly {0% {fill:#e0773f}17% {fill:#b0478f}31% {fill:#4b63d8}44% {fill:#5f9fd0}58% {fill:#3f9a72}73% {fill:#d08c3c}88% {fill:#8a4fc0}}
+.ml-sway {animation:ml-sway 2.3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes ml-sway {from {transform:rotate(-2.4deg)}to {transform:rotate(2.8deg)}}
+.ml-beads {animation:ml-beads 3.7s ease-in-out infinite alternate}
+@keyframes ml-beads {to {transform:translateX(3px)}}
+.ml-bulb {animation:ml-bulb 7s infinite}
+@keyframes ml-bulb {0%,61%,66%,100% {opacity:1}63% {opacity:.8}}
+.ml-moth {transform-box:view-box;transform-origin:556px 346px;animation:ml-moth 2.9s linear infinite}
+.ml-moth.two {animation-duration:4.3s;animation-direction:reverse}
+@keyframes ml-moth {50% {transform:rotate(180deg) scale(1.5)}to {transform:rotate(360deg)}}
+.ml-drop {animation:ml-drop-fall 3.4s ease-in infinite}
+@keyframes ml-drop-fall {0%,40% {transform:none;opacity:0}48% {opacity:1}88% {transform:translateY(230px);opacity:.8}90%,100% {transform:translateY(236px);opacity:0}}
+[data-place=kitchen] .ml-drop {animation-name:ml-drop-tap}
+@keyframes ml-drop-tap {0%,50% {transform:none;opacity:0}58% {opacity:1}76%,100% {transform:translateY(34px);opacity:0}}
+.ml-drip {animation:ml-drip 1.7s ease-in infinite}
+@keyframes ml-drip {to {transform:translateY(46px);opacity:0}}
+.ml-smoke {animation:ml-smoke 4s ease-in-out infinite alternate}
+@keyframes ml-smoke {to {transform:translate(3px,-5px)}}
+/* She comes to the window while it's quiet. */
+.ml-at-window {transform-box:fill-box;transform-origin:50% 100%;transform:translateX(52px) scale(.8);transition:transform 6s 2s ease-in-out}
+.ml-at-window[data-near] {transform:none}
+.ml-blink {animation:ml-blink 1s steps(2,jump-none) infinite}
+.ml-puddle {animation:ml-puddle 6s both;transform-box:fill-box;transform-origin:50% 50%}
+@keyframes ml-puddle {from {transform:scale(.2)}}
+.ml-lamp {transform-box:view-box;transform-origin:600px 372px;animation:ml-lamp-r 4.2s cubic-bezier(.7,0,1,.6) infinite}
+.ml-lamp.left {animation-name:ml-lamp-l}
+@keyframes ml-lamp-r {from {transform:translate(6px,-3px) scale(.12)}to {transform:translate(330px,-150px) scale(2.6)}}
+@keyframes ml-lamp-l {from {transform:translate(-6px,-3px) scale(.12)}to {transform:translate(-330px,-150px) scale(2.6)}}
+.ml-passing {animation:ml-passing 2.1s linear infinite}
+@keyframes ml-passing {0%,100% {opacity:.16}46% {opacity:.2}58% {opacity:1}72% {opacity:.3}}
+.ml-streak {animation:ml-passing 2.1s linear infinite}
+.ml-dashes {stroke-dasharray:7 11;animation:ml-dashes .5s linear infinite}
+@keyframes ml-dashes {to {stroke-dashoffset:-18}}
+.ml-leaving {transform:translate(596px,470px) scale(.24);opacity:0;animation:ml-leaving var(--walk,9s) linear both}
+@keyframes ml-leaving {from {transform:translate(604px,590px) scale(.96);opacity:1}88% {opacity:1}to {transform:translate(596px,470px) scale(.24);opacity:0}}
+.ml-fish {animation:ml-fish 7s ease-in-out infinite}
+@keyframes ml-fish {0%,100% {transform:none}45% {transform:translate(14px,8px)}50% {transform:translate(14px,8px)}}
+.ml-slats {animation:ml-slats 9s ease-in-out infinite alternate}
+@keyframes ml-slats {to {transform:translateX(9px)}}
+.ml-phone {animation:ml-telly-dim 4s infinite}
+@keyframes ml-telly-dim {50% {opacity:.26}}
+.ml-blades {transform-box:view-box;transform-origin:0 -168px;animation:ml-spin .9s linear infinite}
+.ml-turning {transform-box:view-box;transform-origin:0 -168px;animation:ml-turning 7s ease-in-out infinite alternate}
+.ml-ribbon {transform-box:view-box;transform-origin:34px -190px;animation:ml-ribbon .5s ease-in-out infinite alternate}
+@keyframes ml-spin {to {transform:rotate(360deg)}}
+@keyframes ml-turning {from {transform:scaleX(1)}to {transform:scaleX(.72)}}
+@keyframes ml-ribbon {from {transform:skewY(5deg)}to {transform:skewY(-9deg)}}
+.ml-fan[data-full] .ml-blades {animation-duration:.16s}
+.ml-fan[data-full] .ml-ribbon {animation-duration:.13s}
+@media(prefers-reduced-motion:reduce) {.ml-leaving {opacity:1}}

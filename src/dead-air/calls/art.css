@@ -1,0 +1,24 @@
+/* The pictures in Dead Air: breakfast, the barangay hall, Merly's photo, her window. */
+.ar-grain {position:absolute;inset:0;pointer-events:none;opacity:.13;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 1.6 0 0 0 -.3'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' d='M0 0h220v220H0z'/%3E%3C/svg%3E")}
+
+/* the phone he's put down between you */
+.tm-glow {position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen;opacity:0;transition:opacity .5s;will-change:opacity}
+[data-playing=true]+.tm-glow {opacity:.85}
+@media(prefers-reduced-motion:no-preference) {[data-playing=true]+.tm-glow {animation:tm-pulse 1.7s ease-in-out .5s infinite}}
+@keyframes tm-pulse {0%,100% {opacity:.85} 28% {opacity:.52} 46% {opacity:1} 70% {opacity:.62}}
+
+/* the hall. He looks up. */
+.th-body,.th-head,.th-down,.th-up {transform-box:view-box;transition:transform 1.1s cubic-bezier(.3,.1,.2,1),opacity .7s}
+.th-body {transform:translateY(10px)}
+.th-head {transform:translate(-7px,412px)}
+.th-up {opacity:0}
+.th[data-up=true] .th-body {transform:none}
+.th[data-up=true] .th-head {transform:translate(-1px,373px)}
+.th[data-up=true] .th-up {opacity:1}
+.th[data-up=true] .th-down {opacity:0}
+
+/* A low, wide strip of screen: his face first, and the edges go dark. */
+@container (min-aspect-ratio:17/10) {
+  .tc-cloth>:is(.tc-hall,.tm-glow) {inset:0 auto auto 50%;width:min(100cqw,410cqh);height:auto;aspect-ratio:1;translate:-50% -22.5%;mask-image:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}
+  .tc-cloth>.th {translate:-50% -31.5%}
+}

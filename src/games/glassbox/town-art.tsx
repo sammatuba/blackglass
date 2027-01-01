@@ -1,70 +1,233 @@
-// The town, cut out of paper. Every window is one person the crew can call.
-import { memo, useMemo } from 'react'
-import { blocks, ground, homes, lot, pane, tall, town, unheard, wide, type Kind, type Night, type Pane } from './town'
+// The town from above, at night. A thousand windows, and a river with no lights of its own.
+// Which windows are on, and why, is in town.ts and ledger-story.ts. This only paints them:
+// phones ring cold, somebody picks up and it goes warm, and whoever paid stays on.
+import { useEffect, useRef } from 'react'
+import { still } from './bits'
+import { bank, homes, river, tall, wide, type Kind, type Slip } from './town'
 
-const tones=['#0f303c','#1a4753','#0b2832','#205460']
-const hole=(p:Pane,grow=0)=>`M${(p.x-grow).toFixed(1)} ${(p.y-grow).toFixed(1)}h${pane[0]+grow*2}v${pane[1]+grow*2}h-${pane[0]+grow*2}z`
-const all=(kinds:Kind[],kind:Kind,grow=0)=>kinds.map((k,i)=>k===kind ? hole(homes[i],grow) : '').join('')
+type Spot = {X:number; Y:number; w:number; fw:number; roof:number; lean:number; tone:number; ring:number; wait:number; room:number; wet?:[number,number]}
+type View = {w:number; h:number; put:(x:number,y:number)=>[X:number,Y:number,across:number,down:number]; back:(X:number,Y:number)=>[x:number,y:number]; spots:Spot[]; order:number[]}
 
-const tops=[
-  (x:number,y:number,w:number)=><path fill="#8d5f30" d={`M${x+w*.55} ${y-15}h16v12h3v4h-22v-4h3z`}/>,
-  (x:number,y:number,w:number)=><path fill="none" stroke="#0b2832" strokeWidth="2.4" d={`M${x+w*.3} ${y}v-24M${x+w*.3-9} ${y-19}h18M${x+w*.3-6} ${y-13}h12`}/>,
-  (x:number,y:number,w:number)=><path fill="#a53921" d={`M${x-3} ${y+1}l${w/2+3}-17 ${w/2+3} 17z`}/>,
-  (x:number,y:number,w:number)=><path fill="#8d5f30" d={`M${x+5} ${y}v-9h${w*.4}v9z`}/>,
-]
+/** The same roll for the same house, every time. */
+const chance=(i:number,salt:number)=>{let h=(i*374761393+salt*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296}
 
-const Behind=memo(function Behind() {
-  return <>
-    <circle cx="648" cy="92" r="58" fill="#f3d18b"/><path fill="#8fb0b0" d="M560 124q14-18 38-11 12-20 40-13 24-8 34 9 26-5 32 12 24-2 34 11l-196 1q-6-6 18-9z"/>
-    <path fill="#1f515e" d="M-1400 236q300-70 620-26t560-8 500 6 420-34 700 32 900-10V420H-1400z"/>
-    <path fill="#1a4551" d="M-1400 286q400-46 900-14t760-8 640 6 900-6V420H-1400z"/>
-    {blocks.map(b=>{const y=ground-b.h; return <g key={b.x}>
-      <path fill="#0a1d25" opacity=".45" d={`M${b.x+4} ${y+4}h${b.w}v${b.h}h-${b.w}z`}/>
-      {tops[b.top](b.x,y,b.w)}
-      <path fill={tones[b.tone]} d={`M${b.x} ${y+(b.tone%2)}l${b.w} ${b.tone%2 ? -1.5 : 1.5}V${ground+4}H${b.x}z`}/>
-    </g>})}
-    <path fill="#35614f" d={`M-1400 ${ground}q600-7 1400 0t1300-1 1100 1V420H-1400z`}/>
-    <path fill="#0c2832" d={`M-1400 ${ground+15}l1500 2 1400-3 1000 2v24l-1000 1-1400-2-1500 1z`}/>
-    <path fill="none" stroke="#86a8a4" strokeWidth="1.8" strokeDasharray="20 16" d={`M-1400 ${ground+27}H2500`}/>
-  </>
-})
+/* ---- where everything lands ---- */
 
-/** Three little houses: yours, Ate Merly's, Ate Lina's. Your house dress is on the line. */
-const Street=()=><g transform={`translate(${lot.x} ${ground})`}>
-  <path fill="#2f6b45" d="M4 2q-6-46 4-58 8 12 5 24 12-8 14 2 14-8 12 8 20-10 26 2 16-12 26 0 14-8 20 6v18z"/>
-  <path fill="#f2ddb0" d="M8-34h32V3H8zM42-40h36V3H42zM81-33h32V3H81z"/>
-  <path fill="#c9572f" d="M3-32l20-17 21 16z"/><path fill="#0b6b72" d="M38-38l22-17 22 16z"/><path fill="#a8374a" d="M77-31l20-16 20 15z"/>
-  <path fill="#7a4a26" d="M30-16h7V3h-7zM66-17h8V3h-8zM104-15h7V3h-7z"/>
-  <path fill="none" stroke="#5c3d28" strokeWidth="1.2" d="M-3-9q10 4 14 0"/>
-  <path fill="#e2799a" d="M0-8h7l1 3 3 11H-4L-1-5z"/><path fill="#fff6e5" d="M0 0h2v2H0zM4-3h2v2H4zM5 3h2v2H5zM-2 3h2v2h-2z"/>
-</g>
-const Jeep=()=><g transform={`translate(640 ${ground+4})`}>
-  <path fill="#0a1d25" opacity=".25" d="M4 20h78v5H4z"/><path fill="#f4e3bd" d="M2-10h64l12 13v15H2z"/><path fill="#c9572f" d="M0 2h79v7H0zM0-14h66v5H0z"/>
-  <path fill="#0f303c" d="M7-7h9v8H7zM20-7h9v8h-9zM33-7h9v8h-9zM46-7h9v8h-9zM59-7h5l8 8H59z"/><circle cx="16" cy="19" r="6" fill="#122e3b"/><circle cx="62" cy="19" r="6" fill="#122e3b"/><circle cx="16" cy="19" r="2.4" fill="#e9cf9c"/><circle cx="62" cy="19" r="2.4" fill="#e9cf9c"/></g>
-const Post=({x}:{x:number})=><path fill="#3a2417" d={`M${x} ${ground+14}v-118h5v118zM${x-13} ${ground-94}h31v4h-31zM${x-9} ${ground-84}h23v3h-23z`}/>
-const wires=`M-1400 ${ground-92}Q-700 ${ground-60} 196 ${ground-93}Q520 ${ground-52} 884 ${ground-93}Q1500 ${ground-60} 2500 ${ground-92}M-1400 ${ground-82}Q-700 ${ground-50} 196 ${ground-83}Q520 ${ground-40} 884 ${ground-83}Q1500 ${ground-50} 2500 ${ground-82}`
+const views=new Map<string,View>()
+/** You're looking down at it from somewhere high, so the far side's a bit smaller. In a tall
+    picture you're looking along the river instead of across it, and you're still at the near end. */
+function view(w:number,h:number):View {
+  const key=w+'x'+h, was=views.get(key)
+  if(was) return was
+  const up=h>w*.92, far=.76, near=1.2, [U,V]=up ? [tall,wide] : [wide,tall]
+  const flat=(x:number,y:number)=>{const [u,v]=up ? [y/U,1-x/V] : [x/U,y/V];return [(u-.5)*(far+(near-far)*v),far*v+(near-far)*v*v/2,far+(near-far)*v]}
+  const all=homes.map(p=>flat(p.x,p.y)), xs=all.map(p=>p[0]), ys=all.map(p=>p[1]), x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys)
+  const side=w*.016+3, kx=(w-side*2)/(x1-x0), top=h*.055+4, ky=(h-top-h*.035-5)/(y1-y0)
+  const put:View['put']=(x,y)=>{const [a,b,s]=flat(x,y);return [side+(a-x0)*kx,top+(b-y0)*ky,s*kx/U,s*ky/V]}
+  const back:View['back']=(X,Y)=>{
+    const b=(Y-top)/ky+y0, d=near-far, v=(Math.sqrt(Math.max(0,far*far+2*d*b))-far)/d, u=((X-side)/kx+x0)/(far+d*v)+.5
+    return up ? [(1-v)*V,u*U] : [u*U,v*V]
+  }
+  const inRiver=(X:number,Y:number)=>{const [x,y]=back(X,Y);return x>-20 && x<wide+20 && Math.abs(y-river(x))<bank-3}
+  const spots=homes.map((p,i):Spot=>{
+    const [X,Y,a,d]=put(p.x,p.y), size=Math.max(3,(up ? 8 : 9)*Math.min(a,d*1.25)*(.86+chance(i,1)*.28))
+    // How far down from here the water starts, and where it stops.
+    let from=0, to=0
+    for(let s=size;s<h*.2;s+=2) {if(inRiver(X,Y+s)) {from=from || s;to=s} else if(from) break}
+    return {X,Y,w:size,fw:Math.max(size*1.35,(up ? 12.4 : 14)*a),roof:(up ? 12 : 9.5)*d,lean:Math.tan(p.turn*Math.PI/180)*(up ? -.5 : .8),tone:chance(i,2),ring:4.5+chance(i,3)*6,wait:chance(i,4)*40,room:chance(i,5),...(to-from>3 && from<h*.1 && {wet:[from,to] as [number,number]})}
+  })
+  const made={w,h,put,back,spots,order:spots.map((_,i)=>i).sort((a,b)=>spots[a].Y-spots[b].Y)}
+  if(views.size>5) views.clear()
+  views.set(key,made)
+  return made
+}
 
-/** A phone nobody's picking up. */
-const Ringing=({x,y}:Pane)=><g transform={`translate(${x+4} ${y+2})`}><g className="gb-ringing">
-  <path fill="none" stroke="#fff6e5" strokeWidth="2.6" strokeLinecap="round" d="M-15-8q-6 9 0 19M15-8q6 9 0 19"/>
-  <path fill="#a53921" stroke="#fff6e5" strokeWidth="1.6" d="M-8-14h16v31H-8z"/><path fill="#ffc85a" d="M-5-10h10v20H-5z"/></g></g>
-const Coin=({x,y}:Pane)=><g transform={`translate(${x+3.7} ${y+4.3})`}><circle r="13.5" fill="#a53921"/><circle r="11" fill="#fff6e5"/>
-  <text textAnchor="middle" y="5.6" fontSize="16" fontWeight="800" fill="#a53921">₱</text></g>
+const [you]=homes, away=(x:number,y:number)=>Math.hypot(x-you.x,y-you.y), steps=homes.map(p=>away(p.x,p.y))
+/** How many homes are nearer to yours than the place your finger's on. */
+export function within(box:DOMRect,clientX:number,clientY:number) {
+  const d=away(...view(Math.round(box.width),Math.round(box.height)).back(clientX-box.left,clientY-box.top)), n=steps.findIndex(s=>s>d)
+  return n<0 ? homes.length : n
+}
 
-export function Town({reach,replyRate,noted,slip}:Night) {
-  const kinds=useMemo(()=>town({reach,replyRate,noted,slip}),[reach,replyRate,noted,slip])
-  const count=(k:Kind)=>kinds.filter(x=>x===k).length
-  const lit=count('answered')+count('paid'), up=noted ?? 0, rings=unheard({noted,slip})
-  const label=`A town with a thousand windows. ${lit} pick up, ${count('paid')} ${count('paid')===1 ? 'pays' : 'pay'}.`
-    +(slip && up ? ` The note is up in ${up===1 ? 'one window' : up+' windows'}.` : '')+(rings.length ? ` ${rings.length} ${rings.length===1 ? 'phone is' : 'phones are'} still ringing.` : '')
-  return <svg className="gb-town" viewBox={`0 0 ${wide} ${tall}`} role="img" aria-label={label}>
-    <Behind/><Street/>
-    <path fill="#06181f" d={all(kinds,'quiet')}/>
-    <path fill="#4b7c81" d={all(kinds,'rung')}/>
-    <path fill="#fff6e5" d={all(kinds,'note',.4)}/>
-    <path fill="#ffc445" stroke="#fff1c9" strokeWidth="1.4" d={all(kinds,'answered',1.6)}/>
-    <Post x={196}/><Post x={884}/><path fill="none" stroke="#071c24" strokeWidth="1.3" d={wires}/><Jeep/>
-    {kinds.map((k,i)=>k==='paid' && <Coin key={i} {...homes[i]}/>)}
-    {rings.map(i=><Ringing key={i} {...homes[i]}/>)}
-  </svg>
+/* ---- what's there with all the lights off ---- */
+
+const grey=(r:number,g:number,b:number,k:number)=>`rgb(${Math.round(r*k)} ${Math.round(g*k)} ${Math.round(b*k)})`
+function ground(v:View,scale:number) {
+  const c=document.createElement('canvas'), g=c.getContext('2d')!, {w,h,put,spots,order}=v
+  c.width=w*scale;c.height=h*scale;g.scale(scale,scale)
+  const land=g.createLinearGradient(0,0,0,h)
+  land.addColorStop(0,'#10191e');land.addColorStop(.5,'#0a1115');land.addColorStop(1,'#070c0f')
+  g.fillStyle=land;g.fillRect(0,0,w,h)
+  // Fields and trees, out where nobody has a phone.
+  for(let i=0;i<620;i++) {
+    const x=-60+chance(i,21)*(wide+120), y=-40+chance(i,22)*(tall+80)
+    if(Math.abs(y-river(x))<bank+9) continue
+    const [X,Y,a,d]=put(x,y), r=(4+chance(i,23)*9)*a
+    g.fillStyle=chance(i,24)>.5 ? '#0b1412' : '#0c1518';g.beginPath();g.ellipse(X,Y,r*1.3,r*Math.min(1,d/a)*.8,0,0,7);g.fill()
+  }
+  // The river. It has the sky in it, and that's all.
+  const shore=(side:number,grow=0)=>{const at:[number,number][]=[];for(let x=-420;x<=wide+420;x+=14) {const [X,Y]=put(x,river(x)+side*(bank-4+grow));at.push([X,Y])}return at}
+  const water=(grow:number)=>{g.beginPath();[...shore(-1,grow),...shore(1,grow).reverse()].forEach(([X,Y],i)=>i ? g.lineTo(X,Y) : g.moveTo(X,Y));g.closePath()}
+  water(6);g.fillStyle='#060a0c';g.fill()
+  water(0);const sky=g.createLinearGradient(0,0,0,h)
+  sky.addColorStop(0,'#3a4f59');sky.addColorStop(.4,'#26373f');sky.addColorStop(1,'#1a2930');g.fillStyle=sky;g.fill()
+  g.save();g.clip()
+  // Darker under each bank, and the wind on it.
+  g.lineJoin='round';for(const [width,ink] of [[.95,'#0a121655'],[.55,'#0a121666'],[.2,'#04080a99']] as const) for(const side of [-1,1]) {
+    g.beginPath();shore(side).forEach(([X,Y],i)=>i ? g.lineTo(X,Y) : g.moveTo(X,Y));g.strokeStyle=ink;g.lineWidth=width*bank*.9*(put(500,river(500))[2]);g.stroke()
+  }
+  for(let i=0;i<520;i++) {
+    const x=-300+chance(i,31)*(wide+600), [X,Y,a]=put(x,river(x)+(chance(i,32)-.5)*bank*1.7), long=(3+chance(i,34)*11)*a
+    g.fillStyle=chance(i,33)>.4 ? '#b5d3dd16' : '#0206084d';g.fillRect(X-long/2,Y,long,Math.max(.5,.9*a))
+  }
+  g.restore()
+  // One bridge, and nobody on it.
+  for(const [x,wideness] of [[424,6.5],[742,4.5]]) {
+    const y=river(x), [ax,ay,k]=put(x,y-bank-7), [bx,by]=put(x+4,y+bank+7)
+    g.lineCap='butt';g.strokeStyle='#04080a';g.lineWidth=wideness*k+3;g.beginPath();g.moveTo(ax,ay+3);g.lineTo(bx,by+3);g.stroke()
+    g.strokeStyle='#1d2a30';g.lineWidth=wideness*k;g.beginPath();g.moveTo(ax,ay);g.lineTo(bx,by);g.stroke()
+  }
+  // Roofs. Yero, mostly, so they catch what little there is.
+  for(const i of order) {
+    const {X,Y,w:s,fw,roof,lean,tone}=spots[i], l=X-fw/2, r=X+fw/2, tilt=lean*fw/2, top=Y-s*.62, low=Y+s*.62, k=.78+tone*.5, rusty=chance(i,7)>.78
+    g.fillStyle='#04070999';g.beginPath();g.moveTo(l,low-tilt);g.lineTo(r,low+tilt);g.lineTo(r+s*.2,low+tilt+s*.4);g.lineTo(l+s*.2,low-tilt+s*.4);g.fill()
+    g.fillStyle=grey(15,23,27,k);g.beginPath();g.moveTo(l,top-tilt);g.lineTo(r,top+tilt);g.lineTo(r,low+tilt);g.lineTo(l,low-tilt);g.fill()
+    g.fillStyle=rusty ? grey(35,31,29,k) : grey(26,38,44,k);g.beginPath();g.moveTo(l-s*.12,top-tilt+.4);g.lineTo(r+s*.12,top+tilt+.4);g.lineTo(r-s*.1,top+tilt-roof);g.lineTo(l+s*.1,top-tilt-roof);g.fill()
+    if(s>4.5) {g.strokeStyle=rusty ? '#574b434d' : '#5a7a864d';g.lineWidth=.5;g.beginPath();for(let n=1;n<4;n++) {const e=n/4;g.moveTo(l+fw*e,top-tilt+2*tilt*e);g.lineTo(l+s*.1+(fw-s*.2)*e,top-tilt+2*tilt*e-roof)}g.stroke()}
+    g.strokeStyle='#7d9ba63a';g.lineWidth=.6;g.beginPath();g.moveTo(l+s*.1,top-tilt-roof);g.lineTo(r-s*.1,top+tilt-roof);g.stroke()
+  }
+  return c
+}
+
+/* ---- the lights ---- */
+
+type Rgb = readonly [number,number,number]
+const off:Rgb=[21,31,36], phone:Rgb=[176,222,238], missed:Rgb=[46,70,81], lamp:Rgb=[255,196,112], still_:Rgb=[255,233,188]
+// Mostly tube lights, because it's Manila.
+const rooms:Rgb[]=[[220,235,221],[255,207,135],[207,227,220],[244,226,180],[255,190,110],[233,241,226],[247,217,166],[255,200,120]]
+const glow=(c:Rgb,stops=[[0,.62],[.18,.3],[.45,.09],[1,0]])=>{
+  const s=document.createElement('canvas'), g=s.getContext('2d')!;s.width=s.height=64
+  const r=g.createRadialGradient(32,32,0,32,32,32), at=(a:number)=>`rgb(${c.join(' ')} / ${a})`
+  stops.forEach(([k,a])=>r.addColorStop(k,at(a)));g.fillStyle=r;g.fillRect(0,0,64,64)
+  return s
+}
+let sprites:{warm:HTMLCanvasElement;cold:HTMLCanvasElement;fog:HTMLCanvasElement}|undefined
+
+/** Ring, ring. Nothing. */
+const ringing=(t:number)=>t<0 || t>1.5 ? 0 : (t%.75<.46 ? .55+.45*Math.sin(t*62) : 0)*(t<.75 ? 1 : .9)
+
+type Look = {kinds:Kind[]; on?:boolean[]; rings:number[]; slip?:Slip; noted:number; hurry:number; at?:number; front:boolean}
+
+/** `on` is for the last night: which windows are still lit. `rings` are real calls nobody's picking up.
+    `noted` is how many windows have the note, and `front` draws how far it's got. `hurry` is how many calls
+    are going out at once. `at` is one window to look at. */
+export function Town({kinds,on,rings=[],slip,noted=0,hurry=.5,at,front=false,label}:{kinds:Kind[];on?:boolean[];rings?:number[];slip?:Slip;noted?:number;hurry?:number;at?:number;front?:boolean;label:string}) {
+  const box=useRef<HTMLCanvasElement>(null), look=useRef<Look>({kinds,on,rings,slip,noted,hurry,at,front}), again=useRef<()=>void>(()=>{})
+  useEffect(()=>{look.current={kinds,on,rings,slip,noted,hurry,at,front};again.current()},[kinds,on,rings,slip,noted,hurry,at,front])
+  useEffect(()=>{
+    const canvas=box.current, g=canvas?.getContext('2d')
+    if(!canvas || !g) return
+    sprites??={warm:glow([255,178,88]),cold:glow([130,196,222]),fog:glow([214,168,112],[[0,.2],[.42,.16],[.75,.06],[1,0]])}
+    const {warm,cold,fog}=sprites, calm=still(), n=homes.length
+    // What each window looks like now, on its way to what it ought to look like.
+    const rgb=new Float32Array(n*3), warmth=new Float32Array(n), chill=new Float32Array(n), since=new Float32Array(n).fill(-99), was:(Kind|undefined)[]=[]
+    let v:View|undefined, base:HTMLCanvasElement|undefined, scale=1, frame=0, then=0, haze=0, edge=0, fresh=true
+    for(let i=0;i<n;i++) rgb.set(off,i*3)
+
+    const paint=(now:number)=>{
+      if(!v || !base) return
+      const {kinds,on,rings,slip,noted,hurry,at,front}=look.current, {w,h,spots,order}=v, t=calm ? 7 : now/1000
+      const soon=fresh || calm ? 1 : 1-Math.exp(-(now-then)/(on ? 34 : 95))
+      let lit=0
+      for(let i=0;i<n;i++) {
+        const k=kinds[i], s=spots[i]
+        if(k!==was[i]) {since[i]=was[i] ? t : -99;was[i]=k}
+        let c:Rgb=off, a=1, hot=0, blue=0
+        // The later in its round, the longer it's been since the phone rang.
+        const round=s.ring/hurry, ring=ringing((t+s.wait)%round), called=()=>{c=ring>.1 ? phone : missed;a=ring>.1 ? .35+.65*ring : .8+s.tone*.35;blue=ring*.5}
+        if(on) {
+          if(k==='paid') {c=still_;hot=1}
+          else if(on[i]) {c=rooms[Math.floor(s.room*rooms.length)];a=.5+s.tone*.5;hot=a*.36}
+        }
+        else if(rings.includes(i)) {const r=calm ? 1 : ringing((t+i)%2.1);c=phone;a=.25+.75*r;blue=.25+r}
+        else if(k==='paid') {c=still_;hot=1}
+        else if(k==='answered') {c=lamp;hot=.62}
+        else if(k==='rung') called()
+        else if(k==='note') {
+          if(slip==='ingat') called()
+          else if(slip==='tawag') {
+            // It rings, they put it down, and then they call somebody they know.
+            const since_=t-since[i]-s.tone*.35, d=since_<4 ? since_ : (t+s.wait)%(round*3)-.2
+            if(d>=0 && d<.42) {c=phone;a=.9;blue=.4} else if(d<1.1 && d>=0) a=1
+            else {c=lamp;a=.62+s.tone*.3;hot=.3+s.tone*.14}
+          }
+          else if(!slip) {c=lamp;a=.7;hot=.4}
+        }
+        for(let j=0;j<3;j++) rgb[i*3+j]+=(Math.max(off[j],c[j]*a)-rgb[i*3+j])*soon
+        warmth[i]+=(hot-warmth[i])*soon;chill[i]+=(blue-chill[i])*soon
+        lit+=warmth[i]*.8+chill[i]*.35
+      }
+      // With enough windows on, the whole place has a bit of light over it.
+      haze+=(Math.min(1,lit/330)-haze)*(fresh || calm ? 1 : .08)
+      g.setTransform(scale,0,0,scale,0,0);g.globalCompositeOperation='source-over';g.globalAlpha=1
+      g.drawImage(base,0,0,w,h)
+      g.fillStyle=`rgb(3 6 8 / ${.42-.3*haze})`;g.fillRect(0,0,w,h)
+      g.globalCompositeOperation='lighter'
+      if(haze>.03) {g.globalAlpha=haze*.8;g.drawImage(fog,-w*.2,-h*.15,w*1.4,h*1.35)}
+      for(let i=0;i<n;i++) {
+        const {X,Y,w:s}=spots[i], paid=kinds[i]==='paid', a=warmth[i], b=chill[i]
+        if(a>.03) {const r=s*(paid ? 6.6 : 3.4);g.globalAlpha=Math.min(1,a*(paid ? .95 : .8));g.drawImage(warm,X-r,Y-r*.72,r*2,r*1.7)}
+        if(b>.05) {const r=s*3;g.globalAlpha=Math.min(1,b);g.drawImage(cold,X-r,Y-r*.72,r*2,r*1.7)}
+      }
+      // The ones by the river are in it as well.
+      for(let i=0;i<n;i++) {
+        const {X,Y,w:s,wet}=spots[i], a=Math.max(warmth[i],chill[i]*.7)
+        if(!wet || a<.08) continue
+        const [from,to]=wet, long=Math.min(to,from+s*(kinds[i]==='paid' ? 9 : 6))
+        g.fillStyle=`rgb(${rgb[i*3]|0} ${rgb[i*3+1]|0} ${rgb[i*3+2]|0})`
+        for(let d=from,j=0;d<long;d+=Math.max(1.6,s*.34),j++) {
+          const wave=Math.sin(d*.8-t*1.7+i)*.5+Math.sin(d*.31+t*.9+i*2)*.5
+          g.globalAlpha=Math.min(1,a*2.1)*(1-(d-from)/(long-from+1))*(.45+.4*wave)
+          g.fillRect(X-s*.46+wave*s*.3,Y+d,s*.92,Math.max(.8,s*.19))
+        }
+      }
+      g.globalCompositeOperation='source-over';g.globalAlpha=1
+      for(const i of order) {
+        const {X,Y,w:s,lean}=spots[i], hh=s*.36, tilt=lean*s/2
+        g.fillStyle=`rgb(${rgb[i*3]|0} ${rgb[i*3+1]|0} ${rgb[i*3+2]|0})`
+        g.beginPath();g.moveTo(X-s/2,Y-hh-tilt);g.lineTo(X+s/2,Y-hh+tilt);g.lineTo(X+s/2,Y+hh+tilt);g.lineTo(X-s/2,Y+hh-tilt);g.fill()
+        if(s>5) {g.fillStyle='#05080a';g.fillRect(X-.4,Y-hh,.8,hh*2)}
+        // The slip's taped in the corner of the window.
+        if(i<noted && slip && !on) {g.fillStyle=i ? '#cfc8a8' : '#fff3cf';const p=Math.max(1.3,s*.36);g.fillRect(X-s*.52,Y-hh*.3,p,p*1.15)}
+      }
+      if(front && noted) {
+        const far=steps[Math.min(noted,n)-1]+(noted>1 ? 5 : 15)
+        edge+=(far-edge)*(fresh || calm ? 1 : .3)
+        g.beginPath();for(let a=0;a<=72;a++) {const [X,Y]=v.put(you.x+Math.cos(a*Math.PI/36)*edge,you.y+Math.sin(a*Math.PI/36)*edge);if(a) g.lineTo(X,Y);else g.moveTo(X,Y)}
+        g.strokeStyle='#ffd28c';g.lineWidth=noted>1 ? 1 : 1.6;g.globalAlpha=noted>1 ? .5 : .95;g.stroke();g.globalAlpha=1
+      }
+      if(at!==undefined) {const {X,Y,w:s}=spots[at];g.strokeStyle='#ffd28c';g.lineWidth=1.4;g.beginPath();g.ellipse(X,Y,s*2.2+4,s*1.7+4,0,0,7);g.stroke()}
+      then=now;fresh=false
+    }
+    const go=(now:number)=>{
+      frame=requestAnimationFrame(go)
+      if(now-then>34 && !document.hidden) paint(now)
+    }
+    const fit=()=>{
+      const w=canvas.clientWidth, h=canvas.clientHeight
+      cancelAnimationFrame(frame)
+      if(!w || !h) return
+      if(!v || v.w!==w || v.h!==h) {
+        scale=Math.min(2,devicePixelRatio || 1);v=view(w,h);base=ground(v,scale)
+        canvas.width=w*scale;canvas.height=h*scale
+        paint(performance.now())
+      }
+      if(!calm) frame=requestAnimationFrame(go)
+    }
+    again.current=()=>{if(calm) paint(performance.now())}
+    const seen=new ResizeObserver(fit)
+    seen.observe(canvas);fit()
+    return ()=>{cancelAnimationFrame(frame);seen.disconnect();again.current=()=>{}}
+  },[])
+  return <canvas ref={box} className="gb-town" role="img" aria-label={label}/>
 }

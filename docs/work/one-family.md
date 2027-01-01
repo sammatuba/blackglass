@@ -1,5 +1,7 @@
 # One family, one inbox
 
+*The canon below still holds for the Santos family. The menu doesn't: since January 2027 the front page is the building, and the plan is [short-stories.md](short-stories.md).*
+
 23 December 2026. The plan for rebuilding all of Blackglass around the story that works. It replaces the hub, the radio desk, the library, Scam Radar, Tell Exam and the four card games.
 
 ## The spine
@@ -34,16 +36,18 @@ The nephew's call was told five ways. This is the only one now.
 
 Facts the exercises added, so the next one agrees with them:
 
-- **San Roque:** Merly, Papa and Joel live there. Kap's covered court, the barangay hall and the riverbank are there. The PANTAY meeting is on **Wednesday, July 31**. Lina, Renz and Maya's family home is across the bridge in **Esmeralda**. It flooded in 2016 and again in **August 2029**, up to the shoulder line on the hall's wall.
+- **San Roque:** Merly, Papa and Joel live there. Kap's covered court, the barangay hall and the riverbank are there. Kap's meeting is on **Thursday, August 8, 2030**, with Saturdays on Aug 10, 17, 24 and 31, his office on September 12 and the second meeting on October 3. Lina, Renz and Maya's family home is across the bridge in **Esmeralda**. It flooded in 2016 and again in **August 2029**, up to the shoulder line on the hall's wall.
 - **Unang Hango** is the bakery that calls you Ma'am Sunog. Aling Nena Robles works there, Ka Andoy Salonga owned it. The tanod at the hall lent Renz the phone on July 27.
 - **The accident:** a white van hit Renz on his bike.
 - **Renz's phone:** smashed on Saturday. Monday 6 AM he's logged in on Lina's phone. She takes it to work, so he's on the landline all day. That evening he gets his own phone and a new number.
 - **Merly** sews barongs, and once a blazer with one covered button, for Ma'am Cora. **Baby** is a cousin who owes her ₱2,000, Tiya Puring's daughter.
-- **At Kap's court:** Aling Luz and Mang Ote (who shouts), Aling Baby, Ma'am Cora (a retired Grade 4 teacher), and Migs, who works for Pantay. Kap has 200 relief packs for 300 families, fifty a Saturday. Jenny and her child leave San Roque because someone is looking for them.
+- **At Kap's court:** Aling Luz and Mang Ote (who shouts), Aling Baby, Ma'am Cora (a retired Grade 4 teacher), and Migs, who works for Pantay. Kap has 200 relief packs for 300 families, fifty a Saturday. Jenny and her four children leave San Roque because someone is looking for them.
 - **Around them:** Mareng Vicky passes forwards to Merly. Aling Chit lives by Lina in Esmeralda. Kuya Nonoy packs relief in San Roque. Grace Mercado is the person at Takbo Express's Rider Desk who reads Joel's letter.
-- **What they call him:** the crew files Renz's voice under "Pandesal". Their human caller was Rommel.
+- **What they call him:** the crew files Renz's voice under "Pamangkin 3". Their human caller was Rommel.
 - **The July 21 video:** newscaster Tito Ador Velasco, faked for BukangGinto Invest. They were "Tito Mike" and "AngatPinas" until December 23, 2026. Angat Pinas, Inc. is a real charity, and the first name was close to a real newscaster's.
-- **Companies:** Mayumi Bank, Takbo Express, Dalisay Clinic, Kasama (Lina's app), Sagot (Renz's app), Pantay (Kap's machine). All made up.
+- **Around the shops:** Tita does the books for W&E Hardware (Edna; Jepoy fetches the box) and a water station (Cely; Obet delivers), and one more. **Lina's work** is never named. She has early mornings, inventory nights and a uniform. She isn't a nurse.
+- **How they type:** only Tita, Papa, Kap and offices put the apostrophes in ('yung, 'to). Everybody else types yung, to, dun. Merly types ung, nya, cge. Lina corrects herself. Nobody else does.
+- **Companies:** Takbo Express, Dalisay Clinic, Kasama (Lina's app), Sagot (Renz's app), Pantay (Kap's machine). All made up.
 
 Maya says "Mama" for Lina, "Tita" for you and Merly. Renz calls Papa "Lolo".
 
@@ -67,11 +71,11 @@ Maya says "Mama" for Lina, "Tita" for you and Merly. Renz calls Papa "Lolo".
 | Dead Air (forms version) | **Dead Air** to the approved treatment | Renz | Answer the same call twice | Ask who can go and see him |
 | Hub, radio desk, library, tapes, logbook | **Messages** (`/messages`) | Everyone | Open a thread | |
 | Scam Radar feed + 3 cases | **Legit Ba ’To?** (`/legit`) | Merly | Answer a day of forwards while people wait on you | Check by a road the message didn't give you, and let the real ones through |
-| Tell Exam | **Sino’ng Nag-post?** (`/look`) | Maya | Look closely, or ask where a picture came from | Looking finds some fakes. Asking finds them all |
+| Tell Exam | **Totoo ba ’to** (`/look`) | Maya | Look closely at six printouts, then try telling somebody | Being right doesn't make anybody believe you |
 | Hallucination Hunt | **May Source Ba?** (`/sources`) | Renz | Save a report due at 8 AM | Open the source. Asking the machine again is not checking |
-| Bias Bounty | **Denied** (`/denied`) | Joel | Change one thing at a time until the answer flips | When a machine says no, find out what it's really looking at |
-| Human-in-the-Loop | **Sabi ng App** (`/app-says`) | Lina | Follow, check or ignore the app for a week | Ask what it could possibly know, and what happens if it's wrong |
-| Risk Assessment Protocol | **Barangay Meeting** (`/barangay`) | Kap | Vote on conditions, then live with them for a month | Before a machine decides about people, ask who can say "mali" |
+| Bias Bounty | **Denied** (`/denied`) | Joel | He's been thrown off the app. Change one thing at a time until the answer flips | When a machine says no, find out what it's really looking at |
+| Human-in-the-Loop | **Sabi ng App** (`/app-says`) | Lina | Four days of asking the app. Turn its card over, or don't | Ask what it could possibly know, and what happens if it's wrong |
+| Risk Assessment Protocol | **Kap. Boy** (`/barangay`) | Kap | Hold the stamp for a month | Before a machine decides about people, ask who can say "mali" |
 | One in a Thousand | same, reseated (`/glassbox/one-in-a-thousand`) | ••7012, sent by mistake | Run the crew's numbers | Why they'll call again |
 | The Feed Dial | same, reseated (`/glassbox/the-feed-dial`) | Bea | Turn the feed's dials | What it's paid to show you |
 | Phone anthology, 13 phones | **The other phones**, 10 phones. IT'S ME retired, because Dead Air is that night | Family group | Hold their phones | Nobody could see it from one phone |

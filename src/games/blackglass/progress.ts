@@ -28,16 +28,3 @@ export const dayHeld = (anchor: AnthologyAnchor, progress: Record<string, Anchor
 
 export const howManyHeld = (anchors: AnthologyAnchor[], progress: Record<string, AnchorProgress>) =>
   anchors.reduce((n, a) => n + a.order.filter((phone) => held(progress, a.id, phone)).length, 0)
-
-export const allHeld = (anchors: AnthologyAnchor[], progress: Record<string, AnchorProgress>) =>
-  anchors.length > 0 && anchors.every((a) => dayHeld(a, progress))
-
-/** a line that depends on what was done: the recorded choice, else the plain version */
-export function choiceText(
-  event: { dynamic?: { key: string; fallback: string; map: Record<string, string> } },
-  runs: Runs,
-): string | undefined {
-  if (!event.dynamic) return undefined
-  const chosen = findChoice(runs, event.dynamic.key)
-  return (chosen === undefined ? undefined : event.dynamic.map[String(chosen)]) ?? event.dynamic.fallback
-}

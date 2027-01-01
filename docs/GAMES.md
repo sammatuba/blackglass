@@ -1,52 +1,65 @@
 # What's in Blackglass
 
-One family, one inbox. You're Bunso, the youngest of three sisters in Manila, and Tita to everyone else. The plan and the canon are in [`docs/work/one-family.md`](work/one-family.md). The design of each exercise is in [`craft/family/briefs.md`](../craft/family/briefs.md).
+A building at night. Every window that's lit is a short story about a different way of being fooled, and the building is the only menu. The plan and the look are in [`docs/work/short-stories.md`](work/short-stories.md). The Santos family's canon is in [`docs/work/one-family.md`](work/one-family.md).
 
-There is no registry file. The menu is the list of threads in `src/family/threads.ts`, and the routes are in `src/App.tsx`. Keep this page in step with those two.
+The list everything else reads is `src/tower/windows.ts`: each window's address, name and route, in the order somebody who keeps saying yes will read them. Routes are in `src/App.tsx`. Keep this page in step with those two.
 
-## Playable now
+## The stories
 
-| Name | Route | Who needs you | What you do | What stays with you | Code |
+| Window | Name | Route | What it's about | What you hold | Code |
 |---|---|---|---|---|---|
-| **Dead Air** | `/` | Renz | Answer the same call twice. The first time it's a lie, the second time it's him | Ask who can go and see him | `src/dead-air/` |
-| **Messages** | `/messages` | Everyone | Open a thread. Their last message is your progress | | `src/family/Inbox.tsx` |
-| **Legit Ba ’To?** | `/legit` | Ate Merly | Answer a day of forwards while people wait on you | Check by a road the message didn't give you, and let the real ones through | `src/family/legit/` |
-| **May Source Ba?** | `/sources` | Renz | Save a report before 8 AM | Open the source. Asking the machine again isn't checking | `src/family/sources/` |
-| **Sabi ng App** | `/app-says` | Ate Lina | Follow, check or ignore an assistant for a week | Ask what it could possibly know, and what happens if it's wrong | `src/family/app-says/` |
-| **Denied** | `/denied` | Joel | Change one answer at a time until the app says yes | When a machine says no, change one thing, then find a person | `src/family/denied/` |
-| **Sino’ng Nag-post?** | `/look` | Maya | Look closely at a picture, or ask where it came from | Looking finds some of them. Asking finds them all | `src/family/look/` |
-| **Barangay Meeting** | `/barangay` | Kap | Choose the conditions, then live with them for a month | Ask who can say "mali", and who has to listen | `src/family/barangay/` |
-| **One in a Thousand** | `/glassbox/one-in-a-thousand` | ••7012, by mistake | Run the caller's numbers | Why they'll call again | `src/games/glassbox/` |
-| **The Feed Dial** | `/glassbox/the-feed-dial` | Bea | Turn the feed's dials | What it's paid to show you | `src/games/glassbox/` |
-| **The other phones** | `/blackglass` | The family group | Hold ten phones over four nights | Nobody could see it from one phone | `src/games/blackglass/` |
-| **For groups and classrooms** | `/groups` | Teachers, parents | Print it, play one, talk | A family plan for the fridge | `src/family/groups/` |
+| 20C | **Dead Air** | `/dead-air` | a copied voice, twice | a phone | `src/dead-air/` |
+| 3F | **Malamig** | `/malamig` | a job abroad | a videoke remote | `src/stories/malamig/` |
+| Bank | **Susunod** | `/susunod` | a withdrawal under orders | a teller's counter | `src/stories/counter/` |
+| 11A | **Alas-siyete** | `/alas-siyete` | a dead man's voice, used kindly | a call at seven every evening | `src/stories/siyete/` |
+| 19F | **Mahal** | `/mahal` | love, from the inside | a work screen with a bad translator | `src/stories/mahal/` |
+| Lobby | **Turnover** | `/turnover` | one flat rented to five people | a logbook | `src/stories/turnover/` |
+| Mezzanine | **Kulang** | `/kulang` | paid tasks | an app that's fun to use | `src/stories/kulang/` |
+| 15D | **Tuldok** | `/tuldok` | being taken for a machine | a paragraph | `src/stories/tuldok/` |
 
-Nothing in the story links to `/groups`, because the link made it smell of school (an AI first-time player and a reviewer both said so). Give group leaders the address.
+They don't depend on each other and can be read in any order. A door, a number or a noise from one turns up in another now and then. The one real link is *Mahal* to *Kulang*: what you typed as 2206 is said again in Rhea's group chat.
+
+## The family
+
+| Window | Who | Route | What you do | Code |
+|---|---|---|---|---|
+| 7B | Ate Merly | `/legit` | Do a shop's receipts while she keeps asking what's real | `src/family/legit/` |
+| 9E | Renz | `/sources` | Pull at the footnotes of his report before 8 AM | `src/family/sources/` |
+| 9E | Ate Lina | `/app-says` | Turn an app's advice over, four days running, or don't | `src/family/app-says/` |
+| 5H | Joel | `/denied` | Get him back on the app that threw him off | `src/family/denied/` |
+| 10B | Maya | `/look` | Look closely at six printouts, then try telling somebody | `src/family/look/` |
+| Street | Kap. Boy | `/barangay` | Hold the stamp for a month | `src/family/barangay/` |
+| 6D | Bea | `/glassbox/the-feed-dial` | Turn the one dial of her feed | `src/games/glassbox/` |
+| 18F | Unknown number | `/glassbox/one-in-a-thousand` | Pull at the sheet of somebody who thinks you're his boss | `src/games/glassbox/` |
+| 7B | Ten phones | `/blackglass` | Read ten phones from four days, late at night | `src/games/blackglass/` |
+| 2F | For a group | `/groups` | A page for a class, a parish or a barangay | `src/family/groups/` |
+
+`/messages` and `/library` go to the building. So do addresses that don't exist.
 
 ## Behind old links only
 
-The first versions still open at `/legacy/<app>` and ship word for word from `play/`. They aren't in Messages.
+The first versions still open at `/legacy/<app>` and ship word for word from `play/`. No window leads to them.
 
 | App | Replaced by |
 |---|---|
-| `blackglass-phones` | The other phones |
+| `blackglass-phones` | Ten phones |
 | `blackglass` (Maya's Story) | Nothing. A long read, still worth keeping |
-| `human-in-the-loop` | Sabi ng App |
-| `bias-bounty-lite` | Denied |
-| `hallucination-hunt` | May Source Ba? |
-| `risk-assessment-protocol` | Barangay Meeting |
+| `human-in-the-loop` | Ate Lina |
+| `bias-bounty-lite` | Joel |
+| `hallucination-hunt` | Renz |
+| `risk-assessment-protocol` | Kap. Boy |
 
-`/scam-radar` now opens Legit Ba ’To?, `/tell-exam` opens Sino’ng Nag-post?, and `/library` opens Messages. The code for Scam Radar, Tell Exam, the radio desk and the forms version of Dead Air is in git before December 23, 2026.
+`/scam-radar` opens Ate Merly and `/tell-exam` opens Maya. The Messages menu, Scam Radar, Tell Exam, the radio desk and the first Dead Air are in git: Messages before 1 January 2027, the rest before 23 December 2026.
 
-## Rules for adding one
+## Adding a story
 
-1. Someone in the family needs something, and it's a thread before it's a game.
-2. One thing to put your hands on. No how-to, no score, no lesson on the screen.
-3. Every choice is something a sensible, loving person might do. Refusing something real has a price too.
-4. What you did comes back as something that happened to them.
-5. The model is a pure file with tests. The screen is a separate file.
-6. It plays to the end in `node scripts/family-smoke.mjs <id>`.
-7. Content obeys `world/guardrails.md`: fictional brands and numbers, never a usable scam script.
+1. Start from something that happened to somebody. `research/true-accounts.md` is where ours came from.
+2. Write `story.ts` first: a generator that yields lines, scenes and questions (`src/stories/tell.ts`). `src/stories/all.test.ts` walks every way through it and fails on a dead end.
+3. Then find what it's held in. No two stories use the same thing, and none of them is a chat with buttons under it.
+4. Add its window in `src/tower/windows.ts` and draw what's behind it in `src/tower/scenes.tsx`.
+5. `src/stories/BUILDING.md` has the frame, the sound and the checks.
+6. It plays to its end in `node scripts/family-smoke.mjs <id>`.
+7. It obeys `world/guardrails.md`: made-up brands and numbers, and nothing anybody could use.
 
 ## Idea backlog (from `research/card-game-brainstorming.md`)
 

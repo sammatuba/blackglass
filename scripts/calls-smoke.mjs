@@ -1,8 +1,9 @@
 // The two calls (#calls), played in a browser. Each scene runs on its own, side
 // by side. STORY_URL=http://127.0.0.1:4173/blackglass/ node scripts/calls-smoke.mjs
-// SHOTS=<folder> also saves a picture of each moment.
+// SHOTS=<folder> also saves a picture of each moment. WAIT=90000 is for a busy computer.
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { enter } from './front-door.mjs'
 import axe from 'axe-core'
 
 const url=process.env.STORY_URL ?? 'http://127.0.0.1:4173/blackglass/'
@@ -14,11 +15,11 @@ const errors=[]
 async function open(entry,{size=phone,sound=true}={}) {
   const context=await browser.newContext({viewport:size,serviceWorkers:'block'})
   const page=await context.newPage()
-  page.setDefaultTimeout(32000)
+  page.setDefaultTimeout(Number(process.env.WAIT ?? 32000))
   page.on('pageerror',e=>errors.push(entry+': '+e))
   page.on('console',m=>{if(m.type()==='error' && sound && !/AudioContext encountered an error from the audio device/.test(m.text())) errors.push(entry+': '+m.text())})
   if(!sound) await page.route(/\.mp3/,route=>route.abort())
-  await page.goto(url+'#calls'+(entry?'/'+entry:''))
+  await enter(page,url,'dead-air'+(entry?'#calls/'+entry:''))
   const tap=name=>page.getByRole('button',{name}).first().click()
   const see=text=>page.getByText(text).first().waitFor()
   // The newest voice message, and the words under it while it plays.
@@ -58,7 +59,7 @@ const scenes={
   // Meet Renz, share his message, and the phone rings.
   async start() {
     const {page,tap,see,shot,readable,typing}=await open('')
-    await page.getByRole('button',{name:'Pick up the phone'}).waitFor();await readable();await shot('01-cover');await tap('Pick up the phone');await shot('02-lock')
+    await page.getByRole('button',{name:'Swipe up to open'}).waitFor();await readable();await shot('02-lock')
     await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/)
     await typing();await tap('Play voice note');await page.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>a.currentTime>1))
     await shot('03-renz');await tap(/The burnt ones/);await typing()
@@ -69,12 +70,12 @@ const scenes={
   // Stay on the line and question him.
   async first() {
     const {page,tap,see,shot,inReach,readable,speaking}=await open('first')
-    await tap('Accept');await see(/I got in a crash/);await shot('05-fake')
+    await tap('Accept');await see(/I hit someone/);await shot('05-fake')
     await see(/Whose number is this/);await tap(/Where are you/);await see(/don’t even know where I am/)
     await tap(/Are you hurt/);await see(/borrowing one here/)
     await see(/He’s asking for 18,500/);await inReach('End call');await readable();await shot('06-money')
     await tap(/Hang up. I’ll call you/)
-    await see(/Stay with me, please/);await inReach('End call');await shot('07-scared')
+    await see(/Don’t hang up yet/);await inReach('End call');await shot('07-scared')
     await tap('End call');assert.equal(await speaking(),0);await shot('08-dead-air')
   },
   // Hang up on him at once and find the real one through Joel.
@@ -97,8 +98,8 @@ const scenes={
     await page.locator('.ph-alert').filter({hasText:'Santos'}).click();await tap(/I just talked to Renz/)
     await tap('Accept');await see(/You talked to him/);await see(/Did you send it/);await see(/I didn’t send it/);await readable();await shot('09-merly');await tap('End call')
     // She has the same message. You hear it, he works out where his voice came from, and he comes over.
-    await page.locator('.ph-alert').filter({hasText:'Santos'}).click();await see(/This is what he left me/);await page.getByRole('button',{name:/It’s the same one/}).waitFor();await shot('09-same');await tap(/It’s the same one/);await see(/only thing online/);await see(/bring your charcoal/)
-    await page.getByRole('heading',{name:'6:15 AM'}).waitFor();await see(/Which one’s me/)
+    await page.locator('.ph-alert').filter({hasText:'Santos'}).click();await see(/This is what he sent me/);await page.getByRole('button',{name:/Mine was just like that/}).waitFor();await shot('09-same');await tap(/Mine was just like that/);await see(/only thing online/);await see(/breakfast at your place/)
+    await see('6:15 AM');await see(/Which one’s me/)
   },
   // Pay, and the real Renz texts from his own number.
   async paid() {
@@ -131,16 +132,17 @@ const scenes={
     // You can't pick before you've heard them both.
     assert.equal(await page.getByRole('button',{name:/The first one/}).count(),0)
     for(const n of [1,2]) {await tap('Play recording '+n);await page.locator(`[data-heard=true][aria-label="Play recording ${n}"]`).waitFor()}
-    await readable();await shot('12-breakfast');await tap(/The second one/);await tap(/I’m sure/);await see(/can’t tell anymore/);await tap(/take it down/)
-    await see(/Will you still believe me/);await page.getByRole('button',{name:/house dress/}).waitFor();await readable();await shot('12-question');await tap(/house dress/);await see(/Not in the house dress!/)
-    await tap(/Santos family/);await page.getByRole('button',{name:/It’s comfortable/}).waitFor()
-    assert.equal(await page.getByRole('button',{name:/photo from the shop/}).count(),1);await shot('13-days');await tap(/It’s comfortable/)
+    await readable();await shot('12-breakfast');await tap(/The second one/);await tap(/I’m sure/);await tap(/take it down/)
+    await see(/can’t tell anymore/);await page.getByRole('button',{name:/house dress/}).waitFor();await readable();await shot('12-question');await tap(/house dress/);await see(/Not in the house dress!/)
+    await tap(/Santos family/);await page.getByRole('button',{name:/^Ako na/}).waitFor()
+    assert.equal(await page.getByRole('button',{name:/photo from the shop/}).count(),1);await shot('13-days');await tap(/^Ako na/)
+    await see(/Bring the results from May/);await tap(/Less shrimp paste/);await see(/said that in May too/)
     await page.getByRole('button',{name:'Accept'}).waitFor();await shot('14-second-rings')
   },
   // Hear him out until the line drops.
   async heard() {
     const {page,tap,see,shot}=await open('second')
-    await tap('Accept');await tap(/Is that really you/);await see(/I know what you’re thinking/);await tap(/Where are you/);await see(/San Roque/)
+    await tap('Accept');await tap(/Is that really you/);await see(/I knew you’d doubt it/);await tap(/Where are you/);await see(/San Roque/)
     await page.getByRole('button',{name:/come and get you/}).waitFor();await shot('15-second');await tap(/come and get you/);await see(/not safe/);await see('Call dropped');await shot('16-dropped')
   },
   // Miss the call, send Joel, and wait.
@@ -148,29 +150,29 @@ const scenes={
     const {page,tap,see,shot,readable}=await open('second')
     await tap('Decline');await tap('Swipe up to open');await tap('Open Phone')
     await tap('Call Joel Cruz');await page.locator('.ph-alert').filter({hasText:'Joel'}).click()
-    await tap(/Can you go and check/);await see(/I’m going now/);await page.waitForTimeout(5000);await shot('17-waiting')
-    await see(/It’s really him/);await tap(/on my way/);await see(/Not in the house dress/);await shot('18-found')
+    await tap(/Can you check on Renz/);await see(/I’m going now/);await page.waitForTimeout(5000);await shot('17-waiting')
+    await see(/He really is here/);await tap(/on my way/);await see(/I’m hungry/);await shot('18-found')
     // You go. He looks up.
-    await tap(/Get your keys/);await page.getByRole('heading',{name:'12:41 AM'}).waitFor();await see(/you’re in your house dress/);await readable();await shot('19-chair')
+    await tap(/Get your keys/);await see('12:41 AM');await see(/you’re in your house dress/);await readable();await shot('19-chair')
     await tap(/told you I would/);await see(/Let’s go home/);await see('6:05');await shot('19-monday')
     // One more ordinary morning. Call him first, to be sure.
     await tap('Swipe up to open');await page.locator('.ph-alert').click();await page.waitForFunction(()=>document.querySelectorAll('.da-note').length>2);await tap('Call Renz');await see(/It’s really me/);await tap('End call')
-    await tap('Put the phone down');await see(/who could go to them/);await see(/Including Renz’s/);await readable();await shot('19-credits')
-    // Messages remembers it.
+    await tap('Put the phone down');await see(/The real Renz’s too/);await readable();await shot('19-end')
+    // It's under the window now.
     assert.match(await page.evaluate(()=>JSON.parse(localStorage.getItem('cgAI_family_v1'))['dead-air'].en),/pandesal/)
-    await tap('Play again');await page.getByRole('button',{name:'Swipe up to open'}).waitFor()
+    await tap(/^Ulit/);await page.getByRole('button',{name:'Swipe up to open'}).waitFor()
   },
   // Nobody gives you this number. It's on the wall in Merly's photo.
   async hall() {
     const {page,tap,see,shot,inReach,readable}=await open('second',{size:small})
     await tap('Decline');await tap('Swipe up to open');await tap('Open Messages');await tap(/Santos family/)
     await tap(/photo from the shop/);await inReach(/Text 09/);await readable();await shot('24-wall');await tap(/Text 09/)
-    await tap(/Is there a Renz Santos/);await see(/Who is this/);await tap(/I’m his aunt/);await see(/jersey for a sling/);await tap(/on my way/);await see(/not in the house dress/i)
+    await tap(/Is there a Renz Santos/);await see(/Who is this/);await tap(/I’m his aunt/);await see(/in a sling/);await tap(/on my way/);await see(/I’ll tell him/)
     await tap(/Get your keys/);await see(/you’re in your house dress/);await inReach(/told you I would/)
   },
   // Decline, read what he said, believe the family, go to sleep.
   async alone() {
-    const {page,tap,see,play,shot,inReach}=await open('second',{size:small})
+    const {page,tap,see,shot,inReach}=await open('second',{size:small})
     await tap('Decline');await tap('Swipe up to open');await tap('Open Messages');await tap(/Unknown number/)
     await page.getByRole('button',{name:'Play voice note'}).waitFor();await tap('Block this number')
     await tap('Home screen');await tap('Open Phone');await tap('Call Ate Merly')
@@ -179,8 +181,10 @@ const scenes={
     await page.getByRole('button',{name:/Go to sleep/}).waitFor();await inReach(/Go to sleep/);await inReach(/Call someone else/);await shot('20-small-family')
     await tap('Home screen');await inReach('Put the phone down and sleep');await shot('21-sleep');await tap('Put the phone down and sleep')
     await see('2:05');assert.equal(await page.getByRole('button',{name:'Put the phone down'}).count(),0);await shot('22-two-am');await tap(/Ate Lina/)
-    await play(/wouldn’t have believed it either/);assert.equal(await page.getByRole('button',{name:'Call Ate Lina'}).count(),0);await shot('23-alone');await tap('Put the phone down')
-    await see('6:05');await tap('Swipe up to open');await page.locator('.ph-alert').click();await page.waitForFunction(()=>document.querySelectorAll('.da-note').length>2);await play(/two pandesal, burnt/);await tap('Put the phone down');await see(/who could go to them/);await see(/Including Renz’s/)
+    await see(/We’ll talk tomorrow/);assert.equal(await page.getByRole('button',{name:'Call Ate Lina'}).count(),0);await shot('23-alone');await tap('Put the phone down')
+    // He's polite now. Nothing you say changes it.
+    await see('6:05');await tap('Swipe up to open');await page.locator('.ph-alert').click();await see(/Good morning po, Tita/);await tap(/^Sorry, Renz/);await see(/It’s okay po/);await shot('23-monday')
+    await tap('Put the phone down');await see(/The real Renz’s too/)
   },
   // The calls still work with no sound at all.
   async silent() {
@@ -192,20 +196,20 @@ const scenes={
     await tap('Accept');await tap(/Where are you/);await tap(/Are you hurt/);await see(/He’s asking for 18,500/);await tap('End call')
     await page.getByRole('button',{name:'Call Renz'}).waitFor()
   },
-  // One switch for everything you hear, on the cover and in the phone.
+  // One switch for everything you hear. Nothing plays until you touch something.
   async sound() {
     const {page,tap,see,shot,speaking}=await open('')
     const street=()=>page.evaluate(()=>{const a=document.querySelector('[data-street]');return !a.paused&&!a.muted})
-    const pressed=()=>page.getByRole('button',{name:'Sound',exact:true}).getAttribute('aria-pressed')
+    const sound=page.getByRole('button',{name:'Sound',exact:true}), pressed=()=>sound.getAttribute('aria-pressed')
     assert.equal(await pressed(),'true');assert.equal(await street(),false)
-    await tap('Sound');await page.waitForTimeout(400);assert.equal(await street(),true);assert.equal(await pressed(),'true')
-    await tap('Sound');await page.waitForTimeout(200);assert.equal(await street(),false);assert.equal(await pressed(),'false');await shot('00-sound-off')
-    await tap('Pick up the phone');await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/)
+    await tap('Swipe up to open');await page.waitForTimeout(400);assert.equal(await street(),true)
+    await sound.click();await page.waitForTimeout(200);assert.equal(await street(),false);assert.equal(await pressed(),'false');await shot('00-sound-off')
+    await tap('Open Messages');await tap(/^R?Renz/)
     await tap('Play voice note');await see(/what they call you/)
     assert(await page.evaluate(()=>[...document.querySelectorAll('audio')].every(a=>a.paused||a.muted)),'something is playing with the sound off')
     assert.equal(await speaking(),1)
-    await page.getByRole('button',{name:/unmute|sound/i}).first().click();await page.waitForTimeout(300)
-    assert(await page.evaluate(()=>[...document.querySelectorAll('audio')].every(a=>!a.muted)),'the phone’s switch missed something')
+    await sound.click();await page.waitForTimeout(300)
+    assert(await page.evaluate(()=>[...document.querySelectorAll('audio')].every(a=>!a.muted)),'the switch missed something')
     assert.equal(await street(),true)
   },
   // Say nothing at all. He does the talking, and you can hang up on any beat.
@@ -214,22 +218,20 @@ const scenes={
     await tap('Accept');await see(/Whose number is this/);await tap('End call');assert.equal(await speaking(),0)
     await page.locator('.ph-alert').filter({hasText:'Unknown number'}).click();await tap('Play voice note');await see(/San Roque/)
   },
-  // Go home, close the page, come back, start again.
+  // Close the page, come back, walk out, come back again.
   async away() {
-    const {page,tap,see,shot,inReach}=await open('')
-    await tap('Pick up the phone');await tap('Swipe up to open');await tap('Open Messages');await page.getByRole('button',{name:/^R?Renz/}).first().waitFor()
+    const {page,tap,shot}=await open('')
+    await tap('Swipe up to open');await tap('Open Messages');await page.getByRole('button',{name:/^R?Renz/}).first().waitFor()
     // In and straight out again, before his next message lands.
     await page.evaluate(async()=>{
       [...document.querySelectorAll('button')].find(b=>/^R?Renz/.test(b.textContent.trim())).click()
       for(let i=0;i<60;i++) {await new Promise(requestAnimationFrame);const home=document.querySelector('.ph-app:not([data-app=messages]) [aria-label="Home screen"]');if(home) return home.click()}
     })
-    await page.locator('.ph-alert').filter({hasText:'Renz'}).waitFor();await inReach(/Leave/);await shot('27-home')
-    await page.reload();await tap('Back to the phone');await tap('Swipe up to open').catch(()=>{})
+    await page.locator('.ph-alert').filter({hasText:'Renz'}).waitFor();await shot('27-home')
+    await page.reload();await tap('Swipe up to open').catch(()=>{})
     await page.locator('.ph-alert').filter({hasText:'Renz'}).click();await tap(/The burnt ones/)
-    await tap('Home screen');await tap(/Leave/);await see('Start over');await shot('28-cover-again');await tap('Start over')
-    await tap('Swipe up to open');await tap('Open Messages');await tap(/^R?Renz/);await see(/call Joel/)
-    // He asks again, so it's back as something you can say. What you said before is gone.
-    assert.equal(await page.locator('.bubble.mine').filter({hasText:/The burnt ones/}).count(),0)
+    await page.getByRole('link',{name:'Back to the building'}).click();await page.locator('a[href$="/dead-air"]').first().click()
+    await page.locator('.bubble.mine').filter({hasText:/The burnt ones/}).waitFor()
   },
   // You say it out loud, all of it, and nobody answers until you've finished.
   async aloud() {
@@ -246,7 +248,10 @@ const scenes={
       assert(began>=0 && over>began && answer>over,`${mine} was cut off by ${theirs}: ${heard.join(', ')}`)
     }
     const call=await open('first');await listen(call.page);await call.page.reload()
-    await call.tap('Accept');await turns(call.page,'tita-whose','fake-crash');await call.tap(/here are you\?/);await turns(call.page,'tita-where','renz-fake-where')
+    // He talks over the end of your first question. After that, he waits his turn.
+    await call.tap('Accept');await call.page.waitForFunction(()=>window.heard.includes('playing fake-crash'))
+    assert(!(await call.page.evaluate(()=>window.heard)).includes('ended tita-whose'),'he let her finish')
+    await call.tap(/here are you\?/);await turns(call.page,'tita-where','renz-fake-where')
     const table=await open('question');await listen(table.page);await table.page.reload()
     for(const n of [1,2]) {await table.tap('Play recording '+n);await table.page.locator(`[data-heard=true][aria-label="Play recording ${n}"]`).waitFor()}
     await table.tap(/The first one/);await turns(table.page,'tita-one','table-sure')
@@ -266,11 +271,11 @@ const scenes={
   async frozen() {
     for(const how of ['stuck','missing']) {
       const {page,tap,see}=await open('',{sound:how!=='missing'})
-      await tap('Pick up the phone');await page.getByRole('button',{name:'Swipe up to open'}).waitFor();await page.evaluate(()=>{
-        const key='cgAI_dead_air_calls_v1', s=JSON.parse(localStorage.getItem(key))
+      await page.getByRole('button',{name:'Swipe up to open'}).waitFor();await page.evaluate(()=>{
+        const key='cgAI_dead_air_calls_v2', s=JSON.parse(localStorage.getItem(key))
         localStorage.setItem(key,JSON.stringify({...s,scene:'last',queue:[],app:'renz',locked:false,call:null,unread:[],msgs:[{id:900,thread:'renz',who:'renz',en:'',clip:'bread'}]}))
       })
-      await page.reload();await tap('Back to the phone')
+      await page.reload()
       if(how==='stuck') {
         await page.getByRole('button',{name:'Play voice note'}).waitFor()
         await page.evaluate(()=>{for(const a of document.querySelectorAll('.tc-clip audio')) a.play=()=>{
@@ -284,11 +289,11 @@ const scenes={
   // Leave in the middle of breakfast. He picks up from the last thing he said.
   async word() {
     const {page,tap,see,inReach}=await open('',{size:small})
-    await tap('Pick up the phone');await page.getByRole('button',{name:'Swipe up to open'}).waitFor();await page.evaluate(()=>{
-      const key='cgAI_dead_air_calls_v1', s=JSON.parse(localStorage.getItem(key))
+    await page.getByRole('button',{name:'Swipe up to open'}).waitFor();await page.evaluate(()=>{
+      const key='cgAI_dead_air_calls_v2', s=JSON.parse(localStorage.getItem(key))
       localStorage.setItem(key,JSON.stringify({...s,scene:'question',chosen:['two','forward','same','one','sure','down'],queue:[],app:null,locked:false,call:null}))
     })
-    await page.reload();await tap('Back to the phone');await see(/Will you still believe me/);await tap(/Give me a word/);await inReach(/Leave/);await see(/That’s our word now/)
+    await page.reload();await see(/can’t tell anymore/);await inReach(/Think of a word/);await tap(/Think of a word/);await see(/Let’s just say thermos/)
   },
   // Something else stops the sound. The call carries on when it's free again.
   async stopped() {
@@ -326,7 +331,7 @@ const scenes={
   async early() {
     const {page,tap,see,shot}=await open('second',{size:desk})
     await tap('Accept');await shot('24-desktop');await tap('End call')
-    await tap(/Leave/);await tap('Back to the phone')
+    await page.getByRole('link',{name:'Back to the building'}).click();await page.goBack()
     await page.locator('.ph-alert').filter({hasText:'Unknown number'}).click();await page.getByRole('button',{name:'Play voice note'}).waitFor()
     await see(/Incoming call · 11:47 PM/)
   },

@@ -1,49 +1,79 @@
-// The Feed Dial. Bea made her feed out of a cardboard box: five weeks on a roll
-// of paper, and three knobs. The roll is dealt by feed-model.ts, one slip at a
-// time, so whatever you turn up is what you get more of, and what she starts
-// to sound like. The words are in feed-posts.ts.
-import type { Line, Person } from '../../family/people'
-import { DEFAULT_DIAL, simulateFeed, type FeedDialInputs, type FeedGenre, type FeedShares } from './feed-model'
-import { bea, posts, type Post } from './feed-posts'
+// The Feed Dial. Five weeks of Bea's feed on a test unit she's borrowed, and one dial.
+// The feed is dealt by feed-model.ts, one post at a time, so whatever the dial turns up
+// is what you get more of, and what she starts to sound like.
+//
+// One stop is where hers has been. You look at that one, you turn the dial, you look
+// again, and you hand it back wherever you want her to spend August.
+// All the words are in feed-words.ts and feed-posts.ts.
+import type { Line } from '../../family/people'
+import { simulateFeed, type FeedDialInputs, type FeedGenre, type FeedShares } from './feed-model'
+import { bea, byId, posts, type Post } from './feed-posts'
+import { answers, beaSays as hers, kinds as called, labels, you, type Answer, type Said } from './feed-words'
 import { formatNumber, formatPeso } from './format'
+export type { Said } from './feed-words'
 
-export type Knob = 'outrageWeight'|'noveltyWeight'|'groundingWeight'
-export type Said = Line & {from?:Person; note?:true; card?:'box'|'receipt'}
-export type At = 'first'|'seen'|'knobs'|'given'|'last'|'end'
+/** first: her own five weeks, and the dial's dark. seen: you've got to the bottom. dial: it's yours to turn.
+    given: she's got it back. last: August. */
+const places=['first','seen','dial','given','last','end'] as const
+export type At = typeof places[number]
 export type State = {
-  at:At; focus:'chat'|'table'
-  dials:FeedDialInputs
-  /** how far down the roll you've scrolled, 0 to 19 */
+  v:2; at:At; focus:'chat'|'table'
+  /** where the dial is, 0 to 12 */
+  stop:number
+  /** how far down the feed you've scrolled, 0 to 19 */
   spot:number
-  /** the settings of every roll you've watched to the end. The first is the real one. */
-  runs:FeedDialInputs[]
+  /** every stop you've read to the bottom, in order. The first is the real one. */
+  runs:number[]
   log:Said[]; told:string[]
+  /** how long your thumb rested on each post, in milliseconds, by its id */
+  stayed:Record<string,number>
+  /** the stop you handed back */
   given?:number
 }
 export type Action =
-  | {type:'spot';value:number} | {type:'turn';knob:Knob;value:number} | {type:'say';id:string} | {type:'give';run:number}
-  | {type:'rolled'|'end'} | {type:'focus';to:'chat'|'table'}
+  | {type:'spot';value:number} | {type:'stay';id:string;ms:number} | {type:'turn';value:number} | {type:'say';id:string}
+  | {type:'rolled'|'give'|'end'} | {type:'focus';to:'chat'|'table'}
 
-/* ---- the roll ---- */
+/* ---- the dial ---- */
+
+const at=(outrageWeight:number,noveltyWeight:number,groundingWeight:number):FeedDialInputs=>({outrageWeight,noveltyWeight,groundingWeight,cap:0})
+/** Thirteen stops, from explaining, through new and strange, to fighting. Each one pays more than the last. */
+export const stops:FeedDialInputs[]=[
+  at(0,0,3),at(0,.4,3),at(0,.8,3),at(0,1,2.6),
+  at(0,1,1.6),at(0,1,.8),at(0,1,.4),at(.5,1,.4),
+  at(1,1,.4),at(1.5,1,.4),at(2,1,.4),at(2.5,1,.4),at(3,1,.4),
+]
+/** Where hers has been all along. */
+export const real=10
+const sweep=270
+/** Which way the dial points at a stop: straight up is 0, and there's a gap at the bottom. */
+export const angle=(stop:number)=>stop/(stops.length-1)*sweep-sweep/2
+/** The stop nearest to where a finger is, in degrees from straight up. It never jumps the gap. */
+export function stopAt(degrees:number,now:number):number {
+  const d=((degrees+180)%360+360)%360-180, to=Math.abs(d)>sweep/2 ? (now*2>stops.length-1 ? stops.length-1 : 0) : Math.round((d+sweep/2)/sweep*(stops.length-1))
+  return Math.abs(to-now)>stops.length/2 ? now : to
+}
+
+/* ---- the feed ---- */
 
 export const weeks=5, perWeek=4
 export const dates=['Jun 30','Jul 7','Jul 14','Jul 21','Jul 28']
 export type Slip = Post & {kind:FeedGenre; mine?:true; week:number}
-const kinds:FeedGenre[]=['outrage','novelty','grounding']
-export const leader=(s:FeedShares)=>kinds.reduce((a,b)=>s[b]>s[a]+1e-9 ? b : a)
+const genres:FeedGenre[]=['outrage','novelty','grounding']
+export const leader=(s:FeedShares)=>genres.reduce((a,b)=>s[b]>s[a]+1e-9 ? b : a)
 
 /** Three of other people's posts and one of hers, every week. */
 export function deal(dials:FeedDialInputs):Slip[] {
   const {days}=simulateFeed(dials), owed:FeedShares={outrage:0,novelty:0,grounding:0}, roll:Slip[]=[]
   // Nobody unfriends a cousin she's already made up with, or eats at a place that's closed.
   const next=(kind:FeedGenre):Post=>{
-    const left=posts[kind].filter(p=>!roll.some(r=>r.en===p.en))
+    const left=posts[kind].filter(p=>!roll.some(r=>r.id===p.id))
     return left.find(p=>!p.never?.some(t=>roll.some(r=>r.tag===t))) ?? left[0] ?? posts[kind][0]
   }
   for(let week=0;week<weeks;week++) {
     for(const day of [1,3,5]) {
       const {shares}=days[week*7+day]
-      kinds.forEach(k=>{owed[k]+=shares[k]})
+      genres.forEach(k=>{owed[k]+=shares[k]})
       const kind=leader(owed)
       owed[kind]-=1
       roll.push({...next(kind),kind,week})
@@ -67,117 +97,98 @@ export function weekPays(dials:FeedDialInputs,week:number) {
 export type Run = {roll:Slip[]; kind:FeedGenre; pay:number; short:number; counts:FeedShares}
 export function result(dials:FeedDialInputs):Run {
   const roll=deal(dials), {weekFive}=simulateFeed(dials), pay=pays(weekFive.clicks)
-  return {roll,kind:leader(weekFive.shares),pay,short:Math.max(0,rent-pay),counts:kinds.reduce((n,k)=>({...n,[k]:roll.filter(p=>p.kind===k && !p.mine).length}),{} as FeedShares)}
+  return {roll,kind:leader(weekFive.shares),pay,short:Math.max(0,rent-pay),counts:genres.reduce((n,k)=>({...n,[k]:roll.filter(p=>p.kind===k && !p.mine).length}),{} as FeedShares)}
 }
-export const same=(a:FeedDialInputs,b:FeedDialInputs)=>a.outrageWeight===b.outrageWeight && a.noveltyWeight===b.noveltyWeight && a.groundingWeight===b.groundingWeight
+const results=stops.map(result)
+/** What comes of leaving the dial there. */
+export const run=(stop:number):Run=>results[stop]
+/** She'd say about two and a half thousand, not ₱2,472. */
+export const about=(n:number)=>formatPeso(Math.max(1,Math.round(n/100))*100)
 
 /* ---- the talk ---- */
 
-/** By the time she's talked to Ate Merly, and there's been ulam. */
-const later='8:40 PM'
-
-const her=(tl:string,en:string,more?:Partial<Said>):Said=>({from:'bea',tl,en,...more})
-const mine=(tl:string,en:string,more?:Partial<Said>):Said=>({tl,en,...more})
-
 export function start():State {
-  return {at:'first',focus:'chat',dials:{...DEFAULT_DIAL},spot:0,runs:[],told:[],log:[
-    her('tita, ako ba ’yung problema','tita, am i the problem'),
-    her('may iniwan akong karton sa gate n’yo. five weeks ng feed ko ’yon','i left a box at your gate. it’s five weeks of my feed',{card:'box'}),
-  ]}
+  return {v:2,at:'first',focus:'chat',stop:real,spot:0,runs:[],told:[],stayed:{},log:hers.open}
 }
-const places:At[]=['first','seen','knobs','given','last','end']
-const dial=(d?:FeedDialInputs)=>!!d && [d.outrageWeight,d.noveltyWeight,d.groundingWeight,d.cap].every(n=>typeof n==='number' && Number.isFinite(n))
-export const valid=(s:State)=>places.includes(s.at) && Array.isArray(s.log) && s.log.length>0 && Array.isArray(s.told) && Array.isArray(s.runs) && s.runs.every(dial) && dial(s.dials)
-  && typeof s.spot==='number' && (s.at==='first' || s.runs.length>0) && (!['given','last','end'].includes(s.at) || !!s.runs[s.given!])
+const onDial=(n:unknown):n is number=>Number.isInteger(n) && (n as number)>=0 && (n as number)<stops.length
+/** Anything kept from when it was a cardboard box is turned away. */
+export const valid=(s:State)=>s.v===2 && places.includes(s.at) && Array.isArray(s.log) && s.log.length>0 && Array.isArray(s.told) && Array.isArray(s.runs) && s.runs.every(onDial) && onDial(s.stop)
+  && typeof s.spot==='number' && !!s.stayed && typeof s.stayed==='object' && (s.at==='first' || s.runs.length>0) && (!['given','last','end'].includes(s.at) || onDial(s.given))
 
-const picked=(s:State)=>result(s.runs[s.given!])
-
-export function replies(s:State):(Line & {id:string})[] {
-  if(s.at==='seen') return [
-    {id:'burahin',tl:'Burahin mo na, Bea.',en:'Take it down, Bea.'},
-    {id:'sabihin',tl:'Sabihin mo sa kanya.',en:'Tell her.'}]
+export function replies(s:State):(Line & {id:Answer})[] {
+  const of=(...ids:Answer[])=>ids.map(id=>({id,...answers[id]}))
+  if(s.at==='seen') return of('burahin','sabihin')
   if(s.at!=='given') return []
-  const {kind,short}=picked(s)
-  switch(kind) {
-    case 'grounding': return [
-      {id:'kain',tl:'Dito ka kumain ’pag gipit.',en:'Eat here when money’s tight.'},
-      {id:'bahala',tl:'Alam ko. Ikaw ang bahala.',en:'I know. It’s up to you.'}]
-    case 'outrage': return [
-      {id:'iwas',tl:'’Wag mo na lang idamay si Ate Merly.',en:'Just leave Ate Merly out of it.'},
-      short ? {id:'konti',tl:'Konting away lang naman.',en:'It’s only a little fighting.'} : {id:'upa',tl:'Magbabayad ka pa ng upa eh.',en:'You’ve got rent to pay.'}]
-    default: return [
-      {id:'pahinga',tl:'Pahinga ka muna sa away.',en:'Take a break from the fighting.'},
-      {id:'pusa',tl:'Masaya naman ’yung pusa.',en:'The cat looks happy.'}]
-  }
+  return run(s.given!).short ? of('utang','alam','palit') : of('iwas','sige')
+}
+/** You've read this one to the bottom, and hers isn't the only one you've read. */
+export const canGive=(s:State)=>s.at==='dial' && s.runs.length>1 && s.runs.includes(s.stop)
+
+/** Where your thumb rested the longest. The unit keeps count, whoever's holding it. */
+export function longest(s:State):{post:Post;seconds:number}|undefined {
+  const [id,ms]=Object.entries(s.stayed).reduce((a,b)=>b[1]>a[1] ? b : a,['',0]), post=byId.get(id)
+  return post && ms>=3000 ? {post,seconds:Math.round(ms/1000)} : undefined
+}
+/** The start of it, the way a log would show it. */
+export function clip(text:string,most=44):string {
+  if(text.length<=most) return text.replace(/[.…]+$/,'')
+  return text.slice(0,text.lastIndexOf(' ',most)).replace(/[,.:;…]+$/,'')+'…'
 }
 
-/** Once each, about what the knobs did. */
-function reaction(r:Run):[id:string,...lines:Said[]] {
-  const lack=formatPeso(r.short)
-  if(r.kind==='grounding') return ['bati',her('hala. mas mabait sila dito','whoa. they’re nicer in this one'),her(`${lack} nga lang ang kulang sa upa 😂`,`${lack} short on rent, though 😂`)]
-  if(r.kind==='novelty') return r.short ? ['pusa',her('inalis n’yo ’yung away tapos pusa ang pumalit 😭','you took out the fights and the cat moved in 😭'),her(`kulang pa ng ${lack} sa upa`,`still ${lack} short on rent`)]
-    : ['circus',her('away, tapos pusa, tapos away. bayad ang upa','a fight, a cat, a fight. rent’s paid')]
-  if(r.short) return ['muntik',her(`nag-aaway pa rin sila tapos kulang pa ’ko ng ${lack} sa upa 😭`,`they’re still fighting AND i’m ${lack} short on rent 😭`)]
-  return ['ganon',her('ako pa rin ’yan. bayad ang upa','still me. rent’s paid')]
-}
-
-/** She posts it that night. It goes out on the real feed, not the one in the box. */
-export function goodbye(s:State):Said {
-  switch(s.told.at(-1)) {
-    case 'kain': return her('pinost ko na. 23 likes. si tita merly ’yung isa. anong ulam bukas, tita?','i posted it. 23 likes. one’s tita merly. what’s for dinner tomorrow, tita?')
-    case 'bahala': return her('pinost ko na. 23 likes. si tita merly ’yung isa','i posted it. 23 likes. one of them’s tita merly')
-    case 'konti': return her('9k likes. kulang pa sa upa. bukas lalakasan ko na lang','9k likes. still short on rent. i’ll just go harder tomorrow')
-    case 'iwas': return picked(s).short ? her('ibang tita na lang ’yung pinost ko. 9k likes. kulang pa rin sa upa','i posted about somebody else’s tita. 9k likes. still short on rent') : her('ibang tita na lang ’yung pinost ko. 40k likes. bayad na upa ko','i posted about somebody else’s tita. 40k likes. rent’s paid')
-    case 'upa': return her('40k likes. bayad na upa ko. proud daw sa ’kin si tita merly','40k likes. rent’s paid. tita merly says she’s proud of me')
-    case 'pusa': return her('1M views ’yung pusa. wala nang nakakaalala kung sino ako','the cat got 1M views. nobody remembers who i am')
-    default: return her('ang tahimik, tita. may nag-text, buhay pa raw ba ’ko','it’s so quiet, tita. someone texted to ask if i’m still alive')
-  }
+function august(s:State,answer:Answer):Said[] {
+  const {kind,short}=run(s.given!), log=longest(s), merly=s.told.includes('sabihin') ? hers.told : hers.untold
+  const then={grounding:hers.belen,novelty:hers.part2,outrage:hers.mad}[kind]
+  return [...hers.monday,...(log ? [hers.stayed(clip(log.post.tl!),clip(log.post.en),log.seconds)] : []),hers.august,
+    ...(answer==='utang' ? [merly,then,short<500 ? hers.small(about(short)) : hers.half]
+      : answer==='alam' ? [short<500 ? hers.guard(about(short)) : hers.back,merly]
+      : answer==='iwas' ? [merly,...hers.other]
+      // She only asked about Aling Belen if you found her.
+      : [merly,...(s.told.includes('grounding') ? [hers.belen] : []),hers.september])]
 }
 
 export function step(s:State,a:Action):State {
   switch(a.type) {
     case 'focus': return {...s,focus:a.to}
     case 'spot': return {...s,spot:Math.min(weeks*perWeek-1,Math.max(0,a.value))}
-    case 'turn': return s.at!=='knobs' ? s : {...s,spot:0,dials:{...s.dials,[a.knob]:a.value}}
+    case 'stay': return stay(s,a.id,a.ms)
+    case 'turn': {
+      const stop=Math.min(stops.length-1,Math.max(0,Math.round(a.value)))
+      return s.at!=='dial' || stop===s.stop ? s : {...s,spot:0,stop}
+    }
     case 'rolled': return rolled(s)
-    case 'say': return say(s,a.id)
-    case 'give': return s.at!=='knobs' || !s.runs[a.run] || s.runs.length<2 ? s : give(s,a.run)
+    case 'say': return say(s,a.id as Answer)
+    case 'give': return canGive(s) ? give(s) : s
     case 'end': return s.at!=='last' ? s : {...s,at:'end'}
   }
 }
-
-/** You've reached the bottom of the roll. */
+/** Only while there's more to come. Once it's run out, the last post is just lying there. A minute means you've put it down. */
+function stay(s:State,id:string,ms:number):State {
+  if(s.at!=='first' && s.at!=='dial' || s.runs.includes(s.stop) || !byId.has(id) || !(ms>0) || ms>60_000) return s
+  return {...s,stayed:{...s.stayed,[id]:(s.stayed[id] ?? 0)+Math.round(ms)}}
+}
+/** You've reached the bottom. */
 function rolled(s:State):State {
-  if(s.at==='first') return {...s,at:'seen',runs:[{...s.dials}],log:[...s.log,
-    her('ni-heart ni tita merly ’yung huli','tita merly hearted the last one'),
-    her('’di niya alam na siya ’yon','she doesn’t know it’s about her')]}
-  if(s.at!=='knobs' || s.runs.some(r=>same(r,s.dials))) return s
-  const runs=[...s.runs,{...s.dials}], [id,...lines]=reaction(result(s.dials))
-  const news=s.told.includes(id) ? [] : lines, ask=s.told.includes('pili') ? [] : [her('pili po kayo ng isa, tita. ’yun ang ipo-post ko mamaya','pick one, tita. that’s the me i’ll post tonight')]
-  return {...s,runs,told:[...s.told,id,'pili'],log:[...s.log,...news,...ask]}
+  if(s.at==='first') return {...s,at:'seen',runs:[s.stop],log:[...s.log,...hers.bottom]}
+  if(s.at!=='dial' || s.runs.includes(s.stop)) return s
+  const {kind,short}=run(s.stop), id=kind==='outrage' && short ? 'tight' : kind
+  return {...s,runs:[...s.runs,s.stop],told:[...s.told,id],log:s.told.includes(id) ? s.log : [...s.log,...hers[id]]}
 }
-function give(s:State,given:number):State {
-  const r=result(s.runs[given])
-  return {...s,at:'given',focus:'chat',given,log:[...s.log,mine('Ito, Bea.','This one, Bea.',{card:'receipt'}),
-    ...(r.kind==='grounding' ? [her('alam n’yo namang ’di ’yan kasya sa upa, ’no','you know that one doesn’t cover rent, right')]
-      : r.kind==='outrage' && r.short ? [her('’yan? nag-aaway na nga, kulang pa 😭','that one? still fighting AND still short 😭')]
-      : r.kind==='outrage' ? [her('ay. okay','oh. okay'),...(s.runs.some(x=>result(x).kind==='grounding') ? [her('akala ko ’yung mabait ang pipiliin n’yo','i thought you’d pick the nice one')] : [])]
-      : [her('’yung pusa talaga 😭','the cat, really 😭')])]}
+function give(s:State):State {
+  const {short}=run(s.stop)
+  return {...s,at:'given',focus:'chat',given:s.stop,log:[...s.log,you(labels.give,{card:'unit'}),short ? hers.short(about(short)) : hers.paid]}
 }
-function say(s:State,id:string):State {
+function say(s:State,id:Answer):State {
   const reply=replies(s).find(r=>r.id===id)
   if(!reply) return s
-  const log=[...s.log,mine(reply.tl!,reply.en)], told=[...s.told,id]
-  if(s.at==='seen') return {...s,at:'knobs',told,log:[...log,{note:true,en:later},
-    ...(id==='burahin' ? [her('binura ko. hinanap niya, favorite niya raw ’yon','i did. she went looking for it. it was her favorite')]
-      : [her('sinabi ko. ‘ah, ako pala ’yon’ sabi niya. tapos pinadalhan niya ’ko ng ulam 😭','i told her. ‘oh, so that’s me’ she said. then she sent me food 😭')]),
-    her('puwede na, tita. pihitin n’yo na. kung iba ’yung feed, iba rin kaya ako?','okay, now, tita. turn them. if the feed were different, would i be?')]}
-  const n={...s,at:'last' as const,told,log}
-  return {...n,log:[...log,{note:true,en:'11:58 PM'},goodbye(n)]}
+  const n={...s,told:[...s.told,id],log:[...s.log,you(reply)]}
+  if(id==='burahin' || id==='sabihin') return {...n,at:'dial',log:[...n.log,...hers[id],...hers.dial]}
+  if(id==='palit') return {...n,at:'dial',given:undefined,log:[...n.log,...hers.palit]}
+  return {...n,at:'last',log:[...n.log,...(id==='utang' ? hers.utang : []),...august(n,id)]}
 }
 
-/** Read aloud instead of the little coloured squares. */
-export const spoken=(r:Run)=>`Fifteen posts: ${r.counts.outrage} fighting, ${r.counts.novelty} new and strange, ${r.counts.grounding} explaining. It pays Bea ${formatPeso(r.pay)} a month${r.short ? `, ${formatPeso(r.short)} short of her rent` : ', enough for her rent'}. Her last post: ${r.roll.at(-1)!.en}`
+/** Read aloud instead of the little coloured lights. */
+export const spoken=(r:Run)=>`Fifteen posts: ${genres.map(k=>`${r.counts[k]} ${called[k].en.toLowerCase()}`).join(', ')}. It pays Bea ${formatPeso(r.pay)} a month. Her last post: ${r.roll.at(-1)!.en}`
 export const likes=(n:number)=>n<1000 ? formatNumber(n) : n<10_000 ? (n/1000).toFixed(1).replace('.0','')+'K' : Math.round(n/1000)+'K'
 
-export const time=(s:State)=>s.at==='last' || s.at==='end' ? '11:58 PM' : s.at==='knobs' || s.at==='given' ? later : '7:15 PM'
+/** What the clock says, going by as much of the talk as has arrived. */
+export const time=(shown:Said[])=>shown.findLast(m=>m.note)?.en.match(/\d+:\d+ [AP]M/)?.[0] ?? '7:15 PM'

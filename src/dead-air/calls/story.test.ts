@@ -22,7 +22,7 @@ const ringing=()=>run(begin(),{type:'unlock'},...say('two','forward'))
 const checked=()=>run(ringing(),{type:'answer'},{type:'end'},...call('renz'),...call('joel'),...call('renz'))
 const asked=()=>run(checked(),...say('stop'),{type:'answer'},{type:'connected'},{type:'end'})
 const morning=(promise='callback'):Action[]=>[...say('two-guess','switch','leave',promise),{type:'finish'}]
-const secondCall=(promise='callback')=>run(asked(),...say('same'),...morning(promise),...say('comfy'))
+const secondCall=(promise='callback')=>run(asked(),...say('same'),...morning(promise),...say('busy'))
 const night=(promise?:string)=>run(secondCall(promise),{type:'answer'},{type:'end',dropped:true})
 
 describe('the first call',()=>{
@@ -47,13 +47,13 @@ describe('the first call',()=>{
   })
   it('reaches the real Renz only through someone who can see him',()=>{
     const s=run(ringing(),{type:'answer'},{type:'end'},...call('renz'),...call('renz'))
-    expect(run(s,{type:'dial',who:'renz'}).call?.kind).toBe('voicemail')
+    expect(run(s,{type:'dial',who:'renz'}).call?.kind).toBe('unanswered')
     for(const who of ['lina','joel'] as const)
       expect(run(s,...call(who),{type:'dial',who:'renz'}).call?.kind).toBe('pickup')
   })
   it('doesn’t count a call that nobody answered yet',()=>{
     const s=run(ringing(),{type:'answer'},{type:'end'},{type:'dial',who:'joel'},{type:'end'},{type:'dial',who:'renz'})
-    expect(s.call?.kind).toBe('voicemail')
+    expect(s.call?.kind).toBe('unanswered')
   })
   it('lets the real Renz text you after you pay, and carries the loss forward',()=>{
     const paid=run(ringing(),{type:'answer'},{type:'money'},{type:'pay'})
@@ -86,13 +86,12 @@ describe('breakfast',()=>{
   it('never tells you which recording was him, whatever you pick',()=>{
     const ends=[['one','sure'],['one','switch'],['two-guess','sure'],['two-guess','switch']].map(ids=>words(run(begin('question'),...say(...ids))))
     for(const said of ends) {
-      expect(said).toContain('I can’t tell anymore either')
       expect(said).not.toMatch(/right|wrong|correct|tama|mali/i)
     }
   })
   it('won’t let you leave the table without a promise',()=>{
     const s=run(begin('question'),...say('one','sure','down'))
-    expect(words(s)).toContain('Will you still believe me?')
+    expect(words(s)).toContain('I can’t tell anymore either')
     expect(step(s,{type:'finish'})).toBe(s)
     expect(step(step(s,{type:'choose',id:'word'}),{type:'finish'}).scene).toBe('days')
   })
@@ -126,14 +125,14 @@ describe('the second call',()=>{
       const s=run(night(),{type:'dial',who},{type:'end'})
       expect(s.scene).toBe('night')
     }
-    expect(run(night(),{type:'dial',who:'renz'}).call?.kind).toBe('straight')
+    expect(run(night(),{type:'dial',who:'renz'}).call?.kind).toBe('off')
   })
   it('tells the family about the promise you made, not another one',()=>{
     const told={callback:/hung up on me/,word:/wanted the word/,duster:/on her way/}
     for(const [p,line] of Object.entries(told)) expect(texts(secondCall(p),'family')).toMatch(line)
   })
   it('holds each promise up against the night',()=>{
-    const reply={callback:'at the court again, like the first time',word:'Or maybe it isn’t him',duster:'Where the scammer told you to go?'}
+    const reply={callback:'at the court again, like the first time',word:'Because it isn’t him',duster:'Where the scammer told you to go?'}
     for(const [promise,line] of Object.entries(reply))
       expect(texts(run(night(promise),...call('renz'),...say('tell','doubt')),'family')).toContain(line)
   })
@@ -146,7 +145,7 @@ describe('the second call',()=>{
     expect(s.scene).toBe('found')
     expect(over(s)).toBe(false)
     const end=run(s,...say('coming'))
-    expect(end.msgs.at(-1)?.en).toBe('Not in the house dress, okay?')
+    expect(end.msgs.at(-1)?.en).toBe('I’m hungry.')
     expect(over(end)).toBe(true)
   })
   it('can also be settled by the number on Merly’s wall, which nobody gives you',()=>{
@@ -163,7 +162,19 @@ describe('the second call',()=>{
     const there=run(night('duster'),{type:'open',app:'hall'},...say('hall','aunt','coming'),{type:'finish'})
     expect(there.scene).toBe('arrive')
     expect(arrival(run(there,...say('told'))).some(t=>'en' in t && t.en==='I told you I would.')).toBe(true)
-    for(const from of [run(there,...say('told'),{type:'finish'}),run(night(),{type:'sleep'},{type:'finish'})]) {
+    const slept=run(night(),{type:'sleep'},{type:'finish'})
+    // He's polite to you now. That's all that happens.
+    expect(slept).toMatchObject({scene:'last',clock:{time:'6:05',day:'Monday, July 29'}})
+    expect(slept.msgs.at(-1)?.tl).toContain('po, Tita')
+    expect(over(slept)).toBe(false)
+    expect(slept.msgs.some(m=>m.clip==='bread')).toBe(false)
+    for(const id of ['eaten','sorry']) {
+      const said=run(slept,{type:'open',app:'renz'},...say(id))
+      expect(over(said)).toBe(true)
+      expect(said.msgs.at(-1)?.tl).toMatch(/po\.?$/)
+      expect(run(said,{type:'finish'}).scene).toBe('end')
+    }
+    for(const from of [run(there,...say('told'),{type:'finish'})]) {
       expect(from).toMatchObject({scene:'last',clock:{time:'6:05',day:'Monday, July 29'}})
       expect(over(from)).toBe(false)
       expect(over(run(from,{type:'heard'}))).toBe(true)
@@ -176,8 +187,9 @@ describe('the second call',()=>{
   it('ends with him waiting if you go to sleep, blocked or not',()=>{
     for(const first of [[],[{type:'block',thread:'borrowed'}],say('tell','doubt')] as Action[][]) {
       const s=run(night(),...first,{type:'sleep'})
-      expect(s.clock.time).toBe('2:05')
-      expect(s.msgs.at(-1)?.clip).toBe('okay')
+      expect(s.msgs.at(-1)?.en).toContain('tomorrow')
+      expect(s.clock.time).toBe('2:50')
+      expect(s.msgs.at(-1)?.who).toBe('lina')
       expect(over(s)).toBe(true)
     }
   })
@@ -196,7 +208,7 @@ describe('blocking',()=>{
       if(s.scene==='merly') s=run(s,...say('stop'),{type:'answer'},{type:'connected'},{type:'end'})
       if(s.scene==='after') s=run(s,...say('same'))
       if(s.scene==='question') s=run(s,...morning('word'))
-      if(s.scene==='days') s=run(s,...say('comfy'))
+      if(s.scene==='days') s=run(s,...say('papa','salt'))
       return s.call?.kind
     }
     const hungUp=run(ringing(),{type:'answer'},{type:'end'})

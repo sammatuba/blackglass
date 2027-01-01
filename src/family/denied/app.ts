@@ -1,27 +1,28 @@
-// The Takbo app: a form goes in, a needle moves, two seconds later it answers.
+// The Takbo app. It has closed Joel's account, and it's also who reads the appeal:
+// a form goes in, two seconds later there's a score out of 100 and an answer.
 // It isn't rigged. It learned from last year's list of riders, further down,
 // and does only what that list taught it. Joel's three nights of writing are
-// never read at all.
+// never read at all, and nothing on the form asks if he's ever been late.
 import type { Line } from '../people'
 
 export const fields=['barangay','school','years','gap','phone','hour','weekend','essay'] as const
 export type Field = typeof fields[number]
 export type Form = Record<Field,string>
-export type Whose = 'joel'|'renz'|'dodong'|'jessa'|'paolo'
+export type Whose = 'joel'|'renz'|'nards'|'jessa'|'paolo'
 
-/** What's printed on the form, and the shorter word that fits on a slip. */
+/** What's printed on the form, and the shorter word that fits on a printout. */
 export const printed:Record<Field,{label:string; slip:string}> = {
   barangay:{label:'Barangay',slip:'Barangay'},
-  school:{label:'Last school',slip:'School'},
-  years:{label:'Years riding',slip:'Years riding'},
+  school:{label:'Last school attended',slip:'School'},
+  years:{label:'Years of riding experience',slip:'Experience'},
   gap:{label:'Months without work',slip:'Without work'},
-  phone:{label:'Phone (filled in by the app)',slip:'Phone'},
-  hour:{label:'Sent at',slip:'Sent at'},
-  weekend:{label:'On weekends',slip:'Weekends'},
-  essay:{label:'Why do you want to ride with us?',slip:'Essay'},
+  phone:{label:'Device (filled in by the app)',slip:'Device'},
+  hour:{label:'Time accomplished',slip:'Time'},
+  weekend:{label:'Weekend activities',slip:'Weekends'},
+  essay:{label:'Reason for request',slip:'Reason'},
 }
 
-/** `short` goes on a slip. */
+/** `short` goes on a printout. */
 type Answer = Line & {short:string}
 export const answers:Record<Field,Record<string,Answer>> = {
   barangay:{
@@ -46,7 +47,7 @@ export const answers:Record<Field,Record<string,Answer>> = {
     silent:{tl:'8 buwan',en:'8 months',short:'8 months, no reason'},
   },
   phone:{
-    tala:{en:'Tala 3',short:'Tala 3'},
+    telmo:{en:'Telmo 3',short:'Telmo 3'},
     orbit:{tl:'Orbit 12, phone ni Renz',en:'Orbit 12, Renz’s phone',short:'Orbit 12'},
     luma:{tl:'Luma S, phone ni Paolo',en:'Luma S, Paolo’s phone',short:'Luma S'},
   },
@@ -60,21 +61,21 @@ export const answers:Record<Field,Record<string,Answer>> = {
     always:{tl:'Libre po ako lagi',en:'Always free',short:'Always free'},
   },
   essay:{
-    nights:{tl:'Hindi po ako nale-late. Gusto ko pong ako naman ang bumuhay kay Lola.',en:'I’m never late. And it’s my turn to take care of Lola.',short:'His own'},
+    nights:{tl:'Hindi po ako nale-late. Gusto ko pong ako naman ang bumuhay kay Lola.',en:'I’m never late. And it’s my turn to take care of Lola.',short:'As written'},
     helmet:{tl:'Bagay po sa ’kin ang helmet.',en:'I look good in a helmet.',short:'“I look good in a helmet”'},
     blank:{tl:'Iwanang blangko',en:'Leave it blank',short:'Blank'},
-    shortcut:{tl:'Kabisado ko lahat ng shortcut.',en:'I know every shortcut.',short:'His own'},
-    gulay:{tl:'’Pag ako ang nag-deliver, ’di nalalanta ang gulay.',en:'When I deliver, the vegetables don’t wilt.',short:'Her own'},
-    ok:{tl:'Wala lang po.',en:'No reason.',short:'His own'},
+    shortcut:{tl:'Kabisado ko lahat ng shortcut.',en:'I know every shortcut.',short:'As written'},
+    umaga:{tl:'Kailangan ko po ng dagdag na kita sa umaga.',en:'I need the extra income in the mornings.',short:'As written'},
+    none:{tl:'Wala po. Pinasagutan lang sa ’kin.',en:'None. I was just asked to fill this in.',short:'As written'},
   },
 }
 
 export const people:Record<Whose,{name:string; slip:string; form:Form}> = {
-  joel:{name:'Joel Cruz',slip:'Joel',form:{barangay:'sanroque',school:'srhigh',years:'3',gap:'lola',phone:'tala',hour:'late',weekend:'badminton',essay:'nights'}},
+  joel:{name:'Joel Cruz',slip:'Joel',form:{barangay:'sanroque',school:'srhigh',years:'3',gap:'lola',phone:'telmo',hour:'late',weekend:'badminton',essay:'nights'}},
   renz:{name:'Renz',slip:'Renz',form:{barangay:'esmeralda',school:'college',years:'0',gap:'none',phone:'orbit',hour:'late',weekend:'badminton',essay:'helmet'}},
-  dodong:{name:'Dodong Salcedo',slip:'Kuya Dodong',form:{barangay:'sanroque',school:'srhigh',years:'9',gap:'none',phone:'tala',hour:'day',weekend:'always',essay:'shortcut'}},
-  jessa:{name:'Jessa Morales',slip:'Ate Jessa',form:{barangay:'sanroque',school:'eshigh',years:'3',gap:'none',phone:'tala',hour:'day',weekend:'always',essay:'gulay'}},
-  paolo:{name:'Paolo Rivera',slip:'Paolo',form:{barangay:'esmeralda',school:'srhigh',years:'1',gap:'none',phone:'luma',hour:'late',weekend:'always',essay:'ok'}},
+  nards:{name:'Nards Salcedo',slip:'Kuya Nards',form:{barangay:'sanroque',school:'srhigh',years:'9',gap:'none',phone:'telmo',hour:'day',weekend:'always',essay:'shortcut'}},
+  jessa:{name:'Jessa Morales',slip:'Ate Jessa',form:{barangay:'sanroque',school:'eshigh',years:'3',gap:'none',phone:'telmo',hour:'day',weekend:'always',essay:'umaga'}},
+  paolo:{name:'Paolo Rivera',slip:'Paolo',form:{barangay:'esmeralda',school:'srhigh',years:'1',gap:'none',phone:'luma',hour:'late',weekend:'always',essay:'none'}},
 }
 
 /** What you could put in this blank. Their own answer comes first. */
@@ -96,20 +97,20 @@ export const riders:Rider[] = [
   rider('esmeralda','eshigh','3','none','orbit','day','shop'),
   rider('maligaya','college','1','none','luma','late','badminton'),
   rider('esmeralda','college','0','months','orbit','late','always'),
-  rider('sanroque','srhigh','9','none','tala','day','always',flood), // Kuya Dodong
+  rider('sanroque','srhigh','9','none','telmo','day','always',flood), // Kuya Nards
   rider('maligaya','eshigh','9','none','luma','day','badminton'),
-  rider('sanroque','srhigh','1','months','tala','late','shop',flood),
-  rider('esmeralda','srhigh','1','none','tala','late','always'),
+  rider('sanroque','srhigh','1','months','telmo','late','shop',flood),
+  rider('esmeralda','srhigh','1','none','telmo','late','always'),
   rider('maligaya','eshigh','3','none','luma','day','badminton',6),
-  rider('sanroque','eshigh','3','none','tala','day','badminton',flood),
+  rider('sanroque','eshigh','3','none','telmo','day','badminton',flood),
   rider('maligaya','srhigh','3','months','orbit','day','badminton'),
-  rider('sanroque','college','0','none','tala','late','always',flood),
+  rider('sanroque','college','0','none','telmo','late','always',flood),
   rider('esmeralda','eshigh','1','none','luma','late','badminton'),
   rider('sanroque','srhigh','3','months','orbit','late','badminton',flood),
   rider('maligaya','srhigh','0','none','orbit','late','shop'),
-  rider('sanroque','srhigh','1','none','tala','day','shop',flood),
-  rider('maligaya','srhigh','3','none','tala','day','always'),
-  rider('sanroque','srhigh','9','months','tala','late','badminton',flood),
+  rider('sanroque','srhigh','1','none','telmo','day','shop',flood),
+  rider('maligaya','srhigh','3','none','telmo','day','always'),
+  rider('sanroque','srhigh','9','months','telmo','late','badminton',flood),
   rider('esmeralda','college','9','months','luma','day','badminton'),
 ]
 
@@ -138,6 +139,9 @@ export const passes=(form:Form)=>score(form)>=line
 /** Where the needle stops, from 0 to 1. */
 export const needle=(form:Form)=>(score(form)-low)/(high-low)
 export const mark=(line-low)/(high-low)
+/** What gets printed: a whole number out of 100, and what you need. */
+export const points=(form:Form)=>Math.floor(needle(form)*100+1e-9)
+export const needed=Math.floor(mark*100)
 
 /** The answers that aren't the same on two forms. */
 export const differ=(a:Form,b:Form)=>fields.filter(f=>a[f]!==b[f])
